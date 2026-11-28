@@ -53,13 +53,13 @@ async function subscriptionRequest(id: string, method: 'GET' | 'PUT', body?: Rec
 }
 async function recordPendingReturn(admin: ReturnType<typeof createAdminClient>, negocioId: string, requestId: string) {
   const { error } = await admin.rpc('record_monitor_pending_return', {
-    p_negocio_id: negocioId, p_kind: 'reactivation', p_request_id: requestId,
+    p_business_id: negocioId, p_kind: 'reactivation', p_request_id: requestId,
   });
   if (error) console.error('Reactivation monitor count failed:', error);
 }
 async function recordVerificationFailure(admin: ReturnType<typeof createAdminClient>, negocioId: string, requestId: string, failureKind: 'provider_unavailable' | 'local_reconciliation_failed', error: unknown) {
   const { error: monitorError } = await admin.rpc('record_monitor_verification_failure', {
-    p_negocio_id: negocioId, p_kind: 'reactivation', p_request_id: requestId,
+    p_business_id: negocioId, p_kind: 'reactivation', p_request_id: requestId,
     p_failure_kind: failureKind,
     p_error: error instanceof Error ? error.message : String(error),
   });
@@ -103,7 +103,7 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: 'not_authenticated' }, 401, req);
   }
   const body = await req.json().catch(() => ({}));
-  const negocioId = asText(body?.negocio_id);
+  const negocioId = asText(body?.business_id);
   if (!negocioId) return jsonResponse({ error: 'missing_required_fields' }, 400, req);
 
   const userClient = createUserClient(authorization);
@@ -115,7 +115,7 @@ Deno.serve(async (req) => {
     const { data: auth, error: authError } = await userClient.auth.getUser();
     if (authError || !auth?.user?.id) return jsonResponse({ error: 'not_authenticated' }, 401, req);
     const { data: status, error: statusError } = await userClient.rpc('get_business_billing_status', {
-      p_negocio_id: negocioId,
+      p_business_id: negocioId,
     });
     if (statusError) throw statusError;
     const subscriptionId = asText(status?.provider_subscription_id);
@@ -137,7 +137,7 @@ Deno.serve(async (req) => {
         observedState = await reconcileAsaasSubscriptionState(admin, negocioId, subscriptionId);
         if (pendingRequestId) await recordPendingReturn(admin, negocioId, pendingRequestId);
         if (observedState === 'ACTIVE') {
-          const { data: refreshed } = await userClient.rpc('get_business_billing_status', { p_negocio_id: negocioId });
+          const { data: refreshed } = await userClient.rpc('get_business_billing_status', { p_business_id: negocioId });
           return jsonResponse({ billing_status: refreshed, action: 'reactivated' }, 200, req);
         }
       } catch (error) {
@@ -164,7 +164,7 @@ Deno.serve(async (req) => {
     await reconcileAsaasSubscriptionCharges(admin, negocioId, subscriptionId, charges);
     const today = todayInSaoPaulo();
     if (charges.some((charge) => isDueOpenCharge(charge, subscriptionId, today))) {
-      const { data: refreshed } = await userClient.rpc('get_business_billing_status', { p_negocio_id: negocioId });
+      const { data: refreshed } = await userClient.rpc('get_business_billing_status', { p_business_id: negocioId });
       return jsonResponse({ error: 'subscription_debt_must_be_paid', billing_status: refreshed }, 409, req);
     }
     const nextDueDate = chooseNextDueDate(providerSubscription, charges, paidAccessEnd(status), today);
@@ -174,7 +174,7 @@ Deno.serve(async (req) => {
     if (currentError) throw currentError;
     requestId = crypto.randomUUID();
     const { data: claim, error: claimError } = await admin.rpc('begin_asaas_subscription_reactivation', {
-      p_negocio_id: negocioId, p_actor_id: auth.user.id,
+      p_business_id: negocioId, p_actor_id: auth.user.id,
       p_provider_subscription_id: subscriptionId,
       p_expected_revision: Number(current?.provider_status_revision || 0),
       p_request_id: requestId, p_next_due_date: nextDueDate,
@@ -200,7 +200,7 @@ Deno.serve(async (req) => {
     }
     await recordPendingReturn(admin, negocioId, requestId);
     const { data: refreshed, error: refreshedError } = await userClient.rpc('get_business_billing_status', {
-      p_negocio_id: negocioId,
+      p_business_id: negocioId,
     });
     if (refreshedError) throw refreshedError;
     let invoiceUrl: string | null = null;
@@ -224,7 +224,7 @@ Deno.serve(async (req) => {
     console.error('asaas-reactivate-subscription failed:', message);
     if (requestId && (!mutationStarted || /^asaas_subscription_put_4\d\d$/.test(message))) {
       const { error: abortError } = await admin.rpc('abort_asaas_subscription_reactivation', {
-        p_negocio_id: negocioId, p_request_id: requestId, p_reason: message,
+        p_business_id: negocioId, p_request_id: requestId, p_reason: message,
       });
       if (abortError) console.error('Reactivation abort failed:', abortError);
     }

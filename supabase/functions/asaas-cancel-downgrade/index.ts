@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json().catch(() => ({}));
-    const negocioId = asText(body?.negocio_id);
+    const negocioId = asText(body?.business_id);
     if (!negocioId) return jsonResponse({ error: 'missing_required_fields' }, 400, req);
 
     const userClient = createUserClient(authorization);
@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
     if (limited) return limited;
 
     const { data: cancelStatus, error: cancelError } = await admin.rpc('cancel_business_plan_downgrade', {
-      p_negocio_id: negocioId,
+      p_business_id: negocioId,
       p_actor_id: authData.user.id,
       p_provider_payload: {
         source: 'owner_dashboard',

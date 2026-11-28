@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json().catch(() => ({}));
-    const negocioId = text(body?.negocio_id);
+    const negocioId = text(body?.business_id);
     if (!negocioId) return jsonResponse({ error: 'missing_required_fields' }, 400, req);
 
     const userClient = createUserClient(authorization);
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
     if (authError || !authData?.user?.id) return jsonResponse({ error: 'not_authenticated' }, 401, req);
 
     const { data: billingStatus, error: billingStatusError } = await userClient.rpc('get_business_billing_status', {
-      p_negocio_id: negocioId,
+      p_business_id: negocioId,
     });
     if (billingStatusError) throw billingStatusError;
 

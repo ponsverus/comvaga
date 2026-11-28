@@ -225,7 +225,7 @@ function asText(value: unknown) {
 
 async function fetchBillingStatus(userClient: ReturnType<typeof createUserClient>, negocioId: string) {
   const { data, error } = await userClient.rpc('get_business_billing_status', {
-    p_negocio_id: negocioId,
+    p_business_id: negocioId,
   });
   if (error) throw error;
   return data;
@@ -234,7 +234,7 @@ async function fetchBillingStatus(userClient: ReturnType<typeof createUserClient
 async function beginBillingCheckoutSession(
   admin: ReturnType<typeof createAdminClient>,
   args: {
-    p_negocio_id: string;
+    p_business_id: string;
     p_plan_code: string;
     p_action: string;
     p_amount_cents: number;
@@ -333,7 +333,7 @@ Deno.serve(async (req) => {
     if (authError || !authData?.user?.id) return jsonResponse({ error: 'not_authenticated' }, 401, req);
 
     const body = await req.json().catch(() => ({}));
-    const negocioId = String(body?.negocio_id || '').trim();
+    const negocioId = String(body?.business_id || '').trim();
     const planCode = normalizePlanCode(body?.plan_code);
     debugNegocioId = negocioId || null;
     debugPlanCode = planCode || null;
@@ -406,7 +406,7 @@ Deno.serve(async (req) => {
       const typedCurrentPlan = currentPlan as BillingPlan;
       if (selectedPlan.sort_order < typedCurrentPlan.sort_order) {
         const { data: downgradeStatus, error: downgradeError } = await admin.rpc('schedule_business_plan_downgrade', {
-          p_negocio_id: negocioId,
+          p_business_id: negocioId,
           p_plan_code: selectedPlan.code,
           p_actor_id: authData.user.id,
           p_provider_payload: {
@@ -449,7 +449,7 @@ Deno.serve(async (req) => {
         if (proratedCents <= 0) {
           const billingActionRequestId = crypto.randomUUID();
           const { error: claimError } = await admin.rpc('claim_owner_billing_action', {
-            p_negocio_id: negocioId,
+            p_business_id: negocioId,
             p_actor_id: authData.user.id,
             p_provider_subscription_id: providerSubscriptionId,
             p_expected_revision: Number(subscription?.provider_status_revision || 0),
@@ -471,7 +471,7 @@ Deno.serve(async (req) => {
             }
 
             const { data: upgradeStatus, error: upgradeError } = await admin.rpc('apply_paid_business_plan_upgrade', {
-              p_negocio_id: negocioId,
+              p_business_id: negocioId,
               p_plan_code: selectedPlan.code,
               p_provider_event_id: `zero_proration_upgrade:${negocioId}:${billingActionRequestId}`,
               p_provider_payload: {
@@ -493,7 +493,7 @@ Deno.serve(async (req) => {
           } catch (upgradeError) {
             if (!providerMutationStarted || isKnownAsaasRejection(upgradeError)) {
               const { error: releaseError } = await admin.rpc('release_owner_billing_action', {
-                p_negocio_id: negocioId,
+                p_business_id: negocioId,
                 p_request_id: billingActionRequestId,
                 p_reason: 'zero_upgrade_not_sent_or_rejected',
               });
@@ -514,7 +514,7 @@ Deno.serve(async (req) => {
         }
 
         const beginData = await beginBillingCheckoutSession(admin, {
-          p_negocio_id: negocioId,
+          p_business_id: negocioId,
           p_plan_code: selectedPlan.code,
           p_action: 'upgrade_proration',
           p_amount_cents: proratedCents,
@@ -688,7 +688,7 @@ Deno.serve(async (req) => {
       }
     }
     const beginDataSub = await beginBillingCheckoutSession(admin, {
-      p_negocio_id: negocioId,
+      p_business_id: negocioId,
       p_plan_code: selectedPlan.code,
       p_action: 'subscription',
       p_amount_cents: selectedPlan.price_cents,
