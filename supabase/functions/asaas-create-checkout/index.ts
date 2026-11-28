@@ -9,7 +9,7 @@ type BillingPlan = {
   code: string;
   name: string;
   price_cents: number;
-  max_profissionais: number | null;
+  max_professionals: number | null;
   sort_order: number;
 };
 
@@ -340,7 +340,7 @@ Deno.serve(async (req) => {
     if (!negocioId || !planCode) return jsonResponse({ error: 'missing_required_fields' }, 400, req);
 
     const [{ data: plan, error: planFetchError }, { data: negocio, error: negocioError }] = await Promise.all([
-      admin.from('billing_plans').select('code, name, price_cents, max_profissionais, sort_order').eq('code', planCode).eq('active', true).maybeSingle(),
+      admin.from('billing_plans').select('code, name, price_cents, max_professionals, sort_order').eq('code', planCode).eq('active', true).maybeSingle(),
       admin.from('businesses').select('id, owner_id, name').eq('id', negocioId).maybeSingle(),
     ]);
 
@@ -351,14 +351,14 @@ Deno.serve(async (req) => {
 
     const selectedPlan = plan as BillingPlan;
 
-    if (selectedPlan.max_profissionais != null) {
+    if (selectedPlan.max_professionals != null) {
       const { count, error: countError } = await admin
         .from('professionals')
         .select('id', { count: 'exact', head: true })
         .eq('business_id', negocioId)
         .in('status', ['ativo', 'pendente']);
       if (countError) throw countError;
-      if (Number(count || 0) > selectedPlan.max_profissionais) {
+      if (Number(count || 0) > selectedPlan.max_professionals) {
         return jsonResponse({ error: 'plan_professional_limit_reached' }, 400, req);
       }
     }
@@ -396,7 +396,7 @@ Deno.serve(async (req) => {
     if (activePaidSubscription) {
       const { data: currentPlan, error: currentPlanError } = await admin
         .from('billing_plans')
-        .select('code, name, price_cents, max_profissionais, sort_order')
+        .select('code, name, price_cents, max_professionals, sort_order')
         .eq('code', currentPlanCode)
         .eq('active', true)
         .maybeSingle();

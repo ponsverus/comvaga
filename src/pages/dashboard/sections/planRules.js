@@ -283,8 +283,8 @@ export function getCheckoutCancelErrorMessage(error) {
   return messageBody('dashboard.billing_checkout_cancel_error');
 }
 export function getPlanLimit(plan) {
-  if (plan?.max_profissionais == null) return null;
-  const value = Number(plan.max_profissionais);
+  if (plan?.max_professionals == null) return null;
+  const value = Number(plan.max_professionals);
   return Number.isFinite(value) ? value : null;
 }
 
