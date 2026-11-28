@@ -113,7 +113,7 @@ export async function reconcileAsaasSubscriptionState(
   }
 
   const { data: applied, error: applyError } = await admin.rpc('apply_asaas_subscription_state', {
-    p_negocio_id: negocioId,
+    p_business_id: negocioId,
     p_provider_subscription_id: subscriptionId,
     p_expected_revision: Number(current.provider_status_revision || 0),
     p_status: nextState,
