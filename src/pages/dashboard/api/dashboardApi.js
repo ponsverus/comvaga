@@ -319,7 +319,7 @@ export async function fetchBillingPlans() {
   const { data, error } = await withAuthRetry(
     () => supabase
       .from('billing_plans')
-      .select('code, name, price_cents, currency, max_profissionais, trial_days, grace_days, sort_order')
+      .select('code, name, price_cents, currency, max_professionals, trial_days, grace_days, sort_order')
       .eq('active', true)
       .order('sort_order', { ascending: true }),
     6000,
