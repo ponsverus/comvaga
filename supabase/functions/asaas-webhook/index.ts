@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
       p_event_type: eventType,
       p_payload: payload,
       p_provider_event_id: providerEventId,
-      p_negocio_id: negocioId,
+      p_business_id: negocioId,
       p_provider_customer_id: customerId,
       p_provider_subscription_id: subscriptionId,
       p_provider_status: providerStatus(entity),
