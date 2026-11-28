@@ -329,7 +329,7 @@ export async function processAsaasBillingEvent(
     }
 
     const { error: upgradeError } = await admin.rpc('apply_paid_business_plan_upgrade', {
-      p_negocio_id: negocioId,
+      p_business_id: negocioId,
       p_plan_code: planCode,
       p_provider_event_id: providerEventId,
       p_provider_payload: {
@@ -407,11 +407,13 @@ export async function processAsaasBillingEvent(
   }
 
   const mapped = mapEvent(normalizedEventType, entity);
+  // The database preserves the confirmed access state for suspended subscriptions;
+  // the provider reconciliation below decides lifecycle changes.
   const { data: processed, error: processError } = await admin.rpc('process_gateway_event', {
     p_event_id: eventId,
     p_provider: ASAAS_PROVIDER,
     p_provider_event_id: providerEventId,
-    p_negocio_id: negocioId,
+    p_business_id: negocioId,
     p_provider_customer_id: customerId,
     p_provider_subscription_id: subscriptionId,
     p_provider_status: providerStatus(entity),
@@ -431,7 +433,7 @@ export async function processAsaasBillingEvent(
   }
 
   if (newSubscriptionPayment && !processed?.ignored) {
-    const linkedNegocioId = String(processed?.negocio_id || '');
+    const linkedNegocioId = String(processed?.business_id || '');
     if (!linkedNegocioId || linkedNegocioId !== negocioId) {
       throw new Error('confirmed_subscription_business_mismatch');
     }
@@ -441,7 +443,7 @@ export async function processAsaasBillingEvent(
   const subscriptionToReconcile = (normalizedEventType.startsWith('SUBSCRIPTION_')
       || suspendedExistingSubscriptionPayment || newSubscriptionPayment)
     && subscriptionId && !processed?.ignored
-    ? { negocioId: negocioId || String(processed?.negocio_id || ''), subscriptionId }
+    ? { negocioId: negocioId || String(processed?.business_id || ''), subscriptionId }
     : undefined;
   if (subscriptionToReconcile && !subscriptionToReconcile.negocioId) {
     throw new Error('subscription_reconciliation_business_not_found');

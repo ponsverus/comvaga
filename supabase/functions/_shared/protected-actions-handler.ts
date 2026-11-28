@@ -1,6 +1,6 @@
 import { jsonResponse } from './cors.ts';
 
-export type ProtectedDomain = 'agendamentos' | 'depoimentos' | 'cadastros';
+export type ProtectedDomain = 'bookings' | 'management' | 'reviews';
 type DatabaseError = { code?: string; message: string; details?: string; hint?: string };
 type AttemptResult = { allowed: boolean; action_allowed: boolean; retry_after: number };
 type Dependencies = {
