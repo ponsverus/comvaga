@@ -18,7 +18,7 @@ async function recordPendingReturn(
   negocioId: string, requestId: string,
 ) {
   const { error } = await admin.rpc('record_monitor_pending_return', {
-    p_negocio_id: negocioId, p_kind: kind, p_request_id: requestId,
+    p_business_id: negocioId, p_kind: kind, p_request_id: requestId,
   });
   if (error) console.error(kind + ' monitor count failed:', error);
 }
@@ -29,7 +29,7 @@ async function recordVerificationFailure(
   failureKind: 'provider_unavailable' | 'local_reconciliation_failed', error: unknown,
 ) {
   const { error: monitorError } = await admin.rpc('record_monitor_verification_failure', {
-    p_negocio_id: negocioId, p_kind: kind, p_request_id: requestId,
+    p_business_id: negocioId, p_kind: kind, p_request_id: requestId,
     p_failure_kind: failureKind,
     p_error: errorMessage(error),
   });
@@ -108,7 +108,7 @@ async function deleteFutureAsaasCharge(
   }
 
   const { data, error } = await admin.rpc('record_asaas_deleted_future_charge', {
-    p_negocio_id: negocioId,
+    p_business_id: negocioId,
     p_provider_subscription_id: subscriptionId,
     p_provider_payment_id: charge.id,
     p_due_date: charge.dueDate,
@@ -224,7 +224,7 @@ async function runOverdueSubscriptionSuspension(admin: ReturnType<typeof createA
       } catch (error) {
         summary.failed += 1;
         console.error('Overdue Asaas subscription suspension failed:', {
-          negocio_id: negocioId,
+          business_id: negocioId,
           subscription_id: subscriptionId,
           error: error instanceof Error ? error.message : String(error),
         });
@@ -264,7 +264,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
           continue;
         }
         const { data: released, error: releaseError } = await admin.rpc('release_owner_billing_action', {
-          p_negocio_id: negocioId,
+          p_business_id: negocioId,
           p_request_id: requestId,
           p_reason: 'local_upgrade_not_completed',
         });
@@ -290,7 +290,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
           && details.deleted !== true;
         if (matches) {
           const { error: applyError } = await admin.rpc('apply_paid_business_plan_upgrade', {
-            p_negocio_id: negocioId,
+            p_business_id: negocioId,
             p_plan_code: planCode,
             p_provider_event_id: `zero_upgrade_reconcile:${requestId}`,
             p_provider_payload: {
@@ -340,7 +340,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
         }
       }
       const { data: released, error: releaseError } = await admin.rpc('release_owner_billing_action', {
-        p_negocio_id: negocioId,
+        p_business_id: negocioId,
         p_request_id: requestId,
         p_reason: 'provider_state_unchanged_after_reconciliation',
       });
@@ -689,7 +689,7 @@ Deno.serve(async (req) => {
         if (observed === 'INACTIVE' && subscription.reactivation_request_id
           && Date.now() - Date.parse(subscription.reactivation_requested_at || '') > 10 * 60 * 1000) {
           const { error: abortError } = await admin.rpc('abort_asaas_subscription_reactivation', {
-            p_negocio_id: subscription.business_id,
+            p_business_id: subscription.business_id,
             p_request_id: subscription.reactivation_request_id,
             p_reason: 'provider_still_inactive_after_timeout',
           });
