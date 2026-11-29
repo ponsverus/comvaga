@@ -64,23 +64,23 @@ function note(text: string): string {
   return `<p style="margin:18px 0 0;font-size:13px;color:#9ca3af;line-height:1.5">${escapeHtml(text)}</p>`;
 }
 
-type AgData = {
-  dataBR: string;
-  horario: string;
-  clienteNome: string;
-  profNome: string;
-  entregaNome: string | null;
-  negocioNome: string;
-  valorStr: string;
+type BookingData = {
+  dateBR: string;
+  time: string;
+  clientName: string;
+  professionalName: string;
+  serviceName: string | null;
+  businessName: string;
+  amountStr: string;
 };
 
 async function updateNotificationState(
   supabase: ReturnType<typeof createClient>,
   logId: string | null,
   status: 'sent' | 'error',
-  options: { errorMsg?: string; event?: string; agendamentoId?: string } = {}
+  options: { errorMsg?: string; event?: string; bookingId?: string } = {}
 ) {
-  const { errorMsg, event, agendamentoId } = options;
+  const { errorMsg, event, bookingId } = options;
 
   if (logId) {
     await supabase
@@ -93,11 +93,11 @@ async function updateNotificationState(
       .eq('id', logId);
   }
 
-  if (status === 'sent' && event === 'lembrete_30min' && agendamentoId) {
+  if (status === 'sent' && event === 'reminder_30min' && bookingId) {
     await supabase
       .from('appointments')
       .update({ reminder_sent: true })
-      .eq('id', agendamentoId)
+      .eq('id', bookingId)
       .eq('reminder_sent', false);
   }
 }
@@ -118,53 +118,53 @@ async function sendEmail(to: string, subject: string, html: string): Promise<{ o
   return { ok: res.ok && !(result as Record<string, unknown>).errors?.length, result };
 }
 
-function tplNovoAgendamentoParaProfissional(d: AgData) {
+function tplNewBookingForProfessional(d: BookingData) {
   const body = paragraph(
-    (d.entregaNome
-      ? `Você tem um novo agendamento de ${strong(d.entregaNome)} `
+    (d.serviceName
+      ? `Você tem um novo agendamento de ${strong(d.serviceName)} `
       : `Você tem um novo agendamento `) +
-    `com o cliente ${strong(d.clienteNome)}, marcado para o dia ${strong(d.dataBR)} às ${strong(d.horario)}. ` +
-    `O valor é de ${strong(d.valorStr)}.`
+    `com o cliente ${strong(d.clientName)}, marcado para o dia ${strong(d.dateBR)} às ${strong(d.time)}. ` +
+    `O valor é de ${strong(d.amountStr)}.`
   );
-  return { subject: `Novo agendamento - ${d.dataBR} às ${d.horario}`, html: baseLayout(PRIMARY, 'Novo agendamento', d.negocioNome, 'NOVO', body) };
+  return { subject: `Novo agendamento - ${d.dateBR} às ${d.time}`, html: baseLayout(PRIMARY, 'Novo agendamento', d.businessName, 'NOVO', body) };
 }
 
-function tplNovoAgendamentoParaAdmin(d: AgData) {
+function tplNewBookingForOwner(d: BookingData) {
   const body = paragraph(
-    (d.entregaNome
-      ? `O profissional ${strong(d.profNome)} tem um novo agendamento de ${strong(d.entregaNome)} `
-      : `O profissional ${strong(d.profNome)} tem um novo agendamento `) +
-    `com o cliente ${strong(d.clienteNome)}, marcado para o dia ${strong(d.dataBR)} às ${strong(d.horario)}. ` +
-    `O valor é de ${strong(d.valorStr)}.`
+    (d.serviceName
+      ? `O profissional ${strong(d.professionalName)} tem um novo agendamento de ${strong(d.serviceName)} `
+      : `O profissional ${strong(d.professionalName)} tem um novo agendamento `) +
+    `com o cliente ${strong(d.clientName)}, marcado para o dia ${strong(d.dateBR)} às ${strong(d.time)}. ` +
+    `O valor é de ${strong(d.amountStr)}.`
   );
-  return { subject: `Novo agendamento - ${d.dataBR} às ${d.horario}`, html: baseLayout(PRIMARY, 'Novo agendamento', d.negocioNome, 'NOVO', body) };
+  return { subject: `Novo agendamento - ${d.dateBR} às ${d.time}`, html: baseLayout(PRIMARY, 'Novo agendamento', d.businessName, 'NOVO', body) };
 }
 
-function tplCanceladoClienteParaProfissional(d: AgData) {
+function tplCanceledByClientForProfessional(d: BookingData) {
   const body = paragraph(
-    d.entregaNome
-      ? `O cliente ${strong(d.clienteNome)} cancelou o agendamento de ${strong(d.entregaNome)} que você tinha marcado para o dia ${strong(d.dataBR)} às ${strong(d.horario)}.`
-      : `O cliente ${strong(d.clienteNome)} cancelou o agendamento que você tinha marcado para o dia ${strong(d.dataBR)} às ${strong(d.horario)}.`
+    d.serviceName
+      ? `O cliente ${strong(d.clientName)} cancelou o agendamento de ${strong(d.serviceName)} que você tinha marcado para o dia ${strong(d.dateBR)} às ${strong(d.time)}.`
+      : `O cliente ${strong(d.clientName)} cancelou o agendamento que você tinha marcado para o dia ${strong(d.dateBR)} às ${strong(d.time)}.`
   ) + note('O horário já está disponível novamente para novos agendamentos.');
-  return { subject: `Agendamento cancelado pelo cliente - ${d.dataBR}`, html: baseLayout('#EF4444', 'Agendamento cancelado', d.negocioNome, 'CANCELADO', body) };
+  return { subject: `Agendamento cancelado pelo cliente - ${d.dateBR}`, html: baseLayout('#EF4444', 'Agendamento cancelado', d.businessName, 'CANCELADO', body) };
 }
 
-function tplCanceladoProfissional(d: AgData) {
+function tplCanceledByProfessional(d: BookingData) {
   const body = paragraph(
-    d.entregaNome
-      ? `Seu agendamento de ${strong(d.entregaNome)} com ${strong(d.profNome)}, marcado para o dia ${strong(d.dataBR)} às ${strong(d.horario)}, foi cancelado pelo estabelecimento.`
-      : `Seu agendamento com ${strong(d.profNome)}, marcado para o dia ${strong(d.dataBR)} às ${strong(d.horario)}, foi cancelado pelo estabelecimento.`
+    d.serviceName
+      ? `Seu agendamento de ${strong(d.serviceName)} com ${strong(d.professionalName)}, marcado para o dia ${strong(d.dateBR)} às ${strong(d.time)}, foi cancelado pelo estabelecimento.`
+      : `Seu agendamento com ${strong(d.professionalName)}, marcado para o dia ${strong(d.dateBR)} às ${strong(d.time)}, foi cancelado pelo estabelecimento.`
   ) + note('Entre em contato com o estabelecimento para reagendar, se desejar.');
-  return { subject: `Seu agendamento foi cancelado - ${d.dataBR}`, html: baseLayout('#EF4444', 'Agendamento cancelado', d.negocioNome, 'CANCELADO', body) };
+  return { subject: `Seu agendamento foi cancelado - ${d.dateBR}`, html: baseLayout('#EF4444', 'Agendamento cancelado', d.businessName, 'CANCELADO', body) };
 }
 
-function tplLembrete(d: AgData) {
+function tplReminder(d: BookingData) {
   const body = paragraph(
-    d.entregaNome
-      ? `Seu agendamento de ${strong(d.entregaNome)} com ${strong(d.profNome)} é hoje, dia ${strong(d.dataBR)}, às ${strong(d.horario)}.`
-      : `Seu agendamento com ${strong(d.profNome)} é hoje, dia ${strong(d.dataBR)}, às ${strong(d.horario)}.`
+    d.serviceName
+      ? `Seu agendamento de ${strong(d.serviceName)} com ${strong(d.professionalName)} é hoje, dia ${strong(d.dateBR)}, às ${strong(d.time)}.`
+      : `Seu agendamento com ${strong(d.professionalName)} é hoje, dia ${strong(d.dateBR)}, às ${strong(d.time)}.`
   ) + note('Faltam aproximadamente 30 minutos. Fique atento ao horário.');
-  return { subject: `Lembrete: seu agendamento é em ${d.horario} - ${d.dataBR}`, html: baseLayout('#3B82F6', 'Lembrete de agendamento', d.negocioNome, 'LEMBRETE', body) };
+  return { subject: `Lembrete: seu agendamento é em ${d.time} - ${d.dateBR}`, html: baseLayout('#3B82F6', 'Lembrete de agendamento', d.businessName, 'LEMBRETE', body) };
 }
 
 Deno.serve(async (req: Request) => {
@@ -178,105 +178,105 @@ Deno.serve(async (req: Request) => {
   const record = (body.record ?? body) as Record<string, unknown>;
   const logId = (body.log_id as string) ?? null;
   const rawEvent = (body.event as string) ?? record.status as string;
-  const agendamentoId = record.id as string | undefined;
+  const bookingId = record.id as string | undefined;
 
-  if (!agendamentoId) return new Response('missing id', { status: 400 });
+  if (!bookingId) return new Response('missing id', { status: 400 });
 
-  const event = rawEvent === 'novo_agendamento' ? 'agendado' : rawEvent;
-  const eventosValidos = ['agendado', 'cancelado_cliente', 'cancelado_profissional', 'lembrete_30min'];
+  const event = rawEvent === 'new_booking' ? 'scheduled' : rawEvent;
+  const validEvents = ['scheduled', 'canceled_by_client', 'canceled_by_professional', 'reminder_30min'];
   const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
 
-  if (!event || !eventosValidos.includes(event)) {
-    await updateNotificationState(supabase, logId, 'error', { errorMsg: `evento_invalido:${String(rawEvent ?? '')}`, event, agendamentoId });
-    return new Response('evento invalido', { status: 200 });
+  if (!event || !validEvents.includes(event)) {
+    await updateNotificationState(supabase, logId, 'error', { errorMsg: `invalid_event:${String(rawEvent ?? '')}`, event, bookingId });
+    return new Response('invalid event', { status: 200 });
   }
 
   const { data: ag, error } = await supabase
     .from('appointments')
-    .select(`id, date, start_time, status, final_price, services (name, price, offer_price), professionals (id, name, user_id, business_id), cliente:clients!appointments_client_id_fkey (id, user_id, name), businesses (id, owner_id, name)`)
-    .eq('id', agendamentoId)
+    .select(`id, date, start_time, status, final_price, services (name, price, offer_price), professionals (id, name, user_id, business_id), client:clients!appointments_client_id_fkey (id, user_id, name), businesses (id, owner_id, name)`)
+    .eq('id', bookingId)
     .single();
 
   if (error || !ag) {
-    console.error('agendamento nao encontrado:', error);
-    await updateNotificationState(supabase, logId, 'error', { errorMsg: `agendamento nao encontrado: ${error?.message ?? 'null'}`, event, agendamentoId });
+    console.error('appointment not found:', error);
+    await updateNotificationState(supabase, logId, 'error', { errorMsg: `appointment not found: ${error?.message ?? 'null'}`, event, bookingId });
     return new Response('not found', { status: 404 });
   }
 
   const professional = ag.professionals as Record<string, unknown>;
-  const negocio = ag.businesses as Record<string, unknown>;
-  const cliente = ag.cliente as Record<string, unknown>;
+  const business = ag.businesses as Record<string, unknown>;
+  const client = ag.client as Record<string, unknown>;
   const service = ag.services as Record<string, unknown>;
 
-  const valorFinal = ag.final_price == null ? null : Number(ag.final_price);
-  const valorReal = valorFinal != null && Number.isFinite(valorFinal)
-    ? valorFinal
+  const finalPrice = ag.final_price == null ? null : Number(ag.final_price);
+  const effectivePrice = finalPrice != null && Number.isFinite(finalPrice)
+    ? finalPrice
     : Number(service?.offer_price || service?.price || 0);
 
-  const entregaNomeRaw = (service?.name as string | null | undefined) ?? null;
+  const rawServiceName = (service?.name as string | null | undefined) ?? null;
 
-  const d: AgData = {
-    dataBR: formatDateBR(ag.date),
-    horario: String(ag.start_time || '').slice(0, 5),
-    clienteNome: (cliente?.name as string) || 'Cliente',
-    profNome: (professional?.name as string) || 'Profissional',
-    entregaNome: entregaNomeRaw && entregaNomeRaw.trim() ? entregaNomeRaw.trim() : null,
-    negocioNome: (negocio?.name as string) || 'Negócio',
-    valorStr: formatBRL(valorReal),
+  const d: BookingData = {
+    dateBR: formatDateBR(ag.date),
+    time: String(ag.start_time || '').slice(0, 5),
+    clientName: (client?.name as string) || 'Cliente',
+    professionalName: (professional?.name as string) || 'Profissional',
+    serviceName: rawServiceName && rawServiceName.trim() ? rawServiceName.trim() : null,
+    businessName: (business?.name as string) || 'Negócio',
+    amountStr: formatBRL(effectivePrice),
   };
 
   const profUserId = professional?.user_id as string | null;
-  const ownerUserId = negocio?.owner_id as string;
-  const clienteUserId = cliente?.user_id as string | null;
-  const eParceiro = !!profUserId && profUserId !== ownerUserId;
+  const ownerUserId = business?.owner_id as string;
+  const clientUserId = client?.user_id as string | null;
+  const isPartner = !!profUserId && profUserId !== ownerUserId;
 
-  const envios: { email: string; subject: string; html: string }[] = [];
-  const erros: string[] = [];
+  const deliveries: { email: string; subject: string; html: string }[] = [];
+  const errors: string[] = [];
 
-  if (event === 'agendado') {
-    if (eParceiro) {
-      const emailParceiro = await getEmailByUserId(supabase, profUserId);
-      if (emailParceiro) envios.push({ email: emailParceiro, ...tplNovoAgendamentoParaProfissional(d) });
-      const emailAdmin = await getEmailByUserId(supabase, ownerUserId);
-      if (emailAdmin) envios.push({ email: emailAdmin, ...tplNovoAgendamentoParaAdmin(d) });
+  if (event === 'scheduled') {
+    if (isPartner) {
+      const partnerEmail = await getEmailByUserId(supabase, profUserId);
+      if (partnerEmail) deliveries.push({ email: partnerEmail, ...tplNewBookingForProfessional(d) });
+      const ownerEmail = await getEmailByUserId(supabase, ownerUserId);
+      if (ownerEmail) deliveries.push({ email: ownerEmail, ...tplNewBookingForOwner(d) });
     } else {
-      const emailAdmin = await getEmailByUserId(supabase, ownerUserId);
-      if (emailAdmin) envios.push({ email: emailAdmin, ...tplNovoAgendamentoParaProfissional(d) });
+      const ownerEmail = await getEmailByUserId(supabase, ownerUserId);
+      if (ownerEmail) deliveries.push({ email: ownerEmail, ...tplNewBookingForProfessional(d) });
     }
-  } else if (event === 'cancelado_cliente') {
-    if (eParceiro) {
-      const emailParceiro = await getEmailByUserId(supabase, profUserId);
-      if (emailParceiro) envios.push({ email: emailParceiro, ...tplCanceladoClienteParaProfissional(d) });
+  } else if (event === 'canceled_by_client') {
+    if (isPartner) {
+      const partnerEmail = await getEmailByUserId(supabase, profUserId);
+      if (partnerEmail) deliveries.push({ email: partnerEmail, ...tplCanceledByClientForProfessional(d) });
     } else {
-      const emailAdmin = await getEmailByUserId(supabase, ownerUserId);
-      if (emailAdmin) envios.push({ email: emailAdmin, ...tplCanceladoClienteParaProfissional(d) });
+      const ownerEmail = await getEmailByUserId(supabase, ownerUserId);
+      if (ownerEmail) deliveries.push({ email: ownerEmail, ...tplCanceledByClientForProfessional(d) });
     }
-  } else if (event === 'cancelado_profissional') {
-    const tpl = tplCanceladoProfissional(d);
-    const emailCliente = await getEmailByUserId(supabase, clienteUserId);
-    if (emailCliente) envios.push({ email: emailCliente, ...tpl });
-  } else if (event === 'lembrete_30min') {
-    const tpl = tplLembrete(d);
-    const emailCliente = await getEmailByUserId(supabase, clienteUserId);
-    if (emailCliente) envios.push({ email: emailCliente, ...tpl });
+  } else if (event === 'canceled_by_professional') {
+    const tpl = tplCanceledByProfessional(d);
+    const clientEmail = await getEmailByUserId(supabase, clientUserId);
+    if (clientEmail) deliveries.push({ email: clientEmail, ...tpl });
+  } else if (event === 'reminder_30min') {
+    const tpl = tplReminder(d);
+    const clientEmail = await getEmailByUserId(supabase, clientUserId);
+    if (clientEmail) deliveries.push({ email: clientEmail, ...tpl });
   }
 
-  if (envios.length === 0) {
-    console.warn('nenhum destino resolvido', agendamentoId, event);
-    await updateNotificationState(supabase, logId, 'error', { errorMsg: 'nenhum e-mail destino encontrado', event, agendamentoId });
-    return new Response('sem destino', { status: 200 });
+  if (deliveries.length === 0) {
+    console.warn('no recipient resolved', bookingId, event);
+    await updateNotificationState(supabase, logId, 'error', { errorMsg: 'no_recipient_email', event, bookingId });
+    return new Response('no recipient', { status: 200 });
   }
 
-  for (const envio of envios) {
-    const { ok, result } = await sendEmail(envio.email, envio.subject, envio.html);
-    if (!ok) erros.push(JSON.stringify((result as Record<string, unknown>).errors ?? result));
+  for (const delivery of deliveries) {
+    const { ok, result } = await sendEmail(delivery.email, delivery.subject, delivery.html);
+    if (!ok) errors.push(JSON.stringify((result as Record<string, unknown>).errors ?? result));
   }
 
-  if (erros.length > 0) {
-    await updateNotificationState(supabase, logId, 'error', { errorMsg: erros.join(' | '), event, agendamentoId });
+  if (errors.length > 0) {
+    await updateNotificationState(supabase, logId, 'error', { errorMsg: errors.join(' | '), event, bookingId });
   } else {
-    await updateNotificationState(supabase, logId, 'sent', { event, agendamentoId });
+    await updateNotificationState(supabase, logId, 'sent', { event, bookingId });
   }
 
-  return new Response(JSON.stringify({ ok: erros.length === 0, event, envios: envios.length }), { headers: { 'Content-Type': 'application/json' } });
+  return new Response(JSON.stringify({ ok: errors.length === 0, event, deliveries: deliveries.length }), { headers: { 'Content-Type': 'application/json' } });
 });
