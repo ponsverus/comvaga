@@ -260,7 +260,7 @@ export function useDashboardBusinessMutations({
         let uploaded = false;
         try {
           const { error: upErr } = await withAuthRetry(
-            () => supabase.storage.from('galerias').upload(filePath, convertedFile, { upsert: true, contentType: convertedFile.type }),
+            () => supabase.storage.from('galleries').upload(filePath, convertedFile, { upsert: true, contentType: convertedFile.type }),
             10000,
             'galeria-upload'
           );
@@ -273,7 +273,7 @@ export function useDashboardBusinessMutations({
           if (!uploaded) continue;
           try {
             const { error: removeError } = await withAuthRetry(
-              () => supabase.storage.from('galerias').remove([filePath]),
+              () => supabase.storage.from('galleries').remove([filePath]),
               6000,
               'galeria-remove-orphan'
             );
