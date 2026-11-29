@@ -146,7 +146,7 @@ function classifyCheckoutFailure(error: unknown, providerCallStarted: boolean): 
     return { code: message, status: 409, outcomeUnknown: false, providerStatus: null };
   }
   if (message === 'checkout_owner_required') {
-    return { code: 'acesso_negado', status: 403, outcomeUnknown: false, providerStatus: null };
+    return { code: 'access_denied', status: 403, outcomeUnknown: false, providerStatus: null };
   }
   if (message === 'plan_not_found') {
     return { code: message, status: 404, outcomeUnknown: false, providerStatus: null };
@@ -223,9 +223,9 @@ function asText(value: unknown) {
 }
 
 
-async function fetchBillingStatus(userClient: ReturnType<typeof createUserClient>, negocioId: string) {
+async function fetchBillingStatus(userClient: ReturnType<typeof createUserClient>, businessId: string) {
   const { data, error } = await userClient.rpc('get_business_billing_status', {
-    p_business_id: negocioId,
+    p_business_id: businessId,
   });
   if (error) throw error;
   return data;
@@ -316,7 +316,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, 405, req);
 
   let adminForDebug: ReturnType<typeof createAdminClient> | null = null;
-  let debugNegocioId: string | null = null;
+  let debugBusinessId: string | null = null;
   let debugPlanCode: string | null = null;
   let debugPayload: Record<string, unknown> = {};
 
@@ -333,21 +333,21 @@ Deno.serve(async (req) => {
     if (authError || !authData?.user?.id) return jsonResponse({ error: 'not_authenticated' }, 401, req);
 
     const body = await req.json().catch(() => ({}));
-    const negocioId = String(body?.business_id || '').trim();
+    const businessId = String(body?.business_id || '').trim();
     const planCode = normalizePlanCode(body?.plan_code);
-    debugNegocioId = negocioId || null;
+    debugBusinessId = businessId || null;
     debugPlanCode = planCode || null;
-    if (!negocioId || !planCode) return jsonResponse({ error: 'missing_required_fields' }, 400, req);
+    if (!businessId || !planCode) return jsonResponse({ error: 'missing_required_fields' }, 400, req);
 
-    const [{ data: plan, error: planFetchError }, { data: negocio, error: negocioError }] = await Promise.all([
+    const [{ data: plan, error: planFetchError }, { data: business, error: businessError }] = await Promise.all([
       admin.from('billing_plans').select('code, name, price_cents, max_professionals, sort_order').eq('code', planCode).eq('active', true).maybeSingle(),
-      admin.from('businesses').select('id, owner_id, name').eq('id', negocioId).maybeSingle(),
+      admin.from('businesses').select('id, owner_id, name').eq('id', businessId).maybeSingle(),
     ]);
 
     if (planFetchError) throw planFetchError;
-    if (negocioError) throw negocioError;
+    if (businessError) throw businessError;
     if (!plan) return jsonResponse({ error: 'plan_not_found' }, 404, req);
-    if (!negocio || negocio.owner_id !== authData.user.id) return jsonResponse({ error: 'acesso_negado' }, 403, req);
+    if (!business || business.owner_id !== authData.user.id) return jsonResponse({ error: 'access_denied' }, 403, req);
 
     const selectedPlan = plan as BillingPlan;
 
@@ -355,15 +355,15 @@ Deno.serve(async (req) => {
       const { count, error: countError } = await admin
         .from('professionals')
         .select('id', { count: 'exact', head: true })
-        .eq('business_id', negocioId)
-        .in('status', ['ativo', 'pendente']);
+        .eq('business_id', businessId)
+        .in('status', ['active', 'pending']);
       if (countError) throw countError;
       if (Number(count || 0) > selectedPlan.max_professionals) {
         return jsonResponse({ error: 'plan_professional_limit_reached' }, 400, req);
       }
     }
 
-    const statusData = await fetchBillingStatus(userClient, negocioId);
+    const statusData = await fetchBillingStatus(userClient, businessId);
     const activeCheckoutPlanCode = normalizePlanCode(statusData?.active_checkout_plan_code);
     if (Boolean(statusData?.has_active_checkout) && activeCheckoutPlanCode && activeCheckoutPlanCode !== selectedPlan.code) {
       return jsonResponse({ error: 'checkout_in_progress', billing_status: statusData }, 409, req);
@@ -372,7 +372,7 @@ Deno.serve(async (req) => {
     const { data: subscription, error: subscriptionCustomerError } = await admin
       .from('business_subscriptions')
       .select('id, plan_code, provider, provider_customer_id, provider_subscription_id, provider_status_revision, current_period_start, current_period_end, current_period_price_cents, provider_current_period_end')
-      .eq('business_id', negocioId)
+      .eq('business_id', businessId)
       .maybeSingle();
     if (subscriptionCustomerError) throw subscriptionCustomerError;
 
@@ -406,7 +406,7 @@ Deno.serve(async (req) => {
       const typedCurrentPlan = currentPlan as BillingPlan;
       if (selectedPlan.sort_order < typedCurrentPlan.sort_order) {
         const { data: downgradeStatus, error: downgradeError } = await admin.rpc('schedule_business_plan_downgrade', {
-          p_business_id: negocioId,
+          p_business_id: businessId,
           p_plan_code: selectedPlan.code,
           p_actor_id: authData.user.id,
           p_provider_payload: {
@@ -449,7 +449,7 @@ Deno.serve(async (req) => {
         if (proratedCents <= 0) {
           const billingActionRequestId = crypto.randomUUID();
           const { error: claimError } = await admin.rpc('claim_owner_billing_action', {
-            p_business_id: negocioId,
+            p_business_id: businessId,
             p_actor_id: authData.user.id,
             p_provider_subscription_id: providerSubscriptionId,
             p_expected_revision: Number(subscription?.provider_status_revision || 0),
@@ -471,9 +471,9 @@ Deno.serve(async (req) => {
             }
 
             const { data: upgradeStatus, error: upgradeError } = await admin.rpc('apply_paid_business_plan_upgrade', {
-              p_business_id: negocioId,
+              p_business_id: businessId,
               p_plan_code: selectedPlan.code,
-              p_provider_event_id: `zero_proration_upgrade:${negocioId}:${billingActionRequestId}`,
+              p_provider_event_id: `zero_proration_upgrade:${businessId}:${billingActionRequestId}`,
               p_provider_payload: {
                 action: 'zero_proration_upgrade',
                 billing_action_request_id: billingActionRequestId,
@@ -493,7 +493,7 @@ Deno.serve(async (req) => {
           } catch (upgradeError) {
             if (!providerMutationStarted || isKnownAsaasRejection(upgradeError)) {
               const { error: releaseError } = await admin.rpc('release_owner_billing_action', {
-                p_business_id: negocioId,
+                p_business_id: businessId,
                 p_request_id: billingActionRequestId,
                 p_reason: 'zero_upgrade_not_sent_or_rejected',
               });
@@ -514,7 +514,7 @@ Deno.serve(async (req) => {
         }
 
         const beginData = await beginBillingCheckoutSession(admin, {
-          p_business_id: negocioId,
+          p_business_id: businessId,
           p_plan_code: selectedPlan.code,
           p_action: 'upgrade_proration',
           p_amount_cents: proratedCents,
@@ -604,7 +604,7 @@ Deno.serve(async (req) => {
           });
           if (completeError) throw completeError;
 
-          const refreshedStatus = await fetchBillingStatus(userClient, negocioId).catch((statusError) => {
+          const refreshedStatus = await fetchBillingStatus(userClient, businessId).catch((statusError) => {
             console.error('checkout status refresh failed after creation:', statusError);
             return null;
           });
@@ -665,7 +665,7 @@ Deno.serve(async (req) => {
     if (String(subscription?.provider || '').toLowerCase() === ASAAS_PROVIDER && providerSubscriptionId) {
       let confirmedState: string;
       try {
-        confirmedState = await reconcileAsaasSubscriptionState(admin, negocioId, providerSubscriptionId);
+        confirmedState = await reconcileAsaasSubscriptionState(admin, businessId, providerSubscriptionId);
       } catch (reconciliationError) {
         console.error('Asaas subscription reconciliation failed before checkout:', reconciliationError);
         return jsonResponse({ error: 'provider_subscription_reconciliation_pending', billing_status: statusData }, 409, req);
@@ -676,9 +676,9 @@ Deno.serve(async (req) => {
       }
       if (confirmedState === 'EXPIRED') {
         try {
-          const charges = await reconcileAsaasSubscriptionCharges(admin, negocioId, providerSubscriptionId);
+          const charges = await reconcileAsaasSubscriptionCharges(admin, businessId, providerSubscriptionId);
           if (charges.some((charge) => isDueOpenCharge(charge, providerSubscriptionId, todayInSaoPaulo()))) {
-            const refreshed = await fetchBillingStatus(userClient, negocioId);
+            const refreshed = await fetchBillingStatus(userClient, businessId);
             return jsonResponse({ error: 'subscription_debt_must_be_paid', billing_status: refreshed }, 409, req);
           }
         } catch (chargeError) {
@@ -688,7 +688,7 @@ Deno.serve(async (req) => {
       }
     }
     const beginDataSub = await beginBillingCheckoutSession(admin, {
-      p_business_id: negocioId,
+      p_business_id: businessId,
       p_plan_code: selectedPlan.code,
       p_action: 'subscription',
       p_amount_cents: selectedPlan.price_cents,
@@ -753,7 +753,7 @@ Deno.serve(async (req) => {
       };
       debugPayload = checkoutPayload;
       if (confirmedStateForCheckout === 'EXPIRED' && providerSubscriptionId) {
-        const latestCharges = await reconcileAsaasSubscriptionCharges(admin, negocioId, providerSubscriptionId);
+        const latestCharges = await reconcileAsaasSubscriptionCharges(admin, businessId, providerSubscriptionId);
         if (latestCharges.some((charge) => isDueOpenCharge(charge, providerSubscriptionId, todayInSaoPaulo()))) {
           const { error: releaseError } = await admin.rpc('fail_billing_checkout_session', {
             p_session_id: sessionIdSub,
@@ -762,7 +762,7 @@ Deno.serve(async (req) => {
             p_payload: { reason: 'due_charge_found_before_provider_checkout' },
           });
           if (releaseError) throw releaseError;
-          const refreshed = await fetchBillingStatus(userClient, negocioId).catch((statusError) => {
+          const refreshed = await fetchBillingStatus(userClient, businessId).catch((statusError) => {
             console.error('billing status refresh failed after debt check:', statusError);
             return null;
           });
@@ -797,7 +797,7 @@ Deno.serve(async (req) => {
       });
       if (completeErrorSub) throw completeErrorSub;
 
-      const refreshedStatusSub = await fetchBillingStatus(userClient, negocioId).catch((statusError) => {
+      const refreshedStatusSub = await fetchBillingStatus(userClient, businessId).catch((statusError) => {
         console.error('checkout status refresh failed after creation:', statusError);
         return null;
       });
@@ -827,7 +827,7 @@ Deno.serve(async (req) => {
     }
     try {
       await adminForDebug?.from('billing_events').insert({
-        business_id: debugNegocioId,
+        business_id: debugBusinessId,
         provider: ASAAS_PROVIDER,
         provider_event_id: `checkout_error:${crypto.randomUUID()}`,
         event_type: 'CHECKOUT_CREATE_FAILED',
