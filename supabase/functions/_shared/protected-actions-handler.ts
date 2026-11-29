@@ -60,12 +60,12 @@ export function createProtectedActionHandler(domain: ProtectedDomain, deps: Depe
 
       const attempt = await deps.consume(actor, domain, action);
       if (attempt.error || !attempt.data) {
-        return jsonResponse({ code: 'attempt_counter_unavailable', message: 'Controle de tentativas temporariamente indisponível. Tente novamente.' }, 503, req);
+        return jsonResponse({ code: 'attempt_counter_unavailable', message: 'Attempt limiter temporarily unavailable. Try again.' }, 503, req);
       }
       if (!attempt.data.allowed) {
         const response = jsonResponse({
           code: 'RATE_LIMIT_EXCEEDED',
-          message: 'Muitas tentativas. Aguarde um minuto e tente novamente.',
+          message: 'Too many attempts. Wait a minute and try again.',
         }, 429, req);
         response.headers.set('Retry-After', String(attempt.data.retry_after));
         return response;
@@ -97,7 +97,7 @@ export function createProtectedActionHandler(domain: ProtectedDomain, deps: Depe
       }
       return jsonResponse(result.data, 200, req);
     } catch {
-      return jsonResponse({ code: 'protected_action_unavailable', message: 'Etapa temporariamente indisponível. Tente novamente.' }, 503, req);
+      return jsonResponse({ code: 'protected_action_unavailable', message: 'Action temporarily unavailable. Try again.' }, 503, req);
     }
   };
 }
