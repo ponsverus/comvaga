@@ -47,7 +47,7 @@ Deno.serve(async (req: Request) => {
     .limit(100);
 
   if (fetchErr) {
-    console.error('Erro ao buscar fila:', fetchErr);
+    console.error('Failed to fetch queue:', fetchErr);
     return new Response(JSON.stringify({ error: fetchErr.message }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
@@ -68,7 +68,7 @@ Deno.serve(async (req: Request) => {
       if (!PATH_RULES[item.bucket]?.test(item.path)) {
         await removeQueueItem(item.id);
         results.skipped++;
-        console.warn('Entrada invalida descartada da fila de exclusao:', item.bucket, item.path);
+        console.warn('Invalid entry removed from delete queue:', item.bucket, item.path);
         continue;
       }
 
@@ -88,7 +88,7 @@ Deno.serve(async (req: Request) => {
       if (inUse) {
         await removeQueueItem(item.id);
         results.skipped++;
-        console.warn('Arquivo ainda referenciado descartado da fila de exclusao:', item.bucket, item.path);
+        console.warn('Referenced file removed from delete queue:', item.bucket, item.path);
         continue;
       }
 
@@ -116,7 +116,7 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  console.log('process-storage-delete-queue resultado:', results);
+  console.log('process-storage-delete-queue result:', results);
 
   return new Response(JSON.stringify({ processed: items.length, ...results }), {
     status: 200,

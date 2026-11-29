@@ -30,8 +30,8 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json().catch(() => ({}));
-    const negocioId = text(body?.business_id);
-    if (!negocioId) return jsonResponse({ error: 'missing_required_fields' }, 400, req);
+    const businessId = text(body?.business_id);
+    if (!businessId) return jsonResponse({ error: 'missing_required_fields' }, 400, req);
 
     const userClient = createUserClient(authorization);
     const admin = createAdminClient();
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
     if (authError || !authData?.user?.id) return jsonResponse({ error: 'not_authenticated' }, 401, req);
 
     const { data: billingStatus, error: billingStatusError } = await userClient.rpc('get_business_billing_status', {
-      p_business_id: negocioId,
+      p_business_id: businessId,
     });
     if (billingStatusError) throw billingStatusError;
 
@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
     const { data: subscription, error: subscriptionError } = await admin
       .from('business_subscriptions')
       .select('provider, provider_subscription_id')
-      .eq('business_id', negocioId)
+      .eq('business_id', businessId)
       .maybeSingle();
     if (subscriptionError) throw subscriptionError;
     if (
@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
     const { data: historicalSessions, error: historicalError } = await admin
       .from('billing_checkout_sessions')
       .select('origin_provider_subscription_id')
-      .eq('business_id', negocioId)
+      .eq('business_id', businessId)
       .eq('action', 'subscription')
       .eq('status', 'paid')
       .eq('origin_provider_status', 'EXPIRED')
@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
     const today = todayInSaoPaulo();
     const duePayments: AsaasCharge[] = [];
     for (const subscriptionId of subscriptionIds) {
-      const charges = await reconcileAsaasSubscriptionCharges(admin, negocioId, subscriptionId);
+      const charges = await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId);
       duePayments.push(...charges.filter((payment) => isDueOpenCharge(payment, subscriptionId, today)));
     }
     duePayments.sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.id.localeCompare(b.id));

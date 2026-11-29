@@ -65,11 +65,11 @@ export async function readCurrentSubscription(subscriptionId: string, customerId
 
 export async function reconcileAsaasSubscriptionState(
   admin: AdminClient,
-  negocioId: string,
+  businessId: string,
   subscriptionId: string,
   options: { eventId?: string; eventType?: string; eventPayload?: Record<string, unknown>; attemptCount?: number } = {},
 ) {
-  if (!negocioId || !subscriptionId) throw new Error('subscription_reconciliation_identity_required');
+  if (!businessId || !subscriptionId) throw new Error('subscription_reconciliation_identity_required');
   const eventSubscription = (options.eventPayload?.subscription || {}) as Record<string, unknown>;
   const deletedEvent = options.eventType === 'SUBSCRIPTION_DELETED'
     && eventSubscription.deleted === true
@@ -79,7 +79,7 @@ export async function reconcileAsaasSubscriptionState(
   const { data: current, error: currentError } = await admin
     .from('business_subscriptions')
     .select('provider, provider_subscription_id, provider_customer_id, provider_status, provider_status_source, provider_status_revision')
-    .eq('business_id', negocioId)
+    .eq('business_id', businessId)
     .maybeSingle();
   if (currentError) throw currentError;
   if (String(current?.provider || '').toLowerCase() !== 'asaas'
@@ -113,7 +113,7 @@ export async function reconcileAsaasSubscriptionState(
   }
 
   const { data: applied, error: applyError } = await admin.rpc('apply_asaas_subscription_state', {
-    p_business_id: negocioId,
+    p_business_id: businessId,
     p_provider_subscription_id: subscriptionId,
     p_expected_revision: Number(current.provider_status_revision || 0),
     p_status: nextState,

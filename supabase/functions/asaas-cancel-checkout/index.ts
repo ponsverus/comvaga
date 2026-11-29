@@ -61,29 +61,29 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json().catch(() => ({}));
-    const negocioId = asText(body?.business_id);
-    if (!negocioId) return jsonResponse({ error: 'missing_required_fields' }, 400, req);
+    const businessId = asText(body?.business_id);
+    if (!businessId) return jsonResponse({ error: 'missing_required_fields' }, 400, req);
 
     const userClient = createUserClient(authorization);
     const admin = createAdminClient();
     const { data: authData, error: authError } = await userClient.auth.getUser();
     if (authError || !authData?.user?.id) return jsonResponse({ error: 'not_authenticated' }, 401, req);
 
-    const { data: negocio, error: negocioError } = await admin
+    const { data: business, error: businessError } = await admin
       .from('businesses')
       .select('id, owner_id')
-      .eq('id', negocioId)
+      .eq('id', businessId)
       .maybeSingle();
-    if (negocioError) throw negocioError;
-    if (!negocio || negocio.owner_id !== authData.user.id) {
-      return jsonResponse({ error: 'acesso_negado' }, 403, req);
+    if (businessError) throw businessError;
+    if (!business || business.owner_id !== authData.user.id) {
+      return jsonResponse({ error: 'access_denied' }, 403, req);
     }
 
     const now = new Date().toISOString();
     const { data: sessions, error: sessionError } = await admin
       .from('billing_checkout_sessions')
       .select('id, status, provider, provider_checkout_id, action, plan_code, expires_at, updated_at')
-      .eq('business_id', negocioId)
+      .eq('business_id', businessId)
       .in('action', ['subscription', 'upgrade_proration'])
       .in('status', ['active', 'creating', 'unknown'])
       .gt('expires_at', now);
@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
       const { data: paidSession, error: paidError } = await admin
         .from('billing_checkout_sessions')
         .select('id')
-        .eq('business_id', negocioId)
+        .eq('business_id', businessId)
         .in('action', ['subscription', 'upgrade_proration'])
         .eq('status', 'paid')
         .gt('expires_at', now)
@@ -118,7 +118,7 @@ Deno.serve(async (req) => {
     }
 
     const { data: billingStatus, error: cancelError } = await admin.rpc('cancel_pending_billing_checkout', {
-      p_business_id: negocioId,
+      p_business_id: businessId,
       p_actor_id: authData.user.id,
       p_provider_payload: {
         source: 'owner_dashboard',

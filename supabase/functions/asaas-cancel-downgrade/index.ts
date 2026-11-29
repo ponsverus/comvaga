@@ -21,23 +21,23 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json().catch(() => ({}));
-    const negocioId = asText(body?.business_id);
-    if (!negocioId) return jsonResponse({ error: 'missing_required_fields' }, 400, req);
+    const businessId = asText(body?.business_id);
+    if (!businessId) return jsonResponse({ error: 'missing_required_fields' }, 400, req);
 
     const userClient = createUserClient(authorization);
     const admin = createAdminClient();
     const { data: authData, error: authError } = await userClient.auth.getUser();
     if (authError || !authData?.user?.id) return jsonResponse({ error: 'not_authenticated' }, 401, req);
 
-    const { data: negocio, error: negocioError } = await admin.from('businesses')
-      .select('owner_id').eq('id', negocioId).maybeSingle();
-    if (negocioError) throw negocioError;
-    if (!negocio || negocio.owner_id !== authData.user.id) return jsonResponse({ error: 'acesso_negado' }, 403, req);
+    const { data: business, error: businessError } = await admin.from('businesses')
+      .select('owner_id').eq('id', businessId).maybeSingle();
+    if (businessError) throw businessError;
+    if (!business || business.owner_id !== authData.user.id) return jsonResponse({ error: 'access_denied' }, 403, req);
     const limited = await reserveOwnerAsaasAction(admin, authData.user.id, 'cancel_downgrade', req);
     if (limited) return limited;
 
     const { data: cancelStatus, error: cancelError } = await admin.rpc('cancel_business_plan_downgrade', {
-      p_business_id: negocioId,
+      p_business_id: businessId,
       p_actor_id: authData.user.id,
       p_provider_payload: {
         source: 'owner_dashboard',

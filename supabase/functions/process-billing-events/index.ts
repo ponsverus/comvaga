@@ -15,21 +15,21 @@ function errorMessage(error: unknown) {
 
 async function recordPendingReturn(
   admin: ReturnType<typeof createAdminClient>, kind: 'reactivation' | 'cancel',
-  negocioId: string, requestId: string,
+  businessId: string, requestId: string,
 ) {
   const { error } = await admin.rpc('record_monitor_pending_return', {
-    p_business_id: negocioId, p_kind: kind, p_request_id: requestId,
+    p_business_id: businessId, p_kind: kind, p_request_id: requestId,
   });
   if (error) console.error(kind + ' monitor count failed:', error);
 }
 
 async function recordVerificationFailure(
   admin: ReturnType<typeof createAdminClient>, kind: 'reactivation' | 'cancel',
-  negocioId: string, requestId: string,
+  businessId: string, requestId: string,
   failureKind: 'provider_unavailable' | 'local_reconciliation_failed', error: unknown,
 ) {
   const { error: monitorError } = await admin.rpc('record_monitor_verification_failure', {
-    p_business_id: negocioId, p_kind: kind, p_request_id: requestId,
+    p_business_id: businessId, p_kind: kind, p_request_id: requestId,
     p_failure_kind: failureKind,
     p_error: errorMessage(error),
   });
@@ -67,7 +67,7 @@ async function setAsaasSubscriptionInactive(subscriptionId: string) {
 
 async function deleteFutureAsaasCharge(
   admin: ReturnType<typeof createAdminClient>,
-  negocioId: string,
+  businessId: string,
   subscriptionId: string,
   charge: { id: string; status: string; dueDate: string; subscription: string },
   today: string,
@@ -101,14 +101,14 @@ async function deleteFutureAsaasCharge(
 
   if (!confirmedByResponse) {
     const currentCharges = await listAsaasSubscriptionCharges(subscriptionId, 'worker');
-    await reconcileAsaasSubscriptionCharges(admin, negocioId, subscriptionId, currentCharges);
+    await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, currentCharges);
     const current = currentCharges.find((item) => item.id === charge.id);
     if (current && ['CONFIRMED', 'RECEIVED'].includes(current.status)) return 'settled';
     if (current && current.status !== 'DELETED') throw new Error(requestError || 'asaas_future_charge_delete_unconfirmed');
   }
 
   const { data, error } = await admin.rpc('record_asaas_deleted_future_charge', {
-    p_business_id: negocioId,
+    p_business_id: businessId,
     p_provider_subscription_id: subscriptionId,
     p_provider_payment_id: charge.id,
     p_due_date: charge.dueDate,
@@ -149,10 +149,10 @@ async function runOverdueSubscriptionSuspension(admin: ReturnType<typeof createA
 
     for (const subscription of subscriptions) {
       summary.inspected += 1;
-      const negocioId = String(subscription.business_id || '');
+      const businessId = String(subscription.business_id || '');
       const subscriptionId = String(subscription.provider_subscription_id || '');
       const localProviderStatus = String(subscription.provider_status || '').toUpperCase();
-      if (!negocioId || !subscriptionId || subscription.provider_sync_status !== 'synced'
+      if (!businessId || !subscriptionId || subscription.provider_sync_status !== 'synced'
         || subscription.reactivation_request_id) {
         summary.skipped += 1;
         continue;
@@ -164,7 +164,7 @@ async function runOverdueSubscriptionSuspension(admin: ReturnType<typeof createA
 
       try {
         const charges = await listAsaasSubscriptionCharges(subscriptionId, 'worker');
-        await reconcileAsaasSubscriptionCharges(admin, negocioId, subscriptionId, charges);
+        await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, charges);
         const overdue = charges.filter((charge) => isPastDueOpenCharge(charge, today));
         if (overdue.length < 2) {
           summary.skipped += 1;
@@ -172,7 +172,7 @@ async function runOverdueSubscriptionSuspension(admin: ReturnType<typeof createA
         }
         summary.eligible += 1;
 
-        const observed = await reconcileAsaasSubscriptionState(admin, negocioId, subscriptionId);
+        const observed = await reconcileAsaasSubscriptionState(admin, businessId, subscriptionId);
         if (!['ACTIVE', 'INACTIVE'].includes(observed)) {
           summary.skipped += 1;
           continue;
@@ -180,7 +180,7 @@ async function runOverdueSubscriptionSuspension(admin: ReturnType<typeof createA
 
         // Re-read the complete provider list immediately before changing the recurrence.
         const currentCharges = await listAsaasSubscriptionCharges(subscriptionId, 'worker');
-        await reconcileAsaasSubscriptionCharges(admin, negocioId, subscriptionId, currentCharges);
+        await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, currentCharges);
         const stillOverdue = currentCharges.filter((charge) => isPastDueOpenCharge(charge, today));
         if (stillOverdue.length < 2) {
           summary.skipped += 1;
@@ -194,7 +194,7 @@ async function runOverdueSubscriptionSuspension(admin: ReturnType<typeof createA
           } catch (error) {
             suspendError = error instanceof Error ? error.message : 'asaas_subscription_suspend_failed';
           }
-          const confirmed = await reconcileAsaasSubscriptionState(admin, negocioId, subscriptionId);
+          const confirmed = await reconcileAsaasSubscriptionState(admin, businessId, subscriptionId);
           if (confirmed !== 'INACTIVE') {
             throw new Error(suspendError || 'asaas_subscription_inactive_not_confirmed');
           }
@@ -205,7 +205,7 @@ async function runOverdueSubscriptionSuspension(admin: ReturnType<typeof createA
 
         // Only remove future, still-unpaid PENDING charges. Past due charges remain payable.
         const afterSuspension = await listAsaasSubscriptionCharges(subscriptionId, 'worker');
-        await reconcileAsaasSubscriptionCharges(admin, negocioId, subscriptionId, afterSuspension);
+        await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, afterSuspension);
         const futureOpen = afterSuspension
           .filter((charge) => charge.subscription === subscriptionId
             && charge.status === 'PENDING'
@@ -214,17 +214,17 @@ async function runOverdueSubscriptionSuspension(admin: ReturnType<typeof createA
           .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.id.localeCompare(b.id));
 
         for (const charge of futureOpen) {
-          const result = await deleteFutureAsaasCharge(admin, negocioId, subscriptionId, charge, today);
+          const result = await deleteFutureAsaasCharge(admin, businessId, subscriptionId, charge, today);
           if (result === 'deleted') summary.future_charges_deleted += 1;
           else summary.future_charges_settled_during_cleanup += 1;
         }
 
         const finalCharges = await listAsaasSubscriptionCharges(subscriptionId, 'worker');
-        await reconcileAsaasSubscriptionCharges(admin, negocioId, subscriptionId, finalCharges);
+        await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, finalCharges);
       } catch (error) {
         summary.failed += 1;
         console.error('Overdue Asaas subscription suspension failed:', {
-          business_id: negocioId,
+          business_id: businessId,
           subscription_id: subscriptionId,
           error: error instanceof Error ? error.message : String(error),
         });
@@ -253,7 +253,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
     summary.checked += 1;
     const monitorRequestId = String(action.billing_action_request_id || '');
     try {
-      const negocioId = String(action.business_id);
+      const businessId = String(action.business_id);
       const subscriptionId = String(action.provider_subscription_id || '');
       const requestId = String(action.billing_action_request_id || '');
       if (!requestId) throw new Error('pending_billing_action_identity_missing');
@@ -264,7 +264,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
           continue;
         }
         const { data: released, error: releaseError } = await admin.rpc('release_owner_billing_action', {
-          p_business_id: negocioId,
+          p_business_id: businessId,
           p_request_id: requestId,
           p_reason: 'local_upgrade_not_completed',
         });
@@ -273,7 +273,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
         else summary.pending += 1;
         continue;
       }
-      const observed = await reconcileAsaasSubscriptionState(admin, negocioId, subscriptionId);
+      const observed = await reconcileAsaasSubscriptionState(admin, businessId, subscriptionId);
       if (observed === 'DELETED') {
         summary.finalized += 1;
         continue;
@@ -290,7 +290,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
           && details.deleted !== true;
         if (matches) {
           const { error: applyError } = await admin.rpc('apply_paid_business_plan_upgrade', {
-            p_business_id: negocioId,
+            p_business_id: businessId,
             p_plan_code: planCode,
             p_provider_event_id: `zero_upgrade_reconcile:${requestId}`,
             p_provider_payload: {
@@ -307,7 +307,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
       const ageMs = Date.now() - Date.parse(String(action.billing_action_started_at || ''));
       if (ageMs < 10 * 60_000) {
         if (action.billing_action_kind === 'cancel') {
-          await recordPendingReturn(admin, 'cancel', negocioId, requestId);
+          await recordPendingReturn(admin, 'cancel', businessId, requestId);
         }
         summary.pending += 1;
         continue;
@@ -318,15 +318,15 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
         secondState = await readCurrentSubscription(subscriptionId, action.provider_customer_id || null);
       } catch (lookupError) {
         if (action.billing_action_kind === 'cancel') {
-          await recordVerificationFailure(admin, 'cancel', negocioId, requestId, 'provider_unavailable', lookupError);
+          await recordVerificationFailure(admin, 'cancel', businessId, requestId, 'provider_unavailable', lookupError);
         }
         summary.pending += 1;
-        console.error('second Asaas cancellation lookup failed:', negocioId, lookupError);
+        console.error('second Asaas cancellation lookup failed:', businessId, lookupError);
         continue;
       }
       if (secondState !== observed || secondState === 'DELETED') {
         if (action.billing_action_kind === 'cancel') {
-          await recordVerificationFailure(admin, 'cancel', negocioId, requestId, 'provider_unavailable', 'asaas_subscription_state_inconclusive');
+          await recordVerificationFailure(admin, 'cancel', businessId, requestId, 'provider_unavailable', 'asaas_subscription_state_inconclusive');
         }
         summary.pending += 1;
         continue;
@@ -340,7 +340,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
         }
       }
       const { data: released, error: releaseError } = await admin.rpc('release_owner_billing_action', {
-        p_business_id: negocioId,
+        p_business_id: businessId,
         p_request_id: requestId,
         p_reason: 'provider_state_unchanged_after_reconciliation',
       });
@@ -581,7 +581,7 @@ Deno.serve(async (req) => {
       if (outcome.subscriptionToReconcile) {
         await reconcileAsaasSubscriptionState(
           admin,
-          outcome.subscriptionToReconcile.negocioId,
+          outcome.subscriptionToReconcile.businessId,
           outcome.subscriptionToReconcile.subscriptionId,
           {
             eventId: String(event.id),

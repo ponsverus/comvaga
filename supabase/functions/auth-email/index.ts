@@ -541,7 +541,7 @@ Deno.serve(async (req) => {
       return jsonResponse({
         error: {
           http_code: 401,
-          message: 'Assinatura inválida.',
+          message: 'Invalid webhook signature.',
         },
       }, 401, req);
     }
@@ -611,7 +611,7 @@ Deno.serve(async (req) => {
     return jsonResponse({
       error: {
         http_code: 500,
-        message: 'Ocorreu um problema no envio da mensagem de acesso.',
+        message: 'Failed to send authentication email.',
       },
     }, 500, req);
   }

@@ -10,7 +10,7 @@ type AdminClient = ReturnType<typeof createAdminClient>;
 export type BillingEventOutcome = {
   outcome: 'processed' | 'ignored';
   note?: string;
-  subscriptionToReconcile?: { negocioId: string; subscriptionId: string };
+  subscriptionToReconcile?: { businessId: string; subscriptionId: string };
 };
 
 function requiredEnv(name: string) {
@@ -42,7 +42,7 @@ export function parseExternalReference(value: unknown) {
   if (current) {
     return {
       checkoutSessionId: current[1],
-      negocioId: current[2],
+      businessId: current[2],
       planCode: current[3].toLowerCase(),
       action: current[4].toLowerCase(),
     };
@@ -52,13 +52,13 @@ export function parseExternalReference(value: unknown) {
   if (legacy) {
     return {
       checkoutSessionId: null,
-      negocioId: legacy[1],
+      businessId: legacy[1],
       planCode: legacy[2].toLowerCase(),
       action: legacy[3]?.toLowerCase() || null,
     };
   }
 
-  return { checkoutSessionId: null, negocioId: null, planCode: null, action: null };
+  return { checkoutSessionId: null, businessId: null, planCode: null, action: null };
 }
 
 export function entityFromPayload(payload: Record<string, unknown>) {
@@ -191,7 +191,7 @@ async function referenceFromCheckoutSession(admin: AdminClient, providerCheckout
   if (!providerCheckoutId) {
     return {
       checkoutSessionId: null,
-      negocioId: null,
+      businessId: null,
       planCode: null,
       action: null,
       request: null,
@@ -208,7 +208,7 @@ async function referenceFromCheckoutSession(admin: AdminClient, providerCheckout
   if (session) {
     return {
       checkoutSessionId: session.id,
-      negocioId: session.business_id,
+      businessId: session.business_id,
       planCode: session.plan_code,
       action: session.action,
       request: ((session.metadata || {}).checkout_request || null) as Record<string, unknown> | null,
@@ -230,7 +230,7 @@ async function referenceFromCheckoutSession(admin: AdminClient, providerCheckout
 
   return {
     checkoutSessionId: parsed.checkoutSessionId,
-    negocioId: event?.business_id || parsed.negocioId,
+    businessId: event?.business_id || parsed.businessId,
     planCode: scalarId(request.planCode)?.toLowerCase() || parsed.planCode,
     action: scalarId(request.action)?.toLowerCase() || parsed.action,
     request,
@@ -259,13 +259,13 @@ export async function processAsaasBillingEvent(
   const checkoutSessionId = scalarId(event.checkout_session_id)
     || directReference.checkoutSessionId
     || storedReference.checkoutSessionId;
-  let negocioId = scalarId(event.business_id)
-    || directReference.negocioId
-    || storedReference.negocioId;
+  let businessId = scalarId(event.business_id)
+    || directReference.businessId
+    || storedReference.businessId;
   const planCode = directReference.planCode || storedReference.planCode;
   const action = directReference.action || storedReference.action;
 
-  if (!negocioId && !customerId && !subscriptionId && !providerCheckoutId) {
+  if (!businessId && !customerId && !subscriptionId && !providerCheckoutId) {
     return { outcome: 'ignored', note: 'ignored_unlinked_event' };
   }
 
@@ -295,14 +295,14 @@ export async function processAsaasBillingEvent(
   if (checkoutEventError) throw checkoutEventError;
 
   if (action === 'upgrade' || action === 'upgrade_proration') {
-    if (!negocioId || !planCode) throw new Error('upgrade_reference_missing');
+    if (!businessId || !planCode) throw new Error('upgrade_reference_missing');
     if (normalizedEventType !== 'PAYMENT_CONFIRMED') return { outcome: 'processed' };
     if (!checkoutSessionId) throw new Error('upgrade_checkout_session_missing');
 
     const { data: subscription, error: subscriptionError } = await admin
       .from('business_subscriptions')
       .select('id, provider, provider_subscription_id, provider_status, canceled_at, billing_action_kind')
-      .eq('business_id', negocioId)
+      .eq('business_id', businessId)
       .maybeSingle();
     if (subscriptionError) throw subscriptionError;
     if (!subscription) throw new Error('subscription_not_found');
@@ -329,7 +329,7 @@ export async function processAsaasBillingEvent(
     }
 
     const { error: upgradeError } = await admin.rpc('apply_paid_business_plan_upgrade', {
-      p_business_id: negocioId,
+      p_business_id: businessId,
       p_plan_code: planCode,
       p_provider_event_id: providerEventId,
       p_provider_payload: {
@@ -373,16 +373,16 @@ export async function processAsaasBillingEvent(
       if (historicalError) throw historicalError;
       historicalBusinessId = historicalSession?.business_id || null;
       if (historicalBusinessId) {
-        if (negocioId && negocioId !== historicalBusinessId) throw new Error('historical_subscription_business_mismatch');
-        negocioId = historicalBusinessId;
-        await reconcileAsaasSubscriptionCharges(admin, negocioId, subscriptionId, undefined, 'worker');
+        if (businessId && businessId !== historicalBusinessId) throw new Error('historical_subscription_business_mismatch');
+        businessId = historicalBusinessId;
+        await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, undefined, 'worker');
       }
     }
     newSubscriptionPayment = !currentSubscription?.business_id && !historicalBusinessId;
     suspendedExistingSubscriptionPayment = Boolean(currentSubscription?.business_id)
       && (['INACTIVE', 'EXPIRED'].includes(String(currentSubscription.provider_status || '').toUpperCase())
         || Boolean(currentSubscription.reactivation_request_id));
-    if (newSubscriptionPayment && (!checkoutSessionId || !negocioId || action !== 'subscription')) {
+    if (newSubscriptionPayment && (!checkoutSessionId || !businessId || action !== 'subscription')) {
       throw new Error('confirmed_subscription_not_found');
     }
     if (newSubscriptionPayment) {
@@ -394,11 +394,11 @@ export async function processAsaasBillingEvent(
         .eq('status', 'paid')
         .maybeSingle();
       if (checkoutSessionError) throw checkoutSessionError;
-      if (!checkoutSession || checkoutSession.business_id !== negocioId) {
+      if (!checkoutSession || checkoutSession.business_id !== businessId) {
         throw new Error('confirmed_subscription_checkout_mismatch');
       }
       if (checkoutSession.origin_provider_status === 'EXPIRED' && checkoutSession.origin_provider_subscription_id) {
-        await reconcileAsaasSubscriptionCharges(admin, negocioId, checkoutSession.origin_provider_subscription_id, undefined, 'worker');
+        await reconcileAsaasSubscriptionCharges(admin, businessId, checkoutSession.origin_provider_subscription_id, undefined, 'worker');
       }
     }
     if (currentSubscription?.business_id && currentSubscription.provider_status !== 'DELETED') {
@@ -413,7 +413,7 @@ export async function processAsaasBillingEvent(
     p_event_id: eventId,
     p_provider: ASAAS_PROVIDER,
     p_provider_event_id: providerEventId,
-    p_business_id: negocioId,
+    p_business_id: businessId,
     p_provider_customer_id: customerId,
     p_provider_subscription_id: subscriptionId,
     p_provider_status: providerStatus(entity),
@@ -433,19 +433,19 @@ export async function processAsaasBillingEvent(
   }
 
   if (newSubscriptionPayment && !processed?.ignored) {
-    const linkedNegocioId = String(processed?.business_id || '');
-    if (!linkedNegocioId || linkedNegocioId !== negocioId) {
+    const linkedBusinessId = String(processed?.business_id || '');
+    if (!linkedBusinessId || linkedBusinessId !== businessId) {
       throw new Error('confirmed_subscription_business_mismatch');
     }
-    await reconcileAsaasSubscriptionCharges(admin, linkedNegocioId, subscriptionId, undefined, 'worker');
+    await reconcileAsaasSubscriptionCharges(admin, linkedBusinessId, subscriptionId, undefined, 'worker');
   }
 
   const subscriptionToReconcile = (normalizedEventType.startsWith('SUBSCRIPTION_')
       || suspendedExistingSubscriptionPayment || newSubscriptionPayment)
     && subscriptionId && !processed?.ignored
-    ? { negocioId: negocioId || String(processed?.business_id || ''), subscriptionId }
+    ? { businessId: businessId || String(processed?.business_id || ''), subscriptionId }
     : undefined;
-  if (subscriptionToReconcile && !subscriptionToReconcile.negocioId) {
+  if (subscriptionToReconcile && !subscriptionToReconcile.businessId) {
     throw new Error('subscription_reconciliation_business_not_found');
   }
   return {
