@@ -92,7 +92,7 @@ function previewRating(value) {
 function previewProfessionals(value, supabaseUrl) {
   if (!Array.isArray(value)) return [];
   return value.filter((prof) => prof && typeof prof.id === 'string' && typeof prof.nome === 'string'
-    && ['ABERTO', 'FECHADO', 'PAUSA'].includes(prof.status_key)).slice(0, 3).map((prof) => ({
+    && ['OPEN', 'CLOSED', 'BREAK'].includes(prof.status_key)).slice(0, 3).map((prof) => ({
     id: prof.id,
     nome: prof.nome,
     oficio: typeof prof.oficio === 'string' ? prof.oficio : null,
