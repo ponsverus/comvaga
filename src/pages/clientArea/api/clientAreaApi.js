@@ -8,7 +8,7 @@ export async function fetchClientePerfil(userId) {
       .from('clients')
       .select('name, avatar_path, phone')
       .eq('user_id', userId)
-      .eq('status', 'ativo')
+      .eq('status', 'active')
       .maybeSingle(),
     6000,
     'cliente-perfil'
@@ -169,7 +169,7 @@ export async function salvarAvatarCliente({ userId, path, file }) {
       () => supabase.from('clients')
         .update({ avatar_path: path })
         .eq('user_id', userId)
-        .eq('status', 'ativo')
+        .eq('status', 'active')
         .select('id')
         .maybeSingle(),
       6000,
@@ -207,7 +207,7 @@ export async function salvarNomeCliente(userId, nome) {
   if (error) throw error;
 
   const { error: metadataError } = await withAuthRetry(
-    () => supabase.auth.updateUser({ data: { nome } }),
+    () => supabase.auth.updateUser({ data: { name: nome } }),
     6000,
     'cliente-auth-nome-update'
   );
@@ -228,7 +228,7 @@ export async function salvarTelefoneCliente(userId, telefone) {
     () => supabase.from('clients')
       .update({ phone: telefone || null })
       .eq('user_id', userId)
-      .eq('status', 'ativo'),
+      .eq('status', 'active'),
     6000,
     'cliente-telefone-update'
   );
