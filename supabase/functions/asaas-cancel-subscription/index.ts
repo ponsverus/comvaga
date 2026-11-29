@@ -141,14 +141,14 @@ async function recordCancelSyncFailure(
   error: unknown,
 ) {
   const message = errorMessage(error, 'cancel_business_subscription_failed');
-  const negocioId = asText(subscription.business_id);
+  const businessId = asText(subscription.business_id);
   const provider = String(subscription.provider || ASAAS_PROVIDER).toLowerCase();
-  const failureEventId = `gateway_cancel_sync_failed:${negocioId}:${ownerCancelEventId}`;
+  const failureEventId = `gateway_cancel_sync_failed:${businessId}:${ownerCancelEventId}`;
 
   const { error: insertError } = await admin
     .from('billing_events')
     .upsert({
-      business_id: negocioId,
+      business_id: businessId,
       subscription_id: subscription.id,
       provider,
       provider_event_id: failureEventId,
@@ -169,15 +169,15 @@ async function recordCancelSyncFailure(
   if (insertError) console.error('cancel sync failure log failed:', insertError);
 }
 
-async function recordPendingReturn(admin: ReturnType<typeof createAdminClient>, negocioId: string, requestId: string) {
+async function recordPendingReturn(admin: ReturnType<typeof createAdminClient>, businessId: string, requestId: string) {
   const { error } = await admin.rpc('record_monitor_pending_return', {
-    p_business_id: negocioId, p_kind: 'cancel', p_request_id: requestId,
+    p_business_id: businessId, p_kind: 'cancel', p_request_id: requestId,
   });
   if (error) console.error('Cancellation monitor count failed:', error);
 }
-async function recordVerificationFailure(admin: ReturnType<typeof createAdminClient>, negocioId: string, requestId: string, error: unknown) {
+async function recordVerificationFailure(admin: ReturnType<typeof createAdminClient>, businessId: string, requestId: string, error: unknown) {
   const { error: monitorError } = await admin.rpc('record_monitor_verification_failure', {
-    p_business_id: negocioId, p_kind: 'cancel', p_request_id: requestId,
+    p_business_id: businessId, p_kind: 'cancel', p_request_id: requestId,
     p_failure_kind: 'provider_unavailable',
     p_error: error instanceof Error ? error.message : String(error),
   });
@@ -186,7 +186,7 @@ async function recordVerificationFailure(admin: ReturnType<typeof createAdminCli
 async function fetchPendingCancelSync(
   admin: ReturnType<typeof createAdminClient>,
   subscription: Record<string, unknown>,
-  negocioId: string,
+  businessId: string,
   providerSubscriptionId: string,
 ) {
   if (!providerSubscriptionId) return null;
@@ -195,7 +195,7 @@ async function fetchPendingCancelSync(
     .from('billing_events')
     .select('id, payload')
     .eq('provider', ASAAS_PROVIDER)
-    .eq('business_id', negocioId)
+    .eq('business_id', businessId)
     .eq('subscription_id', subscription.id)
     .eq('provider_subscription_id', providerSubscriptionId)
     .eq('event_type', 'GATEWAY_CANCELED_DB_SYNC_FAILED')
@@ -232,39 +232,39 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json().catch(() => ({}));
-    const negocioId = asText(body?.business_id);
-    if (!negocioId) return jsonResponse({ error: 'missing_required_fields' }, 400, req);
+    const businessId = asText(body?.business_id);
+    if (!businessId) return jsonResponse({ error: 'missing_required_fields' }, 400, req);
 
     const userClient = createUserClient(authorization);
     const admin = createAdminClient();
     const { data: authData, error: authError } = await userClient.auth.getUser();
     if (authError || !authData?.user?.id) return jsonResponse({ error: 'not_authenticated' }, 401, req);
 
-    const [{ data: negocio, error: negocioError }, { data: subscription, error: subscriptionError }] = await Promise.all([
-      admin.from('businesses').select('id, owner_id').eq('id', negocioId).maybeSingle(),
+    const [{ data: business, error: businessError }, { data: subscription, error: subscriptionError }] = await Promise.all([
+      admin.from('businesses').select('id, owner_id').eq('id', businessId).maybeSingle(),
       admin
         .from('business_subscriptions')
         .select('id, business_id, provider, provider_customer_id, provider_subscription_id, provider_status, provider_status_revision, status, payment_method_status, canceled_at')
-        .eq('business_id', negocioId)
+        .eq('business_id', businessId)
         .maybeSingle(),
     ]);
 
-    if (negocioError) throw negocioError;
+    if (businessError) throw businessError;
     if (subscriptionError) throw subscriptionError;
-    if (!negocio || negocio.owner_id !== authData.user.id) return jsonResponse({ error: 'acesso_negado' }, 403, req);
+    if (!business || business.owner_id !== authData.user.id) return jsonResponse({ error: 'access_denied' }, 403, req);
     if (!subscription) return jsonResponse({ error: 'subscription_not_cancelable' }, 400, req);
 
     const providerSubscriptionId = asText(subscription.provider_subscription_id);
     const provider = String(subscription.provider || '').toLowerCase();
 
     if (provider === ASAAS_PROVIDER && providerSubscriptionId) {
-      const pendingSync = await fetchPendingCancelSync(admin, subscription, negocioId, providerSubscriptionId);
+      const pendingSync = await fetchPendingCancelSync(admin, subscription, businessId, providerSubscriptionId);
       if (pendingSync) {
         try {
           const billingStatus = await cancelBusinessSubscriptionWithRetry(admin, {
-            p_business_id: negocioId,
+            p_business_id: businessId,
             p_actor_id: authData.user.id,
-            p_provider_event_id: 'owner_cancel_retry:' + negocioId + ':' + crypto.randomUUID(),
+            p_provider_event_id: 'owner_cancel_retry:' + businessId + ':' + crypto.randomUUID(),
             p_provider_payload: pendingSync.payload,
           }, 5);
           await admin.from('billing_events')
@@ -289,10 +289,10 @@ Deno.serve(async (req) => {
         return jsonResponse({ error: 'subscription_not_cancelable' }, 400, req);
       }
       const billingStatus = await cancelBusinessSubscriptionWithRetry(admin, {
-        p_business_id: negocioId,
+        p_business_id: businessId,
         p_actor_id: authData.user.id,
-        p_provider_event_id: 'owner_cancel:' + negocioId + ':' + crypto.randomUUID(),
-        p_provider_payload: { source: 'owner_dashboard', business_id: negocioId },
+        p_provider_event_id: 'owner_cancel:' + businessId + ':' + crypto.randomUUID(),
+        p_provider_payload: { source: 'owner_dashboard', business_id: businessId },
       });
       return jsonResponse({ billing_status: billingStatus }, 200, req);
     }
@@ -302,7 +302,7 @@ Deno.serve(async (req) => {
 
     const billingActionRequestId = crypto.randomUUID();
     const { error: claimError } = await admin.rpc('claim_owner_billing_action', {
-      p_business_id: negocioId,
+      p_business_id: businessId,
       p_actor_id: authData.user.id,
       p_provider_subscription_id: providerSubscriptionId,
       p_expected_revision: subscription.provider_status_revision,
@@ -316,7 +316,7 @@ Deno.serve(async (req) => {
     try {
       const providerPayload: Record<string, unknown> = {
         source: 'owner_dashboard',
-        business_id: negocioId,
+        business_id: businessId,
         billing_action_request_id: billingActionRequestId,
       };
       const charges = await listAsaasSubscriptionCharges(providerSubscriptionId);
@@ -339,24 +339,24 @@ Deno.serve(async (req) => {
           observed = await inspectAsaasSubscription(providerSubscriptionId, asText(subscription.provider_customer_id));
         } catch (lookupError) {
           lookupFailed = true;
-          await recordVerificationFailure(admin, negocioId, billingActionRequestId, lookupError);
+          await recordVerificationFailure(admin, businessId, billingActionRequestId, lookupError);
           console.error('cancel outcome lookup failed:', lookupError);
         }
         if (observed !== 'deleted') {
           if (!lookupFailed) {
-            if (observed === 'present') await recordPendingReturn(admin, negocioId, billingActionRequestId);
-            else await recordVerificationFailure(admin, negocioId, billingActionRequestId, 'asaas_cancel_outcome_unconfirmed');
+            if (observed === 'present') await recordPendingReturn(admin, businessId, billingActionRequestId);
+            else await recordVerificationFailure(admin, businessId, billingActionRequestId, 'asaas_cancel_outcome_unconfirmed');
           }
           return jsonResponse({ error: 'cancel_result_unknown' }, 409, req);
         }
         providerPayload.provider_response = { id: providerSubscriptionId, deleted: true };
       }
 
-      const ownerCancelEventId = 'owner_cancel:' + negocioId + ':' + crypto.randomUUID();
+      const ownerCancelEventId = 'owner_cancel:' + businessId + ':' + crypto.randomUUID();
       let billingStatus: unknown = null;
       try {
         billingStatus = await cancelBusinessSubscriptionWithRetry(admin, {
-          p_business_id: negocioId,
+          p_business_id: businessId,
           p_actor_id: authData.user.id,
           p_provider_event_id: ownerCancelEventId,
           p_provider_payload: providerPayload,
@@ -371,7 +371,7 @@ Deno.serve(async (req) => {
     } finally {
       if (releaseClaim) {
         const { error: releaseError } = await admin.rpc('release_owner_billing_action', {
-          p_business_id: negocioId,
+          p_business_id: businessId,
           p_request_id: billingActionRequestId,
           p_reason: 'cancel_not_sent_or_rejected',
         });
