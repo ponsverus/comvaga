@@ -1,9 +1,17 @@
 export const PROFISSIONAL_STATUS_DOT_CLASS = {
-  ABERTO: 'bg-green-500',
-  FECHADO: 'bg-red-500',
-  PAUSA: 'bg-yellow-400',
-  PENDENTE: 'bg-yellow-400',
-  INATIVO: 'bg-gray-600',
+  OPEN: 'bg-green-500',
+  CLOSED: 'bg-red-500',
+  BREAK: 'bg-yellow-400',
+  PENDING: 'bg-yellow-400',
+  INACTIVE: 'bg-gray-600',
+};
+
+const PROFISSIONAL_STATUS_LABEL_PT = {
+  OPEN: 'ABERTO',
+  CLOSED: 'FECHADO',
+  BREAK: 'PAUSA',
+  PENDING: 'PENDENTE',
+  INACTIVE: 'INATIVO',
 };
 
 function normalizeProfissionalStatusKey(value) {
@@ -22,7 +30,7 @@ export function resolveProfissionalStatusKey(profissional) {
 
 export function getProfissionalStatusLabel(value, fallback = 'FECHADO') {
   const key = normalizeProfissionalStatusKey(value);
-  return key || fallback;
+  return PROFISSIONAL_STATUS_LABEL_PT[key] || fallback;
 }
 
 export function getProfissionalStatusDotClass(value) {
