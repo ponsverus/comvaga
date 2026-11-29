@@ -95,7 +95,7 @@ export default function SignupProfessionalResume({ user, onLogin }) {
         const initialContext = contexts[0] || null;
         const local = negocioLocalFields(initialContext?.negocio);
 
-        setProfileName(onlyTrim(userData?.name || user?.user_metadata?.nome || ''));
+        setProfileName(onlyTrim(userData?.name || user?.user_metadata?.name || ''));
         setResumeContexts(contexts);
         setSelectedNegocioId(initialContext?.negocio?.id || '');
         setFormData({
@@ -121,7 +121,7 @@ export default function SignupProfessionalResume({ user, onLogin }) {
 
     loadResumeData();
     return () => { active = false; };
-  }, [showMessage, user?.id, user?.user_metadata?.nome]);
+  }, [showMessage, user?.id, user?.user_metadata?.name]);
 
   useEffect(() => {
     if (!selectedNegocioId) return;
@@ -178,7 +178,7 @@ export default function SignupProfessionalResume({ user, onLogin }) {
     setLoading(true);
 
     try {
-      const nome = onlyTrim(profileName || user?.user_metadata?.nome);
+      const nome = onlyTrim(profileName || user?.user_metadata?.name);
       const negocioId = String(selectedNegocioId || '').trim();
       const nomeNegocio = onlyTrim(formData.nomeNegocio);
       const slug = onlyTrim(formData.urlNegocio);
@@ -210,7 +210,7 @@ export default function SignupProfessionalResume({ user, onLogin }) {
       if (error) {
         const code = String(error.message || '').split(':')[0].trim();
 
-        if (code === 'slug_indisponivel') {
+        if (code === 'slug_unavailable') {
           showMessage('signupProfessional.business_slug_taken');
           return;
         }
@@ -218,11 +218,11 @@ export default function SignupProfessionalResume({ user, onLogin }) {
           showMessage('signupProfessional.partner_cannot_create_business');
           return;
         }
-        if (code === 'usuario_nao_encontrado' || code === 'negocio_nao_encontrado') {
+        if (code === 'user_not_found' || code === 'business_not_found') {
           showMessage('signupProfessional.profile_not_created');
           return;
         }
-        if (code === 'slug_invalido') {
+        if (code === 'invalid_slug') {
           showMessage('signupProfessional.business_slug_invalid');
           return;
         }
