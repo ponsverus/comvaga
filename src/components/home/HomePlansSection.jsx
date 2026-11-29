@@ -99,7 +99,7 @@ export default function HomePlansSection({ plansSectionRef }) {
               key={plan.code}
               className={[
                 'px-4 sm:px-8 md:px-12 lg:px-16 py-8 flex flex-col gap-6 transition-all',
-                plan.code === 'profissional'
+                plan.code === 'professional'
                   ? 'bg-primary/10 border-l-4 border-l-primary shadow-lg shadow-primary/10'
                   : '',
               ].join(' ')}
@@ -129,7 +129,7 @@ export default function HomePlansSection({ plansSectionRef }) {
                     )}
                     <span
                       className={`text-xl font-normal ${
-                        plan.code === 'profissional' ? 'text-green-400' : 'text-white'
+                        plan.code === 'professional' ? 'text-green-400' : 'text-white'
                       }`}
                     >
                       {formatHomePlanPrice(plan.priceCents)}
