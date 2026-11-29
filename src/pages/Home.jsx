@@ -11,18 +11,11 @@ import { applyStructuredData } from '../utils/structuredData.js';
 import { HOME_SCHEMA_ID, buildHomeStructuredData } from '../utils/homeSeo.js';
 import { getPublicUrl } from '../utils/storage.js';
 import { isRateLimitError } from '../utils/errorUtils.js';
-import { readPublicHomeReviewsSnapshot } from '../utils/publicHomeReviews.js';
+import { mapAppReviewItem, readPublicHomeReviewsSnapshot } from '../utils/publicHomeReviews.js';
 import { APP_REVIEWS_PAGE_SIZE, fetchAppReviews, fetchAppReviewsHome, createAppReview, getBusinessLogoUrl } from './api/homeApi.js';
 
 function toAppReviewItem(row) {
-  return {
-    id: row.id,
-    created_at: row.created_at,
-    nota: row.rating,
-    comentario: row.comment,
-    users: { nome: row.public_name },
-    avatarClienteUrl: getPublicUrl('avatars', row.avatar_path),
-  };
+  return mapAppReviewItem(row, (avatarPath) => getPublicUrl('avatars', avatarPath));
 }
 
 function SearchBox({
