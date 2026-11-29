@@ -60,7 +60,7 @@ function isValidPartnerNegocioId(negocioId, negocioIds) {
 }
 
 function isActivePartnerProfessional(profissional) {
-  return String(profissional?.status || '').toLowerCase() === 'ativo';
+  return String(profissional?.status || '').toLowerCase() === 'active';
 }
 
 export function useDashboardBootstrap({
