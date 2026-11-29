@@ -71,10 +71,10 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
       id: f.id,
       created_at: f.created_at,
       tipo: f.favorite_type,
-      negocios: f.favorite_type === 'negocio' && f.business_name
+      negocios: f.favorite_type === 'business' && f.business_name
         ? { nome: f.business_name, slug: f.business_slug, logo_path: f.business_logo_path, tipo_negocio: f.business_type }
         : null,
-      profissionais: f.favorite_type === 'profissional' && f.professional_name
+      profissionais: f.favorite_type === 'professional' && f.professional_name
         ? { nome: f.professional_name, negocios: f.professional_business_slug ? { slug: f.professional_business_slug } : null }
         : null,
     }));
@@ -82,7 +82,7 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
 
   const syncAvaliacoesConcluidas = useCallback(async (agendamentosRows) => {
     const concluidosIds = (agendamentosRows || [])
-      .filter((item) => String(item?.status || '') === 'concluido')
+      .filter((item) => String(item?.status || '') === 'completed')
       .map((item) => item?.id)
       .filter(Boolean);
 
@@ -309,9 +309,9 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
     const abertos = [], cancelados = [], concluidos = [];
     for (const a of (agendamentos || [])) {
       const st = String(a?.status || '');
-      if (st === 'concluido')            concluidos.push(a);
-      else if (st.includes('cancelado')) cancelados.push(a);
-      else                               abertos.push(a);
+      if (st === 'completed')           concluidos.push(a);
+      else if (st.includes('canceled')) cancelados.push(a);
+      else                              abertos.push(a);
     }
     return {
       abertos:    sortByDateThenTimeDesc(abertos),
