@@ -140,8 +140,8 @@ export const compareAgendamentoDateTimeDesc = (a, b) => {
 export const normalizeStatus = (s) =>
   String(s || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-export const isCancelStatus = (s) => normalizeStatus(s).includes('cancelado');
-export const isDoneStatus = (s) => normalizeStatus(s) === 'concluido';
+export const isCancelStatus = (s) => normalizeStatus(s).includes('canceled');
+export const isDoneStatus = (s) => normalizeStatus(s) === 'completed';
 export const computeStatusFromDb = (a) => String(a?.status || '');
 
 export function isScheduledDowngradeSync(status) {
