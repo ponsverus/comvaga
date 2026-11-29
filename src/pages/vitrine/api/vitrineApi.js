@@ -217,7 +217,7 @@ export async function fetchBusinessFavorite({ clientId, businessId }) {
       .from('favorites')
       .select('id')
       .eq('client_id', clientId)
-      .eq('favorite_type', 'negocio')
+      .eq('favorite_type', 'business')
       .eq('business_id', businessId)
       .maybeSingle(),
     6000,
@@ -241,7 +241,7 @@ export async function addBusinessFavorite({ clientId, businessId }) {
   const { error } = await withAuthRetry(
     () => supabase
       .from('favorites')
-      .insert({ client_id: clientId, favorite_type: 'negocio', business_id: businessId, professional_id: null }),
+      .insert({ client_id: clientId, favorite_type: 'business', business_id: businessId, professional_id: null }),
     6000,
     'favorito-insert'
   );
@@ -254,7 +254,7 @@ export async function removeBusinessFavorite({ clientId, businessId }) {
       .from('favorites')
       .delete()
       .eq('client_id', clientId)
-      .eq('favorite_type', 'negocio')
+      .eq('favorite_type', 'business')
       .eq('business_id', businessId),
     6000,
     'favorito-delete'
