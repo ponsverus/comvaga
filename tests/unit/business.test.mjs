@@ -60,6 +60,6 @@ test('reviews da Home: limita a 12 e prepara rating', () => {
   assert.equal(snap.hasMore, true);
   assert.deepEqual(snap.rating, { count: 13, value: 4.5 });
   assert.deepEqual(snap.items[0].users, { nome: 'Ana' });
-  assert.equal(snap.items[0].nota, 5);
-  assert.equal(snap.items[0].comentario, 'Ótimo');
+  assert.equal(snap.items[0].rating, 5);
+  assert.equal(snap.items[0].comment, 'Ótimo');
 });
