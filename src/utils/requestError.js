@@ -20,11 +20,11 @@ export function getRequestErrorKey(error, options = {}) {
     return 'alerts.request_timeout';
   }
 
-  if (raw.includes('entrega_agendamentos_futuros_bloqueados')) {
+  if (raw.includes('service_future_bookings_blocked')) {
     return options.entregaFutureBookingsKey || null;
   }
 
-  if (raw.includes('cliente_agendamentos_futuros_bloqueados')) {
+  if (raw.includes('client_future_bookings_blocked')) {
     return 'clientArea.account_delete_future_bookings';
   }
 
