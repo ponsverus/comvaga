@@ -54,9 +54,9 @@ export default function ProfissionaisSection({
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
         {profissionais.map((p) => {
-          const isPendente = p.status === 'pendente';
-          const isInativo = p.status === 'inativo';
-          const isAtivo = p.status === 'ativo';
+          const isPendente = p.status === 'pending';
+          const isInativo = p.status === 'inactive';
+          const isAtivo = p.status === 'active';
           const label = resolveProfissionalStatusKey(p) || normalizeKey(p.status_label);
           const dotClass = STATUS_COLOR_CLASS[label] || 'bg-gray-500';
           const statusLabelView = p.status_label;
