@@ -1,5 +1,16 @@
 export const PUBLIC_HOME_REVIEWS_ID = 'comvaga-home-reviews';
 
+export function mapAppReviewItem(row, resolveAvatarUrl) {
+  return {
+    id: row.id,
+    created_at: row.created_at,
+    rating: row.rating,
+    comment: row.comment,
+    users: { nome: row.public_name },
+    avatarClienteUrl: resolveAvatarUrl(row.avatar_path),
+  };
+}
+
 export function publicHomeReviewsSnapshot(value, supabaseUrl) {
   if (!value || !Array.isArray(value.items)) throw new Error('Invalid public home reviews');
   const count = Number(value.rating_count);
@@ -9,17 +20,13 @@ export function publicHomeReviewsSnapshot(value, supabaseUrl) {
     throw new Error('Invalid public home reviews rating');
   }
   const base = String(supabaseUrl || '').replace(/\/$/, '');
+  const resolveAvatarUrl = (avatarPath) => (
+    base && avatarPath
+      ? `${base}/storage/v1/object/public/avatars/${String(avatarPath).replace(/^avatars\//, '')}`
+      : null
+  );
   return {
-    items: value.items.slice(0, 12).map((row) => ({
-      id: row.id,
-      nota: row.rating,
-      comentario: row.comment,
-      created_at: row.created_at,
-      users: { nome: row.public_name },
-      avatarClienteUrl: base && row.avatar_path
-        ? `${base}/storage/v1/object/public/avatars/${String(row.avatar_path).replace(/^avatars\//, '')}`
-        : null,
-    })),
+    items: value.items.slice(0, 12).map((row) => mapAppReviewItem(row, resolveAvatarUrl)),
     hasMore: value.items.length > 12,
     rating: count > 0 ? { count, value: ratingValue } : null,
   };
