@@ -27,11 +27,11 @@ function formatBusinessAddress(negocio) {
 
 function normalizeTag(row) {
   const status = String(row?.status || '').toLowerCase();
-  if (status === 'ativo') return 'ATIVO';
-  if (status === 'pendente') return 'AGUARDANDO';
-  if (status === 'excluido') return 'EXCLUÍDO';
-  if (status === 'inativo') return 'INATIVO';
-  return row?.tag === 'DISPONIVEL' ? 'DISPONÍVEL' : String(row?.tag || 'DISPONÍVEL');
+  if (status === 'active') return 'ATIVO';
+  if (status === 'pending') return 'AGUARDANDO';
+  if (status === 'deleted') return 'EXCLUÍDO';
+  if (status === 'inactive') return 'INATIVO';
+  return row?.tag === 'AVAILABLE' ? 'DISPONÍVEL' : String(row?.tag || 'DISPONÍVEL');
 }
 
 function tagClass(row) {
@@ -96,7 +96,7 @@ export default function SelecionarNegocioParceiro({ user, onLogout }) {
   };
 
   const loadProfileName = useCallback(async () => {
-    const fallback = String(user?.user_metadata?.nome || '').trim();
+    const fallback = String(user?.user_metadata?.name || '').trim();
     if (fallback) {
       setNomeSolicitante(fallback);
       return;
@@ -111,7 +111,7 @@ export default function SelecionarNegocioParceiro({ user, onLogout }) {
 
     const nome = String(data?.name || '').trim();
     if (nome && nome.toLowerCase() !== 'sem nome') setNomeSolicitante(nome);
-  }, [user?.id, user?.user_metadata?.nome]);
+  }, [user?.id, user?.user_metadata?.name]);
 
   const loadCenter = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
@@ -212,7 +212,7 @@ export default function SelecionarNegocioParceiro({ user, onLogout }) {
   const requestAccess = async (row) => {
     const nome = (
       nomeSolicitante
-      || user?.user_metadata?.nome
+      || user?.user_metadata?.name
       || String(user?.email || '').split('@')[0]
       || 'Profissional'
     ).trim().replace(/\s+/g, ' ');
