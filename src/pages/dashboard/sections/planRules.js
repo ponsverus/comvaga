@@ -305,14 +305,14 @@ export function getCapacityLabel(plan) {
 }
 
 export const PLAN_CONTENT = {
-  essencial: {
+  essential: {
     label: 'Essencial',
     oldPriceLabel: null,
     priceClass: 'text-white',
     buttonText: 'Selecionar Essencial',
     buttonClass: 'bg-transparent border border-primary text-primary hover:bg-primary/10',
   },
-  profissional: {
+  professional: {
     label: 'Profissional',
     oldPriceLabel: 'R$ 99,99',
     priceClass: 'text-green-400',
