@@ -8,14 +8,14 @@ const UUID_PATTERN = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 const PATH_RULES: Record<string, RegExp> = {
   avatars: new RegExp(`^${UUID_PATTERN}/avatar-[0-9]+[.]webp$`),
   logos: new RegExp(`^${UUID_PATTERN}/logo[.]webp$`),
-  galerias: new RegExp(`^${UUID_PATTERN}/${UUID_PATTERN}[.]webp$`),
+  galleries: new RegExp(`^${UUID_PATTERN}/${UUID_PATTERN}[.]webp$`),
 };
 const PATH_REFERENCES: Record<string, Array<{ table: string; column: string }>> = {
   avatars: [
     { table: 'clients', column: 'avatar_path' },
   ],
   logos: [{ table: 'businesses', column: 'logo_path' }],
-  galerias: [{ table: 'galleries', column: 'path' }],
+  galleries: [{ table: 'galleries', column: 'path' }],
 };
 
 Deno.serve(async (req: Request) => {
