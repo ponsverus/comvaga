@@ -241,7 +241,7 @@ export default function PlanosSection({
               key={plan.code}
               className={[
                 'bg-dark-200 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-8 transition-all',
-                plan.code === 'profissional'
+                plan.code === 'professional'
                   ? 'bg-primary/10 border-l-4 border-l-primary shadow-lg shadow-primary/10'
                   : '',
               ].join(' ')}
