@@ -42,8 +42,8 @@ Deno.serve(async (req) => {
     const admin = createAdminClient();
 
     let checkoutSessionId = reference.checkoutSessionId;
-    let negocioId = reference.negocioId;
-    if ((!checkoutSessionId || !negocioId) && providerCheckoutId) {
+    let businessId = reference.businessId;
+    if ((!checkoutSessionId || !businessId) && providerCheckoutId) {
       const { data: session, error: sessionError } = await admin
         .from('billing_checkout_sessions')
         .select('id, business_id')
@@ -52,10 +52,10 @@ Deno.serve(async (req) => {
         .maybeSingle();
       if (sessionError) throw sessionError;
       checkoutSessionId ||= session?.id || null;
-      negocioId ||= session?.business_id || null;
+      businessId ||= session?.business_id || null;
     }
 
-    if (!negocioId && subscriptionId) {
+    if (!businessId && subscriptionId) {
       const { data: subscription, error: subscriptionError } = await admin
         .from('business_subscriptions')
         .select('business_id')
@@ -64,10 +64,10 @@ Deno.serve(async (req) => {
         .limit(1)
         .maybeSingle();
       if (subscriptionError) throw subscriptionError;
-      negocioId = subscription?.business_id || null;
+      businessId = subscription?.business_id || null;
     }
 
-    if (!negocioId && customerId) {
+    if (!businessId && customerId) {
       const { data: subscription, error: customerError } = await admin
         .from('business_subscriptions')
         .select('business_id')
@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
         .limit(1)
         .maybeSingle();
       if (customerError) throw customerError;
-      negocioId = subscription?.business_id || null;
+      businessId = subscription?.business_id || null;
     }
 
     const { data: eventId, error: recordError } = await admin.rpc('record_gateway_event', {
@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
       p_event_type: eventType,
       p_payload: payload,
       p_provider_event_id: providerEventId,
-      p_business_id: negocioId,
+      p_business_id: businessId,
       p_provider_customer_id: customerId,
       p_provider_subscription_id: subscriptionId,
       p_provider_status: providerStatus(entity),
