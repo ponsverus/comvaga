@@ -146,7 +146,7 @@ export function useVitrinePresentation({
 
   const galeriaView = useMemo(() => (
     galeriaItems
-      .map((item) => ({ ...item, url: getPublicUrl('galerias', item.path) }))
+      .map((item) => ({ ...item, url: getPublicUrl('galleries', item.path) }))
       .filter((item) => item.url)
   ), [galeriaItems, getPublicUrl]);
 
