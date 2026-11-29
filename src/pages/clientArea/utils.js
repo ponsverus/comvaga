@@ -36,19 +36,19 @@ export const mergeById = (current, incoming) => {
 
 export const getStatusColor = (status) => {
   switch (status) {
-    case 'agendado':               return 'bg-blue-500/20 border-blue-500/50 text-blue-400';
-    case 'concluido':              return 'bg-green-500/20 border-green-500/50 text-green-400';
-    case 'cancelado_cliente':
-    case 'cancelado_profissional': return 'bg-red-500/20 border-red-500/50 text-red-400';
-    default:                       return 'bg-gray-500/20 border-gray-500/50 text-gray-400';
+    case 'scheduled':                return 'bg-blue-500/20 border-blue-500/50 text-blue-400';
+    case 'completed':                return 'bg-green-500/20 border-green-500/50 text-green-400';
+    case 'canceled_by_client':
+    case 'canceled_by_professional': return 'bg-red-500/20 border-red-500/50 text-red-400';
+    default:                         return 'bg-gray-500/20 border-gray-500/50 text-gray-400';
   }
 };
 
 export const getStatusText = (status) => ({
-  agendado:               'AGENDADO',
-  concluido:              'CONCLUÍDO',
-  cancelado_cliente:      'CANCELADO',
-  cancelado_profissional: 'CANCELADO',
+  scheduled:                'AGENDADO',
+  completed:                'CONCLUÍDO',
+  canceled_by_client:       'CANCELADO',
+  canceled_by_professional: 'CANCELADO',
 }[status] || String(status || '').toUpperCase());
 
 export const sortByDateThenTimeDesc = (list) =>
