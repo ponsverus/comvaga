@@ -2,7 +2,7 @@ import { formatMoneyBR } from '../utils/money.js';
 
 export const HOME_PLANS = [
   {
-    code: 'essencial',
+    code: 'essential',
     name: 'Essencial',
     capacity: '1 profissional',
     priceCents: 6999,
@@ -10,7 +10,7 @@ export const HOME_PLANS = [
     badge: null,
   },
   {
-    code: 'profissional',
+    code: 'professional',
     name: 'Profissional',
     capacity: 'Até 3 profissionais',
     priceCents: 6999,

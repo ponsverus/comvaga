@@ -40,7 +40,7 @@ export function useDashboardProfessionalMutations({
         business_id: negocio.id,
         user_id: userId,
         name,
-        status: 'ativo',
+        status: 'active',
       });
       await uiAlert('dashboard.professional_updated', 'success');
       await reloadProfissionais();
@@ -61,8 +61,8 @@ export function useDashboardProfessionalMutations({
       return;
     }
     try {
-      const novoStatus = p.status === 'ativo' ? 'inativo' : 'ativo';
-      if (novoStatus === 'inativo') {
+      const novoStatus = p.status === 'active' ? 'inactive' : 'active';
+      if (novoStatus === 'inactive') {
         const confirmed = await uiConfirm('dashboard.professional_inactivate_confirm', 'warning');
         if (!confirmed) return;
       }
@@ -71,11 +71,11 @@ export function useDashboardProfessionalMutations({
         negocio.id,
         novoStatus
       );
-      await uiAlert(novoStatus === 'ativo' ? 'dashboard.professional_activated' : 'dashboard.professional_inactivated', 'success');
+      await uiAlert(novoStatus === 'active' ? 'dashboard.professional_activated' : 'dashboard.professional_inactivated', 'success');
       await reloadProfissionais();
     } catch (error) {
       const msg = String(error?.message || '');
-      if (msg.includes('profissional_agendamentos_futuros_bloqueados')) {
+      if (msg.includes('professional_future_bookings_blocked')) {
         await uiAlert('dashboard.professional_future_bookings_blocked', 'warning');
       } else {
         await uiAlert('dashboard.professional_toggle_error', 'error');
@@ -110,7 +110,7 @@ export function useDashboardProfessionalMutations({
     } catch (error) {
       const requestKey = getRequestErrorKey(error);
       const msg = String(error?.message || '');
-      if (msg.includes('profissional_agendamentos_futuros_bloqueados')) await uiAlert('dashboard.professional_future_bookings_blocked', 'warning');
+      if (msg.includes('professional_future_bookings_blocked')) await uiAlert('dashboard.professional_future_bookings_blocked', 'warning');
       else if (requestKey) await uiAlert(requestKey, 'warning');
       else await uiAlert('dashboard.professional_delete_error', 'error');
     } finally {
@@ -126,16 +126,16 @@ export function useDashboardProfessionalMutations({
       if (!await verificarAcessoAoProfissional(editingProfissionalId)) return;
       const horarios = Array.isArray(formProfissional.horarios) ? formProfissional.horarios : [];
       const diasAtivos = getDiasTrabalhoFromHorarios(horarios);
-      if (!diasAtivos.length) throw new Error('profissional_horarios_sem_dia_ativo');
+      if (!diasAtivos.length) throw new Error('professional_availability_no_active_days');
       for (const h of horarios) {
         if (h.ativo === false) continue;
         const inicio = timeToMinutes(h.horario_inicio);
         const fim = timeToMinutes(h.horario_fim);
         const pausaInicio = h.pausa_inicio ? timeToMinutes(h.pausa_inicio) : null;
         const pausaFim = h.pausa_fim ? timeToMinutes(h.pausa_fim) : null;
-        if (!Number.isFinite(inicio) || !Number.isFinite(fim) || inicio >= fim) throw new Error('profissional_horarios_invalidos');
-        if ((pausaInicio == null) !== (pausaFim == null)) throw new Error('profissional_horarios_invalidos');
-        if (pausaInicio != null && (pausaInicio >= pausaFim || pausaInicio < inicio || pausaFim > fim)) throw new Error('profissional_horarios_invalidos');
+        if (!Number.isFinite(inicio) || !Number.isFinite(fim) || inicio >= fim) throw new Error('invalid_professional_availability');
+        if ((pausaInicio == null) !== (pausaFim == null)) throw new Error('invalid_professional_availability');
+        if (pausaInicio != null && (pausaInicio >= pausaFim || pausaInicio < inicio || pausaFim > fim)) throw new Error('invalid_professional_availability');
       }
       const payload = {
         nome: String(formProfissional.nome || '').trim(),
@@ -150,7 +150,7 @@ export function useDashboardProfessionalMutations({
           pausa_fim: h.pausa_fim || null,
         })),
       };
-      if (!payload.nome) throw new Error('Nome obrigatorio.');
+      if (!payload.nome) throw new Error('name_required');
       await updateProfissionalComHorarios(editingProfissionalId, payload);
       await uiAlert('dashboard.professional_updated', 'success');
       setShowEditProfissional(false);
@@ -158,10 +158,10 @@ export function useDashboardProfessionalMutations({
       await reloadProfissionais();
     } catch (e) {
       const msg = String(e?.message || '');
-      if (msg.includes('profissional_horarios_invalidos') || msg.includes('profissional_horarios_sem_dia_ativo')) await uiAlert('dashboard.professional_update_error', 'error');
-      else if (msg.includes('profissional_pausa_bloqueada')) await uiAlert('dashboard.professional_pausa_blocked', 'error');
-      else if (msg.includes('profissional_dia_bloqueado')) await uiAlert('dashboard.professional_dia_blocked', 'error');
-      else if (msg.includes('profissional_horario_bloqueado') || msg.includes('profissional_expediente_bloqueado')) await uiAlert('dashboard.professional_schedule_blocked', 'error');
+      if (msg.includes('invalid_professional_availability') || msg.includes('professional_availability_no_active_days')) await uiAlert('dashboard.professional_update_error', 'error');
+      else if (msg.includes('professional_break_blocked')) await uiAlert('dashboard.professional_pausa_blocked', 'error');
+      else if (msg.includes('professional_day_blocked')) await uiAlert('dashboard.professional_dia_blocked', 'error');
+      else if (msg.includes('professional_schedule_blocked')) await uiAlert('dashboard.professional_schedule_blocked', 'error');
       else await uiAlert('dashboard.professional_update_error', 'error');
     } finally {
       setSubmittingProfissional(false);

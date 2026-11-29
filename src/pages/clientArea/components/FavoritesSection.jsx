@@ -15,7 +15,7 @@ export default function FavoritesSection({
       {favoritos.length > 0 ? (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
           {favoritos.map((fav) => {
-            const isNegocio = fav.tipo === 'negocio';
+            const isNegocio = fav.tipo === 'business';
             const nomeFav = isNegocio ? (fav.negocios?.nome || '\u2014') : (fav.profissionais?.nome || '\u2014');
             const slug = isNegocio ? fav.negocios?.slug : fav.profissionais?.negocios?.slug;
             const tipoNegocio = isNegocio ? (String(fav.negocios?.tipo_negocio || '').trim() || '\u2014') : 'PROFISSIONAL';

@@ -24,8 +24,8 @@ test('dashboard: compara agendamentos por hora decrescente', () => {
   const b = { id: 'b', data: '2026-01-01', horario_inicio: '10:00' };
   assert.ok(compareAgendamentoDateTimeDesc(a, b) > 0);
 });
-test('dashboard: status sem acento', () => assert.equal(normalizeStatus(' CONCLUÍDO '), 'concluido'));
-test('dashboard: identifica cancelamento e término', () => { assert.equal(isCancelStatus('CANCELADO_CLIENTE'), true); assert.equal(isDoneStatus('Concluído'), true); });
+test('dashboard: status sem acento', () => assert.equal(normalizeStatus(' COMPLETED '), 'completed'));
+test('dashboard: identifica cancelamento e término', () => { assert.equal(isCancelStatus('CANCELED_BY_CLIENT'), true); assert.equal(isDoneStatus('completed'), true); });
 test('dashboard: cancelamento programado', () => assert.equal(isCancellationScheduled({ cancellation_scheduled: true }), true));
 test('dashboard: downgrade pendente exige todos os campos', () => {
   assert.equal(isScheduledDowngradeSync({ plan_change_scheduled: true, pending_plan_change_type: 'downgrade', provider_sync_operation: 'apply_downgrade', provider_sync_status: 'pending' }), true);

@@ -83,7 +83,7 @@ export default function CadastroParceiro({ onLogin, beginAuthFlow, endAuthFlow }
           data: {
             type: 'professional',
             partner_signup: true,
-            nome: nomeClean,
+            name: nomeClean,
           },
           emailRedirectTo: `${window.location.origin}/selecionar-negocio-parceiro`,
         },

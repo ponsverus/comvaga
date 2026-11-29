@@ -128,11 +128,11 @@ export default function CriarNegocio({ user }) {
 
       if (error) {
         const code = String(error.message || '').split(':')[0].trim();
-        if (code === 'slug_indisponivel') {
+        if (code === 'slug_unavailable') {
           showMessage('signupProfessional.business_slug_taken');
           return;
         }
-        if (code === 'slug_invalido') {
+        if (code === 'invalid_slug') {
           showMessage('signupProfessional.business_slug_invalid');
           return;
         }
@@ -140,7 +140,7 @@ export default function CriarNegocio({ user }) {
           showMessage('signupProfessional.partner_cannot_create_business');
           return;
         }
-        if (code === 'acesso_negado' || code === 'nao_autenticado') {
+        if (code === 'access_denied' || code === 'not_authenticated') {
           showMessage('signupProfessional.profile_not_created');
           return;
         }

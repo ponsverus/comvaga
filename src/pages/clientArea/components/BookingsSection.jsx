@@ -55,17 +55,17 @@ function BookingGroup({
         {items.map((booking) => {
           const nomeProfissionalDepoimento = String(booking.profissionais?.nome || '').trim();
           const podeMarcarNovamente =
-            ['concluido', 'cancelado_cliente', 'cancelado_profissional'].includes(String(booking.status || '')) &&
+            ['completed', 'canceled_by_client', 'canceled_by_professional'].includes(String(booking.status || '')) &&
             !!booking.negocio_slug &&
             !!booking.profissional_id &&
             !!booking.entrega_id;
           const podeAvaliar =
-            String(booking.status || '') === 'concluido' &&
+            String(booking.status || '') === 'completed' &&
             !reviewsByBooking[booking.id];
           const depoimentoAberto = podeAvaliar && reviewTarget?.id === booking.id;
           const commentOpen = commentOpenFor === booking.id;
-          const podeCompartilhar = booking.status === 'concluido' || String(booking.status || '').includes('cancelado');
-          const actionCount = Number(podeAvaliar) + Number(podeCompartilhar) + Number(podeMarcarNovamente) + Number(booking.status === 'agendado');
+          const podeCompartilhar = booking.status === 'completed' || String(booking.status || '').includes('canceled');
+          const actionCount = Number(podeAvaliar) + Number(podeCompartilhar) + Number(podeMarcarNovamente) + Number(booking.status === 'scheduled');
           const actionColumns = actionCount === 3 ? 'grid-cols-2 sm:grid-cols-3' : actionCount === 2 ? 'grid-cols-2' : 'grid-cols-1';
 
           return (
@@ -119,7 +119,7 @@ function BookingGroup({
                   <span className="min-w-0 whitespace-normal break-words">{shareState.sharingId === booking.id ? 'COMPARTILHANDO...' : shareState.failed ? 'PDF INDISPONÍVEL' : !shareState.ready ? 'PREPARANDO PDF...' : 'COMPARTILHAR'}</span>
                       </button>
                   )}
-                  {booking.status === 'agendado' && (
+                  {booking.status === 'scheduled' && (
                     <button
                       onClick={() => onCancel(booking.id)}
                       className="w-full py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 text-red-400 rounded-button text-sm transition-all"

@@ -6,7 +6,7 @@ import { BUSINESS_SELECT_FIELDS, mapBusinessRow, toBusinessDbPatch } from '../..
 export { getPublicUrl } from '../../../utils/storage';
 
 function isAdminExcludedProfessional(row) {
-  return row?.status === 'excluido';
+  return row?.status === 'deleted';
 }
 
 function getClienteTelefone(row) {
@@ -438,7 +438,7 @@ export async function fetchPartnerNegocioIds(userId) {
       .from('professionals')
       .select('business_id, created_at')
       .eq('user_id', userId)
-      .eq('status', 'ativo')
+      .eq('status', 'active')
       .order('created_at', { ascending: false }),
     6000,
     'partner-businesses'

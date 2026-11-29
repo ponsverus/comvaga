@@ -4,7 +4,7 @@ import SearchEmptyState from '../../../components/SearchEmptyState';
 
 function SearchResult({ row, onSelect }) {
   const tipo = String(row?.tipo || '').toLowerCase();
-  const isNegocio = tipo === 'negocio';
+  const isNegocio = tipo === 'business';
   const subtitle = String(row?.subtitulo || '').trim();
 
   if (!isNegocio) {

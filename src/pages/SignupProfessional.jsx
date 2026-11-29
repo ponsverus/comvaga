@@ -99,7 +99,7 @@ export default function SignupProfessional({ onLogin, beginAuthFlow, endAuthFlow
         email,
         password,
         options: {
-          data: { type: 'professional', nome, selected_plan: selectedPlanCode },
+          data: { type: 'professional', name: nome, selected_plan: selectedPlanCode },
           emailRedirectTo: `${window.location.origin}/cadastro/profissional/retomada`,
         },
       });

@@ -1,5 +1,5 @@
-const PLAN_CODES = ['essencial', 'profissional', 'premium'];
-export const DEFAULT_PLAN_CODE = 'profissional';
+const PLAN_CODES = ['essential', 'professional', 'premium'];
+export const DEFAULT_PLAN_CODE = 'professional';
 const SELECTED_PLAN_STORAGE_KEY = 'comvaga:selected-plan';
 
 export function normalizePlanCode(value) {

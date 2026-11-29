@@ -49,7 +49,7 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
     if (!user?.id) return () => { active = false; };
 
     (async () => {
-      const fallback = String(user?.user_metadata?.nome || '').trim();
+      const fallback = String(user?.user_metadata?.name || '').trim();
       try {
         const { data, error } = await withAuthRetry(
           () => supabase
@@ -68,7 +68,7 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
     })();
 
     return () => { active = false; };
-  }, [user?.id, user?.user_metadata?.nome]);
+  }, [user?.id, user?.user_metadata?.name]);
 
   const salvarNomePerfil = useCallback(async () => {
     const nome = String(nomePerfil || '').trim();
@@ -181,7 +181,7 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
       const requestKey = getRequestErrorKey(error);
       if (raw.includes('account_delete_owned_businesses_blocked') || raw.includes('user_delete_owned_business_exists')) {
         await uiAlert('professionalAccount.account_delete_owned_businesses', 'warning');
-      } else if (raw.includes('profissional_agendamentos_futuros_bloqueados')) {
+      } else if (raw.includes('professional_future_bookings_blocked')) {
         await uiAlert('professionalAccount.account_delete_future_bookings', 'warning');
       } else if (requestKey) {
         await uiAlert(requestKey, 'warning');

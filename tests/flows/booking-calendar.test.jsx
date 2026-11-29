@@ -250,7 +250,7 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
 
   it('reconsulta horários após erro de horário expirado e emite aviso para a Vitrine', async () => {
     const onAlert = vi.fn();
-    invokeProtectedAction.mockResolvedValue({ data: null, error: new Error('agendamento_horario_expirado') });
+    invokeProtectedAction.mockResolvedValue({ data: null, error: new Error('booking_slot_expired') });
     render(<BookingCalendar {...base} onAlert={onAlert} />);
     fireEvent.click(screen.getByRole('button', { name: /16 de novembro de 2026/i }));
     fireEvent.click(await screen.findByRole('button', { name: /09:00/ }));

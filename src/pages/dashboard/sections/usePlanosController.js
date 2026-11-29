@@ -110,7 +110,7 @@ export function usePlanosController({
     [currentPlanCode, plans]
   );
   const billableProfessionalsCount = useMemo(
-    () => profissionais.filter((item) => ['ativo', 'pendente'].includes(String(item?.status || '').toLowerCase())).length,
+    () => profissionais.filter((item) => ['active', 'pending'].includes(String(item?.status || '').toLowerCase())).length,
     [profissionais]
   );
 

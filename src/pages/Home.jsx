@@ -103,7 +103,7 @@ function SearchBox({
       {searchOpen && resultadosBusca.length > 0 && (
         <div className="absolute right-0 top-full z-50 mt-3 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-[3px] border border-white/10 bg-dark-100/95 shadow-2xl backdrop-blur-xl">
           {resultadosBusca.map((r, i) => {
-            const isNegocio = String(r?.tipo || '').toLowerCase() === 'negocio';
+            const isNegocio = String(r?.tipo || '').toLowerCase() === 'business';
             const businessLogoUrl = isNegocio ? getBusinessLogoUrl(r.logo_path) : null;
 
             return (

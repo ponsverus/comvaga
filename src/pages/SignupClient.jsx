@@ -70,7 +70,7 @@ export default function SignupClient({ onLogin, beginAuthFlow, endAuthFlow }) {
         email,
         password,
         options: {
-          data: { type: 'client', nome },
+          data: { type: 'client', name: nome },
           emailRedirectTo: `${window.location.origin}/login`,
         },
       });

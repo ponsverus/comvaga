@@ -186,7 +186,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     )
   );
   const avatarUrl      = getPublicUrl('avatars', avatarPath);
-  const nomeCabecalho  = String(nomePerfil || user?.user_metadata?.nome || '—').trim();
+  const nomeCabecalho  = String(nomePerfil || user?.user_metadata?.name || '—').trim();
   const avatarFallback = nomeCabecalho?.[0]?.toUpperCase() || '?';
   if (loading) {
     return (

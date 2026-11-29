@@ -22,7 +22,7 @@ export async function searchHome(term, { limit = 10, timeoutMs = 6000 } = {}) {
         ? {
             id: item.id,
             slug: item.slug,
-            tipo: item.type === 'business' ? 'negocio' : item.type === 'professional' ? 'profissional' : item.type,
+            tipo: item.type,
             nome: item.name,
             subtitulo: item.subtitle ?? null,
             rank: item.rank,

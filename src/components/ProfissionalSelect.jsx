@@ -16,7 +16,7 @@ export default function ProfissionalSelect({
   const listRef = useRef(null);
 
   const lista = apenasAtivos
-    ? (profissionais || []).filter(p => p.status === 'ativo')
+    ? (profissionais || []).filter(p => p.status === 'active')
     : (profissionais || []);
 
   const selected = lista.find(p => p.id === value) || null;
