@@ -76,14 +76,13 @@ export function useBookingConfirmation({
       if (!mountedRef.current) return;
       const msg = `${error?.code || ''} ${error?.message || ''} ${error?.details || ''} ${error?.hint || ''}`.toLowerCase();
       const limited = isRateLimitError(error);
-      const notAllowed = msg.includes('acesso_negado');
+      const notAllowed = msg.includes('access_denied');
       const connectionFailed = isConnectionError(error);
       const scheduleBlocked = msg.includes('blocked');
-      const expired = msg.includes('agendamento_horario_expirado') || msg.includes('horario_expirado');
-      const overlap = msg.includes('conflito')
-        || msg.includes('pausa')
+      const expired = msg.includes('booking_slot_expired');
+      const overlap = msg.includes('booking_conflicts_with_break')
+        || msg.includes('conflict')
         || msg.includes('overlap')
-        || msg.includes('sobrepos')
         || msg.includes('exclusion')
         || String(error?.code || '') === '23P01';
       let errorMessage;
