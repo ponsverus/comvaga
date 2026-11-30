@@ -16,14 +16,16 @@ test('entregas: remove IDs repetidos entre profissionais', () => {
 });
 test('entregas: ignora sem id', () => assert.deepEqual(flattenEntregaPages({ a: { pages: { 1: [{ nome: 'sem id' }] } } }), []));
 test('vitrine entregas: preserva total_count ao montar páginas iniciais', () => {
-  const mapped = [mapShowcaseServiceRow({
+  const dbRow = {
     id: 's1', business_id: 'b1', professional_id: 'p1', name: 'Corte',
     duration_minutes: 30, price: 50, offer_price: null, effective_price: 50, is_active: true, total_count: 5,
-  })];
+  };
+  const mapped = [mapShowcaseServiceRow(dbRow)];
   const pagesByProf = buildEntregaPagesByProf(mapped, ['p1']);
   assert.equal(pagesByProf.p1.totalCount, 5);
   assert.equal(pagesByProf.p1.pages[0].length, 1);
   assert.equal(pagesByProf.p1.pages[0][0].total_count, undefined);
+  assert.equal(Object.hasOwn(mapShowcaseServiceRow(dbRow, { includeTotalCount: false }), 'total_count'), false);
 });
 test('grupo: usa categoria base quando tipo ausente', () => assert.equal(businessGroupContext('', null, 'n1').group, 'servs'));
 test('grupo: reconhece consultas', () => assert.equal(businessGroupContext('Consultorio', 'consultas', 'n1').group, 'consultas'));
