@@ -85,7 +85,7 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
       );
       if (updErr) throw updErr;
       const { error: metaErr } = await withAuthRetry(
-        () => supabase.auth.updateUser({ data: { nome } }),
+        () => supabase.auth.updateUser({ data: { name: nome } }),
         6000,
         'professional-account-auth-name-update'
       );
