@@ -31,7 +31,7 @@ export function buildBusinessSeo(negocio, entregas = []) {
   }
   if (Array.from(automaticTitle).length > SEO_TITLE_LIMIT) automaticTitle = nome || 'Comvaga';
   if (Array.from(`${automaticTitle} | Comvaga`).length <= SEO_TITLE_LIMIT && nome) automaticTitle += ' | Comvaga';
-  const services = [...new Set(entregas.filter((item) => item?.ativo === true && !item.excluido_em && !item.motivo_excluido).map((item) => normalizeSeoText(item.nome)).filter(Boolean))].slice(0, 3);
+  const services = [...new Set(entregas.filter((item) => item?.ativo === true).map((item) => normalizeSeoText(item.nome)).filter(Boolean))].slice(0, 3);
   let automaticDescription = nome
     ? `Agende online com ${nome}${location ? ` (${location})` : ''} pela Comvaga.`
     : 'Agende online pela Comvaga.';

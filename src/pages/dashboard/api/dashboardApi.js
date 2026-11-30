@@ -10,7 +10,7 @@ function isAdminExcludedProfessional(row) {
 }
 
 function getClienteTelefone(row) {
-  return String(row?.client_phone ?? row?.cliente_telefone ?? '').trim();
+  return String(row?.client_phone ?? '').trim();
 }
 
 function newStableRowId() {
@@ -234,41 +234,41 @@ function mapDashboardFutureBookings(f) {
 }
 
 export function normalizeAgRow(a) {
-  const profId = a?.prof_id ?? a?.professional_id ?? a?.profissional_id ?? null;
-  const profNome = a?.professional_name ?? a?.prof_nome ?? a?.profissional_nome ?? null;
-  const valorFinal = a?.final_price ?? a?.valor_final ?? a?.valor ?? null;
+  const profId = a?.prof_id ?? a?.professional_id ?? null;
+  const profNome = a?.professional_name ?? null;
+  const valorFinal = a?.final_price ?? null;
 
   return {
     id: a?.id ?? null,
-    negocio_id: a?.business_id ?? a?.negocio_id ?? null,
-    profissional_id: a?.professional_id ?? a?.profissional_id ?? null,
-    cliente_id: a?.client_id ?? a?.cliente_id ?? null,
-    entrega_id: a?.service_id ?? a?.entrega_id ?? null,
-    data: a?.date ?? a?.data ?? null,
-    horario_inicio: a?.start_time ?? a?.horario_inicio ?? null,
-    horario_fim: a?.end_time ?? a?.horario_fim ?? null,
+    negocio_id: a?.business_id ?? null,
+    profissional_id: a?.professional_id ?? null,
+    cliente_id: a?.client_id ?? null,
+    entrega_id: a?.service_id ?? null,
+    data: a?.date ?? null,
+    horario_inicio: a?.start_time ?? null,
+    horario_fim: a?.end_time ?? null,
     status: a?.status ?? null,
     created_at: a?.created_at ?? null,
-    cancelado_em: a?.canceled_at ?? a?.cancelado_em ?? null,
-    concluido_em: a?.completed_at ?? a?.concluido_em ?? null,
+    cancelado_em: a?.canceled_at ?? null,
+    concluido_em: a?.completed_at ?? null,
     valor_final: valorFinal,
     updated_at: a?.updated_at ?? null,
-    lembrete_enviado: a?.reminder_sent ?? a?.lembrete_enviado ?? null,
+    lembrete_enviado: a?.reminder_sent ?? null,
     entregas: {
-      nome: a?.service_name ?? a?.entrega_nome ?? null,
-      valor: a?.service_price ?? a?.entrega_valor ?? null,
-      valor_oferta: a?.service_offer_price ?? a?.entrega_valor_oferta ?? null,
+      nome: a?.service_name ?? null,
+      valor: a?.service_price ?? null,
+      valor_oferta: a?.service_offer_price ?? null,
     },
     profissionais: {
       id: profId,
       nome: profNome,
     },
     cliente: {
-      id: a?.client_id ?? a?.cliente_id ?? null,
-      nome: a?.client_name ?? a?.cliente_nome ?? null,
+      id: a?.client_id ?? null,
+      nome: a?.client_name ?? null,
       telefone: getClienteTelefone(a),
-      avatar_path: a?.client_avatar_path ?? a?.cliente_avatar ?? null,
-      type: a?.client_type ?? a?.cliente_type ?? null,
+      avatar_path: a?.client_avatar_path ?? null,
+      type: a?.client_type ?? null,
     },
   };
 }
