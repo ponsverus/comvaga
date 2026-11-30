@@ -177,7 +177,7 @@ function mapDashboardNextDaySchedule(n) {
   if (!n) return null;
   return {
     ref_date: n.ref_date,
-    amanha: n.tomorrow_date,
+    dia_seguinte: n.tomorrow_date,
     minutos_totais: n.total_minutes,
     minutos_disponiveis: n.available_minutes,
     minutos_ocupados: n.occupied_minutes,
@@ -215,7 +215,7 @@ function mapDashboardFutureBookings(f) {
   if (!f) return null;
   return {
     ref_date: f.ref_date,
-    amanha: f.tomorrow_date,
+    dia_seguinte: f.tomorrow_date,
     total_agendamentos: f.total_appointments,
     receita_projetada: f.projected_revenue,
     receita_projetada_str: f.projected_revenue_str,
