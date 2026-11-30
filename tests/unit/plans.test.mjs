@@ -6,7 +6,7 @@ import {
 } from '../../src/utils/plans.js';
 
 test('planos: plano inicial profissional', () => assert.equal(DEFAULT_PLAN_CODE, 'professional'));
-test('planos: normaliza maiúsculas e espaços', () => assert.equal(normalizePlanCode(' PREMIUM '), 'premium'));
+test('planos: normaliza maiúsculas e brancos', () => assert.equal(normalizePlanCode(' PREMIUM '), 'premium'));
 test('planos: rejeita plano desconhecido', () => assert.equal(normalizePlanCode('corporativo'), null));
 test('planos: aceita parâmetro plano', () => assert.equal(getPlanFromSearch(new URLSearchParams('plano=essential')), 'essential'));
 test('planos: aceita parâmetro legado plan', () => assert.equal(getPlanFromSearch(new URLSearchParams('plan=premium')), 'premium'));
