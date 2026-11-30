@@ -19,7 +19,7 @@ describe('SearchEmptyState', () => {
 describe('BusinessGroupNotice', () => {
   it('mostra carregamento e impede nova tentativa durante o processo', () => {
     render(<BusinessGroupNotice status="loading" onRetry={() => {}} />);
-    expect(screen.getByRole('status')).toHaveTextContent('Carregando informações');
+    expect(screen.getByRole('status')).toHaveTextContent('Carregando dados');
     expect(screen.queryByRole('button', { name: /tentar novamente/i })).not.toBeInTheDocument();
   });
   it('permite nova tentativa em caso de erro', () => {
