@@ -1,3 +1,18 @@
+export function mapShowcaseServiceRow(row) {
+  return {
+    id: row.id,
+    negocio_id: row.business_id,
+    profissional_id: row.professional_id,
+    nome: row.name,
+    tempo_minutos: row.duration_minutes,
+    valor: row.price,
+    valor_oferta: row.offer_price,
+    valor_final: row.effective_price,
+    ativo: row.is_active,
+    ...(row.total_count !== undefined ? { total_count: row.total_count } : {}),
+  };
+}
+
 export function flattenEntregaPages(pagesByProf) {
   const seen = new Set();
   const rows = [];

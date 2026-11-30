@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { flattenEntregaPages } from '../../src/utils/entregas.js';
+import { buildEntregaPagesByProf, flattenEntregaPages, mapShowcaseServiceRow } from '../../src/utils/entregas.js';
 import { businessGroupContext, pendingBusinessGroup, resolveBusinessGroup } from '../../src/utils/businessGroupResolution.js';
 import { normalizeSeoText, buildBusinessSeo, SEO_TITLE_LIMIT, SEO_DESCRIPTION_LIMIT } from '../../src/utils/businessSeoRules.js';
 import { publicHomeReviewsSnapshot } from '../../src/utils/publicHomeReviews.js';
@@ -15,6 +15,16 @@ test('entregas: remove IDs repetidos entre profissionais', () => {
   assert.deepEqual(flattenEntregaPages({ a: { pages: { 1: [{ id: 1 }] } }, b: { pages: { 1: [{ id: 1 }, { id: 2 }] } } }).map(x => x.id), [1, 2]);
 });
 test('entregas: ignora sem id', () => assert.deepEqual(flattenEntregaPages({ a: { pages: { 1: [{ nome: 'sem id' }] } } }), []));
+test('vitrine entregas: preserva total_count ao montar páginas iniciais', () => {
+  const mapped = [mapShowcaseServiceRow({
+    id: 's1', business_id: 'b1', professional_id: 'p1', name: 'Corte',
+    duration_minutes: 30, price: 50, offer_price: null, effective_price: 50, is_active: true, total_count: 5,
+  })];
+  const pagesByProf = buildEntregaPagesByProf(mapped, ['p1']);
+  assert.equal(pagesByProf.p1.totalCount, 5);
+  assert.equal(pagesByProf.p1.pages[0].length, 1);
+  assert.equal(pagesByProf.p1.pages[0][0].total_count, undefined);
+});
 test('grupo: usa categoria base quando tipo ausente', () => assert.equal(businessGroupContext('', null, 'n1').group, 'servs'));
 test('grupo: reconhece consultas', () => assert.equal(businessGroupContext('Consultorio', 'consultas', 'n1').group, 'consultas'));
 test('grupo: desconhecido permanece aguardando resposta', () => assert.equal(pendingBusinessGroup(businessGroupContext('Outro', 'invalido', 'n2')).status, 'loading'));
