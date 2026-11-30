@@ -1,7 +1,7 @@
 import DatePicker from '../../../components/DatePicker';
 import MesSelect from '../../../components/MesSelect';
 import AgendaDiaSeguinte from '../components/AgendaDiaSeguinte';
-import FutureBookingsBlock from '../components/FutureBookingsBlock';
+import FutureBookings from '../components/FutureBookings';
 import ScrollableCardsRow from '../components/ScrollableCardsRow';
 import { getAgInicio } from '../utils';
 import { formatMoneyBR } from '../../../utils/money';
@@ -102,7 +102,7 @@ export default function GeralSection({
         metricsAgendaDiaSeguinte={metricsAgendaDiaSeguinte}
         metricsAgendaDiaSeguinteLoading={metricsAgendaDiaSeguinteLoading}
       />
-      <FutureBookingsBlock
+      <FutureBookings
         souDono={souDono}
         metricsFutureBookings={metricsFutureBookings}
         metricsFutureBookingsLoading={metricsFutureBookingsLoading}
