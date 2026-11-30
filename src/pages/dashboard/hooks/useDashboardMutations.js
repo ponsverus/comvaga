@@ -5,7 +5,7 @@ import {
 } from '../api/dashboardApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { useDashboardBusinessMutations } from './useDashboardBusinessMutations';
-import { useDashboardEntregaMutations } from './useDashboardEntregaMutations';
+import { useDashboardEntregaMutations } from './useDashboardServiceMutations';
 import { useDashboardProfessionalMutations } from './useDashboardProfessionalMutations';
 
 export function useDashboardMutations({
