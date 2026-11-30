@@ -92,7 +92,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     agendamentosLoadingMore,
     favoritosLoadingMore,
     removingFavoritoId,
-    avaliacoesPorAgendamento,
+    depoimentosPorAgendamento,
     depoimentoLoading,
     depoimentoAlvo,
     depoimentoNota,
@@ -352,7 +352,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                 onCancel={cancelarAgendamento}
                 onRebook={marcarNovamente}
                 onOpenReview={abrirDepoimento}
-                reviewsByBooking={avaliacoesPorAgendamento}
+                reviewsByBooking={depoimentosPorAgendamento}
                 reviewTarget={depoimentoAlvo}
                 reviewRating={depoimentoNota}
                 setReviewRating={setDepoimentoNota}
