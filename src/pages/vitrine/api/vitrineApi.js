@@ -3,6 +3,7 @@ import { withAuthRetry, withPublicAuthRetry } from '../../../utils/authSession';
 import { invokeProtectedAction } from '../../../utils/protectedAction';
 import { fetchOfficialDatePayload } from '../../../utils/officialDate';
 import { mapPublicBusinessProfile } from '../../../utils/publicBusinessPage';
+import { mapShowcaseServiceRow } from '../../../utils/entregas';
 
 export { getPublicUrl } from '../../../utils/storage';
 
@@ -46,20 +47,6 @@ function mapShowcaseProfessionalRow(row) {
     status_label: row.status_label,
     status_key: row.status_key,
     created_at: row.created_at,
-  };
-}
-
-function mapShowcaseServiceRow(row) {
-  return {
-    id: row.id,
-    negocio_id: row.business_id,
-    profissional_id: row.professional_id,
-    nome: row.name,
-    tempo_minutos: row.duration_minutes,
-    valor: row.price,
-    valor_oferta: row.offer_price,
-    valor_final: row.effective_price,
-    ativo: row.is_active,
   };
 }
 
