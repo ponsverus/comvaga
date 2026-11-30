@@ -168,7 +168,7 @@ export default function Vitrine({ user, userType, professionalRole = null, onLog
 
   const toggleFavorito = async () => {
     if (!user) {
-      alertKey('favorite_need_login', 'Login necessário', 'Faça login para favoritar.', 'ENTENDI');
+      alertKey('favorite_need_login', 'Login necessário', 'É necessário login para favoritar.', 'ENTENDI');
       return;
     }
     if (!userType) {
@@ -245,10 +245,10 @@ export default function Vitrine({ user, userType, professionalRole = null, onLog
       if (!ok) return;
       setDepoimentoNota(0);
       setDepoimentoTexto('');
-      alertKey('depoimento_sent', 'Depoimento registrado', 'Seu depoimento foi entregue com sucesso!', 'OK');
+      alertKey('depoimento_sent', 'Depoimento registrado', 'Seu depoimento foi entregue com sucesso :)', 'OK');
     } catch (e) {
       if (isRateLimitError(e)) {
-        alertKey('depoimento_rate_limit', 'Limite de depoimentos atingido', 'Você já enviou muitos depoimentos hoje.\n\nTente novamente amanhã.', 'ENTENDI');
+        alertKey('depoimento_rate_limit', 'Limite de depoimentos atingido', 'Você já enviou muitos depoimentos hoje.\n\nTente novamente mais tarde.', 'ENTENDI');
         return;
       }
       console.error('Vitrine review send error:', e);
