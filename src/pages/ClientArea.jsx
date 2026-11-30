@@ -186,8 +186,8 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     )
   );
   const avatarUrl      = getPublicUrl('avatars', avatarPath);
-  const nomeCabecalho  = String(nomePerfil || user?.user_metadata?.name || '—').trim();
-  const avatarFallback = nomeCabecalho?.[0]?.toUpperCase() || '?';
+  const nomeCliente  = String(nomePerfil || user?.user_metadata?.name || '—').trim();
+  const avatarFallback = nomeCliente?.[0]?.toUpperCase() || '?';
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
@@ -304,7 +304,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
         </div>
 
         <div className="mb-8">
-          <h2 className="text-3xl sm:text-4xl font-normal mb-2">Olá {nomeCabecalho} :)</h2>
+          <h2 className="text-3xl sm:text-4xl font-normal mb-2">Olá {nomeCliente} :)</h2>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8 items-start">
