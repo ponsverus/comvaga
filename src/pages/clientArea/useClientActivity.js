@@ -23,7 +23,7 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
   const [favoritosLoadingMore, setFavoritosLoadingMore] = useState(false);
   const [removingFavoritoId, setRemovingFavoritoId] = useState(null);
   const removingFavoritoRef = useRef(false);
-  const [avaliacoesPorAgendamento, setAvaliacoesPorAgendamento] = useState({});
+  const [depoimentosPorAgendamento, setDepoimentosPorAgendamento] = useState({});
   const [depoimentoLoading, setDepoimentoLoading] = useState(false);
   const [depoimentoAlvo, setDepoimentoAlvo] = useState(null);
   const [depoimentoNota, setDepoimentoNota] = useState(0);
@@ -80,14 +80,14 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
     }));
   }, [clienteId]);
 
-  const syncAvaliacoesConcluidas = useCallback(async (agendamentosRows) => {
+  const syncDepoimentosConcluidos = useCallback(async (agendamentosRows) => {
     const concluidosIds = (agendamentosRows || [])
       .filter((item) => String(item?.status || '') === 'completed')
       .map((item) => item?.id)
       .filter(Boolean);
 
     if (!concluidosIds.length) {
-      setAvaliacoesPorAgendamento({});
+      setDepoimentosPorAgendamento({});
       return;
     }
 
@@ -97,7 +97,7 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
       if (!review?.booking_id) continue;
       nextMap[review.booking_id] = review.id;
     }
-    setAvaliacoesPorAgendamento(nextMap);
+    setDepoimentosPorAgendamento(nextMap);
   }, []);
 
   const applyInitialRows = useCallback(async (agendamentosRows, favoritosRows) => {
@@ -105,12 +105,12 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
     const visibleFavoritos = getVisiblePageRows(favoritosRows);
     setAgendamentos(visibleAgendamentos);
     setFavoritos(visibleFavoritos);
-    await syncAvaliacoesConcluidas(visibleAgendamentos);
+    await syncDepoimentosConcluidos(visibleAgendamentos);
     setAgendamentosPage(0);
     setFavoritosPage(0);
     setAgendamentosHasMore(getHasMoreRows(agendamentosRows));
     setFavoritosHasMore(getHasMoreRows(favoritosRows));
-  }, [getHasMoreRows, getVisiblePageRows, syncAvaliacoesConcluidas]);
+  }, [getHasMoreRows, getVisiblePageRows, syncDepoimentosConcluidos]);
 
   const clearActivity = useCallback(() => {
     setAgendamentos([]);
@@ -119,7 +119,7 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
     setFavoritosPage(0);
     setAgendamentosHasMore(false);
     setFavoritosHasMore(false);
-    setAvaliacoesPorAgendamento({});
+    setDepoimentosPorAgendamento({});
   }, []);
 
   const fetchAgendamentosRef = useRef(fetchAgendamentos);
@@ -143,7 +143,7 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
           const rows = await fetchAgendamentosRef.current({ limit: limit + 1 });
           const visibleRows = getVisiblePageRows(rows, limit);
           setAgendamentos(visibleRows);
-          await syncAvaliacoesConcluidas(visibleRows);
+          await syncDepoimentosConcluidos(visibleRows);
           setAgendamentosHasMore(getHasMoreRows(rows, limit));
         } catch (error) {
           console.warn('Falha ao atualizar agendamentos em tempo real.', error);
@@ -168,7 +168,7 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
       }
       supabase.removeChannel(channel);
     };
-  }, [clienteId, getHasMoreRows, getVisiblePageRows, syncAvaliacoesConcluidas]);
+  }, [clienteId, getHasMoreRows, getVisiblePageRows, syncDepoimentosConcluidos]);
 
   const cancelarAgendamento = async (agendamentoId) => {
     const ok = await uiConfirm('clientArea.booking_cancel_confirm', 'warning');
@@ -180,7 +180,7 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
       const rows = await fetchAgendamentos({ limit: limit + 1 });
       const visibleRows = getVisiblePageRows(rows, limit);
       setAgendamentos(visibleRows);
-      await syncAvaliacoesConcluidas(visibleRows);
+      await syncDepoimentosConcluidos(visibleRows);
       setAgendamentosHasMore(getHasMoreRows(rows, limit));
     } catch (error) {
       const requestKey = getRequestErrorKey(error);
@@ -227,7 +227,7 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
         rating: depoimentoNota,
         comment: depoimentoTexto,
       });
-      setAvaliacoesPorAgendamento((prev) => ({
+      setDepoimentosPorAgendamento((prev) => ({
         ...prev,
         [depoimentoAlvo.id]: true,
       }));
@@ -278,7 +278,7 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
       const visibleRows = getVisiblePageRows(rows);
       const merged = mergeById(agendamentos, visibleRows);
       setAgendamentos(merged);
-      await syncAvaliacoesConcluidas(merged);
+      await syncDepoimentosConcluidos(merged);
       setAgendamentosPage(nextPage);
       setAgendamentosHasMore(getHasMoreRows(rows));
     } catch {
@@ -328,7 +328,7 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
     agendamentosLoadingMore,
     favoritosLoadingMore,
     removingFavoritoId,
-    avaliacoesPorAgendamento,
+    depoimentosPorAgendamento,
     depoimentoLoading,
     depoimentoAlvo,
     depoimentoNota,
