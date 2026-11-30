@@ -59,13 +59,13 @@ function BookingGroup({
             !!booking.negocio_slug &&
             !!booking.profissional_id &&
             !!booking.entrega_id;
-          const podeAvaliar =
+          const podeEnviarDepoimento =
             String(booking.status || '') === 'completed' &&
             !reviewsByBooking[booking.id];
-          const depoimentoAberto = podeAvaliar && reviewTarget?.id === booking.id;
+          const depoimentoAberto = podeEnviarDepoimento && reviewTarget?.id === booking.id;
           const commentOpen = commentOpenFor === booking.id;
           const podeCompartilhar = booking.status === 'completed' || String(booking.status || '').includes('canceled');
-          const actionCount = Number(podeAvaliar) + Number(podeCompartilhar) + Number(podeMarcarNovamente) + Number(booking.status === 'scheduled');
+          const actionCount = Number(podeEnviarDepoimento) + Number(podeCompartilhar) + Number(podeMarcarNovamente) + Number(booking.status === 'scheduled');
           const actionColumns = actionCount === 3 ? 'grid-cols-2 sm:grid-cols-3' : actionCount === 2 ? 'grid-cols-2' : 'grid-cols-1';
 
           return (
@@ -96,7 +96,7 @@ function BookingGroup({
                   </div>
                 </div>
                 <div className={`grid items-stretch gap-2 ${actionColumns}`}>
-                  {podeAvaliar && (
+                  {podeEnviarDepoimento && (
                     <button
                       type="button"
                       onClick={() => {
