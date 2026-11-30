@@ -4,8 +4,8 @@ import { ArrowLeft } from 'lucide-react';
 import { useFeedback } from '../feedback/useFeedback';
 import { normalizeBrazilPhone } from '../utils/phone';
 import { sleep } from '../utils/async';
-import { createOwnerBusiness } from './api/criarNegocioApi.js';
-import { fetchOwnerBusinessCount } from '../api/negociosApi.js';
+import { createOwnerBusiness } from './api/createBusinessApi.js';
+import { fetchOwnerBusinessCount } from '../api/businessesApi.js';
 
 function onlyTrim(v) {
   return String(v || '').trim();

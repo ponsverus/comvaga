@@ -3,7 +3,7 @@ import { withAuthRetry, withPublicAuthRetry } from '../../../utils/authSession';
 import { invokeProtectedAction } from '../../../utils/protectedAction';
 import { fetchOfficialDatePayload } from '../../../utils/officialDate';
 import { mapPublicBusinessProfile } from '../../../utils/publicBusinessPage';
-import { mapShowcaseServiceRow } from '../../../utils/entregas';
+import { mapShowcaseServiceRow } from '../../../utils/services';
 
 export { getPublicUrl } from '../../../utils/storage';
 

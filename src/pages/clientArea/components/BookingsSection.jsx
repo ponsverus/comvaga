@@ -5,7 +5,7 @@ import { supabase } from '../../../supabase';
 import { withAuthRetry } from '../../../utils/authSession';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { useFeedback } from '../../../feedback/useFeedback';
-import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '../../../utils/agendamentoPdf';
+import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '../../../utils/appointmentPdf';
 import { formatMoneyBR } from '../../../utils/money';
 import { CalendarIcon } from '../../../components/icons';
 import ReviewStar from './ReviewStar';

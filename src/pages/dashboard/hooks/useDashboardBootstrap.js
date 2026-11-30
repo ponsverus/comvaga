@@ -11,10 +11,10 @@ import {
   fetchProfissionaisComStatus,
   fetchProfissionaisEquipe,
 } from '../api/dashboardApi';
-import { fetchOwnerBusinessCount } from '../../../api/negociosApi';
+import { fetchOwnerBusinessCount } from '../../../api/businessesApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { isAuthSessionError, signOutLocalSession } from '../../../utils/authSession';
-import { buildEntregaPagesByProf, flattenEntregaPages } from '../../../utils/entregas';
+import { buildEntregaPagesByProf, flattenEntregaPages } from '../../../utils/services';
 import { ptBR } from '../../../feedback/messages/ptBR';
 
 const AGENDAMENTOS_PAGE_SIZE = 50;
