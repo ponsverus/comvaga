@@ -1,11 +1,11 @@
 import { createElement as h } from 'react';
 import { DEFAULT_SEO_IMAGE } from '../utils/seoMetadata.js';
 import { ptBR } from '../feedback/messages/ptBR.js';
-import VitrineTopSection from '../pages/vitrine/sections/VitrineTopSection.js';
-import VitrineProfessionalsSection from '../pages/vitrine/sections/VitrineProfessionalsSection.js';
+import VitrineTopSection from '../pages/showcase/sections/ShowcaseTopSection.js';
+import VitrineProfessionalsSection from '../pages/showcase/sections/ShowcaseProfessionalsSection.js';
 import {
   buildVitrineProfessionalCard, getVitrineTopStyles, resolveInstagram, resolveFacebook,
-} from '../pages/vitrine/hooks/useVitrinePresentation.js';
+} from '../pages/showcase/hooks/useShowcasePresentation.js';
 
 export default function PublicBusinessPreview({ business }) {
   const isLight = business.tema === 'light';

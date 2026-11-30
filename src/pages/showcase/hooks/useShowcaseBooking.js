@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { fetchVitrineEntregaById } from '../api/vitrineApi';
+import { fetchVitrineEntregaById } from '../api/showcaseApi';
 
 export function useVitrineBooking({
   user,

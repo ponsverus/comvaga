@@ -8,7 +8,7 @@ import {
   fetchShowcaseGallery,
   fetchVitrineNegocioBySlug,
   fetchVitrineProfissionais,
-} from '../api/vitrineApi';
+} from '../api/showcaseApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { buildEntregaPagesByProf, flattenEntregaPages } from '../../../utils/services';
 

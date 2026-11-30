@@ -1,10 +1,10 @@
 import { getSupportHref } from '../support';
-import VitrineDepoimentosSection from '../pages/vitrine/sections/VitrineDepoimentosSection.jsx';
+import VitrineDepoimentosSection from '../pages/showcase/sections/ShowcaseReviewsSection.jsx';
 import HomeHeader from './home/HomeHeader.jsx';
 import HomeHeroSection from './home/HomeHeroSection.jsx';
 import HomeHowItWorksSection from './home/HomeHowItWorksSection.jsx';
 import HomeBenefitsSection from './home/HomeBenefitsSection.jsx';
-import HomeVitrineShowcaseSection from './home/HomeVitrineShowcaseSection.jsx';
+import HomeVitrineShowcaseSection from './home/HomeShowcaseSection.jsx';
 import HomePlansSection from './home/HomePlansSection.jsx';
 import HomeFinalCtaSection from './home/HomeFinalCtaSection.jsx';
 import HomeFooter from './home/HomeFooter.jsx';

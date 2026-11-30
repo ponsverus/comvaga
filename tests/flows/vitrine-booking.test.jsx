@@ -1,11 +1,11 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { useVitrineBooking } from '../../src/pages/vitrine/hooks/useVitrineBooking.js';
-import { getValorFinalEntrega } from '../../src/pages/vitrine/utils.js';
-import { fetchVitrineEntregaById } from '../../src/pages/vitrine/api/vitrineApi.js';
+import { useVitrineBooking } from '../../src/pages/showcase/hooks/useShowcaseBooking.js';
+import { getValorFinalEntrega } from '../../src/pages/showcase/utils.js';
+import { fetchVitrineEntregaById } from '../../src/pages/showcase/api/showcaseApi.js';
 
-vi.mock('../../src/pages/vitrine/api/vitrineApi.js', () => ({ fetchVitrineEntregaById: vi.fn() }));
+vi.mock('../../src/pages/showcase/api/showcaseApi.js', () => ({ fetchVitrineEntregaById: vi.fn() }));
 
 const ana = { id: 'p1', nome: 'Ana' };
 const corte = { id: 'e1', profissional_id: 'p1', nome: 'Corte', valor: 100, valor_oferta: 80, tempo_minutos: 30, ativo: true };
