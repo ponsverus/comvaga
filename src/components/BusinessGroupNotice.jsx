@@ -5,7 +5,7 @@ export default function BusinessGroupNotice({ status, onRetry }) {
   return (
     <div className="py-8 text-center" role={loading ? 'status' : 'alert'}>
       <p className="text-sm text-gray-400">
-        {loading ? 'Carregando informa\u00e7\u00f5es...' : 'N\u00e3o foi poss\u00edvel carregar estas informa\u00e7\u00f5es.'}
+        {loading ? 'Carregando dados...' : 'Falha ao carregar estes dados.'}
       </p>
       {!loading && (
         <button type="button" onClick={onRetry}
