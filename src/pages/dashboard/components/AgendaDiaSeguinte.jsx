@@ -113,7 +113,7 @@ export default function AgendaDiaSeguinte({
     <div className="bg-dark-200 border border-gray-800 rounded-custom p-5">
       <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3 mb-4">
         <div>
-          <h3 className="text-lg font-normal uppercase">Agenda do dia seguinte</h3>
+          <h3 className="text-lg font-normal uppercase">Agenda dia seguinte</h3>
         </div>
         <div className="inline-flex items-center self-start rounded-full border border-gray-700 bg-dark-100 px-3 py-1 text-sm text-gray-300">
           {formatDateDots(data?.amanha)}

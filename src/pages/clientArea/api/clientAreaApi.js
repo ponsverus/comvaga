@@ -96,7 +96,7 @@ export async function fetchReviewedBookings(bookingIds) {
       .select('id, booking_id')
       .in('booking_id', ids),
     6000,
-    'depoimentos-avaliados'
+    'depoimentos-concluidos'
   );
 
   if (error) throw error;
