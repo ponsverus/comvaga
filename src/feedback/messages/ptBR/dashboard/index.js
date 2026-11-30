@@ -1,8 +1,8 @@
-import { planos } from './planos.js';
-import { negocio } from './negocio.js';
-import { profissionais } from './profissionais.js';
-import { agendamentos } from './agendamentos.js';
-import { geral } from './geral.js';
+import { planos } from './plans.js';
+import { negocio } from './business.js';
+import { profissionais } from './professionals.js';
+import { agendamentos } from './appointments.js';
+import { geral } from './overview.js';
 
 export const dashboard = {
   inline_errors: geral.inline_errors,

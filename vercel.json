@@ -1,6 +1,6 @@
 {
   "functions": {
-    "api/vitrine.js": {
+    "api/showcase.js": {
       "includeFiles": "dist/index*.html"
     },
     "api/not-found.js": {
@@ -14,7 +14,11 @@
     },
     {
       "source": "/v/:slug",
-      "destination": "/api/vitrine?slug=:slug"
+      "destination": "/api/showcase?slug=:slug"
+    },
+    {
+      "source": "/api/vitrine",
+      "destination": "/api/showcase"
     },
     {
       "source": "/sitemap.xml",
