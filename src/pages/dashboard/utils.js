@@ -1,5 +1,5 @@
 import { ptBR } from '../../feedback/messages/ptBR.js';
-import { PROFISSIONAL_STATUS_DOT_CLASS } from '../../utils/profissionalStatus.js';
+import { PROFISSIONAL_STATUS_DOT_CLASS } from '../../utils/professionalStatus.js';
 import { SUPPORT_PHONE_E164, getSupportHref } from '../../support.js';
 
 export const STATUS_COLOR_CLASS = PROFISSIONAL_STATUS_DOT_CLASS;

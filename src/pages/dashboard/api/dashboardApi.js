@@ -2,7 +2,7 @@ import { supabase } from '../../../supabase';
 import { withAuthRetry } from '../../../utils/authSession';
 import { invokeProtectedAction } from '../../../utils/protectedAction';
 import { fetchOfficialDatePayload } from '../../../utils/officialDate';
-import { BUSINESS_SELECT_FIELDS, mapBusinessRow, toBusinessDbPatch } from '../../../api/negociosApi';
+import { BUSINESS_SELECT_FIELDS, mapBusinessRow, toBusinessDbPatch } from '../../../api/businessesApi';
 export { getPublicUrl } from '../../../utils/storage';
 
 function isAdminExcludedProfessional(row) {

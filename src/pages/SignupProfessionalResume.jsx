@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { setBusinessPlan } from '../api/negociosApi';
-import { completeOwnerBusinessOnboarding, fetchOwnerResumeData } from './api/criarNegocioApi';
+import { setBusinessPlan } from '../api/businessesApi';
+import { completeOwnerBusinessOnboarding, fetchOwnerResumeData } from './api/createBusinessApi';
 import { useFeedback } from '../feedback/useFeedback';
 import { ProfessionalIcon } from '../components/icons';
 import { DEFAULT_PLAN_CODE, clearSelectedPlanIntent, getSelectedPlanIntent, normalizePlanCode } from '../utils/plans';

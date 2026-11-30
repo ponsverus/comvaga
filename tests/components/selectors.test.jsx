@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import ProfissionalSelect from '../../src/components/ProfissionalSelect.jsx';
+import ProfissionalSelect from '../../src/components/ProfessionalSelect.jsx';
 import DatePicker from '../../src/components/DatePicker.jsx';
 
 const profissionais = [

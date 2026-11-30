@@ -1,6 +1,6 @@
 import { supabase } from '../../supabase';
 import { withAuthRetry } from '../../utils/authSession';
-import { mapBusinessRow } from '../../api/negociosApi';
+import { mapBusinessRow } from '../../api/businessesApi';
 
 export async function createOwnerBusiness({ nomeNegocio, slug, telefone, tipoNegocio, formData }) {
   return withAuthRetry(() => supabase.rpc('create_owner_business', {

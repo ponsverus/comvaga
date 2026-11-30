@@ -1,5 +1,5 @@
 import { useFeedback, useFeedbackState } from '../../../feedback/useFeedback';
-import { AlertModal, ConfirmModal } from './VitrineOverlays';
+import { AlertModal, ConfirmModal } from './ShowcaseOverlays';
 
 export default function VitrineFeedbackOverlay({ isLight }) {
   const state = useFeedbackState();

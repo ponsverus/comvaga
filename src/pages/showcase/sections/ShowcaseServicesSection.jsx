@@ -1,4 +1,4 @@
-import EntregasCarousel from '../components/EntregasCarousel';
+import EntregasCarousel from '../components/ServicesCarousel';
 
 export default function VitrineEntregasSection({
   cards,

@@ -7,7 +7,7 @@ import { ptBR } from '../feedback/messages/ptBR.js';
 import { getSupportHref } from '../support';
 import PublicBusinessPreview from '../components/PublicBusinessPreview.js';
 import { SelecionarNegocio } from './lazyPages';
-import { mapBusinessRow } from '../api/negociosApi';
+import { mapBusinessRow } from '../api/businessesApi';
 
 const PRIVATE_PROFILE_PATHS = new Set([
   '/cadastro/profissional/retomada', '/dashboard', '/minha-area',

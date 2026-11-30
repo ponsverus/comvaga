@@ -3,7 +3,7 @@ import {
   getProfissionalStatusDotClass,
   getProfissionalStatusLabel,
   resolveProfissionalStatusKey,
-} from '../../../utils/profissionalStatus.js';
+} from '../../../utils/professionalStatus.js';
 
 
 export function buildVitrineProfessionalCard(prof, { todayDow, avatarUrl, totalEntregas, depInfo }) {

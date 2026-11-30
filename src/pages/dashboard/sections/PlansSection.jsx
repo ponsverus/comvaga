@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { Loader2 } from 'lucide-react';
-import { usePlanosController } from './usePlanosController';
+import { usePlanosController } from './usePlansController';
 import {
   formatCurrencyFromCents,
   getCapacityLabel,

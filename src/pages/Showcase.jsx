@@ -6,25 +6,25 @@ import BookingCalendar from '../components/BookingCalendar';
 import AppFooter from '../components/AppFooter';
 import { ptBR } from '../feedback/messages/ptBR';
 import { useBusinessGroup } from '../businessTerms';
-import { getPublicUrl } from './vitrine/api/vitrineApi';
+import { getPublicUrl } from './showcase/api/showcaseApi';
 import { isRateLimitError } from '../utils/errorUtils';
 import { NOW_RPC_SEQUENCE } from '../utils/officialDate';
-import { useVitrineBootstrap } from './vitrine/hooks/useVitrineBootstrap';
-import { useVitrineBooking } from './vitrine/hooks/useVitrineBooking';
-import { useVitrineInteractions } from './vitrine/hooks/useVitrineInteractions';
-import { useVitrinePresentation, resolveInstagram, resolveFacebook } from './vitrine/hooks/useVitrinePresentation';
-import BookingConfirmedModal from './vitrine/components/BookingConfirmedModal';
-import VitrineDepoimentosSection from './vitrine/sections/VitrineDepoimentosSection';
-import VitrineEntregasSection from './vitrine/sections/VitrineEntregasSection';
-import VitrineGallerySection from './vitrine/sections/VitrineGallerySection';
-import VitrineProfessionalsSection from './vitrine/sections/VitrineProfessionalsSection.js';
-import VitrineTopSection from './vitrine/sections/VitrineTopSection.js';
+import { useVitrineBootstrap } from './showcase/hooks/useShowcaseBootstrap';
+import { useVitrineBooking } from './showcase/hooks/useShowcaseBooking';
+import { useVitrineInteractions } from './showcase/hooks/useShowcaseInteractions';
+import { useVitrinePresentation, resolveInstagram, resolveFacebook } from './showcase/hooks/useShowcasePresentation';
+import BookingConfirmedModal from './showcase/components/BookingConfirmedModal';
+import VitrineDepoimentosSection from './showcase/sections/ShowcaseReviewsSection';
+import VitrineEntregasSection from './showcase/sections/ShowcaseServicesSection';
+import VitrineGallerySection from './showcase/sections/ShowcaseGallerySection';
+import VitrineProfessionalsSection from './showcase/sections/ShowcaseProfessionalsSection.js';
+import VitrineTopSection from './showcase/sections/ShowcaseTopSection.js';
 import { applyMetadata, applyBusinessMetadataWithImage, buildBusinessMetadata, businessLogoUrl } from '../utils/seoMetadata.js';
 import { applyBusinessStructuredData } from '../utils/businessSeo.js';
 import PublicBusinessPreview from '../components/PublicBusinessPreview.js';
 import BusinessGroupNotice from '../components/BusinessGroupNotice';
-import { SelectionBar } from './vitrine/components/VitrineOverlays';
-import VitrineFeedbackOverlay from './vitrine/components/VitrineFeedbackOverlay';
+import { SelectionBar } from './showcase/components/ShowcaseOverlays';
+import VitrineFeedbackOverlay from './showcase/components/ShowcaseFeedbackOverlay';
 import { useFeedback } from '../feedback/useFeedback';
 import { discardFeedbackByPresentation } from '../feedback/feedbackStore';
 import {
@@ -35,7 +35,7 @@ import {
   gerarArquivoICS,
   getValorFinalEntrega,
   sanitizeTel,
-} from './vitrine/utils';
+} from './showcase/utils';
 
 export default function Vitrine({ user, userType, professionalRole = null, onLogout, initialBusiness = null }) {
   const { slug } = useParams();

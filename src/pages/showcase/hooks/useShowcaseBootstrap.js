@@ -8,9 +8,9 @@ import {
   fetchShowcaseGallery,
   fetchVitrineNegocioBySlug,
   fetchVitrineProfissionais,
-} from '../api/vitrineApi';
+} from '../api/showcaseApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
-import { buildEntregaPagesByProf, flattenEntregaPages } from '../../../utils/entregas';
+import { buildEntregaPagesByProf, flattenEntregaPages } from '../../../utils/services';
 
 const EMPTY_NOW = { ts: null, dow: 0, date: '', source: 'db', minutes: 0 };
 const GALERIA_PAGE_SIZE = 12;

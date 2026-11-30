@@ -7,7 +7,7 @@ import {
   normalizeProfissionalHorarios,
   STATUS_COLOR_CLASS,
 } from '../utils';
-import { resolveProfissionalStatusKey } from '../../../utils/profissionalStatus';
+import { resolveProfissionalStatusKey } from '../../../utils/professionalStatus';
 
 function buildProfissionalForm(p) {
   return {

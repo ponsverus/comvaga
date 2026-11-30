@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildEntregaPagesByProf, flattenEntregaPages, mapShowcaseServiceRow } from '../../src/utils/entregas.js';
+import { buildEntregaPagesByProf, flattenEntregaPages, mapShowcaseServiceRow } from '../../src/utils/services.js';
 import { businessGroupContext, pendingBusinessGroup, resolveBusinessGroup } from '../../src/utils/businessGroupResolution.js';
 import { normalizeSeoText, buildBusinessSeo, SEO_TITLE_LIMIT, SEO_DESCRIPTION_LIMIT } from '../../src/utils/businessSeoRules.js';
 import { publicHomeReviewsSnapshot } from '../../src/utils/publicHomeReviews.js';

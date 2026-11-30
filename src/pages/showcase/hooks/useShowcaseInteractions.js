@@ -5,7 +5,7 @@ import {
   fetchCurrentClienteId,
   fetchBusinessFavorite,
   removeBusinessFavorite,
-} from '../api/vitrineApi';
+} from '../api/showcaseApi';
 
 export function useVitrineInteractions({
   user,

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import DepoimentosPaginados from '../components/DepoimentosPaginados';
+import DepoimentosPaginados from '../components/PaginatedReviews';
 
 function ReviewStar({ active, onClick, label, disabled }) {
   return (

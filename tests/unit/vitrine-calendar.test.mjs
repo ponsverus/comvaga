@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   formatDateBR, getDowFromDateSP, gerarLinkGoogle, gerarArquivoICS,
   getValorFinalEntrega, sanitizeTel, getCalendarPlatformMode,
-} from '../../src/pages/vitrine/utils.js';
+} from '../../src/pages/showcase/utils.js';
 
 const evento = { titulo: 'Corte, barba', dataISO: '2026-11-16', inicioHHMM: '09:00', tempoMin: 45, detalhes: 'Linha 1\nLinha 2', local: 'Rua A; 10' };
 

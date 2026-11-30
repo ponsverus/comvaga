@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import { useDashboardEntregaMutations } from '../../src/pages/dashboard/hooks/useDashboardEntregaMutations.js';
+import { useDashboardEntregaMutations } from '../../src/pages/dashboard/hooks/useDashboardServiceMutations.js';
 import { insertEntrega, updateEntregaById } from '../../src/pages/dashboard/api/dashboardApi.js';
 
 vi.mock('../../src/pages/dashboard/api/dashboardApi.js', () => ({

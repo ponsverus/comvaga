@@ -1,6 +1,6 @@
 import DatePicker from '../../../components/DatePicker';
-import MesSelect from '../../../components/MesSelect';
-import AgendaDiaSeguinte from '../components/AgendaDiaSeguinte';
+import MesSelect from '../../../components/MonthSelect';
+import AgendaDiaSeguinte from '../components/NextDaySchedule';
 import FutureBookings from '../components/FutureBookings';
 import ScrollableCardsRow from '../components/ScrollableCardsRow';
 import { getAgInicio } from '../utils';

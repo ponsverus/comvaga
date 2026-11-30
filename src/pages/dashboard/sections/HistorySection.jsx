@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Share2 } from 'lucide-react';
 import DatePicker from '../../../components/DatePicker';
-import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '../../../utils/agendamentoPdf';
+import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '../../../utils/appointmentPdf';
 import { formatMoneyBR } from '../../../utils/money';
 import { ptBR } from '../../../feedback/messages/ptBR.js';
 import { useFeedback } from '../../../feedback/useFeedback';

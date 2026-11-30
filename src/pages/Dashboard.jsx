@@ -9,19 +9,19 @@ import { NOW_RPC_SEQUENCE } from '../utils/officialDate';
 import { useFeedback } from '../feedback/useFeedback';
 import { useBusinessGroup } from '../businessTerms';
 import BusinessGroupNotice from '../components/BusinessGroupNotice';
-import EntregaModal from './dashboard/components/EntregaModal';
-import ProfissionalModal from './dashboard/components/ProfissionalModal';
+import EntregaModal from './dashboard/components/ServiceModal';
+import ProfissionalModal from './dashboard/components/ProfessionalModal';
 import DashboardAnnouncementBar from './dashboard/components/DashboardAnnouncementBar';
 import { getDashboardAnnouncements } from './dashboard/Announcements';
 import { DashboardTopCard, InfoPill, RevenueTrendBadge, TrendBadge } from './dashboard/components/DashboardTopCards';
-import GeralSection from './dashboard/sections/GeralSection';
-import AgendamentosSection from './dashboard/sections/AgendamentosSection';
-import HistoricoSection from './dashboard/sections/HistoricoSection';
-import ClientesSection from './dashboard/sections/ClientesSection';
-import EntregasSection from './dashboard/sections/EntregasSection';
-import ProfissionaisSection from './dashboard/sections/ProfissionaisSection';
-import InfoNegocioSection from './dashboard/sections/InfoNegocioSection';
-import PlanosSection from './dashboard/sections/PlanosSection';
+import GeralSection from './dashboard/sections/OverviewSection';
+import AgendamentosSection from './dashboard/sections/AppointmentsSection';
+import HistoricoSection from './dashboard/sections/HistorySection';
+import ClientesSection from './dashboard/sections/ClientsSection';
+import EntregasSection from './dashboard/sections/ServicesSection';
+import ProfissionaisSection from './dashboard/sections/ProfessionalsSection';
+import InfoNegocioSection from './dashboard/sections/BusinessInfoSection';
+import PlanosSection from './dashboard/sections/PlansSection';
 import {
   DEFAULT_PROFISSIONAL_HORARIOS,
   SUPORTE_HREF,
@@ -32,8 +32,8 @@ import {
 import { getPublicUrl } from './dashboard/api/dashboardApi';
 import { useDashboardBootstrap } from './dashboard/hooks/useDashboardBootstrap';
 import { useDashboardBillingStatus } from './dashboard/hooks/useDashboardBillingStatus';
-import { useDashboardClientes } from './dashboard/hooks/useDashboardClientes';
-import { useDashboardHistorico } from './dashboard/hooks/useDashboardHistorico';
+import { useDashboardClientes } from './dashboard/hooks/useDashboardClients';
+import { useDashboardHistorico } from './dashboard/hooks/useDashboardHistory';
 import { useDashboardMetrics } from './dashboard/hooks/useDashboardMetrics';
 import { useDashboardMutations } from './dashboard/hooks/useDashboardMutations';
 import { useDashboardRealtime } from './dashboard/hooks/useDashboardRealtime';

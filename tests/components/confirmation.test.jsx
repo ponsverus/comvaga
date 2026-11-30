@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import BookingConfirmedModal from '../../src/pages/vitrine/components/BookingConfirmedModal.jsx';
+import BookingConfirmedModal from '../../src/pages/showcase/components/BookingConfirmedModal.jsx';
 
 const defaultProps = {
   booking: { lastSlot: { label: '09:00', dataISO: '2026-11-16' } },
