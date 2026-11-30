@@ -118,7 +118,7 @@ export function publicBusinessSnapshot(value, image = DEFAULT_SEO_IMAGE, supabas
   business.business_group = GROUPS.has(value.business_group) ? value.business_group : 'servs';
   business.seo_image = typeof image === 'string' && /^https:\/\//.test(image) ? image : DEFAULT_SEO_IMAGE;
   business.seo_services = [...new Set((Array.isArray(value.seo_services) ? value.seo_services : [])
-    .filter((item) => item?.ativo === true && !item.excluido_em && !item.motivo_excluido)
+    .filter((item) => item?.ativo === true)
     .map((item) => typeof item.nome === 'string' ? item.nome.trim() : '').filter(Boolean))]
     .slice(0, 3).map((nome) => ({ nome, ativo: true }));
   business.preview_professionals = previewProfessionals(value.preview_professionals, supabaseUrl);
