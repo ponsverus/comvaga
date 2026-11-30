@@ -1,4 +1,4 @@
-export function mapShowcaseServiceRow(row) {
+export function mapShowcaseServiceRow(row, { includeTotalCount = true } = {}) {
   return {
     id: row.id,
     negocio_id: row.business_id,
@@ -9,7 +9,7 @@ export function mapShowcaseServiceRow(row) {
     valor_oferta: row.offer_price,
     valor_final: row.effective_price,
     ativo: row.is_active,
-    ...(row.total_count !== undefined ? { total_count: row.total_count } : {}),
+    ...(includeTotalCount && row.total_count !== undefined ? { total_count: row.total_count } : {}),
   };
 }
 
