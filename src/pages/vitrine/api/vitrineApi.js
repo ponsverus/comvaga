@@ -95,7 +95,7 @@ export async function fetchVitrineEntregasPage(profissionalId, { limit = 4, curs
   );
   if (error) throw error;
   return {
-    rows: (data || []).map(mapShowcaseServiceRow),
+    rows: (data || []).map((row) => mapShowcaseServiceRow(row, { includeTotalCount: false })),
     totalCount: Number(data?.[0]?.total_count || 0),
   };
 }
@@ -114,7 +114,7 @@ export async function fetchVitrineEntregasFirstPages(negocioId, profissionalIds,
     'entregas-vitrine-first-pages'
   );
   if (error) throw error;
-  return (data || []).map(mapShowcaseServiceRow);
+  return (data || []).map((row) => mapShowcaseServiceRow(row));
 }
 
 export async function fetchVitrineEntregaById({ entregaId, profissionalId }) {
