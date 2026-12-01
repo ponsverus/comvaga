@@ -15,11 +15,11 @@ export default function ProfessionalSelect({
   const containerRef = useRef(null);
   const listRef = useRef(null);
 
-  const lista = activeOnly
+  const visibleProfessionals = activeOnly
     ? (professionals || []).filter(p => p.status === 'active')
     : (professionals || []);
 
-  const selected = lista.find(p => p.id === value) || null;
+  const selected = visibleProfessionals.find(p => p.id === value) || null;
 
   useEffect(() => {
     if (!open) return;
@@ -73,10 +73,10 @@ export default function ProfessionalSelect({
           ref={listRef}
           className="absolute left-0 right-0 mt-1 z-50 bg-dark-100 border border-gray-800 rounded-custom shadow-2xl py-1 max-h-52 overflow-y-auto"
         >
-          {lista.length === 0 ? (
+          {visibleProfessionals.length === 0 ? (
             <div className="px-4 py-3 text-sm text-gray-500">:(</div>
           ) : (
-            lista.map(p => {
+            visibleProfessionals.map(p => {
               const isSelected = p.id === value;
               return (
                 <button

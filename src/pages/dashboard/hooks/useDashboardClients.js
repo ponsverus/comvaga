@@ -4,7 +4,7 @@ import { getRequestErrorKey } from '../../../utils/requestError';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { useFeedback } from '../../../feedback/useFeedback';
 
-const CLIENTES_PAGE_SIZE = 50;
+const CLIENTS_PAGE_SIZE = 50;
 
 export function useDashboardClients({ businessId }) {
   const feedback = useFeedback();
@@ -18,10 +18,10 @@ export function useDashboardClients({ businessId }) {
     if (!businessId) return;
     const rows = await fetchClientsDashboard({
       businessId,
-      limit: CLIENTES_PAGE_SIZE + 1,
+      limit: CLIENTS_PAGE_SIZE + 1,
       cursor,
     });
-    const visibleRows = rows.slice(0, CLIENTES_PAGE_SIZE);
+    const visibleRows = rows.slice(0, CLIENTS_PAGE_SIZE);
 
     setClients((prev) => {
       const next = append ? [...prev, ...visibleRows] : visibleRows;
@@ -32,7 +32,7 @@ export function useDashboardClients({ businessId }) {
         return true;
       });
     });
-    setClientsHasMore(rows.length > CLIENTES_PAGE_SIZE);
+    setClientsHasMore(rows.length > CLIENTS_PAGE_SIZE);
   }, [businessId]);
 
   useEffect(() => {

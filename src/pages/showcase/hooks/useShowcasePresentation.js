@@ -125,12 +125,12 @@ export function useShowcasePresentation({
   const serviceCards = useMemo(() => (
     professionals.map((prof) => {
       const pageState = servicePagesByProfessional?.[prof.id] || { pages: {}, totalCount: 0, loadingPage: null, version: 0 };
-      const lista = servicesByProfessional.get(prof.id) || [];
+      const serviceItems = servicesByProfessional.get(prof.id) || [];
       return {
         id: prof.id,
         name: prof.name,
         professional: prof,
-        lista,
+        serviceItems,
         pages: pageState.pages,
         totalServices: Number(pageState.totalCount || 0),
         loadingPage: pageState.loadingPage,

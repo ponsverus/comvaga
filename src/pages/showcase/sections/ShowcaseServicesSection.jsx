@@ -26,7 +26,7 @@ export default function ShowcaseServicesSection({
                     <div className="text-xs text-vmuted font-normal">{card.totalServices} {card.totalServices === 1 ? counterSingular : counterPlural}</div>
                   </div>
                   <ServicesCarousel
-                    lista={card.lista}
+                    serviceItems={card.serviceItems}
                     pages={card.pages}
                     totalCount={card.totalServices}
                     loadingPage={card.loadingPage}

@@ -809,7 +809,7 @@ export async function updateBusinessInfo(businessId, ownerId, payload) {
   const { error } = await withAuthRetry(
     () => supabase.from('businesses').update(payload).eq('id', businessId).eq('owner_id', ownerId),
     6000,
-    'negocio-info-update'
+    'business-info-update'
   );
   if (error) throw error;
 }
@@ -890,7 +890,7 @@ export async function updateProfessionalWithAvailability(professionalId, payload
       p_availability: Array.isArray(payload.availability) ? payload.availability.map(mapAvailabilityToDb) : payload.availability,
     }),
     6500,
-    'update-profissional-horarios'
+    'update-professional-schedule'
   );
   if (error) throw error;
 }
