@@ -214,53 +214,53 @@ export const business = {
   business: {
 
     tab_title: {
-      servs:  'SERVS',
-      consultas: 'Consultas',
-      aulas:     'Aulas',
+      services:  'SERVS',
+      consultations: 'Consultas',
+      classes:     'Aulas',
     },
 
     button_add: {
-      servs:  'ADD SERV.',
-      consultas: 'CONSULTA',
-      aulas:     'AULA',
+      services:  'ADD SERV.',
+      consultations: 'CONSULTA',
+      classes:     'AULA',
     },
 
     modal_new: {
-      servs:  'NOVO SERV.',
-      consultas: 'NOVA CONSULTA',
-      aulas:     'NOVA AULA',
+      services:  'NOVO SERV.',
+      consultations: 'NOVA CONSULTA',
+      classes:     'NOVA AULA',
     },
 
     modal_edit: {
-      servs:  'EDITAR SERV.',
-      consultas: 'EDITAR CONSULTA',
-      aulas:     'EDITAR AULA',
+      services:  'EDITAR SERV.',
+      consultations: 'EDITAR CONSULTA',
+      classes:     'EDITAR AULA',
     },
 
     item_singular: {
-      servs:  'Serv.',
-      consultas: 'Consulta',
-      aulas:     'Aula',
+      services:  'Serv.',
+      consultations: 'Consulta',
+      classes:     'Aula',
     },
 
     counter_singular: {
-      servs:  'SERV.',
-      consultas: 'CONSULTA',
-      aulas:     'AULA',
+      services:  'SERV.',
+      consultations: 'CONSULTA',
+      classes:     'AULA',
     },
     counter_plural: {
-      servs:  'SERVS',
-      consultas: 'CONSULTAS',
-      aulas:     'AULAS',
+      services:  'SERVS',
+      consultations: 'CONSULTAS',
+      classes:     'AULAS',
     },
 
     empty_list: {
-      servs:  ':(',
-      consultas: 'Sem consultas para este profissional.',
-      aulas:     'Sem aulas para este profissional.',
+      services:  ':(',
+      consultations: 'Sem consultas para este profissional.',
+      classes:     'Sem aulas para este profissional.',
     },
 
-    servs: {
+    services: {
       service_created: {
         title: 'Serv. criado',
         body: 'O novo serv. já está disponível para agendamento.',
@@ -336,7 +336,7 @@ export const business = {
       },
     },
 
-    consultas: {
+    consultations: {
       service_created: {
         title: 'Consulta criada',
         body: 'A nova consulta já está disponível para agendamento.',
@@ -412,7 +412,7 @@ export const business = {
       },
     },
 
-    aulas: {
+    classes: {
       service_created: {
         title: 'Aula criada',
         body: 'A nova aula já está disponível para agendamento.',

@@ -14,7 +14,7 @@ vi.mock('../../src/pages/dashboard/api/dashboardApi.js', () => ({
 function props() {
   return {
     business: { id: 'n1' },
-    businessGroup: 'servs',
+    businessGroup: 'services',
     reloadServices: vi.fn(),
     checkProfessionalAccess: vi.fn().mockResolvedValue(true),
     uiAlert: vi.fn().mockResolvedValue(undefined),
@@ -64,5 +64,5 @@ it('envia ao banco o preço e a duração nos campos esperados', async () => {
     is_active: true,
     business_id: 'n1',
   });
-  expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.business.servs.service_created', 'success');
+  expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.business.services.service_created', 'success');
 });

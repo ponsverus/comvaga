@@ -68,29 +68,29 @@ export const showcase = {
 
   business: {
     section_title: {
-      servs:  'Servs',
-      consultas: 'Consultas',
-      aulas:     'Aulas',
+      services:  'Servs',
+      consultations: 'Consultas',
+      classes:     'Aulas',
     },
     counter_singular: {
-      servs:  'SERV.',
-      consultas: 'CONSULTA',
-      aulas:     'AULA',
+      services:  'SERV.',
+      consultations: 'CONSULTA',
+      classes:     'AULA',
     },
     counter_plural: {
-      servs:  'SERVS',
-      consultas: 'CONSULTAS',
-      aulas:     'AULAS',
+      services:  'SERVS',
+      consultations: 'CONSULTAS',
+      classes:     'AULAS',
     },
     empty_list: {
-      servs:  ':(',
-      consultas: 'Sem consultas para este profissional.',
-      aulas:     'Sem aulas para este profissional.',
+      services:  ':(',
+      consultations: 'Sem consultas para este profissional.',
+      classes:     'Sem aulas para este profissional.',
     },
     load_more_error: {
-      servs:  'Erro ao carregar mais servs. Tente novamente.',
-      consultas: 'Erro ao carregar mais consultas. Tente novamente.',
-      aulas:     'Erro ao carregar mais aulas. Tente novamente.',
+      services:  'Erro ao carregar mais servs. Tente novamente.',
+      consultations: 'Erro ao carregar mais consultas. Tente novamente.',
+      classes:     'Erro ao carregar mais aulas. Tente novamente.',
     },
   },
 

@@ -31,19 +31,34 @@ test('vitrine entregas: preserva total_count ao montar páginas iniciais', () =>
   assert.equal(pagesByProf.p1.pages[0][0].total_count, undefined);
   assert.equal(Object.hasOwn(mapShowcaseServiceRow(dbRow, { includeTotalCount: false }), 'total_count'), false);
 });
-test('grupo: usa categoria base quando tipo ausente', () => assert.equal(businessGroupContext('', null, 'n1').group, 'servs'));
-test('grupo: reconhece consultas', () => assert.equal(businessGroupContext('Consultorio', 'consultas', 'n1').group, 'consultas'));
+test('grupo: usa categoria base quando tipo ausente', () => assert.equal(businessGroupContext('', null, 'n1').group, 'services'));
+test('grupo: reconhece o código de consultas no perfil público', () => {
+  assert.equal(businessGroupContext('Psicologia', 'consultations', 'n1').group, 'consultations');
+});
 test('grupo: desconhecido permanece aguardando resposta', () => assert.equal(pendingBusinessGroup(businessGroupContext('Outro', 'invalido', 'n2')).status, 'loading'));
 test('grupo: conserva grupo anterior somente com chave igual', () => {
   const ctx = businessGroupContext('Trabalho', null, 'n1');
-  assert.equal(pendingBusinessGroup(ctx, { key: ctx.key, group: 'aulas' }).group, 'aulas');
-  assert.equal(pendingBusinessGroup(ctx, { key: 'outro', group: 'aulas' }).group, null);
+  assert.equal(pendingBusinessGroup(ctx, { key: ctx.key, group: 'classes' }).group, 'classes');
+  assert.equal(pendingBusinessGroup(ctx, { key: 'outro', group: 'classes' }).group, null);
 });
 test('grupo: resolve com callback sem grupo informado', async () => {
   const ctx = businessGroupContext('Barbearia', null, 'n1');
-  const result = await resolveBusinessGroup(ctx, async () => 'servs');
-  assert.equal(result.group, 'servs');
+  const result = await resolveBusinessGroup(ctx, async () => 'services');
+  assert.equal(result.group, 'services');
   assert.equal(result.status, 'ready');
+});
+test('grupo: converte os códigos anteriores vindos do banco e do HTML da vitrine', async () => {
+  for (const [type, previous, current] of [
+    ['barbearia', 'servs', 'services'],
+    ['psicologia', 'consultas', 'consultations'],
+    ['personal', 'aulas', 'classes'],
+  ]) {
+    const context = businessGroupContext(type, null, 'n1');
+    assert.equal((await resolveBusinessGroup(context, async () => previous)).group, current);
+    const profile = { slug: 'teste', business_group: previous };
+    assert.equal(mapPublicBusinessProfile(profile).business_group, current);
+    assert.equal(publicBusinessSnapshot(profile).business_group, current);
+  }
 });
 test('grupo: recusa grupo externo desconhecido', async () => {
   await assert.rejects(resolveBusinessGroup(businessGroupContext('Outro', null, 'n1'), async () => 'inventado'), /desconhecido/);
