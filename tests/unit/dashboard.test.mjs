@@ -1,28 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_PROFISSIONAL_HORARIOS, normalizeProfissionalHorarios, getHorarioPorDia,
-  getDiasTrabalhoFromHorarios, formatHorariosResumo, timeToMinutes,
-  toNumberOrNull, compareAgendamentoDateTimeDesc, normalizeStatus,
+  DEFAULT_PROFESSIONAL_AVAILABILITY, normalizeProfessionalAvailability, getAvailabilityForDay,
+  getWorkingDaysFromAvailability, formatAvailabilitySummary, timeToMinutes,
+  toNumberOrNull, compareAppointmentDateTimeDesc, normalizeStatus,
   isCancelStatus, isDoneStatus, isCancellationScheduled, isScheduledDowngradeSync,
 } from '../../src/pages/dashboard/utils.js';
 
-test('dashboard: horários iniciais abrangem 7 dias', () => assert.equal(DEFAULT_PROFISSIONAL_HORARIOS.length, 7));
-test('dashboard: horários iniciais ativam apenas dias úteis', () => assert.deepEqual(getDiasTrabalhoFromHorarios(DEFAULT_PROFISSIONAL_HORARIOS), [1, 2, 3, 4, 5]));
+test('dashboard: horários iniciais abrangem 7 dias', () => assert.equal(DEFAULT_PROFESSIONAL_AVAILABILITY.length, 7));
+test('dashboard: horários iniciais ativam apenas dias úteis', () => assert.deepEqual(getWorkingDaysFromAvailability(DEFAULT_PROFESSIONAL_AVAILABILITY), [1, 2, 3, 4, 5]));
 test('dashboard: normaliza intervalos', () => {
-  const horarios = normalizeProfissionalHorarios({ horarios: [{ dia_semana: 1, ativo: true, horario_inicio: '09:30:00', horario_fim: '17:30:00' }] });
-  assert.equal(getHorarioPorDia(horarios, 1).horario_inicio, '09:30');
-  assert.equal(horarios.length, 7);
+  const availability = normalizeProfessionalAvailability({ availability: [{ day_of_week: 1, is_active: true, start_time: '09:30:00', end_time: '17:30:00' }] });
+  assert.equal(getAvailabilityForDay(availability, 1).start_time, '09:30');
+  assert.equal(availability.length, 7);
 });
-test('dashboard: ignora dia inexistente', () => assert.equal(getHorarioPorDia([], 9), null));
-test('dashboard: resumo sem dias ativos', () => assert.equal(formatHorariosResumo([]), 'Sem dias ativos'));
+test('dashboard: ignora dia inexistente', () => assert.equal(getAvailabilityForDay([], 9), null));
+test('dashboard: resumo sem dias ativos', () => assert.equal(formatAvailabilitySummary([]), 'Sem dias ativos'));
 test('dashboard: converte horário para minutos', () => assert.equal(timeToMinutes('09:45'), 585));
 test('dashboard: arredonda valor monetário a centavos', () => assert.equal(toNumberOrNull('10.257'), 10.26));
 test('dashboard: valor vazio vira null', () => assert.equal(toNumberOrNull(''), null));
 test('dashboard: compara agendamentos por hora decrescente', () => {
-  const a = { id: 'a', data: '2026-01-01', horario_inicio: '09:00' };
-  const b = { id: 'b', data: '2026-01-01', horario_inicio: '10:00' };
-  assert.ok(compareAgendamentoDateTimeDesc(a, b) > 0);
+  const a = { id: 'a', date: '2026-01-01', start_time: '09:00' };
+  const b = { id: 'b', date: '2026-01-01', start_time: '10:00' };
+  assert.ok(compareAppointmentDateTimeDesc(a, b) > 0);
 });
 test('dashboard: status sem acento', () => assert.equal(normalizeStatus(' COMPLETED '), 'completed'));
 test('dashboard: identifica cancelamento e término', () => { assert.equal(isCancelStatus('CANCELED_BY_CLIENT'), true); assert.equal(isDoneStatus('completed'), true); });

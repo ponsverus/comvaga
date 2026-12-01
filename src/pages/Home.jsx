@@ -23,9 +23,9 @@ function SearchBox({
   setSearchOpen,
   searchTerm,
   setSearchTerm,
-  resultadosBusca,
-  setResultadosBusca,
-  buscando,
+  searchResults,
+  setSearchResults,
+  searching,
   searchFailed,
 }) {
   const wrapRef = useRef(null);
@@ -42,12 +42,12 @@ function SearchBox({
       if (!wrapRef.current?.contains(event.target)) {
         setSearchOpen(false);
         setSearchTerm('');
-        setResultadosBusca([]);
+        setSearchResults([]);
       }
     };
     document.addEventListener('mousedown', handlePointerDown);
     return () => document.removeEventListener('mousedown', handlePointerDown);
-  }, [searchOpen, setResultadosBusca, setSearchOpen, setSearchTerm]);
+  }, [searchOpen, setSearchResults, setSearchOpen, setSearchTerm]);
 
   return (
     <div ref={wrapRef} className="relative">
@@ -86,31 +86,31 @@ function SearchBox({
           ].join(' ')}
         />
 
-        {buscando && searchTerm.trim().length >= 3 && (
+        {searching && searchTerm.trim().length >= 3 && (
           <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2">
             <div className="h-4 w-4 rounded-full border border-primary border-t-transparent animate-spin" />
           </div>
         )}
       </div>
 
-      {searchOpen && resultadosBusca.length > 0 && (
+      {searchOpen && searchResults.length > 0 && (
         <div className="absolute right-0 top-full z-50 mt-3 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-[3px] border border-white/10 bg-dark-100/95 shadow-2xl backdrop-blur-xl">
-          {resultadosBusca.map((r, i) => {
-            const isNegocio = String(r?.tipo || '').toLowerCase() === 'business';
-            const businessLogoUrl = isNegocio ? getBusinessLogoUrl(r.logo_path) : null;
+          {searchResults.map((r, i) => {
+            const isBusiness = String(r?.type || '').toLowerCase() === 'business';
+            const businessLogoUrl = isBusiness ? getBusinessLogoUrl(r.logo_path) : null;
 
             return (
               <Link
-                key={`${r.tipo}-${r.id}-${i}`}
+                key={`${r.type}-${r.id}-${i}`}
                 to={`/v/${r.slug}`}
                 onClick={() => {
                   setSearchOpen(false);
                   setSearchTerm('');
-                  setResultadosBusca([]);
+                  setSearchResults([]);
                 }}
                 className="block border-b border-white/5 px-5 py-4 transition-colors hover:bg-dark-200/90 last:border-b-0"
               >
-                {isNegocio ? (
+                {isBusiness ? (
                   <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-dark-200">
                       {businessLogoUrl ? (
@@ -127,17 +127,17 @@ function SearchBox({
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-normal text-white uppercase">{r.nome}</div>
-                      {r.subtitulo && (
-                        <div className="mt-1 truncate text-sm text-gray-400">{r.subtitulo}</div>
+                      <div className="truncate font-normal text-white uppercase">{r.name}</div>
+                      {r.subtitle && (
+                        <div className="mt-1 truncate text-sm text-gray-400">{r.subtitle}</div>
                       )}
                     </div>
                   </div>
                 ) : (
                   <>
-                    <div className="font-normal text-white uppercase">{r.nome}</div>
-                    {r.subtitulo && (
-                      <div className="mt-1 text-sm text-gray-400">{r.subtitulo}</div>
+                    <div className="font-normal text-white uppercase">{r.name}</div>
+                    {r.subtitle && (
+                      <div className="mt-1 text-sm text-gray-400">{r.subtitle}</div>
                     )}
                   </>
                 )}
@@ -147,7 +147,7 @@ function SearchBox({
         </div>
       )}
 
-      {searchOpen && !buscando && !searchFailed && searchTerm.trim().length >= 3 && resultadosBusca.length === 0 && (
+      {searchOpen && !searching && !searchFailed && searchTerm.trim().length >= 3 && searchResults.length === 0 && (
         <SearchEmptyState className="absolute right-0 top-full z-50 mt-3 w-[min(24rem,calc(100vw-2rem))]" />
       )}
     </div>
@@ -162,8 +162,8 @@ export default function Home({ user, userType, professionalRole = null, onLogout
   useEffect(() => applyStructuredData(HOME_SCHEMA_ID, buildHomeStructuredData(appReviewRating)), [appReviewRating]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [resultadosBusca, setResultadosBusca] = useState([]);
-  const [buscando, setBuscando] = useState(false);
+  const [searchResults, setSearchResults] = useState([]);
+  const [searching, setSearching] = useState(false);
   const [searchFailed, setSearchFailed] = useState(false);
 
   const plansSectionRef = useRef(null);
@@ -174,7 +174,7 @@ export default function Home({ user, userType, professionalRole = null, onLogout
   const [appReviewsLoadingMore, setAppReviewsLoadingMore] = useState(false);
   const [appReviewSending, setAppReviewSending] = useState(false);
   const [appReviewNota, setAppReviewNota] = useState(0);
-  const [appReviewTexto, setAppReviewTexto] = useState('');
+  const [appReviewText, setAppReviewText] = useState('');
   const appReviewLoadLock = useRef(false);
   const appReviewSendLock = useRef(false);
   const appReviewRequestId = useRef(0);
@@ -238,7 +238,7 @@ export default function Home({ user, userType, professionalRole = null, onLogout
       return;
     }
     if (!Number.isInteger(appReviewNota) || appReviewNota < 1 || appReviewNota > 5) return;
-    const comentario = appReviewTexto.trim();
+    const comentario = appReviewText.trim();
     if (comentario.length > 1000) {
       showMessage('home.app_review_invalid_comment');
       return;
@@ -252,7 +252,7 @@ export default function Home({ user, userType, professionalRole = null, onLogout
       const { error } = await createAppReview(appReviewNota, comentario);
       if (error) throw error;
       setAppReviewNota(0);
-      setAppReviewTexto('');
+      setAppReviewText('');
       showMessage('home.app_review_sent');
       const requestId = ++appReviewRequestId.current;
       try {
@@ -275,43 +275,43 @@ export default function Home({ user, userType, professionalRole = null, onLogout
   useEffect(() => {
     let cancelled = false;
 
-    const buscar = async () => {
+    const search = async () => {
       const term = String(searchTerm || '').trim();
 
       if (term.length < 3) {
         if (!cancelled) {
-          setResultadosBusca([]);
-          setBuscando(false);
+          setSearchResults([]);
+          setSearching(false);
           setSearchFailed(false);
         }
         return;
       }
 
       if (!cancelled) {
-        setBuscando(true);
+        setSearching(true);
         setSearchFailed(false);
       }
 
       try {
         const rows = await searchHome(term, { limit: 10 });
         if (cancelled) return;
-        setResultadosBusca(rows);
+        setSearchResults(rows);
       } catch (error) {
         if (cancelled) return;
         console.error('Erro na busca:', error);
         showMessage('home.search_failed_support');
-        setResultadosBusca([]);
+        setSearchResults([]);
         setSearchFailed(true);
       } finally {
-        if (!cancelled) setBuscando(false);
+        if (!cancelled) setSearching(false);
       }
     };
 
-    const timer = setTimeout(buscar, 300);
+    const timer = setTimeout(search, 300);
     return () => {
       cancelled = true;
       clearTimeout(timer);
-      setBuscando(false);
+      setSearching(false);
     };
   }, [searchTerm, showMessage]);
 
@@ -324,9 +324,9 @@ export default function Home({ user, userType, professionalRole = null, onLogout
       setSearchOpen={setSearchOpen}
       searchTerm={searchTerm}
       setSearchTerm={setSearchTerm}
-      resultadosBusca={resultadosBusca}
-      setResultadosBusca={setResultadosBusca}
-      buscando={buscando}
+      searchResults={searchResults}
+      setSearchResults={setSearchResults}
+      searching={searching}
       searchFailed={searchFailed}
       plansSectionRef={plansSectionRef}
       isLogged={isLogged}
@@ -340,13 +340,13 @@ export default function Home({ user, userType, professionalRole = null, onLogout
         rating: appReviewRating,
         form: {
           nota: appReviewNota,
-          texto: appReviewTexto,
+          text: appReviewText,
           loading: appReviewSending,
         },
         actions: {
           setNota: setAppReviewNota,
-          setTexto: setAppReviewTexto,
-          onEnviar: sendAppReview,
+          setText: setAppReviewText,
+          onSubmit: sendAppReview,
         },
         pagination: {
           hasMore: appReviewsHasMore,

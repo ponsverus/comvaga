@@ -3,25 +3,25 @@ import { ProfessionalIcon, UserIcon } from '../components/icons';
 import { LogOut, Plus } from 'lucide-react';
 import { getPublicUrl } from '../utils/storage';
 
-function formatBusinessAddress(negocio) {
-  const rua = String(negocio?.rua || '').trim();
-  const numero = String(negocio?.numero || '').trim();
-  const bairro = String(negocio?.bairro || '').trim();
-  const cidade = String(negocio?.cidade || '').trim();
-  const estado = String(negocio?.estado || '').trim().toUpperCase();
+function formatBusinessAddress(business) {
+  const street = String(business?.street || '').trim();
+  const number = String(business?.number || '').trim();
+  const neighborhood = String(business?.neighborhood || '').trim();
+  const city = String(business?.city || '').trim();
+  const state = String(business?.state || '').trim().toUpperCase();
 
   return [
-    rua && numero ? `${rua}, ${numero}` : rua,
-    bairro,
-    estado || (!bairro ? cidade : ''),
+    street && number ? `${street}, ${number}` : street,
+    neighborhood,
+    state || (!neighborhood ? city : ''),
   ].filter(Boolean).join(' - ');
 }
 
-export default function SelecionarNegocio({ onLogout, professionalRole = null, negocios }) {
+export default function SelectBusiness({ onLogout, professionalRole = null, businesses }) {
   const navigate = useNavigate();
 
-  const handleSelecionar = (negocioId) => {
-    navigate('/dashboard', { state: { negocioId }, replace: true });
+  const handleSelect = (businessId) => {
+    navigate('/dashboard', { state: { businessId }, replace: true });
   };
 
   return (
@@ -51,19 +51,19 @@ export default function SelecionarNegocio({ onLogout, professionalRole = null, n
           </div>
 
           <div className="space-y-3 mb-6">
-          {negocios.map((neg) => {
-            const logoUrl = getPublicUrl('logos', neg.logo_path);
-            const local = formatBusinessAddress(neg);
+          {businesses.map((business) => {
+            const logoUrl = getPublicUrl('logos', business.logo_path);
+            const formatted_address = formatBusinessAddress(business);
             return (
               <button
-                key={neg.id}
+                key={business.id}
                 type="button"
-                onClick={() => handleSelecionar(neg.id)}
+                onClick={() => handleSelect(business.id)}
                 className="w-full flex items-center gap-4 p-4 bg-dark-100 border border-gray-800 hover:border-primary/50 hover:bg-dark-100/80 rounded-custom transition-all text-left group"
               >
                 <div className="w-12 h-12 rounded-full overflow-hidden border border-gray-700 bg-dark-200 shrink-0 flex items-center justify-center">
                   {logoUrl ? (
-                    <img src={logoUrl} alt={neg.nome} className="w-full h-full rounded-full object-cover" />
+                    <img src={logoUrl} alt={business.name} className="w-full h-full rounded-full object-cover" />
                   ) : (
                     <div className="w-full h-full rounded-full bg-gradient-to-br from-primary to-yellow-600 flex items-center justify-center">
                       <ProfessionalIcon className="w-6 h-6 text-black" />
@@ -71,12 +71,12 @@ export default function SelecionarNegocio({ onLogout, professionalRole = null, n
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-normal text-white group-hover:text-primary transition-colors truncate">{neg.nome}</div>
-                  {neg.tipo_negocio && (
-                    <div className="text-xs text-gray-500 uppercase mt-0.5">{neg.tipo_negocio}</div>
+                  <div className="font-normal text-white group-hover:text-primary transition-colors truncate">{business.name}</div>
+                  {business.business_type && (
+                    <div className="text-xs text-gray-500 uppercase mt-0.5">{business.business_type}</div>
                   )}
-                  {local && (
-                    <div className="text-xs text-gray-600 uppercase mt-0.5">{local}</div>
+                  {formatted_address && (
+                    <div className="text-xs text-gray-600 uppercase mt-0.5">{formatted_address}</div>
                   )}
                 </div>
                 <div className="text-gray-600 group-hover:text-primary transition-colors shrink-0">

@@ -11,17 +11,17 @@ import { getPublicUrl } from '../utils/storage';
 
 const msgs = ptBR.partnerBusinessCenter;
 
-function formatBusinessAddress(negocio) {
-  const rua = String(negocio?.street || '').trim();
-  const numero = String(negocio?.number || '').trim();
-  const bairro = String(negocio?.neighborhood || '').trim();
-  const cidade = String(negocio?.city || '').trim();
-  const estado = String(negocio?.state || '').trim().toUpperCase();
+function formatBusinessAddress(business) {
+  const street = String(business?.street || '').trim();
+  const number = String(business?.number || '').trim();
+  const neighborhood = String(business?.neighborhood || '').trim();
+  const city = String(business?.city || '').trim();
+  const state = String(business?.state || '').trim().toUpperCase();
 
   return [
-    rua && numero ? `${rua}, ${numero}` : rua,
-    bairro,
-    estado || (!bairro ? cidade : ''),
+    street && number ? `${street}, ${number}` : street,
+    neighborhood,
+    state || (!neighborhood ? city : ''),
   ].filter(Boolean).join(' - ');
 }
 
@@ -43,12 +43,12 @@ function tagClass(row) {
   return 'border-primary/30 bg-primary/10 text-primary';
 }
 
-function BusinessAvatar({ negocio }) {
-  const logoUrl = getPublicUrl('logos', negocio?.logo_path);
+function BusinessAvatar({ business }) {
+  const logoUrl = getPublicUrl('logos', business?.logo_path);
   return (
     <div className="w-12 h-12 rounded-full overflow-hidden border border-gray-700 bg-dark-200 shrink-0 flex items-center justify-center">
       {logoUrl ? (
-        <img src={logoUrl} alt={negocio?.name || 'Negócio'} className="w-full h-full rounded-full object-cover" />
+        <img src={logoUrl} alt={business?.name || 'Negócio'} className="w-full h-full rounded-full object-cover" />
       ) : (
         <div className="w-full h-full rounded-full bg-gradient-to-br from-primary to-yellow-600 flex items-center justify-center">
           <ProfessionalIcon className="w-6 h-6 text-black" />
@@ -58,22 +58,22 @@ function BusinessAvatar({ negocio }) {
   );
 }
 
-function BusinessInfo({ negocio }) {
-  const local = formatBusinessAddress(negocio);
+function BusinessInfo({ business }) {
+  const formatted_address = formatBusinessAddress(business);
   return (
     <div className="flex-1 min-w-0">
-      <div className="font-normal text-white truncate">{negocio?.name}</div>
-      {negocio?.business_type && (
-        <div className="text-xs text-gray-500 uppercase mt-0.5">{negocio.business_type}</div>
+      <div className="font-normal text-white truncate">{business?.name}</div>
+      {business?.business_type && (
+        <div className="text-xs text-gray-500 uppercase mt-0.5">{business.business_type}</div>
       )}
-      {local && (
-        <div className="text-xs text-gray-600 uppercase mt-0.5">{local}</div>
+      {formatted_address && (
+        <div className="text-xs text-gray-600 uppercase mt-0.5">{formatted_address}</div>
       )}
     </div>
   );
 }
 
-export default function SelecionarNegocioParceiro({ user, onLogout }) {
+export default function SelectPartnerBusiness({ user, onLogout }) {
   const navigate = useNavigate();
   const feedback = useFeedback();
   const [links, setLinks] = useState([]);
@@ -85,7 +85,7 @@ export default function SelecionarNegocioParceiro({ user, onLogout }) {
   const [searchFailed, setSearchFailed] = useState(false);
   const [searchRefreshKey, setSearchRefreshKey] = useState(0);
   const [requestingId, setRequestingId] = useState(null);
-  const [nomeSolicitante, setNomeSolicitante] = useState('');
+  const [requesterName, setRequesterName] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const desktopSearchRef = useRef(null);
   const desktopSearchInputRef = useRef(null);
@@ -98,7 +98,7 @@ export default function SelecionarNegocioParceiro({ user, onLogout }) {
   const loadProfileName = useCallback(async () => {
     const fallback = String(user?.user_metadata?.name || '').trim();
     if (fallback) {
-      setNomeSolicitante(fallback);
+      setRequesterName(fallback);
       return;
     }
 
@@ -109,8 +109,8 @@ export default function SelecionarNegocioParceiro({ user, onLogout }) {
       .eq('id', user.id)
       .maybeSingle(), 6000, 'partner-profile-name');
 
-    const nome = String(data?.name || '').trim();
-    if (nome && nome.toLowerCase() !== 'sem nome') setNomeSolicitante(nome);
+    const name = String(data?.name || '').trim();
+    if (name && name.toLowerCase() !== 'sem nome') setRequesterName(name);
   }, [user?.id, user?.user_metadata?.name]);
 
   const loadCenter = useCallback(async ({ silent = false } = {}) => {
@@ -160,10 +160,10 @@ export default function SelecionarNegocioParceiro({ user, onLogout }) {
   const selectBusiness = (row) => {
     if (!row?.can_open_dashboard || !row?.business_id || !user?.id) return;
     try {
-      window.localStorage?.setItem(`comvaga:last-partner-negocio:${user.id}`, row.business_id);
+      window.localStorage?.setItem(`comvaga:last-partner-business:${user.id}`, row.business_id);
     } catch {
     }
-    navigate('/dashboard', { state: { negocioId: row.business_id } });
+    navigate('/dashboard', { state: { businessId: row.business_id } });
   };
 
   useEffect(() => {
@@ -210,8 +210,8 @@ export default function SelecionarNegocioParceiro({ user, onLogout }) {
   }, [feedback, searchRefreshKey, term]);
 
   const requestAccess = async (row) => {
-    const nome = (
-      nomeSolicitante
+    const name = (
+      requesterName
       || user?.user_metadata?.name
       || String(user?.email || '').split('@')[0]
       || 'Profissional'
@@ -222,7 +222,7 @@ export default function SelecionarNegocioParceiro({ user, onLogout }) {
       const { data, error } = await withAuthRetry(
         () => supabase.rpc('request_partner_access', {
           p_business_id: row.business_id,
-          p_name: nome,
+          p_name: name,
         }),
         8000,
         'partner-access-request'
@@ -285,8 +285,8 @@ export default function SelecionarNegocioParceiro({ user, onLogout }) {
         className="w-full bg-dark-100 border border-gray-800 rounded-custom p-4 transition-all text-left"
       >
         <div className="flex items-start gap-4">
-          <BusinessAvatar negocio={row} />
-          <BusinessInfo negocio={row} />
+          <BusinessAvatar business={row} />
+          <BusinessInfo business={row} />
           <div className="flex shrink-0 items-start pt-0.5">
             <span className={`rounded-full border px-3 py-1 text-[11px] font-normal uppercase ${pillClass}`}>
               {pillLabel}

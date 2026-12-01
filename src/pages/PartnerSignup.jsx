@@ -5,10 +5,10 @@ import { supabase } from '../supabase';
 import { withPublicAuthRetry } from '../utils/authSession';
 import { ptBR } from '../feedback/messages/ptBR';
 import { useFeedback } from '../feedback/useFeedback';
-import { getParceiroCadastroAlert } from '../utils/friendlyErrors';
+import { getPartnerSignupAlert } from '../utils/friendlyErrors';
 import { fetchUserAccessProfile } from '../utils/profileAccess';
 
-const msgs = ptBR.parceiroCadastro;
+const msgs = ptBR.partnerSignup;
 
 function FieldRow({ label, children, last = false }) {
   return (
@@ -30,13 +30,13 @@ function getEmailAvailabilityAlert(checkResult) {
   return msgs.email_registered_unknown;
 }
 
-export default function CadastroParceiro({ onLogin, beginAuthFlow, endAuthFlow }) {
+export default function PartnerSignup({ onLogin, beginAuthFlow, endAuthFlow }) {
   const navigate = useNavigate();
   const feedback = useFeedback();
 
-  const [nome, setNome] = useState('');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [senha, setSenha] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
@@ -54,12 +54,12 @@ export default function CadastroParceiro({ onLogin, beginAuthFlow, endAuthFlow }
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const nomeClean = nome.trim().replace(/\s+/g, ' ');
+    const cleanedName = name.trim().replace(/\s+/g, ' ');
     const emailClean = email.trim().toLowerCase();
 
-    if (!nomeClean) return showPartnerAlert(msgs.nome_required);
+    if (!cleanedName) return showPartnerAlert(msgs.name_required);
     if (!emailClean || !emailClean.includes('@')) return showPartnerAlert(msgs.email_invalid);
-    if (senha.length < 7) return showPartnerAlert(msgs.senha_too_short);
+    if (password.length < 7) return showPartnerAlert(msgs.password_too_short);
 
     setLoading(true);
     const authFlowId = beginAuthFlow();
@@ -78,12 +78,12 @@ export default function CadastroParceiro({ onLogin, beginAuthFlow, endAuthFlow }
 
       const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
         email: emailClean,
-        password: senha,
+        password: password,
         options: {
           data: {
             type: 'professional',
             partner_signup: true,
-            name: nomeClean,
+            name: cleanedName,
           },
           emailRedirectTo: `${window.location.origin}/selecionar-negocio-parceiro`,
         },
@@ -110,7 +110,7 @@ export default function CadastroParceiro({ onLogin, beginAuthFlow, endAuthFlow }
       onLogin?.(signUpData.user, profile.type, profile.onboardingStatus, profile.accessState, profile.professionalRole);
       navigate('/selecionar-negocio-parceiro', { replace: true });
     } catch (e) {
-      showPartnerAlert(getParceiroCadastroAlert(e, msgs));
+      showPartnerAlert(getPartnerSignupAlert(e, msgs));
       console.error('Partner signup error:', e);
       await supabase.auth.signOut();
     } finally {
@@ -153,8 +153,8 @@ export default function CadastroParceiro({ onLogin, beginAuthFlow, endAuthFlow }
             <FieldRow label="NOME">
               <input
                 type="text"
-                value={nome}
-                onChange={(e) => setNome(e.target.value)}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 placeholder="NOME PROFISSIONAL"
                 className={`${fieldInputClass} uppercase`}
                 required
@@ -176,8 +176,8 @@ export default function CadastroParceiro({ onLogin, beginAuthFlow, endAuthFlow }
               <div className="relative min-w-0">
                 <input
                   type={showPassword ? 'text' : 'password'}
-                  value={senha}
-                  onChange={(e) => setSenha(e.target.value)}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   placeholder="MÍNIMO 7 CARACTERES"
                   className={`${fieldInputClass} pr-10`}
                   required

@@ -1,28 +1,28 @@
 import { useMemo } from 'react';
 import {
-  getProfissionalStatusDotClass,
-  getProfissionalStatusLabel,
-  resolveProfissionalStatusKey,
+  getProfessionalStatusDotClass,
+  getProfessionalStatusLabel,
+  resolveProfessionalStatusKey,
 } from '../../../utils/professionalStatus.js';
 
 
-export function buildVitrineProfessionalCard(prof, { todayDow, avatarUrl, totalEntregas, depInfo }) {
-  const horarios = Array.isArray(prof?.horarios) ? prof.horarios : [];
-  const horarioHoje = todayDow == null ? null : horarios.find((h) => Number(h?.dia_semana) === Number(todayDow));
-  const horario = horarioHoje?.ativo !== false && horarioHoje?.horario_inicio && horarioHoje?.horario_fim
-    ? horarioHoje : horarios.find((h) => h?.ativo !== false) || {};
-  const statusKey = resolveProfissionalStatusKey(prof);
+export function buildShowcaseProfessionalCard(prof, { todayDow, avatarUrl, totalServices, reviewSummary }) {
+  const availability = Array.isArray(prof?.availability) ? prof.availability : [];
+  const todayAvailability = todayDow == null ? null : availability.find((h) => Number(h?.day_of_week) === Number(todayDow));
+  const selectedAvailability = todayAvailability?.is_active !== false && todayAvailability?.start_time && todayAvailability?.end_time
+    ? todayAvailability : availability.find((h) => h?.is_active !== false) || {};
+  const statusKey = resolveProfessionalStatusKey(prof);
   return {
     ...prof,
     avatarUrl,
-    status: { label: getProfissionalStatusLabel(statusKey), color: getProfissionalStatusDotClass(statusKey) },
-    depInfo,
-    oficioLabel: String(prof?.oficio ?? '').trim(),
-    pausa: { ini: horario.pausa_inicio || null, fim: horario.pausa_fim || null },
-    horarioIni: String(horario.horario_inicio || '08:00').slice(0, 5),
-    horarioFim: String(horario.horario_fim || '18:00').slice(0, 5),
+    status: { label: getProfessionalStatusLabel(statusKey), color: getProfessionalStatusDotClass(statusKey) },
+    reviewSummary,
+    occupationLabel: String(prof?.occupation ?? '').trim(),
+    breakPeriod: { start: selectedAvailability.break_start_time || null, end: selectedAvailability.break_end_time || null },
+    startTime: String(selectedAvailability.start_time || '08:00').slice(0, 5),
+    endTime: String(selectedAvailability.end_time || '18:00').slice(0, 5),
     todayDow,
-    totalEntregas,
+    totalServices,
   };
 }
 
@@ -42,17 +42,17 @@ export function resolveFacebook(fbRaw) {
   return handle ? `https://facebook.com/${handle}` : null;
 }
 
-export function getVitrineTopStyles({ isLight, isProfessional = false, isFavorito = false }) {
+export function getShowcaseTopStyles({ isLight, isProfessional = false, isFavorite = false }) {
   return {
-    headerVoltar: isLight ? 'text-vsub hover:text-vtext' : 'text-vsub hover:text-primary',
-    depoimentoBtn: isProfessional
+    headerBack: isLight ? 'text-vsub hover:text-vtext' : 'text-vsub hover:text-primary',
+    reviewButton: isProfessional
       ? 'text-vmuted cursor-not-allowed'
       : isLight
         ? 'text-vsub hover:text-vtext'
         : 'text-vsub hover:text-primary',
-    favoritoBtn: isProfessional
+    favoriteButton: isProfessional
       ? 'text-vmuted cursor-not-allowed'
-      : isFavorito
+      : isFavorite
         ? (isLight ? 'text-red-500' : 'text-red-400')
         : (isLight ? 'text-vsub hover:text-red-500' : 'text-vsub hover:text-red-400'),
     socialIconCl: isLight ? 'border-vborder bg-vcard text-vsub hover:bg-vcard2 hover:border-vprimary/40 hover:text-vtext' : 'border-white/20 bg-white/7 text-white/80 hover:bg-white/15 hover:border-white/35',
@@ -63,127 +63,127 @@ export function getVitrineTopStyles({ isLight, isProfessional = false, isFavorit
   };
 }
 
-export function useVitrinePresentation({
-  negocio,
-  profissionais,
-  entregas,
-  entregaPagesByProf = {},
-  depoimentos,
-  galeriaItems,
+export function useShowcasePresentation({
+  business,
+  professionals,
+  services,
+  servicePagesByProfessional = {},
+  reviews,
+  galleryItems,
   isProfessional,
-  isFavorito,
-  depoimentoNota,
+  isFavorite,
+  reviewRating,
   serverNow,
   getPublicUrl,
-  getValorFinalEntrega,
+  getEffectiveServicePrice,
   getDowFromDateSP,
   resolveInstagram,
   resolveFacebook,
 }) {
-  const logoUrl = useMemo(() => getPublicUrl('logos', negocio?.logo_path), [getPublicUrl, negocio?.logo_path]);
-  const instagramUrl = useMemo(() => resolveInstagram(negocio?.instagram), [negocio?.instagram, resolveInstagram]);
-  const facebookUrl = useMemo(() => resolveFacebook(negocio?.facebook), [negocio?.facebook, resolveFacebook]);
+  const logoUrl = useMemo(() => getPublicUrl('logos', business?.logo_path), [getPublicUrl, business?.logo_path]);
+  const instagramUrl = useMemo(() => resolveInstagram(business?.instagram), [business?.instagram, resolveInstagram]);
+  const facebookUrl = useMemo(() => resolveFacebook(business?.facebook), [business?.facebook, resolveFacebook]);
 
-  const entregasPorProf = useMemo(() => {
+  const servicesByProfessional = useMemo(() => {
     const map = new Map();
-    for (const p of profissionais) map.set(p.id, []);
-    for (const s of entregas) {
-      if (!map.has(s.profissional_id)) map.set(s.profissional_id, []);
-      map.get(s.profissional_id).push(s);
+    for (const p of professionals) map.set(p.id, []);
+    for (const s of services) {
+      if (!map.has(s.professional_id)) map.set(s.professional_id, []);
+      map.get(s.professional_id).push(s);
     }
     return map;
-  }, [profissionais, entregas]);
+  }, [professionals, services]);
 
-  const depoimentosPorProf = useMemo(() => {
-    const medias = new Map();
-    for (const item of negocio?.professional_ratings || []) {
-      medias.set(item.id, { media: Number(item.rating).toFixed(1), count: Number(item.count) });
+  const reviewsByProfessional = useMemo(() => {
+    const averages = new Map();
+    for (const item of business?.professional_ratings || []) {
+      averages.set(item.id, { average: Number(item.rating).toFixed(1), count: Number(item.count) });
     }
-    return medias;
-  }, [negocio?.professional_ratings]);
+    return averages;
+  }, [business?.professional_ratings]);
 
-  const depoimentosView = useMemo(() => (
-    depoimentos.map((dep) => ({
+  const reviewsView = useMemo(() => (
+    reviews.map((dep) => ({
       ...dep,
-      avatarClienteUrl: getPublicUrl('avatars', dep.users?.avatar_path),
+      avatarClientUrl: getPublicUrl('avatars', dep.users?.avatar_path),
     }))
-  ), [depoimentos, getPublicUrl]);
+  ), [reviews, getPublicUrl]);
 
-  const profissionaisView = useMemo(() => (
-    profissionais.map((prof) => {
-      const hojeDow = serverNow.date ? getDowFromDateSP(serverNow.date) : null;
-      const totalEntregas = (entregasPorProf.get(prof.id) || []).length;
-      const totalEntregasPaginadas = entregaPagesByProf?.[prof.id]?.totalCount;
-      return buildVitrineProfessionalCard(prof, {
-        todayDow: hojeDow,
+  const professionalsView = useMemo(() => (
+    professionals.map((prof) => {
+      const todayDow = serverNow.date ? getDowFromDateSP(serverNow.date) : null;
+      const totalServices = (servicesByProfessional.get(prof.id) || []).length;
+      const totalPaginatedServices = servicePagesByProfessional?.[prof.id]?.totalCount;
+      return buildShowcaseProfessionalCard(prof, {
+        todayDow: todayDow,
         avatarUrl: getPublicUrl('avatars', prof.avatar_path),
-        depInfo: depoimentosPorProf.get(prof.id),
-        totalEntregas: Number.isFinite(Number(totalEntregasPaginadas)) ? Number(totalEntregasPaginadas) : totalEntregas,
+        reviewSummary: reviewsByProfessional.get(prof.id),
+        totalServices: Number.isFinite(Number(totalPaginatedServices)) ? Number(totalPaginatedServices) : totalServices,
       });
     })
-  ), [depoimentosPorProf, entregaPagesByProf, entregasPorProf, getPublicUrl, getDowFromDateSP, profissionais, serverNow.date]);
+  ), [reviewsByProfessional, servicePagesByProfessional, servicesByProfessional, getPublicUrl, getDowFromDateSP, professionals, serverNow.date]);
 
-  const entregaCards = useMemo(() => (
-    profissionais.map((prof) => {
-      const pageState = entregaPagesByProf?.[prof.id] || { pages: {}, totalCount: 0, loadingPage: null, version: 0 };
+  const serviceCards = useMemo(() => (
+    professionals.map((prof) => {
+      const pageState = servicePagesByProfessional?.[prof.id] || { pages: {}, totalCount: 0, loadingPage: null, version: 0 };
       const pages = Object.fromEntries(Object.entries(pageState.pages || {}).map(([page, rows]) => [
         page,
-        (rows || []).map((entrega) => ({ ...entrega, valor_final: getValorFinalEntrega(entrega) })),
+        (rows || []).map((service) => ({ ...service, effective_price: getEffectiveServicePrice(service) })),
       ]));
-      const lista = (entregasPorProf.get(prof.id) || []).map((entrega) => ({ ...entrega, valor_final: getValorFinalEntrega(entrega) }));
+      const lista = (servicesByProfessional.get(prof.id) || []).map((service) => ({ ...service, effective_price: getEffectiveServicePrice(service) }));
       return {
         id: prof.id,
-        nome: prof.nome,
-        profissional: prof,
+        name: prof.name,
+        professional: prof,
         lista,
         pages,
-        totalEntregas: Number(pageState.totalCount || 0),
+        totalServices: Number(pageState.totalCount || 0),
         loadingPage: pageState.loadingPage,
         version: pageState.version || 0,
       };
     })
-  ), [entregaPagesByProf, entregasPorProf, getValorFinalEntrega, profissionais]);
+  ), [servicePagesByProfessional, servicesByProfessional, getEffectiveServicePrice, professionals]);
 
-  const galeriaView = useMemo(() => (
-    galeriaItems
+  const galleryView = useMemo(() => (
+    galleryItems
       .map((item) => ({ ...item, url: getPublicUrl('galleries', item.path) }))
       .filter((item) => item.url)
-  ), [galeriaItems, getPublicUrl]);
+  ), [galleryItems, getPublicUrl]);
 
-  const mediaDepoimentos = Number(negocio?.preview_rating || 0).toFixed(1);
-  const temaAtivo = negocio?.tema || 'dark';
-  const isLight = temaAtivo === 'light';
+  const averageRating = Number(business?.preview_rating || 0).toFixed(1);
+  const activeTheme = business?.theme || 'dark';
+  const isLight = activeTheme === 'light';
 
   const styles = {
-    ...getVitrineTopStyles({ isLight, isProfessional, isFavorito }),
-    depBtn: isLight ? (isProfessional ? 'bg-vcard2 border-vborder2 text-vmuted cursor-not-allowed' : 'bg-vcard2 hover:bg-vcard border-vborder text-vtext') : (isProfessional ? 'bg-vcard border-vborder2 text-vmuted cursor-not-allowed' : 'bg-primary/20 hover:bg-primary/30 border-primary/50 text-primary'),
+    ...getShowcaseTopStyles({ isLight, isProfessional, isFavorite }),
+    reviewButton: isLight ? (isProfessional ? 'bg-vcard2 border-vborder2 text-vmuted cursor-not-allowed' : 'bg-vcard2 hover:bg-vcard border-vborder text-vtext') : (isProfessional ? 'bg-vcard border-vborder2 text-vmuted cursor-not-allowed' : 'bg-primary/20 hover:bg-primary/30 border-primary/50 text-primary'),
     depoModalBg: isLight ? 'bg-vcard border-vborder' : 'bg-dark-100 border-gray-800',
     depoModalTitle: isLight ? 'text-vtext' : 'text-white',
     depoModalClose: isLight ? 'text-vmuted hover:text-vtext' : 'text-gray-400 hover:text-white',
     depoModalLabel: isLight ? 'text-vsub' : 'text-gray-300',
     depoProfItem: (sel) => sel ? (isLight ? 'bg-vprimary border-vprimary text-vprimary-text' : 'bg-primary/20 border-primary/50 text-primary') : (isLight ? 'bg-vcard2 border-vborder text-vsub hover:border-vprimary hover:text-vtext' : 'bg-dark-200 border-gray-800 text-gray-400 hover:border-primary/30'),
-    depoNotaBtn: (n) => depoimentoNota >= n ? (isLight ? 'bg-vprimary border-vprimary text-vprimary-text' : 'bg-primary/20 border-primary/50 text-primary') : (isLight ? 'bg-vcard2 border-vborder text-vmuted' : 'bg-dark-200 border-gray-800 text-gray-500'),
+    depoNotaBtn: (n) => reviewRating >= n ? (isLight ? 'bg-vprimary border-vprimary text-vprimary-text' : 'bg-primary/20 border-primary/50 text-primary') : (isLight ? 'bg-vcard2 border-vborder text-vmuted' : 'bg-dark-200 border-gray-800 text-gray-500'),
     depoTextarea: isLight ? 'bg-vcard border-vborder text-vtext placeholder-vmuted focus:border-vprimary' : 'bg-dark-200 border-gray-800 text-white placeholder-gray-500 focus:border-primary',
     depoSendBtn: isLight ? 'bg-vprimary text-vprimary-text hover:opacity-90' : 'bg-gradient-to-r from-primary to-yellow-600 text-black',
     depoHintCl: isLight ? 'text-vmuted' : 'text-gray-500',
-    confirmadoBg: isLight ? 'bg-vcard border-vborder' : 'bg-dark-100 border-gray-800',
-    confirmadoTitle: isLight ? 'text-vtext' : 'text-white',
-    confirmadoSub: isLight ? 'text-vsub' : 'text-gray-500',
-    confirmadoHora: isLight ? 'text-vtext font-bold' : 'text-primary',
-    confirmadoData: isLight ? 'text-vsub' : 'text-gray-400',
-    confirmadoAgBtn: isLight ? 'bg-vprimary text-vprimary-text hover:opacity-90' : 'bg-gradient-to-r from-primary to-yellow-600 text-black',
+    confirmationBg: isLight ? 'bg-vcard border-vborder' : 'bg-dark-100 border-gray-800',
+    confirmationTitle: isLight ? 'text-vtext' : 'text-white',
+    confirmationSubtitle: isLight ? 'text-vsub' : 'text-gray-500',
+    confirmationTime: isLight ? 'text-vtext font-bold' : 'text-primary',
+    confirmationDate: isLight ? 'text-vsub' : 'text-gray-400',
+    confirmationActionButton: isLight ? 'bg-vprimary text-vprimary-text hover:opacity-90' : 'bg-gradient-to-r from-primary to-yellow-600 text-black',
   };
 
   return {
     logoUrl,
     instagramUrl,
     facebookUrl,
-    depoimentosView,
-    profissionaisView,
-    entregaCards,
-    galeriaView,
-    mediaDepoimentos,
-    temaAtivo,
+    reviewsView,
+    professionalsView,
+    serviceCards,
+    galleryView,
+    averageRating,
+    activeTheme,
     isLight,
     styles,
   };

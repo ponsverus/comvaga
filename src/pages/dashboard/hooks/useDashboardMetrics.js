@@ -9,54 +9,54 @@ function normalizeMonth(value, todayISO) {
 }
 
 export function useDashboardMetrics({
-  negocioId,
-  hoje,
-  faturamentoData,
-  faturamentoMes,
-  parceiroProfissionalId,
+  businessId,
+  today,
+  revenueByDate,
+  revenueByMonth,
+  partnerProfessionalId,
   onLoadError,
 }) {
-  const [metricsHoje, setMetricsHoje] = useState(null);
+  const [todayMetrics, setTodayMetrics] = useState(null);
   const [metricsTopCards, setMetricsTopCards] = useState(null);
-  const [metricsDia, setMetricsDia] = useState(null);
+  const [metricsDay, setMetricsDay] = useState(null);
   const [metricsPeriodoData, setMetricsPeriodoData] = useState(null);
-  const [metricsAgendaDiaSeguinte, setMetricsAgendaDiaSeguinte] = useState(null);
+  const [nextDayScheduleMetrics, setNextDayScheduleMetrics] = useState(null);
   const [metricsFutureBookings, setMetricsFutureBookings] = useState(null);
-  const [proximoAgendamento, setProximoAgendamento] = useState(null);
-  const [metricsHojeLoading, setMetricsHojeLoading] = useState(false);
+  const [nextAppointment, setNextAppointment] = useState(null);
+  const [todayMetricsLoading, setTodayMetricsLoading] = useState(false);
   const [metricsTopCardsLoading, setMetricsTopCardsLoading] = useState(false);
-  const [metricsDiaLoading, setMetricsDiaLoading] = useState(false);
+  const [dailyMetricsLoading, setDailyMetricsLoading] = useState(false);
   const [metricsPeriodoLoading, setMetricsPeriodoLoading] = useState(false);
-  const [metricsAgendaDiaSeguinteLoading, setMetricsAgendaDiaSeguinteLoading] = useState(false);
+  const [nextDayScheduleMetricsLoading, setNextDayScheduleMetricsLoading] = useState(false);
   const [metricsFutureBookingsLoading, setMetricsFutureBookingsLoading] = useState(false);
-  const [proximoAgendamentoLoading, setProximoAgendamentoLoading] = useState(false);
+  const [nextAppointmentLoading, setNextAppointmentLoading] = useState(false);
 
   const setOverviewLoading = useCallback((loading) => {
-    setMetricsHojeLoading(loading);
+    setTodayMetricsLoading(loading);
     setMetricsTopCardsLoading(loading);
-    setMetricsDiaLoading(loading);
+    setDailyMetricsLoading(loading);
     setMetricsPeriodoLoading(loading);
-    setMetricsAgendaDiaSeguinteLoading(loading);
+    setNextDayScheduleMetricsLoading(loading);
     setMetricsFutureBookingsLoading(loading);
-    setProximoAgendamentoLoading(loading);
+    setNextAppointmentLoading(loading);
   }, []);
 
   const clearOverview = useCallback(() => {
-    setMetricsHoje(null);
+    setTodayMetrics(null);
     setMetricsTopCards(null);
-    setMetricsDia(null);
+    setMetricsDay(null);
     setMetricsPeriodoData(null);
-    setMetricsAgendaDiaSeguinte(null);
+    setNextDayScheduleMetrics(null);
     setMetricsFutureBookings(null);
-    setProximoAgendamento(null);
+    setNextAppointment(null);
   }, []);
 
   const loadOverview = useCallback(async (
-    id = negocioId,
-    refDateISO = hoje,
-    selectedDateISO = faturamentoData || hoje,
-    mes = faturamentoMes,
-    profId = parceiroProfissionalId,
+    id = businessId,
+    refDateISO = today,
+    selectedDateISO = revenueByDate || today,
+    month = revenueByMonth,
+    profId = partnerProfessionalId,
     options = {}
   ) => {
     if (!id || !refDateISO || !selectedDateISO) return;
@@ -65,19 +65,19 @@ export function useDashboardMetrics({
     try {
       if (!silent) setOverviewLoading(true);
       const overview = await fetchDashboardOverview({
-        negocioId: id,
+        businessId: id,
         refDateISO: String(refDateISO),
-        faturamentoDateISO: String(selectedDateISO),
-        periodo: normalizeMonth(mes, refDateISO || hoje),
-        profissionalId: profId,
+        revenueDateISO: String(selectedDateISO),
+        period: normalizeMonth(month, refDateISO || today),
+        professionalId: profId,
       });
-      setMetricsHoje(overview.metricsHoje);
+      setTodayMetrics(overview.todayMetrics);
       setMetricsTopCards(overview.metricsTopCards);
-      setMetricsDia(overview.metricsDia);
+      setMetricsDay(overview.metricsDay);
       setMetricsPeriodoData(overview.metricsPeriodoData);
-      setMetricsAgendaDiaSeguinte(overview.metricsAgendaDiaSeguinte);
+      setNextDayScheduleMetrics(overview.nextDayScheduleMetrics);
       setMetricsFutureBookings(overview.metricsFutureBookings);
-      setProximoAgendamento(overview.proximoAgendamento);
+      setNextAppointment(overview.nextAppointment);
     } catch (error) {
       clearOverview();
       if (!silent && typeof onLoadError === 'function') onLoadError(error);
@@ -86,50 +86,50 @@ export function useDashboardMetrics({
     }
   }, [
     clearOverview,
-    faturamentoData,
-    faturamentoMes,
-    hoje,
-    negocioId,
+    revenueByDate,
+    revenueByMonth,
+    today,
+    businessId,
     onLoadError,
-    parceiroProfissionalId,
+    partnerProfessionalId,
     setOverviewLoading,
   ]);
 
-  const loadHoje = useCallback((id = negocioId, profId = parceiroProfissionalId, options = {}) => (
-    loadOverview(id, hoje, faturamentoData || hoje, faturamentoMes, profId, options)
-  ), [faturamentoData, faturamentoMes, hoje, loadOverview, negocioId, parceiroProfissionalId]);
+  const loadToday = useCallback((id = businessId, profId = partnerProfessionalId, options = {}) => (
+    loadOverview(id, today, revenueByDate || today, revenueByMonth, profId, options)
+  ), [revenueByDate, revenueByMonth, today, loadOverview, businessId, partnerProfessionalId]);
 
-  const loadDia = useCallback((id = negocioId, dateISO = faturamentoData || hoje, profId = parceiroProfissionalId, options = {}) => (
-    loadOverview(id, hoje, dateISO, faturamentoMes, profId, options)
-  ), [faturamentoData, faturamentoMes, hoje, loadOverview, negocioId, parceiroProfissionalId]);
+  const loadDay = useCallback((id = businessId, dateISO = revenueByDate || today, profId = partnerProfessionalId, options = {}) => (
+    loadOverview(id, today, dateISO, revenueByMonth, profId, options)
+  ), [revenueByDate, revenueByMonth, today, loadOverview, businessId, partnerProfessionalId]);
 
-  const loadMes = useCallback((id = negocioId, refDateISO = hoje, mes = faturamentoMes, profId = parceiroProfissionalId, options = {}) => (
-    loadOverview(id, refDateISO, faturamentoData || refDateISO, mes, profId, options)
-  ), [faturamentoData, faturamentoMes, hoje, loadOverview, negocioId, parceiroProfissionalId]);
+  const loadMonth = useCallback((id = businessId, refDateISO = today, month = revenueByMonth, profId = partnerProfessionalId, options = {}) => (
+    loadOverview(id, refDateISO, revenueByDate || refDateISO, month, profId, options)
+  ), [revenueByDate, revenueByMonth, today, loadOverview, businessId, partnerProfessionalId]);
 
   useEffect(() => {
-    if (!negocioId || !hoje || !faturamentoData) return;
-    loadOverview(negocioId, hoje, faturamentoData, faturamentoMes, parceiroProfissionalId);
-  }, [negocioId, hoje, faturamentoData, faturamentoMes, parceiroProfissionalId, loadOverview]);
+    if (!businessId || !today || !revenueByDate) return;
+    loadOverview(businessId, today, revenueByDate, revenueByMonth, partnerProfessionalId);
+  }, [businessId, today, revenueByDate, revenueByMonth, partnerProfessionalId, loadOverview]);
 
   return {
-    metricsHoje,
+    todayMetrics,
     metricsTopCards,
-    metricsDia,
+    metricsDay,
     metricsPeriodoData,
-    metricsAgendaDiaSeguinte,
+    nextDayScheduleMetrics,
     metricsFutureBookings,
-    proximoAgendamento,
-    metricsHojeLoading,
+    nextAppointment,
+    todayMetricsLoading,
     metricsTopCardsLoading,
-    metricsDiaLoading,
+    dailyMetricsLoading,
     metricsPeriodoLoading,
-    metricsAgendaDiaSeguinteLoading,
+    nextDayScheduleMetricsLoading,
     metricsFutureBookingsLoading,
-    proximoAgendamentoLoading,
+    nextAppointmentLoading,
     loadOverview,
-    loadHoje,
-    loadDia,
-    loadMes,
+    loadToday,
+    loadDay,
+    loadMonth,
   };
 }

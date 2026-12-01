@@ -1,7 +1,7 @@
-export const parceiroCadastro = {
-  nome_required:        { body: 'Informe seu nome para continuar.', variant: 'erro' },
+export const partnerSignup = {
+  name_required:        { body: 'Informe seu nome para continuar.', variant: 'erro' },
   email_invalid:        { body: 'Informe um e-mail válido para continuar.', variant: 'erro' },
-  senha_too_short:      { body: 'A senha deve ter pelo menos 7 caracteres.', variant: 'erro' },
+  password_too_short:      { body: 'A senha deve ter pelo menos 7 caracteres.', variant: 'erro' },
   email_registered_unknown: { body: 'Este e-mail já está vinculado a uma conta existente. Acesse sua conta ou use outro e-mail.', variant: 'erro' },
   email_check_rate_limit: { body: 'Muitas tentativas em pouco tempo. Aguarde um minuto e tente novamente.', variant: 'aviso' },
   access_unavailable:   { body: 'Erro ao solicitar acesso com este e-mail. Acesse sua conta de parceiro ou fale com o responsável pelo negócio.', variant: 'erro' },
@@ -12,9 +12,9 @@ export const parceiroCadastro = {
   success_body:         'Enviamos um link para seu e-mail.\nClique no link para concluir o seu cadastro de parceria.',
 };
 
-export const parceiroLogin = {
+export const partnerLogin = {
   email_invalid:                  { body: 'Informe um e-mail válido para continuar.', variant: 'erro' },
-  senha_too_short:                { body: 'A senha deve ter pelo menos 7 caracteres.', variant: 'erro' },
+  password_too_short:                { body: 'A senha deve ter pelo menos 7 caracteres.', variant: 'erro' },
   credentials_invalid:            { body: 'E-mail ou senha incorretos.', variant: 'erro' },
   email_not_confirmed:            { body: 'Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada e spam.', variant: 'aviso' },
   rate_limit_exceeded:            { body: 'Muitas tentativas em pouco tempo. Aguarde um minuto e tente novamente.', variant: 'aviso' },

@@ -58,26 +58,26 @@ export function getCalendarPlatformMode() {
   return 'ics';
 }
 
-function getCalendarEndDate(dataISO, inicioHHMM, fimHHMM, tempoMin) {
-  const inicio = parseSaoPauloDateTime(dataISO, inicioHHMM);
-  if (fimHHMM) return parseSaoPauloDateTime(dataISO, fimHHMM);
-  return new Date(inicio.getTime() + tempoMin * 60000);
+function getCalendarEndDate(dateISO, startHHMM, endHHMM, durationMinutes) {
+  const start = parseSaoPauloDateTime(dateISO, startHHMM);
+  if (endHHMM) return parseSaoPauloDateTime(dateISO, endHHMM);
+  return new Date(start.getTime() + durationMinutes * 60000);
 }
 
-export function gerarLinkGoogle({ titulo, dataISO, inicioHHMM, fimHHMM, tempoMin, detalhes, local }) {
-  const inicio = parseSaoPauloDateTime(dataISO, inicioHHMM);
-  const fim = getCalendarEndDate(dataISO, inicioHHMM, fimHHMM, tempoMin);
-  const details = [detalhes, local ? `Local: ${local}` : ''].filter(Boolean).join('\n');
-  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(titulo)}&dates=${formatUtcCalendarDate(inicio)}/${formatUtcCalendarDate(fim)}&ctz=America%2FSao_Paulo&details=${encodeURIComponent(details)}&location=${encodeURIComponent(local || '')}&sf=true&output=xml`;
+export function buildGoogleCalendarUrl({ title, dateISO, startHHMM, endHHMM, durationMinutes, eventDetails, formatted_address }) {
+  const start = parseSaoPauloDateTime(dateISO, startHHMM);
+  const end = getCalendarEndDate(dateISO, startHHMM, endHHMM, durationMinutes);
+  const details = [eventDetails, formatted_address ? `Local: ${formatted_address}` : ''].filter(Boolean).join('\n');
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${formatUtcCalendarDate(start)}/${formatUtcCalendarDate(end)}&ctz=America%2FSao_Paulo&details=${encodeURIComponent(details)}&location=${encodeURIComponent(formatted_address || '')}&sf=true&output=xml`;
 }
 
-export function gerarArquivoICS({ titulo, dataISO, inicioHHMM, fimHHMM, tempoMin, detalhes, local, uidSeed }) {
-  const inicio = parseSaoPauloDateTime(dataISO, inicioHHMM);
-  const fim = getCalendarEndDate(dataISO, inicioHHMM, fimHHMM, tempoMin);
+export function buildIcsEvent({ title, dateISO, startHHMM, endHHMM, durationMinutes, eventDetails, formatted_address, uidSeed }) {
+  const start = parseSaoPauloDateTime(dateISO, startHHMM);
+  const end = getCalendarEndDate(dateISO, startHHMM, endHHMM, durationMinutes);
   const dtStamp = formatUtcCalendarDate(new Date());
-  const dtStart = formatUtcCalendarDate(inicio);
-  const dtEnd = formatUtcCalendarDate(fim);
-  const uid = `${slugifyFilePart(uidSeed || titulo)}-${dtStart}@comvaga`;
+  const dtStart = formatUtcCalendarDate(start);
+  const dtEnd = formatUtcCalendarDate(end);
+  const uid = `${slugifyFilePart(uidSeed || title)}-${dtStart}@comvaga`;
   const content = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -89,9 +89,9 @@ export function gerarArquivoICS({ titulo, dataISO, inicioHHMM, fimHHMM, tempoMin
     `DTSTAMP:${dtStamp}`,
     `DTSTART:${dtStart}`,
     `DTEND:${dtEnd}`,
-    `SUMMARY:${escapeIcsText(titulo)}`,
-    `DESCRIPTION:${escapeIcsText(detalhes)}`,
-    `LOCATION:${escapeIcsText(local)}`,
+    `SUMMARY:${escapeIcsText(title)}`,
+    `DESCRIPTION:${escapeIcsText(eventDetails)}`,
+    `LOCATION:${escapeIcsText(formatted_address)}`,
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
     'DESCRIPTION:Lembrete de agendamento',
@@ -102,15 +102,15 @@ export function gerarArquivoICS({ titulo, dataISO, inicioHHMM, fimHHMM, tempoMin
   ].join('\r\n');
   return {
     content,
-    filename: `${slugifyFilePart(titulo)}-${String(dataISO || '').replace(/-/g, '')}.ics`,
+    filename: `${slugifyFilePart(title)}-${String(dateISO || '').replace(/-/g, '')}.ics`,
   };
 }
 
-export function getValorFinalEntrega(s) {
-  const valor = Number(s?.valor ?? 0);
-  const oferta = Number(s?.valor_oferta ?? 0);
-  const temOferta = Number.isFinite(oferta) && oferta > 0 && oferta < valor;
-  return temOferta ? oferta : valor;
+export function getEffectiveServicePrice(s) {
+  const price = Number(s?.price ?? 0);
+  const offerPrice = Number(s?.offer_price ?? 0);
+  const hasDiscount = Number.isFinite(offerPrice) && offerPrice > 0 && offerPrice < price;
+  return hasDiscount ? offerPrice : price;
 }
 
 export function sanitizeTel(raw) {

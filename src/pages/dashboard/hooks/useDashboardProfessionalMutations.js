@@ -1,49 +1,49 @@
 import { useState } from 'react';
-import { getDiasTrabalhoFromHorarios, timeToMinutes, toUpperClean } from '../utils';
+import { getWorkingDaysFromAvailability, timeToMinutes, toUpperClean } from '../utils';
 import {
-  aprovarParceiroProfissional,
-  excluirProfissionalParceiroSeguramente,
-  fetchUserNome,
+  aprovarPartnerProfessional,
+  deletePartnerProfessional,
+  fetchUserName,
   insertProfessional,
-  updateProfissionalComHorarios,
-  updateProfissionalStatus,
+  updateProfessionalWithAvailability,
+  updateProfessionalStatus,
 } from '../api/dashboardApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 
 export function useDashboardProfessionalMutations({
   userId,
-  negocio,
-  parceiroProfissional,
-  reloadProfissionais,
-  reloadEntregas,
-  verificarAcessoAoProfissional,
+  business,
+  partnerProfessional,
+  reloadProfessionals,
+  reloadServices,
+  checkProfessionalAccess,
   uiAlert,
   uiConfirm,
-  formProfissional,
-  editingProfissionalId,
-  setEditingProfissionalId,
-  setShowEditProfissional,
+  formProfessional,
+  editingProfessionalId,
+  setEditingProfessionalId,
+  setShowEditProfessional,
   lockAction,
   unlockAction,
   getBillingErrorKey,
 }) {
-  const [submittingProfissional, setSubmittingProfissional] = useState(false);
+  const [submittingProfessional, setSubmittingProfessional] = useState(false);
   const [submittingAdminProf, setSubmittingAdminProf] = useState(false);
 
-  const cadastrarAdminComoProfissional = async () => {
-    if (!negocio?.id || !userId || submittingAdminProf) return;
+  const registerOwnerAsProfessional = async () => {
+    if (!business?.id || !userId || submittingAdminProf) return;
     try {
       setSubmittingAdminProf(true);
-      const userData = await fetchUserNome(userId);
+      const userData = await fetchUserName(userId);
       const name = String(userData?.name || '').trim() || 'PROFISSIONAL';
       await insertProfessional({
-        business_id: negocio.id,
+        business_id: business.id,
         user_id: userId,
         name,
         status: 'active',
       });
       await uiAlert('dashboard.professional_updated', 'success');
-      await reloadProfissionais();
+      await reloadProfessionals();
     } catch (err) {
       const billingKey = getBillingErrorKey(err);
       if (billingKey) await uiAlert(billingKey, 'warning');
@@ -53,26 +53,26 @@ export function useDashboardProfessionalMutations({
     }
   };
 
-  const toggleStatusProfissional = async (p) => {
+  const toggleStatusProfessional = async (p) => {
     const lockKey = `profissional-status:${p?.id || 'item'}`;
     if (!lockAction(lockKey)) return;
-    if (!await verificarAcessoAoProfissional(p.id)) {
+    if (!await checkProfessionalAccess(p.id)) {
       unlockAction(lockKey);
       return;
     }
     try {
-      const novoStatus = p.status === 'active' ? 'inactive' : 'active';
-      if (novoStatus === 'inactive') {
+      const newStatus = p.status === 'active' ? 'inactive' : 'active';
+      if (newStatus === 'inactive') {
         const confirmed = await uiConfirm('dashboard.professional_inactivate_confirm', 'warning');
         if (!confirmed) return;
       }
-      await updateProfissionalStatus(
+      await updateProfessionalStatus(
         p.id,
-        negocio.id,
-        novoStatus
+        business.id,
+        newStatus
       );
-      await uiAlert(novoStatus === 'active' ? 'dashboard.professional_activated' : 'dashboard.professional_inactivated', 'success');
-      await reloadProfissionais();
+      await uiAlert(newStatus === 'active' ? 'dashboard.professional_activated' : 'dashboard.professional_inactivated', 'success');
+      await reloadProfessionals();
     } catch (error) {
       const msg = String(error?.message || '');
       if (msg.includes('professional_future_bookings_blocked')) {
@@ -85,14 +85,14 @@ export function useDashboardProfessionalMutations({
     }
   };
 
-  const excluirProfissional = async (p) => {
+  const deleteProfessional = async (p) => {
     const lockKey = `profissional-delete:${p?.id || 'item'}`;
     if (!lockAction(lockKey)) return;
-    if (!await verificarAcessoAoProfissional(p.id)) {
+    if (!await checkProfessionalAccess(p.id)) {
       unlockAction(lockKey);
       return;
     }
-    const isSelfProfessional = Boolean(p?.user_id && p.user_id === userId && negocio?.owner_id === userId);
+    const isSelfProfessional = Boolean(p?.user_id && p.user_id === userId && business?.owner_id === userId);
     const ok = await uiConfirm(
       isSelfProfessional ? 'dashboard.professional_self_delete_confirm' : 'dashboard.professional_delete_confirm',
       'warning'
@@ -102,11 +102,11 @@ export function useDashboardProfessionalMutations({
       return;
     }
     try {
-      await excluirProfissionalParceiroSeguramente(p.id);
+      await deletePartnerProfessional(p.id);
       await uiAlert(isSelfProfessional ? 'dashboard.professional_self_deleted' : 'dashboard.professional_deleted', 'success');
-      const profs = await reloadProfissionais();
-      if (profs?.length) await reloadEntregas(negocio.id, profs.map((item) => item.id));
-      else await reloadEntregas(negocio.id, []);
+      const profs = await reloadProfessionals();
+      if (profs?.length) await reloadServices(business.id, profs.map((item) => item.id));
+      else await reloadServices(business.id, []);
     } catch (error) {
       const requestKey = getRequestErrorKey(error);
       const msg = String(error?.message || '');
@@ -118,68 +118,68 @@ export function useDashboardProfessionalMutations({
     }
   };
 
-  const updateProfissional = async (e) => {
+  const updateProfessional = async (e) => {
     e.preventDefault();
-    if (submittingProfissional) return;
+    if (submittingProfessional) return;
     try {
-      setSubmittingProfissional(true);
-      if (!await verificarAcessoAoProfissional(editingProfissionalId)) return;
-      const horarios = Array.isArray(formProfissional.horarios) ? formProfissional.horarios : [];
-      const diasAtivos = getDiasTrabalhoFromHorarios(horarios);
-      if (!diasAtivos.length) throw new Error('professional_availability_no_active_days');
-      for (const h of horarios) {
-        if (h.ativo === false) continue;
-        const inicio = timeToMinutes(h.horario_inicio);
-        const fim = timeToMinutes(h.horario_fim);
-        const pausaInicio = h.pausa_inicio ? timeToMinutes(h.pausa_inicio) : null;
-        const pausaFim = h.pausa_fim ? timeToMinutes(h.pausa_fim) : null;
-        if (!Number.isFinite(inicio) || !Number.isFinite(fim) || inicio >= fim) throw new Error('invalid_professional_availability');
-        if ((pausaInicio == null) !== (pausaFim == null)) throw new Error('invalid_professional_availability');
-        if (pausaInicio != null && (pausaInicio >= pausaFim || pausaInicio < inicio || pausaFim > fim)) throw new Error('invalid_professional_availability');
+      setSubmittingProfessional(true);
+      if (!await checkProfessionalAccess(editingProfessionalId)) return;
+      const availability = Array.isArray(formProfessional.availability) ? formProfessional.availability : [];
+      const activeDays = getWorkingDaysFromAvailability(availability);
+      if (!activeDays.length) throw new Error('professional_availability_no_active_days');
+      for (const h of availability) {
+        if (h.is_active === false) continue;
+        const start = timeToMinutes(h.start_time);
+        const end = timeToMinutes(h.end_time);
+        const breakStart = h.break_start_time ? timeToMinutes(h.break_start_time) : null;
+        const breakEnd = h.break_end_time ? timeToMinutes(h.break_end_time) : null;
+        if (!Number.isFinite(start) || !Number.isFinite(end) || start >= end) throw new Error('invalid_professional_availability');
+        if ((breakStart == null) !== (breakEnd == null)) throw new Error('invalid_professional_availability');
+        if (breakStart != null && (breakStart >= breakEnd || breakStart < start || breakEnd > end)) throw new Error('invalid_professional_availability');
       }
       const payload = {
-        nome: String(formProfissional.nome || '').trim(),
-        oficio: toUpperClean(formProfissional.oficio) || null,
-        anos_experiencia: formProfissional.anos_experiencia !== '' ? Number(formProfissional.anos_experiencia) : null,
-        horarios: horarios.map((h) => ({
-          dia_semana: Number(h.dia_semana),
-          ativo: h.ativo !== false,
-          horario_inicio: h.horario_inicio || '08:00',
-          horario_fim: h.horario_fim || '18:00',
-          pausa_inicio: h.pausa_inicio || null,
-          pausa_fim: h.pausa_fim || null,
+        name: String(formProfessional.name || '').trim(),
+        occupation: toUpperClean(formProfessional.occupation) || null,
+        years_experience: formProfessional.years_experience !== '' ? Number(formProfessional.years_experience) : null,
+        availability: availability.map((h) => ({
+          day_of_week: Number(h.day_of_week),
+          is_active: h.is_active !== false,
+          start_time: h.start_time || '08:00',
+          end_time: h.end_time || '18:00',
+          break_start_time: h.break_start_time || null,
+          break_end_time: h.break_end_time || null,
         })),
       };
-      if (!payload.nome) throw new Error('name_required');
-      await updateProfissionalComHorarios(editingProfissionalId, payload);
+      if (!payload.name) throw new Error('name_required');
+      await updateProfessionalWithAvailability(editingProfessionalId, payload);
       await uiAlert('dashboard.professional_updated', 'success');
-      setShowEditProfissional(false);
-      setEditingProfissionalId(null);
-      await reloadProfissionais();
+      setShowEditProfessional(false);
+      setEditingProfessionalId(null);
+      await reloadProfessionals();
     } catch (e) {
       const msg = String(e?.message || '');
       if (msg.includes('invalid_professional_availability') || msg.includes('professional_availability_no_active_days')) await uiAlert('dashboard.professional_update_error', 'error');
-      else if (msg.includes('professional_break_blocked')) await uiAlert('dashboard.professional_pausa_blocked', 'error');
-      else if (msg.includes('professional_day_blocked')) await uiAlert('dashboard.professional_dia_blocked', 'error');
+      else if (msg.includes('professional_break_blocked')) await uiAlert('dashboard.professional_break_blocked', 'error');
+      else if (msg.includes('professional_day_blocked')) await uiAlert('dashboard.professional_day_blocked', 'error');
       else if (msg.includes('professional_schedule_blocked')) await uiAlert('dashboard.professional_schedule_blocked', 'error');
       else await uiAlert('dashboard.professional_update_error', 'error');
     } finally {
-      setSubmittingProfissional(false);
+      setSubmittingProfessional(false);
     }
   };
 
-  const aprovarParceiro = async (prof) => {
+  const aprovarPartner = async (prof) => {
     const lockKey = `parceiro-aprovar:${prof?.id || 'item'}`;
     if (!lockAction(lockKey)) return;
-    if (parceiroProfissional) {
-      await uiAlert('dashboard.parceiro_acesso_restrito', 'warning');
+    if (partnerProfessional) {
+      await uiAlert('dashboard.partner_access_restricted', 'warning');
       unlockAction(lockKey);
       return;
     }
     try {
-      await aprovarParceiroProfissional(prof.id, negocio.id);
+      await aprovarPartnerProfessional(prof.id, business.id);
       await uiAlert('dashboard.professional_approved', 'success');
-      await reloadProfissionais();
+      await reloadProfessionals();
     } catch (err) {
       const billingKey = getBillingErrorKey(err);
       const requestKey = getRequestErrorKey(err);
@@ -192,12 +192,12 @@ export function useDashboardProfessionalMutations({
   };
 
   return {
-    submittingProfissional,
+    submittingProfessional,
     submittingAdminProf,
-    cadastrarAdminComoProfissional,
-    toggleStatusProfissional,
-    excluirProfissional,
-    updateProfissional,
-    aprovarParceiro,
+    registerOwnerAsProfessional,
+    toggleStatusProfessional,
+    deleteProfessional,
+    updateProfessional,
+    aprovarPartner,
   };
 }

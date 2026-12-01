@@ -5,11 +5,11 @@ import { toUpperClean } from '../utils';
 import {
   deleteGalleryItem,
   enqueueGalleryOrphanDelete,
-  excluirNegocioSeguramente,
+  deleteBusinessSafely,
   insertGalleryItem,
-  updateNegocioInfo,
-  updateNegocioLogo,
-  updateNegocioTema,
+  updateBusinessInfo,
+  updateBusinessLogo,
+  updateBusinessTheme,
 } from '../api/dashboardApi';
 import { convertImageToWebp, isImageFile, MEDIA_LIMITS } from '../../../utils/media';
 import { normalizeBrazilPhone } from '../../../utils/phone';
@@ -18,15 +18,15 @@ import { withAuthRetry } from '../../../utils/authSession';
 
 export function useDashboardBusinessMutations({
   userId,
-  negocio,
-  parceiroProfissional,
-  reloadNegocio,
-  reloadGaleria,
+  business,
+  partnerProfessional,
+  reloadBusiness,
+  reloadGallery,
   navigate,
   uiAlert,
   uiConfirm,
-  setNegocio,
-  setGaleriaItems,
+  setBusiness,
+  setGalleryItems,
   formInfo,
   setFormInfo,
   lockAction,
@@ -34,7 +34,7 @@ export function useDashboardBusinessMutations({
 }) {
   const [logoUploading, setLogoUploading] = useState(false);
   const [infoSaving, setInfoSaving] = useState(false);
-  const [temaSaving, setTemaSaving] = useState(false);
+  const [themeSaving, setThemeSaving] = useState(false);
   const [galleryUploading, setGalleryUploading] = useState(false);
   const [deletingBusiness, setDeletingBusiness] = useState(false);
 
@@ -42,18 +42,18 @@ export function useDashboardBusinessMutations({
   const onlyDigits = (value) => cleanText(value).replace(/\D/g, '');
 
   const ensureOwnerAction = async () => {
-    if (!negocio?.id) {
+    if (!business?.id) {
       await uiAlert('alerts.business_not_loaded', 'error');
       return false;
     }
-    if (parceiroProfissional) {
-      await uiAlert('dashboard.parceiro_acesso_restrito', 'warning');
+    if (partnerProfessional) {
+      await uiAlert('dashboard.partner_access_restricted', 'warning');
       return false;
     }
     return true;
   };
 
-  const uploadLogoNegocio = async (file) => {
+  const uploadLogoBusiness = async (file) => {
     if (!file || !userId || logoUploading) return;
     if (!(await ensureOwnerAction())) return false;
     let uploadedLogoPath = null;
@@ -65,8 +65,8 @@ export function useDashboardBusinessMutations({
         return false;
       }
       const convertedFile = await convertImageToWebp(file, { maxDimension: MEDIA_LIMITS.logoMaxDimension });
-      const oldPath = negocio?.logo_path || null;
-      const filePath = `${negocio.id}/logo.webp`;
+      const oldPath = business?.logo_path || null;
+      const filePath = `${business.id}/logo.webp`;
       const { error: upErr } = await withAuthRetry(
         () => supabase.storage.from('logos').upload(filePath, convertedFile, { upsert: true, contentType: convertedFile.type }),
         10000,
@@ -74,7 +74,7 @@ export function useDashboardBusinessMutations({
       );
       if (upErr) throw upErr;
       uploadedLogoPath = filePath;
-      await updateNegocioLogo(negocio.id, userId, { logo_path: filePath });
+      await updateBusinessLogo(business.id, userId, { logo_path: filePath });
       uploadedLogoPath = null;
       if (oldPath && String(oldPath).replace(/^logos\//, '') !== filePath) {
         const normalizedOldPath = String(oldPath).replace(/^logos\//, '');
@@ -89,7 +89,7 @@ export function useDashboardBusinessMutations({
         }
       }
       await uiAlert('dashboard.logo_updated', 'success');
-      await reloadNegocio();
+      await reloadBusiness();
       return true;
     } catch {
       if (uploadedLogoPath) {
@@ -113,23 +113,23 @@ export function useDashboardBusinessMutations({
     }
   };
 
-  const salvarInfoNegocio = async () => {
+  const saveBusinessInfo = async () => {
     if (infoSaving) return false;
     if (!(await ensureOwnerAction())) return false;
     try {
       setInfoSaving(true);
-      const telefone = normalizeBrazilPhone(formInfo.telefone);
-      if (telefone === null) {
+      const phone = normalizeBrazilPhone(formInfo.phone);
+      if (phone === null) {
         await uiAlert('dashboard.business_phone_invalid', 'error');
         return false;
       }
-      const sobre = String(formInfo.sobre || '').trim();
-      if (sobre.length > 150) {
+      const about = String(formInfo.about || '').trim();
+      if (about.length > 150) {
         await uiAlert('dashboard.business_description_too_long', 'error');
         return false;
       }
-      const anuncio = String(formInfo.anuncio || '').trim().toUpperCase();
-      if (Array.from(anuncio).length > 30) {
+      const announcement = String(formInfo.announcement || '').trim().toUpperCase();
+      if (Array.from(announcement).length > 30) {
         await uiAlert('dashboard.business_announcement_too_long', 'error');
         return false;
       }
@@ -140,25 +140,25 @@ export function useDashboardBusinessMutations({
         return false;
       }
       const payload = {
-        nome: toUpperClean(formInfo.nome),
+        name: toUpperClean(formInfo.name),
         meta_title: seoTitle || null,
         meta_description: seoDescription || null,
-        sobre,
-        anuncio: anuncio || null,
-        telefone: telefone || null,
-        cep: onlyDigits(formInfo.cep) || null,
-        rua: cleanText(formInfo.rua) || null,
-        numero: cleanText(formInfo.numero) || null,
-        complemento: cleanText(formInfo.complemento) || null,
-        bairro: cleanText(formInfo.bairro) || null,
-        cidade: cleanText(formInfo.cidade) || null,
-        estado: cleanText(formInfo.estado).toUpperCase() || null,
+        about,
+        announcement: announcement || null,
+        phone: phone || null,
+        zip_code: onlyDigits(formInfo.zip_code) || null,
+        street: cleanText(formInfo.street) || null,
+        number: cleanText(formInfo.number) || null,
+        complement: cleanText(formInfo.complement) || null,
+        neighborhood: cleanText(formInfo.neighborhood) || null,
+        city: cleanText(formInfo.city) || null,
+        state: cleanText(formInfo.state).toUpperCase() || null,
         instagram: String(formInfo.instagram || '').trim() || null,
         facebook: String(formInfo.facebook || '').trim() || null,
       };
-      await updateNegocioInfo(negocio.id, userId, payload);
+      await updateBusinessInfo(business.id, userId, payload);
       await uiAlert('dashboard.business_info_updated', 'success');
-      await reloadNegocio();
+      await reloadBusiness();
       return true;
     } catch {
       await uiAlert('dashboard.business_info_update_error', 'error');
@@ -168,32 +168,32 @@ export function useDashboardBusinessMutations({
     }
   };
 
-  const salvarTema = async (novoTema) => {
-    if (temaSaving) return;
+  const saveTheme = async (newTheme) => {
+    if (themeSaving) return;
     if (!(await ensureOwnerAction())) return false;
-    setFormInfo((prev) => ({ ...prev, tema: novoTema }));
+    setFormInfo((prev) => ({ ...prev, theme: newTheme }));
     try {
-      setTemaSaving(true);
-      const temaSalvo = await updateNegocioTema(negocio.id, userId, novoTema);
-      setNegocio((prev) => (prev ? { ...prev, tema: temaSalvo } : prev));
-      setFormInfo((prev) => ({ ...prev, tema: temaSalvo }));
+      setThemeSaving(true);
+      const savedTheme = await updateBusinessTheme(business.id, userId, newTheme);
+      setBusiness((prev) => (prev ? { ...prev, theme: savedTheme } : prev));
+      setFormInfo((prev) => ({ ...prev, theme: savedTheme }));
     } catch {
-      setFormInfo((prev) => ({ ...prev, tema: negocio?.tema || 'dark' }));
+      setFormInfo((prev) => ({ ...prev, theme: business?.theme || 'dark' }));
       await uiAlert('dashboard.business_info_update_error', 'error');
       return false;
     } finally {
-      setTemaSaving(false);
+      setThemeSaving(false);
     }
   };
 
-  const excluirNegocio = async () => {
+  const deleteBusiness = async () => {
     if (deletingBusiness) return;
     if (!(await ensureOwnerAction())) return false;
     const ok = await uiConfirm('dashboard.business_delete_confirm', 'warning');
     if (!ok) return;
     try {
       setDeletingBusiness(true);
-      const result = await excluirNegocioSeguramente(negocio.id);
+      const result = await deleteBusinessSafely(business.id);
       await uiAlert('dashboard.business_deleted', 'success');
 
       const remaining = Number(result?.remaining_owner_businesses || 0);
@@ -227,7 +227,7 @@ export function useDashboardBusinessMutations({
     }
   };
 
-  const uploadGaleria = async (files) => {
+  const uploadGallery = async (files) => {
     if (!files?.length || galleryUploading) return;
     if (!(await ensureOwnerAction())) return false;
     try {
@@ -256,7 +256,7 @@ export function useDashboardBusinessMutations({
           continue;
         }
 
-        const filePath = `${negocio.id}/${crypto.randomUUID()}.webp`;
+        const filePath = `${business.id}/${crypto.randomUUID()}.webp`;
         let uploaded = false;
         try {
           const { error: upErr } = await withAuthRetry(
@@ -266,7 +266,7 @@ export function useDashboardBusinessMutations({
           );
           if (upErr) throw upErr;
           uploaded = true;
-          await insertGalleryItem(negocio.id, filePath);
+          await insertGalleryItem(business.id, filePath);
           addedCount += 1;
         } catch (uploadError) {
           failedCount += 1;
@@ -280,7 +280,7 @@ export function useDashboardBusinessMutations({
             if (removeError) throw removeError;
           } catch (removeError) {
             try {
-              await enqueueGalleryOrphanDelete(negocio.id, filePath);
+              await enqueueGalleryOrphanDelete(business.id, filePath);
             } catch (queueError) {
               console.warn('Falha ao enfileirar limpeza de imagem orfa da galeria.', queueError || removeError || uploadError);
             }
@@ -288,7 +288,7 @@ export function useDashboardBusinessMutations({
         }
       }
 
-      if (addedCount > 0) await reloadGaleria();
+      if (addedCount > 0) await reloadGallery();
 
       const rejectedCount = invalidFormatCount + tooLargeCount + failedCount;
       if (addedCount > 0 && rejectedCount > 0) {
@@ -311,7 +311,7 @@ export function useDashboardBusinessMutations({
     }
   };
 
-  const excluirImagemGaleria = async (item) => {
+  const deleteGalleryImage = async (item) => {
     const lockKey = `galeria-excluir:${item?.id || item?.path || 'item'}`;
     if (!lockAction(lockKey)) return;
     if (!(await ensureOwnerAction())) {
@@ -325,7 +325,7 @@ export function useDashboardBusinessMutations({
     }
     try {
       await deleteGalleryItem(item.id);
-      setGaleriaItems((prev) => prev.filter((x) => x.id !== item.id));
+      setGalleryItems((prev) => prev.filter((x) => x.id !== item.id));
       await uiAlert('dashboard.gallery_image_deleted', 'success');
     } catch {
       await uiAlert('dashboard.gallery_delete_error', 'error');
@@ -337,14 +337,14 @@ export function useDashboardBusinessMutations({
   return {
     logoUploading,
     infoSaving,
-    temaSaving,
+    themeSaving,
     galleryUploading,
     deletingBusiness,
-    uploadLogoNegocio,
-    salvarInfoNegocio,
-    salvarTema,
-    excluirNegocio,
-    uploadGaleria,
-    excluirImagemGaleria,
+    uploadLogoBusiness,
+    saveBusinessInfo,
+    saveTheme,
+    deleteBusiness,
+    uploadGallery,
+    deleteGalleryImage,
   };
 }

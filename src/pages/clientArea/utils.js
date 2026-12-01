@@ -8,21 +8,21 @@ export function formatDateBRFromISO(dateStr) {
   return `${d}.${m}.${y}`;
 }
 
-export const getValorFinalEntrega = (e) => {
-  const valor = Number(e?.valor ?? 0);
-  const ofertaRaw = e?.valor_oferta;
-  const oferta = (ofertaRaw == null || ofertaRaw === '') ? 0 : Number(ofertaRaw);
-  const temOferta = Number.isFinite(oferta) && oferta > 0 && oferta < valor;
-  return temOferta ? oferta : valor;
+export const getEffectiveServicePrice = (e) => {
+  const price = Number(e?.price ?? 0);
+  const rawOfferPrice = e?.offer_price;
+  const offerPrice = (rawOfferPrice == null || rawOfferPrice === '') ? 0 : Number(rawOfferPrice);
+  const hasDiscount = Number.isFinite(offerPrice) && offerPrice > 0 && offerPrice < price;
+  return hasDiscount ? offerPrice : price;
 };
 
-export const getValorAgendamento = (a) => {
-  const raw = a?.valor_final;
+export const getAppointmentPrice = (a) => {
+  const raw = a?.final_price;
   if (raw != null && raw !== '') {
     const frozen = Number(raw);
     if (Number.isFinite(frozen) && frozen >= 0) return frozen;
   }
-  return getValorFinalEntrega(a?.entregas);
+  return getEffectiveServicePrice(a?.services);
 };
 
 export const mergeById = (current, incoming) => {
@@ -53,8 +53,8 @@ export const getStatusText = (status) => ({
 
 export const sortByDateThenTimeDesc = (list) =>
   [...(list || [])].sort((a, b) => {
-    const da = String(a?.data || '');
-    const db = String(b?.data || '');
+    const da = String(a?.date || '');
+    const db = String(b?.date || '');
     if (da !== db) return db.localeCompare(da);
-    return String(b?.hora_inicio || '00:00').localeCompare(String(a?.hora_inicio || '00:00'));
+    return String(b?.start_time_label || '00:00').localeCompare(String(a?.start_time_label || '00:00'));
   });

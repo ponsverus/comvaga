@@ -32,7 +32,7 @@ export default function SignupClient({ onLogin, beginAuthFlow, endAuthFlow }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const [formData, setFormData] = useState({ nome: '', email: '', password: '' });
+  const [formData, setFormData] = useState({ name: '', email: '', password: '' });
 
   const navigate = useNavigate();
   const { showMessage } = useFeedback();
@@ -45,11 +45,11 @@ export default function SignupClient({ onLogin, beginAuthFlow, endAuthFlow }) {
     let authFlowId;
 
     try {
-      const nome = String(formData.nome || '').trim();
+      const name = String(formData.name || '').trim();
       const email = String(formData.email || '').trim().toLowerCase();
       const password = String(formData.password || '');
 
-      if (!nome) { showMessage('signupClient.name_required'); return; }
+      if (!name) { showMessage('signupClient.name_required'); return; }
       if (!email.includes('@')) { showMessage('signupClient.email_invalid'); return; }
       if (password.length < 7) { showMessage('signupClient.password_too_short'); return; }
 
@@ -70,7 +70,7 @@ export default function SignupClient({ onLogin, beginAuthFlow, endAuthFlow }) {
         email,
         password,
         options: {
-          data: { type: 'client', name: nome },
+          data: { type: 'client', name: name },
           emailRedirectTo: `${window.location.origin}/login`,
         },
       });
@@ -149,8 +149,8 @@ export default function SignupClient({ onLogin, beginAuthFlow, endAuthFlow }) {
               <label className={fieldLabelClass}>SEU NOME</label>
               <input
                 type="text"
-                value={formData.nome}
-                onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="NOME COMPLETO"
                 className={`${fieldInputClass} uppercase`}
                 required

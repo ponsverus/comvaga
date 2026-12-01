@@ -3,135 +3,134 @@ import { supabase } from '../../supabase';
 import { isRateLimitError } from '../../utils/errorUtils';
 import { getRequestErrorKey } from '../../utils/requestError';
 import {
-  cancelarAgendamentoCliente,
+  cancelClientAppointment,
   createBookingReview,
-  fetchAgendamentosCliente,
+  fetchClientAppointments,
   fetchClientFavorites,
   fetchReviewedBookings,
   removeClientFavorite,
 } from './api/clientAreaApi';
 import { PAGE_SIZE, mergeById, sortByDateThenTimeDesc } from './utils';
 
-export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, navigate }) {
-  const [agendamentos, setAgendamentos] = useState([]);
-  const [favoritos, setFavoritos] = useState([]);
-  const [agendamentosPage, setAgendamentosPage] = useState(0);
-  const [favoritosPage, setFavoritosPage] = useState(0);
-  const [agendamentosHasMore, setAgendamentosHasMore] = useState(false);
-  const [favoritosHasMore, setFavoritosHasMore] = useState(false);
-  const [agendamentosLoadingMore, setAgendamentosLoadingMore] = useState(false);
-  const [favoritosLoadingMore, setFavoritosLoadingMore] = useState(false);
-  const [removingFavoritoId, setRemovingFavoritoId] = useState(null);
-  const removingFavoritoRef = useRef(false);
-  const [depoimentosPorAgendamento, setDepoimentosPorAgendamento] = useState({});
-  const [depoimentoLoading, setDepoimentoLoading] = useState(false);
-  const [depoimentoAlvo, setDepoimentoAlvo] = useState(null);
-  const [depoimentoNota, setDepoimentoNota] = useState(0);
-  const [depoimentoTexto, setDepoimentoTexto] = useState('');
+export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navigate }) {
+  const [appointments, setAppointments] = useState([]);
+  const [favorites, setFavorites] = useState([]);
+  const [appointmentsPage, setAppointmentsPage] = useState(0);
+  const [favoritesPage, setFavoritesPage] = useState(0);
+  const [appointmentsHasMore, setAppointmentsHasMore] = useState(false);
+  const [favoritesHasMore, setFavoritesHasMore] = useState(false);
+  const [appointmentsLoadingMore, setAppointmentsLoadingMore] = useState(false);
+  const [favoritesLoadingMore, setFavoritesLoadingMore] = useState(false);
+  const [removingFavoriteId, setRemovingFavoriteId] = useState(null);
+  const removingFavoriteRef = useRef(false);
+  const [reviewsByAppointment, setReviewsByAppointment] = useState({});
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [reviewTarget, setReviewTarget] = useState(null);
+  const [reviewRating, setReviewRating] = useState(0);
+  const [reviewText, setReviewText] = useState('');
 
   const getVisiblePageRows = useCallback((rows, limit = PAGE_SIZE) => (rows || []).slice(0, limit), []);
   const getHasMoreRows = useCallback((rows, limit = PAGE_SIZE) => (rows || []).length > limit, []);
 
-  const fetchAgendamentos = useCallback(async ({ cursor = null, limit = PAGE_SIZE, clienteId: clienteIdParam = clienteId } = {}) => {
-    const data = await fetchAgendamentosCliente({
-      clienteId: clienteIdParam,
+  const fetchAppointments = useCallback(async ({ cursor = null, limit = PAGE_SIZE, clientId: clientIdParam = clientId } = {}) => {
+    const data = await fetchClientAppointments({
+      clientId: clientIdParam,
       limit,
       cursor,
     });
     return (data || []).map(a => ({
       ...a,
-      valor_final:  a.valor_final ?? null,
-      data:         String(a.data || ''),
-      hora_inicio:  a.horario_inicio ? String(a.horario_inicio).slice(0, 5) : '',
-      hora_fim:     a.horario_fim    ? String(a.horario_fim).slice(0, 5)    : '',
-      entregas: {
-        nome:              a.entrega_nome,
-        valor:             a.entrega_valor,
-        valor_oferta: a.entrega_valor_oferta,
+      final_price:  a.final_price ?? null,
+      date:         String(a.date || ''),
+      start_time_label: a.start_time ? String(a.start_time).slice(0, 5) : '',
+      services: {
+        name:              a.service_name,
+        price:             a.service_price,
+        offer_price: a.service_offer_price,
       },
-      profissionais: {
-        nome:    a.profissional_nome,
-        negocios: {
-          nome:         a.negocio_nome,
-          slug:         a.negocio_slug,
-          logo_path:    a.negocio_logo_path,
-          tipo_negocio: a.negocio_tipo,
+      professionals: {
+        name:    a.professional_name,
+        businesses: {
+          name:         a.business_name,
+          slug:         a.business_slug,
+          logo_path:    a.business_logo_path,
+          business_type: a.business_type,
         },
       },
     }));
-  }, [clienteId]);
+  }, [clientId]);
 
-  const fetchFavoritos = useCallback(async ({ cursor = null, limit = PAGE_SIZE, clienteId: clienteIdParam = clienteId } = {}) => {
+  const fetchFavorites = useCallback(async ({ cursor = null, limit = PAGE_SIZE, clientId: clientIdParam = clientId } = {}) => {
     const data = await fetchClientFavorites({
-      clientId: clienteIdParam,
+      clientId: clientIdParam,
       limit,
       cursor,
     });
     return (data || []).map(f => ({
       id: f.id,
       created_at: f.created_at,
-      tipo: f.favorite_type,
-      negocios: f.favorite_type === 'business' && f.business_name
-        ? { nome: f.business_name, slug: f.business_slug, logo_path: f.business_logo_path, tipo_negocio: f.business_type }
+      type: f.favorite_type,
+      businesses: f.favorite_type === 'business' && f.business_name
+        ? { name: f.business_name, slug: f.business_slug, logo_path: f.business_logo_path, business_type: f.business_type }
         : null,
-      profissionais: f.favorite_type === 'professional' && f.professional_name
-        ? { nome: f.professional_name, negocios: f.professional_business_slug ? { slug: f.professional_business_slug } : null }
+      professionals: f.favorite_type === 'professional' && f.professional_name
+        ? { name: f.professional_name, businesses: f.professional_business_slug ? { slug: f.professional_business_slug } : null }
         : null,
     }));
-  }, [clienteId]);
+  }, [clientId]);
 
-  const syncDepoimentosConcluidos = useCallback(async (agendamentosRows) => {
-    const concluidosIds = (agendamentosRows || [])
+  const syncCompletedAppointmentReviews = useCallback(async (appointmentsRows) => {
+    const completedIds = (appointmentsRows || [])
       .filter((item) => String(item?.status || '') === 'completed')
       .map((item) => item?.id)
       .filter(Boolean);
 
-    if (!concluidosIds.length) {
-      setDepoimentosPorAgendamento({});
+    if (!completedIds.length) {
+      setReviewsByAppointment({});
       return;
     }
 
-    const reviews = await fetchReviewedBookings(concluidosIds);
+    const reviews = await fetchReviewedBookings(completedIds);
     const nextMap = {};
     for (const review of reviews) {
       if (!review?.booking_id) continue;
       nextMap[review.booking_id] = review.id;
     }
-    setDepoimentosPorAgendamento(nextMap);
+    setReviewsByAppointment(nextMap);
   }, []);
 
-  const applyInitialRows = useCallback(async (agendamentosRows, favoritosRows) => {
-    const visibleAgendamentos = getVisiblePageRows(agendamentosRows);
-    const visibleFavoritos = getVisiblePageRows(favoritosRows);
-    setAgendamentos(visibleAgendamentos);
-    setFavoritos(visibleFavoritos);
-    await syncDepoimentosConcluidos(visibleAgendamentos);
-    setAgendamentosPage(0);
-    setFavoritosPage(0);
-    setAgendamentosHasMore(getHasMoreRows(agendamentosRows));
-    setFavoritosHasMore(getHasMoreRows(favoritosRows));
-  }, [getHasMoreRows, getVisiblePageRows, syncDepoimentosConcluidos]);
+  const applyInitialRows = useCallback(async (appointmentsRows, favoriteRows) => {
+    const visibleAppointments = getVisiblePageRows(appointmentsRows);
+    const visibleFavorites = getVisiblePageRows(favoriteRows);
+    setAppointments(visibleAppointments);
+    setFavorites(visibleFavorites);
+    await syncCompletedAppointmentReviews(visibleAppointments);
+    setAppointmentsPage(0);
+    setFavoritesPage(0);
+    setAppointmentsHasMore(getHasMoreRows(appointmentsRows));
+    setFavoritesHasMore(getHasMoreRows(favoriteRows));
+  }, [getHasMoreRows, getVisiblePageRows, syncCompletedAppointmentReviews]);
 
   const clearActivity = useCallback(() => {
-    setAgendamentos([]);
-    setFavoritos([]);
-    setAgendamentosPage(0);
-    setFavoritosPage(0);
-    setAgendamentosHasMore(false);
-    setFavoritosHasMore(false);
-    setDepoimentosPorAgendamento({});
+    setAppointments([]);
+    setFavorites([]);
+    setAppointmentsPage(0);
+    setFavoritesPage(0);
+    setAppointmentsHasMore(false);
+    setFavoritesHasMore(false);
+    setReviewsByAppointment({});
   }, []);
 
-  const fetchAgendamentosRef = useRef(fetchAgendamentos);
-  useEffect(() => { fetchAgendamentosRef.current = fetchAgendamentos; }, [fetchAgendamentos]);
+  const fetchAppointmentsRef = useRef(fetchAppointments);
+  useEffect(() => { fetchAppointmentsRef.current = fetchAppointments; }, [fetchAppointments]);
 
-  const agendamentosPageRef = useRef(agendamentosPage);
-  useEffect(() => { agendamentosPageRef.current = agendamentosPage; }, [agendamentosPage]);
+  const appointmentsPageRef = useRef(appointmentsPage);
+  useEffect(() => { appointmentsPageRef.current = appointmentsPage; }, [appointmentsPage]);
 
   const realtimeRefreshTimerRef = useRef(null);
 
   const subscribeRealtime = useCallback(() => {
-    if (!clienteId) return undefined;
+    if (!clientId) return undefined;
     const scheduleRefresh = () => {
       if (realtimeRefreshTimerRef.current) {
         window.clearTimeout(realtimeRefreshTimerRef.current);
@@ -139,12 +138,12 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
 
       realtimeRefreshTimerRef.current = window.setTimeout(async () => {
         try {
-          const limit = (agendamentosPageRef.current + 1) * PAGE_SIZE;
-          const rows = await fetchAgendamentosRef.current({ limit: limit + 1 });
+          const limit = (appointmentsPageRef.current + 1) * PAGE_SIZE;
+          const rows = await fetchAppointmentsRef.current({ limit: limit + 1 });
           const visibleRows = getVisiblePageRows(rows, limit);
-          setAgendamentos(visibleRows);
-          await syncDepoimentosConcluidos(visibleRows);
-          setAgendamentosHasMore(getHasMoreRows(rows, limit));
+          setAppointments(visibleRows);
+          await syncCompletedAppointmentReviews(visibleRows);
+          setAppointmentsHasMore(getHasMoreRows(rows, limit));
         } catch (error) {
           console.warn('Falha ao atualizar agendamentos em tempo real.', error);
         } finally {
@@ -154,10 +153,10 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
     };
 
     const channel = supabase
-      .channel(`appointments_client:${clienteId}`)
+      .channel(`appointments_client:${clientId}`)
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'appointments', filter: `client_id=eq.${clienteId}` },
+        { event: '*', schema: 'public', table: 'appointments', filter: `client_id=eq.${clientId}` },
         scheduleRefresh
       )
       .subscribe();
@@ -168,20 +167,20 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
       }
       supabase.removeChannel(channel);
     };
-  }, [clienteId, getHasMoreRows, getVisiblePageRows, syncDepoimentosConcluidos]);
+  }, [clientId, getHasMoreRows, getVisiblePageRows, syncCompletedAppointmentReviews]);
 
-  const cancelarAgendamento = async (agendamentoId) => {
+  const cancelAppointment = async (appointmentId) => {
     const ok = await uiConfirm('clientArea.booking_cancel_confirm', 'warning');
     if (!ok) return;
     try {
-      await cancelarAgendamentoCliente(agendamentoId);
+      await cancelClientAppointment(appointmentId);
       uiAlert('clientArea.booking_canceled', 'danger');
-      const limit = (agendamentosPage + 1) * PAGE_SIZE;
-      const rows = await fetchAgendamentos({ limit: limit + 1 });
+      const limit = (appointmentsPage + 1) * PAGE_SIZE;
+      const rows = await fetchAppointments({ limit: limit + 1 });
       const visibleRows = getVisiblePageRows(rows, limit);
-      setAgendamentos(visibleRows);
-      await syncDepoimentosConcluidos(visibleRows);
-      setAgendamentosHasMore(getHasMoreRows(rows, limit));
+      setAppointments(visibleRows);
+      await syncCompletedAppointmentReviews(visibleRows);
+      setAppointmentsHasMore(getHasMoreRows(rows, limit));
     } catch (error) {
       const requestKey = getRequestErrorKey(error);
       if (requestKey) {
@@ -192,53 +191,53 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
     }
   };
 
-  const marcarNovamente = (agendamento) => {
-    const slug = String(agendamento?.negocio_slug || '').trim();
-    const profissionalId = agendamento?.profissional_id || null;
-    const entregaId = agendamento?.entrega_id || null;
-    if (!slug || !profissionalId || !entregaId) {
+  const marcarNovamente = (appointment) => {
+    const slug = String(appointment?.business_slug || '').trim();
+    const professionalId = appointment?.professional_id || null;
+    const serviceId = appointment?.service_id || null;
+    if (!slug || !professionalId || !serviceId) {
       uiAlert('clientArea.rebook_unavailable', 'warning');
       return;
     }
     navigate(`/v/${slug}`, {
       state: {
         rebook: {
-          profissionalId,
-          entregaId,
+          professionalId,
+          serviceId,
         },
       },
     });
   };
 
-  const abrirDepoimento = (agendamento) => {
-    const jaAberto = depoimentoAlvo?.id === agendamento?.id;
-    setDepoimentoAlvo(jaAberto ? null : agendamento);
-    setDepoimentoNota(0);
-    setDepoimentoTexto('');
+  const openReview = (appointment) => {
+    const alreadyOpen = reviewTarget?.id === appointment?.id;
+    setReviewTarget(alreadyOpen ? null : appointment);
+    setReviewRating(0);
+    setReviewText('');
   };
 
-  const enviarDepoimentoAgendamento = async () => {
-    if (!depoimentoAlvo?.id) return;
-    if (!Number.isInteger(depoimentoNota) || depoimentoNota < 1 || depoimentoNota > 5) return;
+  const submitAppointmentReview = async () => {
+    if (!reviewTarget?.id) return;
+    if (!Number.isInteger(reviewRating) || reviewRating < 1 || reviewRating > 5) return;
     try {
-      setDepoimentoLoading(true);
+      setReviewLoading(true);
       await createBookingReview({
-        bookingId: depoimentoAlvo.id,
-        rating: depoimentoNota,
-        comment: depoimentoTexto,
+        bookingId: reviewTarget.id,
+        rating: reviewRating,
+        comment: reviewText,
       });
-      setDepoimentosPorAgendamento((prev) => ({
+      setReviewsByAppointment((prev) => ({
         ...prev,
-        [depoimentoAlvo.id]: true,
+        [reviewTarget.id]: true,
       }));
-      setDepoimentoAlvo(null);
-      setDepoimentoTexto('');
-      setDepoimentoNota(0);
-      feedback.showMessage('vitrine.depoimento_sent', { variant: 'success' });
+      setReviewTarget(null);
+      setReviewText('');
+      setReviewRating(0);
+      feedback.showMessage('showcase.review_sent', { variant: 'success' });
     } catch (e) {
       const requestKey = getRequestErrorKey(e);
       if (requestKey === 'alerts.rate_limit_exceeded' || isRateLimitError(e)) {
-        feedback.showMessage('clientArea.depoimento_rate_limit', { variant: 'warning' });
+        feedback.showMessage('clientArea.review_rate_limit', { variant: 'warning' });
         return;
       }
       if (requestKey === 'alerts.request_timeout') {
@@ -246,107 +245,107 @@ export function useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, nav
         return;
       }
       console.error('Client review send error:', e);
-      feedback.showMessage('clientArea.depoimento_send_error');
+      feedback.showMessage('clientArea.review_send_error');
     } finally {
-      setDepoimentoLoading(false);
+      setReviewLoading(false);
     }
   };
 
-  const removerFavorito = async (favoritoId) => {
-    if (!clienteId || removingFavoritoRef.current) return;
+  const removeFavorite = async (favoriteId) => {
+    if (!clientId || removingFavoriteRef.current) return;
     try {
-      removingFavoritoRef.current = true;
-      setRemovingFavoritoId(favoritoId);
-      await removeClientFavorite({ favoriteId: favoritoId, clientId: clienteId });
-      setFavoritos(prev => prev.filter(f => f.id !== favoritoId));
+      removingFavoriteRef.current = true;
+      setRemovingFavoriteId(favoriteId);
+      await removeClientFavorite({ favoriteId: favoriteId, clientId: clientId });
+      setFavorites(prev => prev.filter(f => f.id !== favoriteId));
       uiAlert('clientArea.favorite_removed', 'success');
     } catch {
       uiAlert('clientArea.favorite_remove_error', 'error');
     } finally {
-      removingFavoritoRef.current = false;
-      setRemovingFavoritoId(null);
+      removingFavoriteRef.current = false;
+      setRemovingFavoriteId(null);
     }
   };
 
-  const carregarMaisAgendamentos = async () => {
-    if (agendamentosLoadingMore || !agendamentosHasMore) return;
+  const loadMoreAppointments = async () => {
+    if (appointmentsLoadingMore || !appointmentsHasMore) return;
     try {
-      setAgendamentosLoadingMore(true);
-      const nextPage = agendamentosPage + 1;
-      const cursor = agendamentos.length ? agendamentos[agendamentos.length - 1] : null;
-      const rows = await fetchAgendamentos({ cursor, limit: PAGE_SIZE + 1 });
+      setAppointmentsLoadingMore(true);
+      const nextPage = appointmentsPage + 1;
+      const cursor = appointments.length ? appointments[appointments.length - 1] : null;
+      const rows = await fetchAppointments({ cursor, limit: PAGE_SIZE + 1 });
       const visibleRows = getVisiblePageRows(rows);
-      const merged = mergeById(agendamentos, visibleRows);
-      setAgendamentos(merged);
-      await syncDepoimentosConcluidos(merged);
-      setAgendamentosPage(nextPage);
-      setAgendamentosHasMore(getHasMoreRows(rows));
+      const merged = mergeById(appointments, visibleRows);
+      setAppointments(merged);
+      await syncCompletedAppointmentReviews(merged);
+      setAppointmentsPage(nextPage);
+      setAppointmentsHasMore(getHasMoreRows(rows));
     } catch {
-      uiAlert('clientArea.load_more_agendamentos_error', 'warning');
+      uiAlert('clientArea.load_more_appointments_error', 'warning');
     } finally {
-      setAgendamentosLoadingMore(false);
+      setAppointmentsLoadingMore(false);
     }
   };
 
-  const carregarMaisFavoritos = async () => {
-    if (favoritosLoadingMore || !favoritosHasMore) return;
+  const loadMoreFavorites = async () => {
+    if (favoritesLoadingMore || !favoritesHasMore) return;
     try {
-      setFavoritosLoadingMore(true);
-      const nextPage = favoritosPage + 1;
-      const cursor = favoritos.length ? favoritos[favoritos.length - 1] : null;
-      const rows = await fetchFavoritos({ cursor, limit: PAGE_SIZE + 1 });
-      setFavoritos(prev => mergeById(prev, getVisiblePageRows(rows)));
-      setFavoritosPage(nextPage);
-      setFavoritosHasMore(getHasMoreRows(rows));
+      setFavoritesLoadingMore(true);
+      const nextPage = favoritesPage + 1;
+      const cursor = favorites.length ? favorites[favorites.length - 1] : null;
+      const rows = await fetchFavorites({ cursor, limit: PAGE_SIZE + 1 });
+      setFavorites(prev => mergeById(prev, getVisiblePageRows(rows)));
+      setFavoritesPage(nextPage);
+      setFavoritesHasMore(getHasMoreRows(rows));
     } catch {
-      uiAlert('clientArea.load_more_favoritos_error', 'warning');
+      uiAlert('clientArea.load_more_favorites_error', 'warning');
     } finally {
-      setFavoritosLoadingMore(false);
+      setFavoritesLoadingMore(false);
     }
   };
 
-  const agendamentosPorStatus = useMemo(() => {
-    const abertos = [], cancelados = [], concluidos = [];
-    for (const a of (agendamentos || [])) {
+  const appointmentsByStatus = useMemo(() => {
+    const open = [], canceled = [], completed = [];
+    for (const a of (appointments || [])) {
       const st = String(a?.status || '');
-      if (st === 'completed')           concluidos.push(a);
-      else if (st.includes('canceled')) cancelados.push(a);
-      else                              abertos.push(a);
+      if (st === 'completed')           completed.push(a);
+      else if (st.includes('canceled')) canceled.push(a);
+      else                              open.push(a);
     }
     return {
-      abertos:    sortByDateThenTimeDesc(abertos),
-      cancelados: sortByDateThenTimeDesc(cancelados),
-      concluidos: sortByDateThenTimeDesc(concluidos),
+      open:    sortByDateThenTimeDesc(open),
+      canceled: sortByDateThenTimeDesc(canceled),
+      completed: sortByDateThenTimeDesc(completed),
     };
-  }, [agendamentos]);
+  }, [appointments]);
 
   return {
-    agendamentos,
-    favoritos,
-    agendamentosHasMore,
-    favoritosHasMore,
-    agendamentosLoadingMore,
-    favoritosLoadingMore,
-    removingFavoritoId,
-    depoimentosPorAgendamento,
-    depoimentoLoading,
-    depoimentoAlvo,
-    depoimentoNota,
-    setDepoimentoNota,
-    depoimentoTexto,
-    setDepoimentoTexto,
-    agendamentosPorStatus,
-    fetchAgendamentos,
-    fetchFavoritos,
+    appointments,
+    favorites,
+    appointmentsHasMore,
+    favoritesHasMore,
+    appointmentsLoadingMore,
+    favoritesLoadingMore,
+    removingFavoriteId,
+    reviewsByAppointment,
+    reviewLoading,
+    reviewTarget,
+    reviewRating,
+    setReviewRating,
+    reviewText,
+    setReviewText,
+    appointmentsByStatus,
+    fetchAppointments,
+    fetchFavorites,
     applyInitialRows,
     clearActivity,
     subscribeRealtime,
-    cancelarAgendamento,
+    cancelAppointment,
     marcarNovamente,
-    abrirDepoimento,
-    enviarDepoimentoAgendamento,
-    removerFavorito,
-    carregarMaisAgendamentos,
-    carregarMaisFavoritos,
+    openReview,
+    submitAppointmentReview,
+    removeFavorite,
+    loadMoreAppointments,
+    loadMoreFavorites,
   };
 }

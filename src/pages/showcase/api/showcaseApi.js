@@ -25,23 +25,23 @@ export async function fetchOfficialDate(rpcSequence) {
 function mapShowcaseAvailabilityRow(row) {
   return {
     id: row.id,
-    dia_semana: row.day_of_week,
-    ativo: row.is_active,
-    horario_inicio: row.start_time,
-    horario_fim: row.end_time,
-    pausa_inicio: row.break_start_time,
-    pausa_fim: row.break_end_time,
+    day_of_week: row.day_of_week,
+    is_active: row.is_active,
+    start_time: row.start_time,
+    end_time: row.end_time,
+    break_start_time: row.break_start_time,
+    break_end_time: row.break_end_time,
   };
 }
 
 function mapShowcaseProfessionalRow(row) {
   return {
     id: row.id,
-    negocio_id: row.business_id,
-    nome: row.name,
-    oficio: row.occupation,
-    anos_experiencia: row.years_experience,
-    horarios: Array.isArray(row.availability) ? row.availability.map(mapShowcaseAvailabilityRow) : [],
+    business_id: row.business_id,
+    name: row.name,
+    occupation: row.occupation,
+    years_experience: row.years_experience,
+    availability: Array.isArray(row.availability) ? row.availability.map(mapShowcaseAvailabilityRow) : [],
     avatar_path: row.avatar_path,
     status: row.status,
     status_label: row.status_label,
@@ -50,7 +50,7 @@ function mapShowcaseProfessionalRow(row) {
   };
 }
 
-export async function fetchVitrineNegocioBySlug(slug) {
+export async function fetchShowcaseBusinessBySlug(slug) {
   const { data, error } = await withPublicAuthRetry(
     () => supabase.rpc('get_public_business_profile', { p_slug: slug }),
     7000,
@@ -60,9 +60,9 @@ export async function fetchVitrineNegocioBySlug(slug) {
   return mapPublicBusinessProfile(data);
 }
 
-export async function fetchVitrineProfissionais(negocioId) {
+export async function fetchShowcaseProfessionals(businessId) {
   const { data, error } = await withPublicAuthRetry(
-    () => supabase.rpc('get_showcase_professionals', { p_business_id: negocioId }),
+    () => supabase.rpc('get_showcase_professionals', { p_business_id: businessId }),
     7000,
     'profissionais'
   );
@@ -70,9 +70,9 @@ export async function fetchVitrineProfissionais(negocioId) {
   return (data || []).map(mapShowcaseProfessionalRow);
 }
 
-export async function fetchBusinessBookingAvailability(negocioId) {
+export async function fetchBusinessBookingAvailability(businessId) {
   const { data, error } = await withPublicAuthRetry(
-    () => supabase.rpc('get_business_booking_availability', { p_business_id: negocioId }),
+    () => supabase.rpc('get_business_booking_availability', { p_business_id: businessId }),
     7000,
     'booking-availability'
   );
@@ -80,14 +80,14 @@ export async function fetchBusinessBookingAvailability(negocioId) {
   return data || null;
 }
 
-export async function fetchVitrineEntregasPage(profissionalId, { limit = 4, cursor = null } = {}) {
-  if (!profissionalId) return { rows: [], totalCount: 0 };
+export async function fetchShowcaseServicesPage(professionalId, { limit = 4, cursor = null } = {}) {
+  if (!professionalId) return { rows: [], totalCount: 0 };
   const { data, error } = await withPublicAuthRetry(
     () => supabase.rpc('get_showcase_services_page', {
-      p_professional_id: profissionalId,
+      p_professional_id: professionalId,
       p_limit: Math.max(1, Number(limit) || 1),
-      p_cursor_effective_price: cursor?.valor_final ?? null,
-      p_cursor_name: cursor?.nome ?? null,
+      p_cursor_effective_price: cursor?.effective_price ?? null,
+      p_cursor_name: cursor?.name ?? null,
       p_cursor_id: cursor?.id ?? null,
     }),
     7000,
@@ -100,13 +100,13 @@ export async function fetchVitrineEntregasPage(profissionalId, { limit = 4, curs
   };
 }
 
-export async function fetchVitrineEntregasFirstPages(negocioId, profissionalIds, { limit = 4 } = {}) {
-  const ids = Array.isArray(profissionalIds) ? profissionalIds.filter(Boolean) : [];
-  if (!negocioId || !ids.length) return [];
+export async function fetchShowcaseServicesFirstPages(businessId, professionalIds, { limit = 4 } = {}) {
+  const ids = Array.isArray(professionalIds) ? professionalIds.filter(Boolean) : [];
+  if (!businessId || !ids.length) return [];
 
   const { data, error } = await withPublicAuthRetry(
     () => supabase.rpc('get_showcase_services_initial_pages', {
-      p_business_id: negocioId,
+      p_business_id: businessId,
       p_professional_ids: ids,
       p_limit: Math.max(1, Number(limit) || 1),
     }),
@@ -117,14 +117,14 @@ export async function fetchVitrineEntregasFirstPages(negocioId, profissionalIds,
   return (data || []).map((row) => mapShowcaseServiceRow(row));
 }
 
-export async function fetchVitrineEntregaById({ entregaId, profissionalId }) {
-  if (!entregaId || !profissionalId) return null;
+export async function fetchShowcaseServiceById({ serviceId, professionalId }) {
+  if (!serviceId || !professionalId) return null;
   const { data: service, error } = await withPublicAuthRetry(
     () => supabase
       .from('services')
       .select('id, business_id, professional_id, name, duration_minutes, price, offer_price, is_active')
-      .eq('id', entregaId)
-      .eq('professional_id', profissionalId)
+      .eq('id', serviceId)
+      .eq('professional_id', professionalId)
       .eq('is_active', true)
       .is('deleted_at', null)
       .is('deletion_reason', null)
@@ -136,20 +136,20 @@ export async function fetchVitrineEntregaById({ entregaId, profissionalId }) {
   if (!service) return null;
   const data = {
     id: service.id,
-    negocio_id: service.business_id,
-    profissional_id: service.professional_id,
-    nome: service.name,
-    tempo_minutos: service.duration_minutes,
-    valor: service.price,
-    valor_oferta: service.offer_price,
-    ativo: service.is_active,
+    business_id: service.business_id,
+    professional_id: service.professional_id,
+    name: service.name,
+    duration_minutes: service.duration_minutes,
+    price: service.price,
+    offer_price: service.offer_price,
+    is_active: service.is_active,
   };
-  const valor = Number(data.valor ?? 0);
-  const oferta = Number(data.valor_oferta ?? 0);
-  const temOferta = Number.isFinite(oferta) && oferta > 0 && oferta < valor;
+  const price = Number(data.price ?? 0);
+  const offerPrice = Number(data.offer_price ?? 0);
+  const hasDiscount = Number.isFinite(offerPrice) && offerPrice > 0 && offerPrice < price;
   return {
     ...data,
-    valor_final: temOferta ? oferta : valor,
+    effective_price: hasDiscount ? offerPrice : price,
   };
 }
 
@@ -158,7 +158,7 @@ export async function fetchShowcaseGallery(businessId, { limit = null, cursor = 
     () => supabase.rpc('get_gallery_images', {
       p_business_id: businessId,
       p_limit: limit == null ? null : Math.max(1, Number(limit) || 1),
-      p_cursor_sort_order: cursor?.ordem ?? null,
+      p_cursor_sort_order: cursor?.sort_order ?? null,
       p_cursor_created_at: cursor?.created_at ?? null,
       p_cursor_id: cursor?.id ?? null,
     }),
@@ -166,7 +166,7 @@ export async function fetchShowcaseGallery(businessId, { limit = null, cursor = 
     'galerias'
   );
   if (error) throw error;
-  return (data || []).map(({ sort_order, ...row }) => ({ ...row, ordem: sort_order }));
+  return data || [];
 }
 
 export async function fetchShowcaseReviews(businessId, { limit = null, cursor = null } = {}) {
@@ -190,11 +190,11 @@ export async function fetchShowcaseReviews(businessId, { limit = null, cursor = 
     comment: review.comment,
     created_at: review.created_at,
     users: review.client_name
-      ? { nome: review.client_name, avatar_path: review.client_avatar_path, type: review.client_type }
+      ? { name: review.client_name, avatar_path: review.client_avatar_path, type: review.client_type }
       : null,
-    profissionais: review.professional_name ? { nome: review.professional_name } : null,
-    entrega_nome: review.service_name || null,
-    agendamento_data: review.booking_date || null,
+    professionals: review.professional_name ? { name: review.professional_name } : null,
+    service_name: review.service_name || null,
+    appointment_date: review.booking_date || null,
   }));
 }
 
@@ -214,7 +214,7 @@ export async function fetchBusinessFavorite({ clientId, businessId }) {
   return !!data;
 }
 
-export async function fetchCurrentClienteId() {
+export async function fetchCurrentClientId() {
   const { data, error } = await withAuthRetry(
     () => supabase.rpc('get_current_client_id'),
     6000,

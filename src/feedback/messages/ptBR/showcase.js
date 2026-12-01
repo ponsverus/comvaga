@@ -1,4 +1,4 @@
-export const vitrine = {
+export const showcase = {
   generic_title: 'Aviso',
   common_ok: 'ENTENDI',
 
@@ -94,39 +94,39 @@ export const vitrine = {
     },
   },
 
-  depoimentos_load_more_error: {
+  reviews_load_more_error: {
     title: 'Erro ao carregar',
     body: 'Erro ao carregar mais depoimentos. Tente novamente.',
     variant: 'warning',
     screen: 'light',
     buttonText: 'OK',
   },
-  depoimento_need_login_confirm: {
+  review_need_login_confirm: {
     title: 'Login necessário',
     body: 'Você precisa fazer login para deixar um depoimento. Deseja fazer login agora?',
     confirmText: 'IR PARA LOGIN',
     cancelText: 'TALVEZ DEPOIS',
   },
-  depoimento_only_client: {
+  review_only_client: {
     title: 'Acesso restrito',
     body: 'Apenas contas do tipo CLIENTE podem deixar depoimentos.',
     buttonText: 'ENTENDI',
   },
-  depoimento_invalid_business: {
+  review_invalid_business: {
     title: 'Negócio inválido',
     body: 'Negócio inválido.',
     buttonText: 'ENTENDI',
   },
-  depoimento_sent: {
+  review_sent: {
     title: 'Depoimento registrado',
     body: 'Seu depoimento foi enviado com sucesso.',
     buttonText: 'OK',
   },
-  depoimento_rate_limit: {
+  review_rate_limit: {
     title: 'Limite de depoimentos atingido',
     body: 'Você já enviou muitos depoimentos hoje. Tente novamente mais tarde.',
     buttonText: 'ENTENDI',
   },
-  depoimento_send_error_title: 'Erro ao enviar depoimento',
-  depoimento_send_error_body: 'Erro ao enviar seu depoimento agora. Tente novamente em instantes.',
+  review_send_error_title: 'Erro ao enviar depoimento',
+  review_send_error_body: 'Erro ao enviar seu depoimento agora. Tente novamente em instantes.',
 };

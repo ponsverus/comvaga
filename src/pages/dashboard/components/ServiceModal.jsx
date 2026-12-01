@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import ProfissionalSelect from '../../../components/ProfessionalSelect';
+import ProfessionalSelect from '../../../components/ProfessionalSelect';
 
 function ServiceFieldRow({ label, children, hint, last = false }) {
   return (
@@ -32,30 +32,30 @@ function ServiceSplitField({ label, children, divider = false }) {
 
 const serviceInputClass = 'w-full bg-transparent px-0 py-2 text-[14px] text-white placeholder-gray-600 outline-none focus:text-white';
 
-export default function EntregaModal({
+export default function ServiceModal({
   show,
-  editingEntregaId,
+  editingServiceId,
   modalNewLabel,
   modalEditLabel,
-  formEntrega,
-  setFormEntrega,
-  parceiroProfissional,
-  profissionais,
-  submittingEntrega,
+  formService,
+  setFormService,
+  partnerProfessional,
+  professionals,
+  submittingService,
   onClose,
   onSubmit,
 }) {
   if (!show) return null;
 
-  const profissionaisDisponiveis = parceiroProfissional
-    ? profissionais.filter((p) => p.id === parceiroProfissional.id)
-    : profissionais;
+  const availableProfessionals = partnerProfessional
+    ? professionals.filter((p) => p.id === partnerProfessional.id)
+    : professionals;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
       <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-custom border border-gray-800 bg-dark-100">
         <div className="flex items-center justify-between border-b border-gray-800 px-8 py-6">
-          <h3 className="text-2xl font-normal">{editingEntregaId ? modalEditLabel : modalNewLabel}</h3>
+          <h3 className="text-2xl font-normal">{editingServiceId ? modalEditLabel : modalNewLabel}</h3>
           <button type="button" onClick={onClose} className="text-gray-400 hover:text-white">
             <X className="h-6 w-6" />
           </button>
@@ -63,12 +63,12 @@ export default function EntregaModal({
 
         <form onSubmit={onSubmit}>
           <ServiceFieldRow label="PROFISSIONAL">
-            <ProfissionalSelect
-              value={formEntrega.profissional_id}
-              onChange={(id) => setFormEntrega({ ...formEntrega, profissional_id: id })}
-              profissionais={profissionaisDisponiveis}
+            <ProfessionalSelect
+              value={formService.professional_id}
+              onChange={(id) => setFormService({ ...formService, professional_id: id })}
+              professionals={availableProfessionals}
               placeholder="SELECIONE"
-              apenasAtivos={true}
+              activeOnly={true}
               buttonClassName="w-full flex items-center gap-3 bg-transparent px-0 py-2 text-sm font-normal transition-colors focus:outline-none"
             />
           </ServiceFieldRow>
@@ -76,8 +76,8 @@ export default function EntregaModal({
           <ServiceFieldRow label="NOME">
             <input
               type="text"
-              value={formEntrega.nome}
-              onChange={(e) => setFormEntrega({ ...formEntrega, nome: e.target.value })}
+              value={formService.name}
+              onChange={(e) => setFormService({ ...formService, name: e.target.value })}
               className={`${serviceInputClass} uppercase`}
               required
               placeholder="EX: CORTE, BLINDAGEM"
@@ -88,8 +88,8 @@ export default function EntregaModal({
             <ServiceSplitField label="TEMPO" divider>
               <input
                 type="number"
-                value={formEntrega.tempo_minutos}
-                onChange={(e) => setFormEntrega({ ...formEntrega, tempo_minutos: e.target.value })}
+                value={formService.duration_minutes}
+                onChange={(e) => setFormService({ ...formService, duration_minutes: e.target.value })}
                 className={serviceInputClass}
                 required
                 placeholder="MIN"
@@ -100,8 +100,8 @@ export default function EntregaModal({
               <input
                 type="number"
                 step="0.01"
-                value={formEntrega.valor}
-                onChange={(e) => setFormEntrega({ ...formEntrega, valor: e.target.value })}
+                value={formService.price}
+                onChange={(e) => setFormService({ ...formService, price: e.target.value })}
                 className={serviceInputClass}
                 required
                 placeholder="$"
@@ -113,8 +113,8 @@ export default function EntregaModal({
             <input
               type="number"
               step="0.01"
-              value={formEntrega.valor_oferta}
-              onChange={(e) => setFormEntrega({ ...formEntrega, valor_oferta: e.target.value })}
+              value={formService.offer_price}
+              onChange={(e) => setFormService({ ...formService, offer_price: e.target.value })}
               className={serviceInputClass}
               placeholder="OPCIONAL"
             />
@@ -124,17 +124,17 @@ export default function EntregaModal({
             <button
               type="button"
               onClick={onClose}
-              disabled={submittingEntrega}
+              disabled={submittingService}
               className="flex-1 rounded-button border border-red-500/30 py-3 text-[12px] font-normal uppercase text-red-400 disabled:opacity-50"
             >
               CANCELAR
             </button>
             <button
               type="submit"
-              disabled={submittingEntrega}
-              className={`flex-1 rounded-button border border-primary/30 py-3 text-[12px] font-normal uppercase text-primary hover:border-primary ${submittingEntrega ? 'cursor-not-allowed opacity-60' : ''}`}
+              disabled={submittingService}
+              className={`flex-1 rounded-button border border-primary/30 py-3 text-[12px] font-normal uppercase text-primary hover:border-primary ${submittingService ? 'cursor-not-allowed opacity-60' : ''}`}
             >
-              {submittingEntrega ? 'SALVANDO...' : 'SALVAR'}
+              {submittingService ? 'SALVANDO...' : 'SALVAR'}
             </button>
           </div>
         </form>

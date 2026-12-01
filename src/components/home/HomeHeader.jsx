@@ -6,9 +6,9 @@ export default function HomeHeader({
   setSearchOpen,
   searchTerm,
   setSearchTerm,
-  resultadosBusca,
-  setResultadosBusca,
-  buscando,
+  searchResults,
+  setSearchResults,
+  searching,
   searchFailed,
 }) {
   return (
@@ -51,9 +51,9 @@ export default function HomeHeader({
                 setSearchOpen={setSearchOpen}
                 searchTerm={searchTerm}
                 setSearchTerm={setSearchTerm}
-                resultadosBusca={resultadosBusca}
-                setResultadosBusca={setResultadosBusca}
-                buscando={buscando}
+                searchResults={searchResults}
+                setSearchResults={setSearchResults}
+                searching={searching}
                 searchFailed={searchFailed}
               />
             </div>

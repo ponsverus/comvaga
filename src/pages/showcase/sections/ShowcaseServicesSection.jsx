@@ -1,6 +1,6 @@
-import EntregasCarousel from '../components/ServicesCarousel';
+import ServicesCarousel from '../components/ServicesCarousel';
 
-export default function VitrineEntregasSection({
+export default function ShowcaseServicesSection({
   cards,
   sectionTitle,
   emptyListMsg,
@@ -22,23 +22,23 @@ export default function VitrineEntregasSection({
               return (
                 <div key={card.id} className="bg-vcard border border-vborder rounded-custom p-6 hover:border-vprimary/50 transition-all">
                   <div className="flex items-center justify-between mb-4">
-                    <div className="font-normal text-lg uppercase">{card.nome}</div>
-                    <div className="text-xs text-vmuted font-normal">{card.totalEntregas} {card.totalEntregas === 1 ? counterSingular : counterPlural}</div>
+                    <div className="font-normal text-lg uppercase">{card.name}</div>
+                    <div className="text-xs text-vmuted font-normal">{card.totalServices} {card.totalServices === 1 ? counterSingular : counterPlural}</div>
                   </div>
-                  <EntregasCarousel
+                  <ServicesCarousel
                     lista={card.lista}
                     pages={card.pages}
-                    totalCount={card.totalEntregas}
+                    totalCount={card.totalServices}
                     loadingPage={card.loadingPage}
                     version={card.version}
                     onLoadPage={onLoadPage}
                     onLoadPageError={onLoadPageError}
-                    profissional={card.profissional}
-                    profissionalSelecionadoId={booking.profissionalSelecionadoId}
-                    entregasSelecionadas={booking.entregasSelecionadas}
+                    professional={card.professional}
+                    selectedProfessionalId={booking.selectedProfessionalId}
+                    selectedServices={booking.selectedServices}
                     isProfessional={booking.isProfessional}
                     onAgendarAgora={booking.onAgendarAgora}
-                    onAlternarEntregaSelecionada={booking.onAlternarEntregaSelecionada}
+                    onToggleSelectedService={booking.onToggleSelectedService}
                     emptyMsg={emptyListMsg}
                     isLight={booking.isLight}
                   />

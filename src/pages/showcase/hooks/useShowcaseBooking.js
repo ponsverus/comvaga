@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { fetchVitrineEntregaById } from '../api/showcaseApi';
+import { fetchShowcaseServiceById } from '../api/showcaseApi';
 
-export function useVitrineBooking({
+export function useShowcaseBooking({
   user,
   userType,
   todayISO,
@@ -11,24 +11,24 @@ export function useVitrineBooking({
   navigate,
   location,
   loading,
-  negocio,
-  nomeNegocioLabel,
-  profissionais,
-  entregas,
+  business,
+  businessNameLabel,
+  professionals,
+  services,
   counterPlural,
-  getValorFinalEntrega,
-  gerarLinkGoogle,
-  gerarArquivoICS,
+  getEffectiveServicePrice,
+  buildGoogleCalendarUrl,
+  buildIcsEvent,
   calendarPlatformMode,
   billingStatus,
 }) {
   const [calendarExport, setCalendarExport] = useState({ googleUrl: '', icsUrl: '', icsFilename: '' });
-  const [flow, setFlow] = useState({ step: 'idle', profissional: null, entregasSelecionadas: [], lastSlot: null });
-  const [profissionalSelecionadoId, setProfissionalSelecionadoId] = useState(null);
-  const [entregasSelecionadas, setEntregasSelecionadas] = useState([]);
+  const [flow, setFlow] = useState({ step: 'idle', professional: null, selectedServices: [], lastSlot: null });
+  const [selectedProfessionalId, setSelectedProfessionalId] = useState(null);
+  const [selectedServices, setSelectedServices] = useState([]);
   const rebookAppliedRef = useRef('');
   const assistedBooking = location.state?.assistedBooking || null;
-  const isAssistedBooking = !!(user && userType === 'professional' && assistedBooking?.clienteId);
+  const isAssistedBooking = !!(user && userType === 'professional' && assistedBooking?.clientId);
   const bookingAllowed = billingStatus?.booking_allowed !== false;
 
   const revokeCurrentIcs = useCallback(() => {
@@ -46,35 +46,35 @@ export function useVitrineBooking({
 
   useEffect(() => {
     const rebook = location.state?.rebook;
-    if (!rebook || loading || !negocio?.id || !bookingAllowed) return;
-    const rebookKey = `${location.key || location.pathname}:${rebook.profissionalId || ''}:${rebook.entregaId || ''}`;
+    if (!rebook || loading || !business?.id || !bookingAllowed) return;
+    const rebookKey = `${location.key || location.pathname}:${rebook.professionalId || ''}:${rebook.serviceId || ''}`;
     if (rebookAppliedRef.current === rebookKey) return;
     let cancelled = false;
     (async () => {
-      const profissional = profissionais.find((item) => item.id === rebook.profissionalId);
-      let entrega = entregas.find((item) =>
-        item.id === rebook.entregaId &&
-        item.profissional_id === rebook.profissionalId &&
-        item.ativo !== false
+      const professional = professionals.find((item) => item.id === rebook.professionalId);
+      let service = services.find((item) =>
+        item.id === rebook.serviceId &&
+        item.professional_id === rebook.professionalId &&
+        item.is_active !== false
       );
-      if (!entrega) {
-        entrega = await fetchVitrineEntregaById({
-          entregaId: rebook.entregaId,
-          profissionalId: rebook.profissionalId,
+      if (!service) {
+        service = await fetchShowcaseServiceById({
+          serviceId: rebook.serviceId,
+          professionalId: rebook.professionalId,
         }).catch(() => null);
       }
-      if (cancelled || !profissional || !entrega) return;
+      if (cancelled || !professional || !service) return;
       rebookAppliedRef.current = rebookKey;
-      setProfissionalSelecionadoId(null);
-      setEntregasSelecionadas([]);
+      setSelectedProfessionalId(null);
+      setSelectedServices([]);
       revokeCurrentIcs();
-      setFlow({ step: 'booking', profissional, entregasSelecionadas: [entrega], lastSlot: null });
+      setFlow({ step: 'booking', professional, selectedServices: [service], lastSlot: null });
       navigate(location.pathname, { replace: true, state: {} });
     })();
     return () => {
       cancelled = true;
     };
-  }, [bookingAllowed, entregas, loading, location.key, location.pathname, location.state, navigate, negocio?.id, profissionais, revokeCurrentIcs]);
+  }, [bookingAllowed, services, loading, location.key, location.pathname, location.state, navigate, business?.id, professionals, revokeCurrentIcs]);
 
   const requireLogin = useCallback(async () => {
     if (!bookingAllowed) {
@@ -121,100 +121,100 @@ export function useVitrineBooking({
     return true;
   }, [alertKey, bookingAllowed, confirmKey, fetchNowFromDb, isAssistedBooking, navigate, todayISO, user, userType]);
 
-  const handleAgendarAgora = useCallback(async (profissional, entregas) => {
+  const handleAgendarAgora = useCallback(async (professional, services) => {
     if (!(await requireLogin())) return;
-    setProfissionalSelecionadoId(null);
-    setEntregasSelecionadas([]);
+    setSelectedProfessionalId(null);
+    setSelectedServices([]);
     revokeCurrentIcs();
-    setFlow({ step: 'booking', profissional, entregasSelecionadas: entregas, lastSlot: null });
+    setFlow({ step: 'booking', professional, selectedServices: services, lastSlot: null });
   }, [requireLogin, revokeCurrentIcs]);
 
-  const handleAlternarEntregaSelecionada = useCallback(async (profissional, entrega) => {
+  const handleToggleSelectedService = useCallback(async (professional, service) => {
     if (!(await requireLogin())) return;
-    setEntregasSelecionadas((prev) => {
-      const jaTemEsseProf = profissionalSelecionadoId && profissionalSelecionadoId !== profissional.id;
-      if (jaTemEsseProf) return prev;
-      const existe = prev.some((item) => item.id === entrega.id);
-      const proximo = existe ? prev.filter((item) => item.id !== entrega.id) : [...prev, entrega];
-      if (proximo.length === 0) setProfissionalSelecionadoId(null);
-      else setProfissionalSelecionadoId(profissional.id);
-      return proximo;
+    setSelectedServices((prev) => {
+      const hasAnotherProfessional = selectedProfessionalId && selectedProfessionalId !== professional.id;
+      if (hasAnotherProfessional) return prev;
+      const alreadySelected = prev.some((item) => item.id === service.id);
+      const next = alreadySelected ? prev.filter((item) => item.id !== service.id) : [...prev, service];
+      if (next.length === 0) setSelectedProfessionalId(null);
+      else setSelectedProfessionalId(professional.id);
+      return next;
     });
-  }, [requireLogin, profissionalSelecionadoId]);
+  }, [requireLogin, selectedProfessionalId]);
 
-  const handleConfirmarEntregasSelecionadas = useCallback(() => {
-    if (!entregasSelecionadas.length) return;
-    const profissional = profissionais.find((item) => item.id === profissionalSelecionadoId);
-    if (!profissional) return;
+  const handleConfirmSelectedServices = useCallback(() => {
+    if (!selectedServices.length) return;
+    const professional = professionals.find((item) => item.id === selectedProfessionalId);
+    if (!professional) return;
     revokeCurrentIcs();
-    setFlow({ step: 'booking', profissional, entregasSelecionadas, lastSlot: null });
-    setProfissionalSelecionadoId(null);
-    setEntregasSelecionadas([]);
-  }, [profissionais, revokeCurrentIcs, profissionalSelecionadoId, entregasSelecionadas]);
+    setFlow({ step: 'booking', professional, selectedServices, lastSlot: null });
+    setSelectedProfessionalId(null);
+    setSelectedServices([]);
+  }, [professionals, revokeCurrentIcs, selectedProfessionalId, selectedServices]);
 
-  const handleLimparEntregasSelecionadas = useCallback(() => {
-    setProfissionalSelecionadoId(null);
-    setEntregasSelecionadas([]);
+  const handleClearSelectedServices = useCallback(() => {
+    setSelectedProfessionalId(null);
+    setSelectedServices([]);
   }, []);
 
-  const entregaVirtual = useMemo(() => {
-    if (!flow.entregasSelecionadas?.length) return null;
-    const primeiraEntrega = flow.entregasSelecionadas[0];
-    const tempoTotalMinutos = flow.entregasSelecionadas.reduce((sum, item) => sum + Number(item?.tempo_minutos || 0), 0);
-    const valTotal = flow.entregasSelecionadas.reduce((sum, item) => sum + getValorFinalEntrega(item), 0);
+  const combinedService = useMemo(() => {
+    if (!flow.selectedServices?.length) return null;
+    const firstService = flow.selectedServices[0];
+    const totalDurationMinutes = flow.selectedServices.reduce((sum, item) => sum + Number(item?.duration_minutes || 0), 0);
+    const valTotal = flow.selectedServices.reduce((sum, item) => sum + getEffectiveServicePrice(item), 0);
     return {
-      id: primeiraEntrega.id,
-      nome: flow.entregasSelecionadas.length === 1 ? primeiraEntrega.nome : `${flow.entregasSelecionadas.length} ${counterPlural}`,
-      tempo_minutos: tempoTotalMinutos,
-      valor: valTotal,
-      valor_oferta: null,
-      entrega_ids: flow.entregasSelecionadas.map((item) => item.id).filter(Boolean),
+      id: firstService.id,
+      name: flow.selectedServices.length === 1 ? firstService.name : `${flow.selectedServices.length} ${counterPlural}`,
+      duration_minutes: totalDurationMinutes,
+      price: valTotal,
+      offer_price: null,
+      service_ids: flow.selectedServices.map((item) => item.id).filter(Boolean),
     };
-  }, [counterPlural, flow.entregasSelecionadas, getValorFinalEntrega]);
+  }, [counterPlural, flow.selectedServices, getEffectiveServicePrice]);
 
   const handleBookingConfirm = useCallback((slot) => {
-    const primeiraEntrega = flow.entregasSelecionadas?.[0];
-    const tempoTotalMinutos = (flow.entregasSelecionadas || []).reduce((sum, item) => sum + Number(item?.tempo_minutos || 0), 0);
-    const entregaNames = (flow.entregasSelecionadas || []).map((item) => item?.nome).filter(Boolean);
-    const titulo = primeiraEntrega?.nome || 'Agendamento';
-    const detalhes = [
+    const firstService = flow.selectedServices?.[0];
+    const totalDurationMinutes = (flow.selectedServices || []).reduce((sum, item) => sum + Number(item?.duration_minutes || 0), 0);
+    const serviceNames = (flow.selectedServices || []).map((item) => item?.name).filter(Boolean);
+    const title = firstService?.name || 'Agendamento';
+    const eventDetails = [
       'Agendamento confirmado pelo Comvaga.',
-      flow.profissional?.nome ? `Profissional: ${flow.profissional.nome}` : '',
-      entregaNames.length ? `Trabalhos: ${entregaNames.join(', ')}` : '',
+      flow.professional?.name ? `Profissional: ${flow.professional.name}` : '',
+      serviceNames.length ? `Trabalhos: ${serviceNames.join(', ')}` : '',
     ].filter(Boolean).join('\n');
-    const local = negocio?.local || nomeNegocioLabel || '';
-    const googleUrl = gerarLinkGoogle({
-      titulo,
-      dataISO: slot.dataISO,
-      inicioHHMM: slot.inicio,
-      fimHHMM: slot.fim,
-      tempoMin: tempoTotalMinutos,
-      detalhes,
-      local,
+    const formatted_address = business?.formatted_address || businessNameLabel || '';
+    const googleUrl = buildGoogleCalendarUrl({
+      title,
+      dateISO: slot.dateISO,
+      startHHMM: slot.start,
+      endHHMM: slot.end,
+      durationMinutes: totalDurationMinutes,
+      eventDetails,
+      formatted_address,
     });
-    const icsFile = gerarArquivoICS({
-      titulo,
-      dataISO: slot.dataISO,
-      inicioHHMM: slot.inicio,
-      fimHHMM: slot.fim,
-      tempoMin: tempoTotalMinutos,
-      detalhes,
-      local,
-      uidSeed: `${negocio?.id || 'negocio'}-${flow.profissional?.id || 'profissional'}-${slot.dataISO}-${slot.inicio}`,
+    const icsFile = buildIcsEvent({
+      title,
+      dateISO: slot.dateISO,
+      startHHMM: slot.start,
+      endHHMM: slot.end,
+      durationMinutes: totalDurationMinutes,
+      eventDetails,
+      formatted_address,
+      uidSeed: `${business?.id || 'negocio'}-${flow.professional?.id || 'profissional'}-${slot.dateISO}-${slot.start}`,
     });
     const icsBlob = new Blob([icsFile.content], { type: 'text/calendar;charset=utf-8' });
     if (calendarExport.icsUrl) URL.revokeObjectURL(calendarExport.icsUrl);
     const icsUrl = URL.createObjectURL(icsBlob);
     setCalendarExport({ googleUrl, icsUrl, icsFilename: icsFile.filename });
-    setFlow((prev) => ({ ...prev, step: 'confirmado', lastSlot: slot }));
-  }, [calendarExport.icsUrl, flow.profissional?.id, flow.profissional?.nome, flow.entregasSelecionadas, gerarArquivoICS, gerarLinkGoogle, negocio?.local, negocio?.id, nomeNegocioLabel]);
+    setFlow((prev) => ({ ...prev, step: 'confirmed', lastSlot: slot }));
+  }, [calendarExport.icsUrl, flow.professional?.id, flow.professional?.name, flow.selectedServices, buildIcsEvent, buildGoogleCalendarUrl, business?.formatted_address, business?.id, businessNameLabel]);
 
-  const abrirGoogleAgenda = useCallback(() => {
+  const openGoogleCalendar = useCallback(() => {
     if (!calendarExport.googleUrl) return;
     window.open(calendarExport.googleUrl, '_blank', 'noopener,noreferrer');
   }, [calendarExport.googleUrl]);
 
-  const baixarEventoICS = useCallback(() => {
+  const downloadCalendarEvent = useCallback(() => {
     if (!calendarExport.icsUrl) return;
     const link = document.createElement('a');
     link.href = calendarExport.icsUrl;
@@ -228,47 +228,47 @@ export function useVitrineBooking({
     if (calendarPlatformMode === 'google-with-fallback') {
       return {
         primaryLabel: 'ABRIR NO GOOGLE AGENDA',
-        primaryAction: abrirGoogleAgenda,
+        primaryAction: openGoogleCalendar,
         secondaryLabel: 'BAIXAR AGENDAMENTO',
-        secondaryAction: baixarEventoICS,
+        secondaryAction: downloadCalendarEvent,
       };
     }
     if (calendarPlatformMode === 'ics') {
       return {
         primaryLabel: 'BAIXAR EVENTO DO CALENDÁRIO',
-        primaryAction: baixarEventoICS,
+        primaryAction: downloadCalendarEvent,
         secondaryLabel: '',
         secondaryAction: null,
       };
     }
     return {
       primaryLabel: 'BAIXAR EVENTO DO CALENDÁRIO',
-      primaryAction: baixarEventoICS,
+      primaryAction: downloadCalendarEvent,
       secondaryLabel: '',
       secondaryAction: null,
     };
-  }, [abrirGoogleAgenda, baixarEventoICS, calendarPlatformMode]);
+  }, [openGoogleCalendar, downloadCalendarEvent, calendarPlatformMode]);
 
   return {
     flow,
-    temEntregasSelecionadas: entregasSelecionadas.length > 0,
-    entregasSelecionadas,
-    entregaVirtual,
+    hasSelectedServices: selectedServices.length > 0,
+    selectedServices,
+    combinedService,
     calendarActionConfig,
     handleAgendarAgora,
-    handleAlternarEntregaSelecionada,
-    handleConfirmarEntregasSelecionadas,
-    handleLimparEntregasSelecionadas,
+    handleToggleSelectedService,
+    handleConfirmSelectedServices,
+    handleClearSelectedServices,
     handleBookingConfirm,
     closeBooking: () => setFlow((prev) => ({ ...prev, step: 'idle' })),
     bookingSectionState: {
-      profissionalSelecionadoId,
-      entregasSelecionadas,
+      selectedProfessionalId,
+      selectedServices,
       onAgendarAgora: handleAgendarAgora,
-      onAlternarEntregaSelecionada: handleAlternarEntregaSelecionada,
+      onToggleSelectedService: handleToggleSelectedService,
       isAssistedBooking,
-      assistedClienteId: assistedBooking?.clienteId || null,
-      assistedClienteNome: assistedBooking?.clienteNome || '',
+      assistedClientId: assistedBooking?.clientId || null,
+      assistedClientName: assistedBooking?.clientName || '',
       assistedReturnTo: assistedBooking?.returnTo || '/dashboard',
     },
   };

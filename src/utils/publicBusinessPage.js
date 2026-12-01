@@ -4,27 +4,26 @@ export const PUBLIC_BUSINESS_DATA_ID = 'comvaga-public-business';
 
 export function mapPublicBusinessProfile(row) {
   if (!row || typeof row !== 'object') return null;
-  if ('nome' in row && !('name' in row)) return row;
   return {
     id: row.id,
-    nome: row.name,
+    name: row.name,
     slug: row.slug,
-    sobre: row.about,
-    telefone: row.phone,
-    tipo_negocio: row.business_type,
+    about: row.about,
+    phone: row.phone,
+    business_type: row.business_type,
     instagram: row.instagram,
     facebook: row.facebook,
     logo_path: row.logo_path,
-    tema: row.theme,
-    anuncio: row.announcement,
-    local: row.formatted_address,
-    cidade: row.city,
-    estado: row.state,
-    rua: row.street,
-    numero: row.number,
-    complemento: row.complement,
-    bairro: row.neighborhood,
-    cep: row.zip_code,
+    theme: row.theme,
+    announcement: row.announcement,
+    formatted_address: row.formatted_address,
+    city: row.city,
+    state: row.state,
+    street: row.street,
+    number: row.number,
+    complement: row.complement,
+    neighborhood: row.neighborhood,
+    zip_code: row.zip_code,
     business_group: row.business_group,
     meta_title: row.meta_title,
     meta_description: row.meta_description,
@@ -34,35 +33,35 @@ export function mapPublicBusinessProfile(row) {
     preview_professionals: Array.isArray(row.preview_professionals)
       ? row.preview_professionals.map((prof) => ({
           id: prof.id,
-          nome: prof.name,
-          oficio: prof.occupation,
-          anos_experiencia: prof.years_experience,
+          name: prof.name,
+          occupation: prof.occupation,
+          years_experience: prof.years_experience,
           avatar_path: prof.avatar_path,
           status_key: prof.status_key,
-          horarios: Array.isArray(prof.availability)
+          availability: Array.isArray(prof.availability)
             ? prof.availability.map((item) => ({
-                dia_semana: item.day_of_week,
-                ativo: item.is_active,
-                horario_inicio: item.start_time,
-                horario_fim: item.end_time,
-                pausa_inicio: item.break_start_time,
-                pausa_fim: item.break_end_time,
+                day_of_week: item.day_of_week,
+                is_active: item.is_active,
+                start_time: item.start_time,
+                end_time: item.end_time,
+                break_start_time: item.break_start_time,
+                break_end_time: item.break_end_time,
               }))
             : [],
-          total_entregas: prof.total_services,
+          total_services: prof.total_services,
           rating: prof.rating,
         }))
       : [],
     seo_services: Array.isArray(row.seo_services)
-      ? row.seo_services.map((srv) => ({ nome: srv.name, ativo: srv.is_active }))
+      ? row.seo_services.map((srv) => ({ name: srv.name, is_active: srv.is_active }))
       : [],
   };
 }
 
 const TEXT_FIELDS = [
-  'id', 'nome', 'slug', 'sobre', 'telefone', 'tipo_negocio', 'instagram', 'facebook',
-  'logo_path', 'tema', 'anuncio', 'local', 'cep', 'rua', 'numero', 'complemento',
-  'bairro', 'cidade', 'estado', 'meta_title', 'meta_description',
+  'id', 'name', 'slug', 'about', 'phone', 'business_type', 'instagram', 'facebook',
+  'logo_path', 'theme', 'announcement', 'formatted_address', 'zip_code', 'street', 'number', 'complement',
+  'neighborhood', 'city', 'state', 'meta_title', 'meta_description',
 ];
 const GROUPS = new Set(['servs', 'consultas', 'aulas']);
 
@@ -91,21 +90,21 @@ function previewRating(value) {
 
 function previewProfessionals(value, supabaseUrl) {
   if (!Array.isArray(value)) return [];
-  return value.filter((prof) => prof && typeof prof.id === 'string' && typeof prof.nome === 'string'
+  return value.filter((prof) => prof && typeof prof.id === 'string' && typeof prof.name === 'string'
     && ['OPEN', 'CLOSED', 'BREAK'].includes(prof.status_key)).slice(0, 3).map((prof) => ({
     id: prof.id,
-    nome: prof.nome,
-    oficio: typeof prof.oficio === 'string' ? prof.oficio : null,
-    anos_experiencia: Number.isInteger(prof.anos_experiencia) && prof.anos_experiencia >= 0 ? prof.anos_experiencia : null,
+    name: prof.name,
+    occupation: typeof prof.occupation === 'string' ? prof.occupation : null,
+    years_experience: Number.isInteger(prof.years_experience) && prof.years_experience >= 0 ? prof.years_experience : null,
     avatar_url: previewAvatarUrl(prof, supabaseUrl),
     status_key: prof.status_key,
     rating: previewRating(prof.rating),
-    total_entregas: Number.isSafeInteger(Number(prof.total_entregas)) && Number(prof.total_entregas) >= 0 ? Number(prof.total_entregas) : 0,
-    horarios: (Array.isArray(prof.horarios) ? prof.horarios : [])
-      .filter((item) => Number.isInteger(item?.dia_semana) && item.dia_semana >= 0 && item.dia_semana <= 6)
+    total_services: Number.isSafeInteger(Number(prof.total_services)) && Number(prof.total_services) >= 0 ? Number(prof.total_services) : 0,
+    availability: (Array.isArray(prof.availability) ? prof.availability : [])
+      .filter((item) => Number.isInteger(item?.day_of_week) && item.day_of_week >= 0 && item.day_of_week <= 6)
       .slice(0, 7).map((item) => ({
-        dia_semana: item.dia_semana, ativo: item.ativo === true,
-        ...Object.fromEntries(['horario_inicio', 'horario_fim', 'pausa_inicio', 'pausa_fim'].map((key) => [
+        day_of_week: item.day_of_week, is_active: item.is_active === true,
+        ...Object.fromEntries(['start_time', 'end_time', 'break_start_time', 'break_end_time'].map((key) => [
           key, typeof item[key] === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(item[key]) ? item[key] : null,
         ])),
       })),
@@ -118,9 +117,9 @@ export function publicBusinessSnapshot(value, image = DEFAULT_SEO_IMAGE, supabas
   business.business_group = GROUPS.has(value.business_group) ? value.business_group : 'servs';
   business.seo_image = typeof image === 'string' && /^https:\/\//.test(image) ? image : DEFAULT_SEO_IMAGE;
   business.seo_services = [...new Set((Array.isArray(value.seo_services) ? value.seo_services : [])
-    .filter((item) => item?.ativo === true)
-    .map((item) => typeof item.nome === 'string' ? item.nome.trim() : '').filter(Boolean))]
-    .slice(0, 3).map((nome) => ({ nome, ativo: true }));
+    .filter((item) => item?.is_active === true)
+    .map((item) => typeof item.name === 'string' ? item.name.trim() : '').filter(Boolean))]
+    .slice(0, 3).map((name) => ({ name, is_active: true }));
   business.preview_professionals = previewProfessionals(value.preview_professionals, supabaseUrl);
   business.preview_rating = previewRating(value.preview_rating);
   business.professional_ratings = (Array.isArray(value.professional_ratings) ? value.professional_ratings : [])

@@ -1,34 +1,34 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import ProfissionalSelect from '../../src/components/ProfessionalSelect.jsx';
+import ProfessionalSelect from '../../src/components/ProfessionalSelect.jsx';
 import DatePicker from '../../src/components/DatePicker.jsx';
 
-const profissionais = [
-  { id: 'p1', nome: 'Ana', status: 'active', oficio: 'Barbeiro' },
-  { id: 'p2', nome: 'Bruno', status: 'inactive' },
+const professionals = [
+  { id: 'p1', name: 'Ana', status: 'active', occupation: 'Barbeiro' },
+  { id: 'p2', name: 'Bruno', status: 'inactive' },
 ];
 
 describe('ProfissionalSelect', () => {
   it('exibe placeholder sem profissional selecionado', () => {
-    render(<ProfissionalSelect value={null} onChange={() => {}} profissionais={profissionais} />);
+    render(<ProfessionalSelect value={null} onChange={() => {}} professionals={professionals} />);
     expect(screen.getByRole('button', { name: /selecione/i })).toBeInTheDocument();
   });
   it('oculta profissionais inativos automaticamente', () => {
-    render(<ProfissionalSelect value={null} onChange={() => {}} profissionais={profissionais} />);
+    render(<ProfessionalSelect value={null} onChange={() => {}} professionals={professionals} />);
     fireEvent.click(screen.getByRole('button', { name: /selecione/i }));
     expect(screen.getByRole('button', { name: /ana/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /bruno/i })).not.toBeInTheDocument();
   });
   it('seleciona profissional e fecha lista', () => {
     const onChange = vi.fn();
-    render(<ProfissionalSelect value={null} onChange={onChange} profissionais={profissionais} />);
+    render(<ProfessionalSelect value={null} onChange={onChange} professionals={professionals} />);
     fireEvent.click(screen.getByRole('button', { name: /selecione/i }));
     fireEvent.click(screen.getByRole('button', { name: /ana/i }));
     expect(onChange).toHaveBeenCalledWith('p1');
     expect(screen.getAllByRole('button')).toHaveLength(1);
   });
   it('pode mostrar profissionais inativos se configurado', () => {
-    render(<ProfissionalSelect value={null} onChange={() => {}} apenasAtivos={false} profissionais={profissionais} />);
+    render(<ProfessionalSelect value={null} onChange={() => {}} activeOnly={false} professionals={professionals} />);
     fireEvent.click(screen.getByRole('button', { name: /selecione/i }));
     expect(screen.getByRole('button', { name: /bruno/i })).toBeInTheDocument();
   });

@@ -49,7 +49,7 @@ export default function SignupProfessional({ onLogin, beginAuthFlow, endAuthFlow
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    nome: '',
+    name: '',
     email: '',
     password: '',
   });
@@ -73,12 +73,12 @@ export default function SignupProfessional({ onLogin, beginAuthFlow, endAuthFlow
     let authFlowId;
 
     try {
-      const nome = onlyTrim(formData.nome);
+      const name = onlyTrim(formData.name);
       const email = onlyTrim(formData.email).toLowerCase();
       const password = String(formData.password || '');
       saveSelectedPlanIntent(selectedPlanCode);
 
-      if (!nome) { showMessage('signupProfessional.name_required'); return; }
+      if (!name) { showMessage('signupProfessional.name_required'); return; }
       if (!email || !email.includes('@')) { showMessage('signupProfessional.email_invalid'); return; }
       if (password.length < 7) { showMessage('signupProfessional.password_too_short'); return; }
 
@@ -99,7 +99,7 @@ export default function SignupProfessional({ onLogin, beginAuthFlow, endAuthFlow
         email,
         password,
         options: {
-          data: { type: 'professional', name: nome, selected_plan: selectedPlanCode },
+          data: { type: 'professional', name: name, selected_plan: selectedPlanCode },
           emailRedirectTo: `${window.location.origin}/cadastro/profissional/retomada`,
         },
       });
@@ -177,8 +177,8 @@ export default function SignupProfessional({ onLogin, beginAuthFlow, endAuthFlow
             <SignupFieldRow label="SEU NOME">
               <input
                 type="text"
-                value={formData.nome}
-                onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className={`${fieldInputClass} uppercase`}
                 placeholder="NOME COMPLETO"
                 required

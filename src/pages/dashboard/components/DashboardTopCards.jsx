@@ -5,7 +5,7 @@ function formatPercentDelta(value) {
 }
 
 export function TrendBadge({ data }) {
-  const percent = data?.comparativo_percentual;
+  const percent = data?.delta_percent;
   if (percent === null || percent === undefined) return null;
   const value = Number(percent || 0);
   const tone = value > 0
@@ -23,7 +23,7 @@ export function TrendBadge({ data }) {
 }
 
 export function RevenueTrendBadge({ data }) {
-  const percent = data?.comparativo_percentual;
+  const percent = data?.delta_percent;
   if (percent === null || percent === undefined) return null;
   const value = Number(percent || 0);
   const text = formatPercentDelta(percent);

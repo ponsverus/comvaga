@@ -34,18 +34,18 @@ function socialProfileUrl(value, platform) {
 }
 
 export function buildBusinessStructuredData(business, image = DEFAULT_SEO_IMAGE) {
-  const name = String(business?.nome || '').trim();
+  const name = String(business?.name || '').trim();
   if (!name || !VALID_BUSINESS_SLUG.test(business?.slug || '')) return null;
   const url = `${PUBLIC_ORIGIN}/v/${business.slug}`;
-  const street = String(business.rua || '').trim();
-  const city = String(business.cidade || '').trim();
-  const hasAddress = Boolean(street && city && business.local?.trim());
+  const street = String(business.street || '').trim();
+  const city = String(business.city || '').trim();
+  const hasAddress = Boolean(street && city && business.formatted_address?.trim());
   const entity = {
     '@type': hasAddress ? 'LocalBusiness' : 'Organization',
     '@id': `${url}#business`, name, url,
   };
-  if (business.sobre?.trim()) entity.description = business.sobre.trim();
-  if (business.telefone?.trim()) entity.telephone = business.telefone.trim();
+  if (business.about?.trim()) entity.description = business.about.trim();
+  if (business.phone?.trim()) entity.telephone = business.phone.trim();
   const profiles = [socialProfileUrl(business.instagram, 'instagram'), socialProfileUrl(business.facebook, 'facebook')]
     .filter(Boolean);
   if (profiles.length) entity.sameAs = profiles;
@@ -53,13 +53,13 @@ export function buildBusinessStructuredData(business, image = DEFAULT_SEO_IMAGE)
   if (hasAddress) {
     entity.address = {
       '@type': 'PostalAddress',
-      streetAddress: [street, business.numero, business.complemento]
+      streetAddress: [street, business.number, business.complement]
         .filter((part) => typeof part === 'string' && part.trim()).map((part) => part.trim()).join(', '),
       addressLocality: city,
       addressCountry: 'BR',
     };
-    if (business.estado?.trim()) entity.address.addressRegion = business.estado.trim();
-    const postalCode = formatBrazilianPostalCode(business.cep);
+    if (business.state?.trim()) entity.address.addressRegion = business.state.trim();
+    const postalCode = formatBrazilianPostalCode(business.zip_code);
     if (postalCode) entity.address.postalCode = postalCode;
   }
   return { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#webpage`, url, name, mainEntity: entity };

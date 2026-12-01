@@ -1,102 +1,102 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AG_PAGE_SIZE, compareAgendamentoDateTimeDesc } from '../utils';
-import { fetchAgendamentosNegocio } from '../api/dashboardApi';
+import { AG_PAGE_SIZE, compareAppointmentDateTimeDesc } from '../utils';
+import { fetchAppointmentsBusiness } from '../api/dashboardApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { useFeedback } from '../../../feedback/useFeedback';
 
-export function useDashboardHistorico({
-  negocioId,
-  hoje,
-  parceiroProfissionalId,
+export function useDashboardHistory({
+  businessId,
+  today,
+  partnerProfessionalId,
 }) {
   const feedback = useFeedback();
-  const [historicoAgendamentos, setHistoricoAgendamentos] = useState([]);
-  const [historicoCursor, setHistoricoCursor] = useState(null);
-  const [historicoHasMore, setHistoricoHasMore] = useState(false);
-  const [historicoLoadingMore, setHistoricoLoadingMore] = useState(false);
-  const [historicoData, setHistoricoData] = useState('');
-  const [historicoError, setHistoricoError] = useState('');
+  const [appointmentsHistory, setAppointmentsHistory] = useState([]);
+  const [historyCursor, setHistoryCursor] = useState(null);
+  const [historyHasMore, setHistoryHasMore] = useState(false);
+  const [historyLoadingMore, setHistoryLoadingMore] = useState(false);
+  const [historyData, setHistoryData] = useState('');
+  const [historyError, setHistoryError] = useState('');
 
   useEffect(() => {
-    setHistoricoData((prev) => (prev ? prev : hoje));
-  }, [hoje]);
+    setHistoryData((prev) => (prev ? prev : today));
+  }, [today]);
 
-  const historicoProfIds = useMemo(
-    () => (parceiroProfissionalId ? [parceiroProfissionalId] : []),
-    [parceiroProfissionalId]
+  const historyProfessionalIds = useMemo(
+    () => (partnerProfessionalId ? [partnerProfessionalId] : []),
+    [partnerProfessionalId]
   );
 
-  const fetchHistoricoPage = useCallback(async ({ profIds, date, cursor, append }) => {
-    const rows = await fetchAgendamentosNegocio({
-      negocioId,
-      profissionalIds: profIds,
-      dataInicio: date,
-      dataFim: date,
+  const fetchHistoryPage = useCallback(async ({ profIds, date, cursor, append }) => {
+    const rows = await fetchAppointmentsBusiness({
+      businessId,
+      professionalIds: profIds,
+      startDate: date,
+      endDate: date,
       limit: AG_PAGE_SIZE + 1,
       cursor,
     });
     const visibleRows = rows.slice(0, AG_PAGE_SIZE);
 
-    setHistoricoAgendamentos((prev) => {
+    setAppointmentsHistory((prev) => {
       const next = append ? [...prev, ...visibleRows] : visibleRows;
       const seen = new Set();
       return next
         .filter((item) => (seen.has(item.id) ? false : (seen.add(item.id), true)))
-        .sort(compareAgendamentoDateTimeDesc);
+        .sort(compareAppointmentDateTimeDesc);
     });
-    setHistoricoHasMore(rows.length > AG_PAGE_SIZE);
-    setHistoricoCursor(visibleRows.length ? visibleRows[visibleRows.length - 1] : cursor);
-    setHistoricoError('');
-  }, [negocioId]);
+    setHistoryHasMore(rows.length > AG_PAGE_SIZE);
+    setHistoryCursor(visibleRows.length ? visibleRows[visibleRows.length - 1] : cursor);
+    setHistoryError('');
+  }, [businessId]);
 
   useEffect(() => {
-    if (!historicoData || !negocioId) return;
-    setHistoricoCursor(null);
-    setHistoricoHasMore(false);
-    setHistoricoAgendamentos([]);
-    setHistoricoError('');
-    fetchHistoricoPage({ profIds: historicoProfIds, date: historicoData, cursor: null, append: false })
+    if (!historyData || !businessId) return;
+    setHistoryCursor(null);
+    setHistoryHasMore(false);
+    setAppointmentsHistory([]);
+    setHistoryError('');
+    fetchHistoryPage({ profIds: historyProfessionalIds, date: historyData, cursor: null, append: false })
       .catch((error) => {
         const requestKey = getRequestErrorKey(error);
-        setHistoricoAgendamentos([]);
-        setHistoricoHasMore(false);
+        setAppointmentsHistory([]);
+        setHistoryHasMore(false);
         if (requestKey === 'alerts.request_timeout' || requestKey === 'alerts.rate_limit_exceeded') {
-          setHistoricoError('dashboard.history_load_error');
+          setHistoryError('dashboard.history_load_error');
           return;
         }
-        setHistoricoError('dashboard.history_load_error');
+        setHistoryError('dashboard.history_load_error');
       });
-  }, [fetchHistoricoPage, historicoData, historicoProfIds, negocioId]);
+  }, [fetchHistoryPage, historyData, historyProfessionalIds, businessId]);
 
-  const loadMoreHistorico = useCallback(async () => {
-    if (historicoLoadingMore || !historicoHasMore || !negocioId) return;
+  const loadMoreHistory = useCallback(async () => {
+    if (historyLoadingMore || !historyHasMore || !businessId) return;
     try {
-      setHistoricoLoadingMore(true);
-      await fetchHistoricoPage({ profIds: historicoProfIds, date: historicoData, cursor: historicoCursor, append: true });
+      setHistoryLoadingMore(true);
+      await fetchHistoryPage({ profIds: historyProfessionalIds, date: historyData, cursor: historyCursor, append: true });
     } catch (error) {
       console.warn('Falha ao carregar mais histórico.', error);
       feedback.showMessage('dashboard.history_load_error');
     } finally {
-      setHistoricoLoadingMore(false);
+      setHistoryLoadingMore(false);
     }
   }, [
-    fetchHistoricoPage,
-    historicoCursor,
-    historicoData,
-    historicoHasMore,
-    historicoLoadingMore,
-    historicoProfIds,
+    fetchHistoryPage,
+    historyCursor,
+    historyData,
+    historyHasMore,
+    historyLoadingMore,
+    historyProfessionalIds,
     feedback,
-    negocioId,
+    businessId,
   ]);
 
   return {
-    historicoAgendamentos,
-    historicoHasMore,
-    historicoLoadingMore,
-    historicoError,
-    historicoData,
-    setHistoricoData,
-    loadMoreHistorico,
+    appointmentsHistory,
+    historyHasMore,
+    historyLoadingMore,
+    historyError,
+    historyData,
+    setHistoryData,
+    loadMoreHistory,
   };
 }

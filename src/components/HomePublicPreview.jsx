@@ -33,9 +33,9 @@ export default function HomePublicPreview({ appReviews = readPublicHomeReviewsSn
         setSearchOpen={() => {}}
         searchTerm=""
         setSearchTerm={() => {}}
-        resultadosBusca={[]}
-        setResultadosBusca={() => {}}
-        buscando={false}
+        searchResults={[]}
+        setSearchResults={() => {}}
+        searching={false}
         plansSectionRef={null}
         isLogged={false}
         loggedAreaLink="/login"

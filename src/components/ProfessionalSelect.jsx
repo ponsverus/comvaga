@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { CheckIcon } from './icons';
 
-export default function ProfissionalSelect({
+export default function ProfessionalSelect({
   value,
   onChange,
-  profissionais = [],
+  professionals = [],
   placeholder = 'Selecione',
-  apenasAtivos = true,
+  activeOnly = true,
   required = false,
   buttonClassName = '',
 }) {
@@ -15,9 +15,9 @@ export default function ProfissionalSelect({
   const containerRef = useRef(null);
   const listRef = useRef(null);
 
-  const lista = apenasAtivos
-    ? (profissionais || []).filter(p => p.status === 'active')
-    : (profissionais || []);
+  const lista = activeOnly
+    ? (professionals || []).filter(p => p.status === 'active')
+    : (professionals || []);
 
   const selected = lista.find(p => p.id === value) || null;
 
@@ -35,8 +35,8 @@ export default function ProfissionalSelect({
     setOpen(false);
   }
 
-  function getInicial(nome) {
-    return String(nome || '?')[0].toUpperCase();
+  function getInicial(name) {
+    return String(name || '?')[0].toUpperCase();
   }
 
   return (
@@ -53,12 +53,12 @@ export default function ProfissionalSelect({
         {selected ? (
           <>
             <div className="w-7 h-7 rounded-full bg-gradient-to-br from-primary to-yellow-600 flex items-center justify-center text-black text-xs font-normal shrink-0">
-              {getInicial(selected.nome)}
+              {getInicial(selected.name)}
             </div>
             <div className="flex-1 text-left min-w-0">
-              <div className="text-white truncate uppercase">{selected.nome}</div>
-              {selected.oficio && (
-                <div className="text-[11px] text-gray-500 truncate">{selected.oficio}</div>
+              <div className="text-white truncate uppercase">{selected.name}</div>
+              {selected.occupation && (
+                <div className="text-[11px] text-gray-500 truncate">{selected.occupation}</div>
               )}
             </div>
           </>
@@ -89,12 +89,12 @@ export default function ProfissionalSelect({
                   ].join(' ')}
                 >
                   <div className="w-7 h-7 rounded-full bg-gradient-to-br from-primary to-yellow-600 flex items-center justify-center text-black text-xs font-normal shrink-0">
-                    {getInicial(p.nome)}
+                    {getInicial(p.name)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className={`text-sm truncate uppercase ${isSelected ? 'text-primary' : 'text-white'}`}>{p.nome}</div>
-                    {p.oficio && (
-                      <div className="text-[11px] text-gray-500 truncate">{p.oficio}</div>
+                    <div className={`text-sm truncate uppercase ${isSelected ? 'text-primary' : 'text-white'}`}>{p.name}</div>
+                    {p.occupation && (
+                      <div className="text-[11px] text-gray-500 truncate">{p.occupation}</div>
                     )}
                   </div>
                   {isSelected && <CheckIcon className="w-4 h-4 text-primary shrink-0" />}

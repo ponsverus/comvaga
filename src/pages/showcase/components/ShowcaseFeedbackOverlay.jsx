@@ -1,10 +1,10 @@
 import { useFeedback, useFeedbackState } from '../../../feedback/useFeedback';
 import { AlertModal, ConfirmModal } from './ShowcaseOverlays';
 
-export default function VitrineFeedbackOverlay({ isLight }) {
+export default function ShowcaseFeedbackOverlay({ isLight }) {
   const state = useFeedbackState();
   const { close, next, previous } = useFeedback();
-  const payload = state.open && state.payload?.presentation === 'vitrine' ? state.payload : null;
+  const payload = state.open && state.payload?.presentation === 'showcase' ? state.payload : null;
 
   if (!payload) return null;
 

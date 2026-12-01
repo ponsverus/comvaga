@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Plus } from 'lucide-react';
-import TemaToggle from '../components/ThemeToggle';
+import ThemeToggle from '../components/ThemeToggle';
 import { SEO_TITLE_LIMIT, SEO_DESCRIPTION_LIMIT } from '../../../utils/businessSeoRules';
 
 function InfoRow({ label, children, action, last = false }) {
@@ -36,40 +36,40 @@ const saveButtonClass = 'shrink-0 rounded-full border border-primary/30 px-3 py-
 const iconButtonClass = 'inline-flex shrink-0 items-center justify-center p-1 text-gray-400 transition-colors hover:text-primary';
 const maskedPrivateValue = '••••••••';
 const aboutFields = [
-  'sobre',
-  'cep',
-  'bairro',
-  'rua',
-  'numero',
-  'complemento',
-  'cidade',
-  'estado',
+  'about',
+  'zip_code',
+  'neighborhood',
+  'street',
+  'number',
+  'complement',
+  'city',
+  'state',
 ];
 
 function normalizedFieldValue(value) {
   return String(value ?? '');
 }
 
-export default function InfoNegocioSection({
-  salvarInfoNegocio,
+export default function InfoBusinessSection({
+  saveBusinessInfo,
   infoSaving,
   formInfo,
   setFormInfo,
-  salvarTema,
-  temaSaving,
+  saveTheme,
+  themeSaving,
   galleryUploading,
-  uploadGaleria,
-  galeriaItems,
-  galeriaHasMore,
-  galeriaLoadingMore,
-  loadMoreGaleria,
+  uploadGallery,
+  galleryItems,
+  galleryHasMore,
+  galleryLoadingMore,
+  loadMoreGallery,
   getPublicUrl,
-  excluirImagemGaleria,
+  deleteGalleryImage,
   deletingBusiness,
-  excluirNegocio,
+  deleteBusiness,
   navigate,
 }) {
-  const [sobreExpanded, setSobreExpanded] = useState(false);
+  const [aboutExpanded, setAboutExpanded] = useState(false);
   const [googleExpanded, setGoogleExpanded] = useState(false);
   const [visiblePrivateFields, setVisiblePrivateFields] = useState({
     instagram: false,
@@ -82,19 +82,19 @@ export default function InfoNegocioSection({
 
   useEffect(() => {
     const node = gallerySentinelRef.current;
-    if (!node || !galeriaHasMore || galeriaLoadingMore || typeof loadMoreGaleria !== 'function') return undefined;
+    if (!node || !galleryHasMore || galleryLoadingMore || typeof loadMoreGallery !== 'function') return undefined;
 
     const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) loadMoreGaleria();
+      if (entries.some((entry) => entry.isIntersecting)) loadMoreGallery();
     }, { rootMargin: '600px 0px' });
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [galeriaHasMore, galeriaLoadingMore, loadMoreGaleria]);
+  }, [galleryHasMore, galleryLoadingMore, loadMoreGallery]);
 
   const getBusinessFieldValue = (field) => {
     if (field === 'google') return JSON.stringify(['meta_title', 'meta_description'].map((key) => normalizedFieldValue(formInfo[key])));
-    if (field === 'sobre') {
+    if (field === 'about') {
       return JSON.stringify(aboutFields.map((key) => normalizedFieldValue(formInfo[key])));
     }
     return normalizedFieldValue(formInfo[field]);
@@ -105,7 +105,7 @@ export default function InfoNegocioSection({
 
   const startEditing = (field) => {
     if (field === 'google') setGoogleExpanded(true);
-    if (field === 'sobre') setSobreExpanded(true);
+    if (field === 'about') setAboutExpanded(true);
     if (field === 'instagram' || field === 'facebook') {
       setVisiblePrivateFields((current) => ({ ...current, [field]: true }));
     }
@@ -129,7 +129,7 @@ export default function InfoNegocioSection({
     if (!fieldChanged(field)) return;
     try {
       setSavingBusinessField(field);
-      const saved = await Promise.resolve(salvarInfoNegocio());
+      const saved = await Promise.resolve(saveBusinessInfo());
       if (saved !== false) stopEditing(field);
     } finally {
       setSavingBusinessField(null);
@@ -154,8 +154,8 @@ export default function InfoNegocioSection({
     <input
       value={formInfo[field] || ''}
       onChange={(e) => setFormInfo((prev) => ({ ...prev, [field]: e.target.value }))}
-      readOnly={!isEditing('sobre')}
-      className={`${inputClass} truncate ${inputStateClass(isEditing('sobre'))} ${extraClass}`}
+      readOnly={!isEditing('about')}
+      className={`${inputClass} truncate ${inputStateClass(isEditing('about'))} ${extraClass}`}
       placeholder={placeholder}
     />
   );
@@ -165,92 +165,92 @@ export default function InfoNegocioSection({
       <div className="flex items-center gap-3 border-b border-gray-800 px-4 py-3 sm:px-6">
         <span className="w-[86px] shrink-0 text-[14px] leading-5 text-gray-500">TEMA</span>
         <div className="min-w-0 flex-1">
-          <TemaToggle value={formInfo.tema} onChange={salvarTema} loading={temaSaving} />
+          <ThemeToggle value={formInfo.theme} onChange={saveTheme} loading={themeSaving} />
         </div>
         <span className="shrink-0 text-[12px] uppercase text-gray-600">
-          {temaSaving ? 'SALVANDO' : ''}
+          {themeSaving ? 'SALVANDO' : ''}
         </span>
       </div>
 
-      <InfoRow label="ANÚNCIO" action={businessFieldAction('anuncio')}>
+      <InfoRow label="ANÚNCIO" action={businessFieldAction('announcement')}>
         <input
           type="text"
-          value={formInfo.anuncio || ''}
+          value={formInfo.announcement || ''}
           onChange={(e) => setFormInfo((prev) => ({
             ...prev,
-            anuncio: Array.from(e.target.value.toUpperCase()).slice(0, 30).join(''),
+            announcement: Array.from(e.target.value.toUpperCase()).slice(0, 30).join(''),
           }))}
-          readOnly={!isEditing('anuncio')}
-          className={`${inputClass} uppercase ${inputStateClass(isEditing('anuncio'))}`}
+          readOnly={!isEditing('announcement')}
+          className={`${inputClass} uppercase ${inputStateClass(isEditing('announcement'))}`}
           aria-label="Anúncio da Vitrine"
           placeholder="até 30 caracteres"
         />
       </InfoRow>
 
-      <InfoRow label="NEGÓCIO" action={businessFieldAction('nome')}>
+      <InfoRow label="NEGÓCIO" action={businessFieldAction('name')}>
         <input
-          value={formInfo.nome}
-          onChange={(e) => setFormInfo((prev) => ({ ...prev, nome: e.target.value }))}
-          readOnly={!isEditing('nome')}
-          className={`${inputClass} uppercase truncate pr-10 sm:pr-0 ${inputStateClass(isEditing('nome'))}`}
+          value={formInfo.name}
+          onChange={(e) => setFormInfo((prev) => ({ ...prev, name: e.target.value }))}
+          readOnly={!isEditing('name')}
+          className={`${inputClass} uppercase truncate pr-10 sm:pr-0 ${inputStateClass(isEditing('name'))}`}
           placeholder="NOME DO NEGÓCIO"
         />
       </InfoRow>
 
-      <InfoRow label="TELEFONE" action={businessFieldAction('telefone')}>
+      <InfoRow label="TELEFONE" action={businessFieldAction('phone')}>
         <input
-          value={formInfo.telefone}
-          onChange={(e) => setFormInfo((prev) => ({ ...prev, telefone: e.target.value }))}
-          readOnly={!isEditing('telefone')}
-          className={`${inputClass} ${inputStateClass(isEditing('telefone'))}`}
+          value={formInfo.phone}
+          onChange={(e) => setFormInfo((prev) => ({ ...prev, phone: e.target.value }))}
+          readOnly={!isEditing('phone')}
+          className={`${inputClass} ${inputStateClass(isEditing('phone'))}`}
           placeholder="WHATSAPP"
         />
       </InfoRow>
 
-      <div className={`border-b border-gray-800 px-4 pt-3 sm:px-6 ${sobreExpanded ? 'pb-0' : 'pb-3'}`}>
+      <div className={`border-b border-gray-800 px-4 pt-3 sm:px-6 ${aboutExpanded ? 'pb-0' : 'pb-3'}`}>
         <div className="flex items-center justify-between gap-3">
           <span className="text-[14px] leading-5 text-gray-500">SOBRE</span>
-          {sobreExpanded ? (
-            businessFieldAction('sobre')
+          {aboutExpanded ? (
+            businessFieldAction('about')
           ) : (
             <button
               type="button"
-              onClick={() => setSobreExpanded(true)}
+              onClick={() => setAboutExpanded(true)}
               className={iconButtonClass}
-              aria-expanded={sobreExpanded}
+              aria-expanded={aboutExpanded}
               aria-label="Expandir sobre"
             >
               <ChevronDown className="h-4 w-4" />
             </button>
           )}
         </div>
-        {sobreExpanded ? (
+        {aboutExpanded ? (
           <>
             <textarea
-              value={formInfo.sobre}
-              onChange={(e) => setFormInfo((prev) => ({ ...prev, sobre: e.target.value }))}
-              readOnly={!isEditing('sobre')}
+              value={formInfo.about}
+              onChange={(e) => setFormInfo((prev) => ({ ...prev, about: e.target.value }))}
+              readOnly={!isEditing('about')}
               rows={4}
-              className={`mt-3 max-h-32 w-full resize-none overflow-y-auto bg-transparent py-2 pl-0 pr-6 text-[14px] font-normal leading-5 text-white outline-none [scrollbar-width:none] placeholder-gray-600 focus:text-white sm:pr-0 [&::-webkit-scrollbar]:hidden ${inputStateClass(isEditing('sobre'))}`}
+              className={`mt-3 max-h-32 w-full resize-none overflow-y-auto bg-transparent py-2 pl-0 pr-6 text-[14px] font-normal leading-5 text-white outline-none [scrollbar-width:none] placeholder-gray-600 focus:text-white sm:pr-0 [&::-webkit-scrollbar]:hidden ${inputStateClass(isEditing('about'))}`}
               placeholder="Conte sobre seu negócio, atendimento e diferenciais; até 150 caracteres."
             />
 
             <div className="-mx-4 mt-3 border-t border-gray-800 sm:-mx-6">
               <SplitRow>
                 <SplitField label="CEP" divider>
-                  {addressTextInput('cep')}
+                  {addressTextInput('zip_code')}
                 </SplitField>
                 <SplitField label="BAIRRO">
-                  {addressTextInput('bairro')}
+                  {addressTextInput('neighborhood')}
                 </SplitField>
               </SplitRow>
 
               <SplitRow>
                 <SplitField label="RUA" divider>
-                  {addressTextInput('rua')}
+                  {addressTextInput('street')}
                 </SplitField>
                 <SplitField label="NÚMERO">
-                  {addressTextInput('numero')}
+                  {addressTextInput('number')}
                 </SplitField>
               </SplitRow>
 
@@ -258,21 +258,21 @@ export default function InfoNegocioSection({
                 <div className="flex items-center gap-3">
                   <label className="w-[62px] shrink-0 text-[14px] leading-5 text-gray-500">COMPL.</label>
                   <div className="min-w-0 flex-1">
-                    {addressTextInput('complemento', 'OPCIONAL')}
+                    {addressTextInput('complement', 'OPCIONAL')}
                   </div>
                 </div>
               </div>
 
               <SplitRow last>
                 <SplitField label="CIDADE" divider>
-                  {addressTextInput('cidade')}
+                  {addressTextInput('city')}
                 </SplitField>
                 <SplitField label="ESTADO">
                   <input
-                    value={formInfo.estado || ''}
-                    onChange={(e) => setFormInfo((prev) => ({ ...prev, estado: e.target.value.toUpperCase() }))}
-                    readOnly={!isEditing('sobre')}
-                    className={`${inputClass} truncate uppercase ${inputStateClass(isEditing('sobre'))}`}
+                    value={formInfo.state || ''}
+                    onChange={(e) => setFormInfo((prev) => ({ ...prev, state: e.target.value.toUpperCase() }))}
+                    readOnly={!isEditing('about')}
+                    className={`${inputClass} truncate uppercase ${inputStateClass(isEditing('about'))}`}
                     maxLength={2}
                     placeholder="EX: MG"
                   />
@@ -334,7 +334,7 @@ export default function InfoNegocioSection({
         <div className="mb-4 flex items-center justify-between gap-4">
           <span className="text-[14px] text-gray-400">GALERIA</span>
           <label>
-            <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => uploadGaleria(e.target.files)} disabled={galleryUploading} />
+            <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => uploadGallery(e.target.files)} disabled={galleryUploading} />
             <span className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-[12px] uppercase ${galleryUploading ? 'border-gray-800 text-gray-600' : 'border-primary/30 text-primary'}`}>
               <Plus className="h-3.5 w-3.5" />
               {galleryUploading ? 'ENVIANDO' : 'ADICIONAR'}
@@ -342,22 +342,22 @@ export default function InfoNegocioSection({
           </label>
         </div>
 
-        {galeriaItems.length > 0 ? (
+        {galleryItems.length > 0 ? (
           <>
             <div className="columns-2 gap-px lg:columns-3">
-              {galeriaItems.map((item) => (
+              {galleryItems.map((item) => (
                 <div key={item.id || item.path} className="relative mb-px w-full break-inside-avoid overflow-hidden rounded-custom border border-gray-800 bg-dark-200">
                   <img src={getPublicUrl('galleries', item.path)} alt="Galeria" className="h-auto w-full object-contain" loading="lazy" />
-                  <button type="button" onClick={() => excluirImagemGaleria(item)} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-gray-700 bg-black/60 px-3 py-1 text-[12px] font-normal uppercase text-red-200 hover:border-red-400 sm:left-auto sm:right-2 sm:top-2 sm:translate-x-0 sm:translate-y-0">
+                  <button type="button" onClick={() => deleteGalleryImage(item)} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-gray-700 bg-black/60 px-3 py-1 text-[12px] font-normal uppercase text-red-200 hover:border-red-400 sm:left-auto sm:right-2 sm:top-2 sm:translate-x-0 sm:translate-y-0">
                     EXCLUIR
                   </button>
                 </div>
               ))}
             </div>
 
-            {galeriaHasMore ? (
+            {galleryHasMore ? (
               <div ref={gallerySentinelRef} className="flex h-12 items-center justify-center" aria-hidden="true">
-                {galeriaLoadingMore ? <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-800 border-t-primary" /> : null}
+                {galleryLoadingMore ? <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-800 border-t-primary" /> : null}
               </div>
             ) : null}
           </>
@@ -370,7 +370,7 @@ export default function InfoNegocioSection({
         </button>
         <button
           type="button"
-          onClick={excluirNegocio}
+          onClick={deleteBusiness}
           disabled={deletingBusiness}
           className="flex-1 rounded-button border border-red-500/30 py-3 text-[12px] font-normal uppercase text-red-400 disabled:opacity-50"
         >

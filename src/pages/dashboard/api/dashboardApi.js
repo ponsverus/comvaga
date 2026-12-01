@@ -2,14 +2,14 @@ import { supabase } from '../../../supabase';
 import { withAuthRetry } from '../../../utils/authSession';
 import { invokeProtectedAction } from '../../../utils/protectedAction';
 import { fetchOfficialDatePayload } from '../../../utils/officialDate';
-import { BUSINESS_SELECT_FIELDS, mapBusinessRow, toBusinessDbPatch } from '../../../api/businessesApi';
+import { BUSINESS_SELECT_FIELDS } from '../../../api/businessesApi';
 export { getPublicUrl } from '../../../utils/storage';
 
 function isAdminExcludedProfessional(row) {
   return row?.status === 'deleted';
 }
 
-function getClienteTelefone(row) {
+function getClientPhone(row) {
   return String(row?.client_phone ?? '').trim();
 }
 
@@ -73,23 +73,23 @@ async function normalizeFunctionError(error) {
 function mapDashboardAvailabilityRow(row) {
   return {
     id: row.id,
-    dia_semana: row.day_of_week,
-    ativo: row.is_active,
-    horario_inicio: row.start_time,
-    horario_fim: row.end_time,
-    pausa_inicio: row.break_start_time,
-    pausa_fim: row.break_end_time,
+    day_of_week: row.day_of_week,
+    is_active: row.is_active,
+    start_time: row.start_time,
+    end_time: row.end_time,
+    break_start_time: row.break_start_time,
+    break_end_time: row.break_end_time,
   };
 }
 
 function mapAvailabilityToDb(row) {
   return {
-    day_of_week: row.dia_semana,
-    is_active: row.ativo,
-    start_time: row.horario_inicio,
-    end_time: row.horario_fim,
-    break_start_time: row.pausa_inicio,
-    break_end_time: row.pausa_fim,
+    day_of_week: row.day_of_week,
+    is_active: row.is_active,
+    start_time: row.start_time,
+    end_time: row.end_time,
+    break_start_time: row.break_start_time,
+    break_end_time: row.break_end_time,
   };
 }
 
@@ -98,21 +98,21 @@ function mapDashboardDayMetrics(d) {
   return {
     date: d.date,
     total: d.total,
-    cancelados: d.canceled,
-    concluidos: d.completed,
-    faturamento: d.revenue,
-    faturamento_str: d.revenue_str,
-    ticket_medio: d.average_ticket,
-    ticket_medio_str: d.average_ticket_str,
-    taxa_cancelamento: d.cancellation_rate,
-    taxa_cancelamento_str: d.cancellation_rate_str,
-    taxa_fechamento: d.completion_rate,
-    taxa_fechamento_str: d.completion_rate_str,
-    por_profissional: Array.isArray(d.by_professional)
+    canceled: d.canceled,
+    completed: d.completed,
+    revenue: d.revenue,
+    revenue_str: d.revenue_str,
+    average_ticket: d.average_ticket,
+    average_ticket_str: d.average_ticket_str,
+    cancellation_rate: d.cancellation_rate,
+    cancellation_rate_str: d.cancellation_rate_str,
+    completion_rate: d.completion_rate,
+    completion_rate_str: d.completion_rate_str,
+    by_professional: Array.isArray(d.by_professional)
       ? d.by_professional.map((p) => ({
-          nome: p.name,
-          faturamento: p.revenue,
-          faturamento_str: p.revenue_str,
+          name: p.name,
+          revenue: p.revenue,
+          revenue_str: p.revenue_str,
         }))
       : [],
   };
@@ -121,22 +121,22 @@ function mapDashboardDayMetrics(d) {
 function mapDashboardTopCards(tc) {
   if (!tc) return null;
   return {
-    faturamento_hoje: tc.revenue_today
-      ? { valor: tc.revenue_today.amount, comparativo_percentual: tc.revenue_today.delta_percent }
+    revenue_today: tc.revenue_today
+      ? { amount: tc.revenue_today.amount, delta_percent: tc.revenue_today.delta_percent }
       : null,
-    agendamentos_hoje: tc.appointments_today
-      ? { total: tc.appointments_today.total, comparativo_percentual: tc.appointments_today.delta_percent }
+    appointments_today: tc.appointments_today
+      ? { total: tc.appointments_today.total, delta_percent: tc.appointments_today.delta_percent }
       : null,
-    profissionais: tc.professionals
+    professionals: tc.professionals
       ? {
           total: tc.professionals.total,
-          ativos: tc.professionals.active,
-          ...(tc.professionals.inactive !== undefined ? { inativos: tc.professionals.inactive } : {}),
-          ...(tc.professionals.pending !== undefined ? { pendentes: tc.professionals.pending } : {}),
+          active: tc.professionals.active,
+          ...(tc.professionals.inactive !== undefined ? { inactive: tc.professionals.inactive } : {}),
+          ...(tc.professionals.pending !== undefined ? { pending: tc.professionals.pending } : {}),
         }
       : null,
-    entregas: tc.services
-      ? { total: tc.services.total, valor_medio: tc.services.average_price }
+    services: tc.services
+      ? { total: tc.services.total, average_price: tc.services.average_price }
       : null,
   };
 }
@@ -145,7 +145,7 @@ function mapDashboardPeriodMetrics(p) {
   if (!p) return null;
   return {
     ref_date: p.ref_date,
-    periodo: p.period,
+    period: p.period,
     month: p.month,
     month_label: p.month_label,
     start_date: p.start_date,
@@ -153,21 +153,21 @@ function mapDashboardPeriodMetrics(p) {
     previous_start_date: p.previous_start_date,
     previous_end_date: p.previous_end_date,
     total: p.total,
-    cancelados: p.canceled,
-    concluidos: p.completed,
-    faturamento: p.revenue,
-    faturamento_str: p.revenue_str,
-    media_por_atendimento: p.average_per_appointment,
-    media_por_atendimento_str: p.average_per_appointment_str,
-    por_profissional: Array.isArray(p.by_professional)
+    canceled: p.canceled,
+    completed: p.completed,
+    revenue: p.revenue,
+    revenue_str: p.revenue_str,
+    average_per_appointment: p.average_per_appointment,
+    average_per_appointment_str: p.average_per_appointment_str,
+    by_professional: Array.isArray(p.by_professional)
       ? p.by_professional.map((item) => ({
-          profissional_id: item.professional_id,
-          nome: item.name,
-          concluidos: item.completed,
-          faturamento: item.revenue,
-          faturamento_str: item.revenue_str,
-          faturamento_anterior: item.previous_revenue,
-          comparativo_percentual: item.delta_percent,
+          professional_id: item.professional_id,
+          name: item.name,
+          completed: item.completed,
+          revenue: item.revenue,
+          revenue_str: item.revenue_str,
+          previous_revenue: item.previous_revenue,
+          delta_percent: item.delta_percent,
         }))
       : [],
   };
@@ -177,35 +177,35 @@ function mapDashboardNextDaySchedule(n) {
   if (!n) return null;
   return {
     ref_date: n.ref_date,
-    dia_seguinte: n.tomorrow_date,
-    minutos_totais: n.total_minutes,
-    minutos_disponiveis: n.available_minutes,
-    minutos_ocupados: n.occupied_minutes,
-    minutos_ociosos: n.idle_minutes,
-    horas_totais: n.total_hours,
-    horas_disponiveis: n.available_hours,
-    horas_ocupadas: n.occupied_hours,
-    horas_ociosas: n.idle_hours,
-    agendamentos_validos: n.valid_appointments,
-    cancelados: n.canceled_appointments,
-    percentual_tempo_reservado: n.reserved_time_percent,
-    percentual_tempo_reservado_str: n.reserved_time_percent_str,
-    por_profissional: Array.isArray(n.by_professional)
+    tomorrow_date: n.tomorrow_date,
+    total_minutes: n.total_minutes,
+    available_minutes: n.available_minutes,
+    occupied_minutes: n.occupied_minutes,
+    idle_minutes: n.idle_minutes,
+    total_hours: n.total_hours,
+    available_hours: n.available_hours,
+    occupied_hours: n.occupied_hours,
+    idle_hours: n.idle_hours,
+    valid_appointments: n.valid_appointments,
+    canceled: n.canceled_appointments,
+    reserved_time_percent: n.reserved_time_percent,
+    reserved_time_percent_str: n.reserved_time_percent_str,
+    by_professional: Array.isArray(n.by_professional)
       ? n.by_professional.map((pp) => ({
-          profissional_id: pp.professional_id,
-          nome: pp.name,
-          minutos_totais: pp.total_minutes,
-          minutos_disponiveis: pp.available_minutes,
-          minutos_ocupados: pp.occupied_minutes,
-          minutos_ociosos: pp.idle_minutes,
-          horas_totais: pp.total_hours,
-          horas_disponiveis: pp.available_hours,
-          horas_ocupadas: pp.occupied_hours,
-          horas_ociosas: pp.idle_hours,
-          agendamentos_validos: pp.valid_appointments,
-          cancelados: pp.canceled_appointments,
-          percentual_tempo_reservado: pp.reserved_time_percent,
-          percentual_tempo_reservado_str: pp.reserved_time_percent_str,
+          professional_id: pp.professional_id,
+          name: pp.name,
+          total_minutes: pp.total_minutes,
+          available_minutes: pp.available_minutes,
+          occupied_minutes: pp.occupied_minutes,
+          idle_minutes: pp.idle_minutes,
+          total_hours: pp.total_hours,
+          available_hours: pp.available_hours,
+          occupied_hours: pp.occupied_hours,
+          idle_hours: pp.idle_hours,
+          valid_appointments: pp.valid_appointments,
+          canceled: pp.canceled_appointments,
+          reserved_time_percent: pp.reserved_time_percent,
+          reserved_time_percent_str: pp.reserved_time_percent_str,
         }))
       : [],
   };
@@ -215,58 +215,58 @@ function mapDashboardFutureBookings(f) {
   if (!f) return null;
   return {
     ref_date: f.ref_date,
-    dia_seguinte: f.tomorrow_date,
-    total_agendamentos: f.total_appointments,
-    receita_projetada: f.projected_revenue,
-    receita_projetada_str: f.projected_revenue_str,
-    ticket_medio: f.average_ticket,
-    ticket_medio_str: f.average_ticket_str,
-    por_profissional: Array.isArray(f.by_professional)
+    tomorrow_date: f.tomorrow_date,
+    total_appointments: f.total_appointments,
+    projected_revenue: f.projected_revenue,
+    projected_revenue_str: f.projected_revenue_str,
+    average_ticket: f.average_ticket,
+    average_ticket_str: f.average_ticket_str,
+    by_professional: Array.isArray(f.by_professional)
       ? f.by_professional.map((pp) => ({
-          profissional_id: pp.professional_id,
-          nome: pp.name,
-          total_agendamentos: pp.total_appointments,
-          receita_projetada: pp.projected_revenue,
-          receita_projetada_str: pp.projected_revenue_str,
+          professional_id: pp.professional_id,
+          name: pp.name,
+          total_appointments: pp.total_appointments,
+          projected_revenue: pp.projected_revenue,
+          projected_revenue_str: pp.projected_revenue_str,
         }))
       : [],
   };
 }
 
-export function normalizeAgRow(a) {
+export function mapAppointmentRow(a) {
   const profId = a?.prof_id ?? a?.professional_id ?? null;
-  const profNome = a?.professional_name ?? null;
-  const valorFinal = a?.final_price ?? null;
+  const professionalName = a?.professional_name ?? null;
+  const finalPrice = a?.final_price ?? null;
 
   return {
     id: a?.id ?? null,
-    negocio_id: a?.business_id ?? null,
-    profissional_id: a?.professional_id ?? null,
-    cliente_id: a?.client_id ?? null,
-    entrega_id: a?.service_id ?? null,
-    data: a?.date ?? null,
-    horario_inicio: a?.start_time ?? null,
-    horario_fim: a?.end_time ?? null,
+    business_id: a?.business_id ?? null,
+    professional_id: a?.professional_id ?? null,
+    client_id: a?.client_id ?? null,
+    service_id: a?.service_id ?? null,
+    date: a?.date ?? null,
+    start_time: a?.start_time ?? null,
+    end_time: a?.end_time ?? null,
     status: a?.status ?? null,
     created_at: a?.created_at ?? null,
-    cancelado_em: a?.canceled_at ?? null,
-    concluido_em: a?.completed_at ?? null,
-    valor_final: valorFinal,
+    canceled_at: a?.canceled_at ?? null,
+    completed_at: a?.completed_at ?? null,
+    final_price: finalPrice,
     updated_at: a?.updated_at ?? null,
-    lembrete_enviado: a?.reminder_sent ?? null,
-    entregas: {
-      nome: a?.service_name ?? null,
-      valor: a?.service_price ?? null,
-      valor_oferta: a?.service_offer_price ?? null,
+    reminder_sent: a?.reminder_sent ?? null,
+    services: {
+      name: a?.service_name ?? null,
+      price: a?.service_price ?? null,
+      offer_price: a?.service_offer_price ?? null,
     },
-    profissionais: {
+    professionals: {
       id: profId,
-      nome: profNome,
+      name: professionalName,
     },
-    cliente: {
+    client: {
       id: a?.client_id ?? null,
-      nome: a?.client_name ?? null,
-      telefone: getClienteTelefone(a),
+      name: a?.client_name ?? null,
+      phone: getClientPhone(a),
       avatar_path: a?.client_avatar_path ?? null,
       type: a?.client_type ?? null,
     },
@@ -285,22 +285,22 @@ export async function fetchOfficialDate(rpcNames) {
   };
 }
 
-export async function fetchNegocioById(negocioId) {
+export async function fetchBusinessById(businessId) {
   const { data, error } = await withAuthRetry(
     () => supabase
       .from('businesses')
       .select(BUSINESS_SELECT_FIELDS)
-      .eq('id', negocioId)
+      .eq('id', businessId)
       .maybeSingle(),
     6000,
     'negocio-by-id'
   );
 
   if (error) throw error;
-  return mapBusinessRow(data);
+  return data ?? null;
 }
 
-export async function fetchOwnerNegocio(ownerId) {
+export async function fetchOwnerBusiness(ownerId) {
   const { data, error } = await withAuthRetry(
     () => supabase
       .from('businesses')
@@ -312,7 +312,7 @@ export async function fetchOwnerNegocio(ownerId) {
   );
 
   if (error) throw error;
-  return mapBusinessRow(data);
+  return data ?? null;
 }
 
 export async function fetchBillingPlans() {
@@ -330,10 +330,10 @@ export async function fetchBillingPlans() {
   return data || [];
 }
 
-export async function fetchBusinessBillingStatus(negocioId) {
+export async function fetchBusinessBillingStatus(businessId) {
   const { data, error } = await withAuthRetry(
     () => supabase.rpc('get_business_billing_status', {
-      p_business_id: negocioId,
+      p_business_id: businessId,
     }),
     6000,
     'billing-status'
@@ -342,11 +342,11 @@ export async function fetchBusinessBillingStatus(negocioId) {
   return data || null;
 }
 
-export async function createAsaasCheckout(negocioId, planCode) {
+export async function createAsaasCheckout(businessId, planCode) {
   const { data, error } = await withAuthRetry(
     () => supabase.functions.invoke('asaas-create-checkout', {
       body: {
-        business_id: negocioId,
+        business_id: businessId,
         plan_code: planCode,
       },
     }),
@@ -359,10 +359,10 @@ export async function createAsaasCheckout(negocioId, planCode) {
   return data;
 }
 
-export async function reactivateAsaasSubscription(negocioId) {
+export async function reactivateAsaasSubscription(businessId) {
   const { data, error } = await withAuthRetry(
     () => supabase.functions.invoke('asaas-reactivate-subscription', {
-      body: { business_id: negocioId },
+      body: { business_id: businessId },
     }),
     40000,
     'asaas-reactivate-subscription'
@@ -372,11 +372,11 @@ export async function reactivateAsaasSubscription(negocioId) {
   return data;
 }
 
-export async function cancelAsaasSubscription(negocioId) {
+export async function cancelAsaasSubscription(businessId) {
   const { data, error } = await withAuthRetry(
     () => supabase.functions.invoke('asaas-cancel-subscription', {
       body: {
-        business_id: negocioId,
+        business_id: businessId,
       },
     }),
     40000,
@@ -387,11 +387,11 @@ export async function cancelAsaasSubscription(negocioId) {
   if (!data?.billing_status) throw new Error('billing_status_missing');
   return data;
 }
-export async function cancelAsaasPlanDowngrade(negocioId) {
+export async function cancelAsaasPlanDowngrade(businessId) {
   const { data, error } = await withAuthRetry(
     () => supabase.functions.invoke('asaas-cancel-downgrade', {
       body: {
-        business_id: negocioId,
+        business_id: businessId,
       },
     }),
     25000,
@@ -403,11 +403,11 @@ export async function cancelAsaasPlanDowngrade(negocioId) {
   return data;
 }
 
-export async function cancelAsaasCheckout(negocioId) {
+export async function cancelAsaasCheckout(businessId) {
   const { data, error } = await withAuthRetry(
     () => supabase.functions.invoke('asaas-cancel-checkout', {
       body: {
-        business_id: negocioId,
+        business_id: businessId,
       },
     }),
     25000,
@@ -419,10 +419,10 @@ export async function cancelAsaasCheckout(negocioId) {
   return data;
 }
 
-export async function recoverAsaasSubscriptionPayment(negocioId) {
+export async function recoverAsaasSubscriptionPayment(businessId) {
   const { data, error } = await withAuthRetry(
     () => supabase.functions.invoke('asaas-recover-subscription-payment', {
-      body: { business_id: negocioId },
+      body: { business_id: businessId },
     }),
     12000,
     'asaas-subscription-payment-recovery'
@@ -432,7 +432,7 @@ export async function recoverAsaasSubscriptionPayment(negocioId) {
   if (!data?.invoice_url) throw new Error('subscription_invoice_url_missing');
   return data;
 }
-export async function fetchPartnerNegocioIds(userId) {
+export async function fetchPartnerBusinessIds(userId) {
   const { data, error } = await withAuthRetry(
     () => supabase
       .from('professionals')
@@ -449,7 +449,7 @@ export async function fetchPartnerNegocioIds(userId) {
 }
 
 export async function fetchGallery(businessId, { limit = null, cursor = null } = {}) {
-  const buildGaleriaQuery = () => {
+  const buildGalleryQuery = () => {
     let query = supabase
       .from('galleries')
       .select('id, path, sort_order, created_at')
@@ -459,9 +459,9 @@ export async function fetchGallery(businessId, { limit = null, cursor = null } =
       .order('id', { ascending: true });
 
     if (cursor?.id) {
-      const ordem = Number(cursor.ordem ?? 0);
+      const sort_order = Number(cursor.sort_order ?? 0);
       query = query.or(
-        `sort_order.gt.${ordem},and(sort_order.eq.${ordem},created_at.gt.${cursor.created_at}),and(sort_order.eq.${ordem},created_at.eq.${cursor.created_at},id.gt.${cursor.id})`
+        `sort_order.gt.${sort_order},and(sort_order.eq.${sort_order},created_at.gt.${cursor.created_at}),and(sort_order.eq.${sort_order},created_at.eq.${cursor.created_at},id.gt.${cursor.id})`
       );
     }
 
@@ -470,14 +470,14 @@ export async function fetchGallery(businessId, { limit = null, cursor = null } =
     return query;
   };
 
-  const { data, error } = await withAuthRetry(() => buildGaleriaQuery(), 6000, 'galerias-dashboard');
+  const { data, error } = await withAuthRetry(() => buildGalleryQuery(), 6000, 'galerias-dashboard');
 
-  return { data: (data || []).map(({ sort_order, ...row }) => ({ ...row, ordem: sort_order })), error };
+  return { data: data || [], error };
 }
 
-export async function fetchProfissionaisComStatus(negocioId) {
+export async function fetchProfessionalsWithStatus(businessId) {
   const { data, error } = await withAuthRetry(
-    () => supabase.rpc('get_professionals_with_status', { p_business_id: negocioId }),
+    () => supabase.rpc('get_professionals_with_status', { p_business_id: businessId }),
     6000,
     'profissionais-status'
   );
@@ -485,13 +485,13 @@ export async function fetchProfissionaisComStatus(negocioId) {
   return (data || [])
     .map((row) => ({
       id: row.id,
-      negocio_id: row.business_id,
-      nome: row.name,
-      oficio: row.occupation,
-      anos_experiencia: row.years_experience,
-      horarios: Array.isArray(row.availability) ? row.availability.map(mapDashboardAvailabilityRow) : [],
+      business_id: row.business_id,
+      name: row.name,
+      occupation: row.occupation,
+      years_experience: row.years_experience,
+      availability: Array.isArray(row.availability) ? row.availability.map(mapDashboardAvailabilityRow) : [],
       status: row.status,
-      motivo_inativo: row.inactive_reason,
+      inactive_reason: row.inactive_reason,
       created_at: row.created_at,
       user_id: row.user_id,
       status_label: row.status_label,
@@ -500,31 +500,31 @@ export async function fetchProfissionaisComStatus(negocioId) {
     .filter((row) => !isAdminExcludedProfessional(row));
 }
 
-export async function fetchProfissionaisEquipe(negocioId) {
+export async function fetchProfessionalsEquipe(businessId) {
   const { data, error } = await withAuthRetry(
-    () => supabase.rpc('get_dashboard_team_professionals', { p_business_id: negocioId }),
+    () => supabase.rpc('get_dashboard_team_professionals', { p_business_id: businessId }),
     6000,
     'profissionais-equipe'
   );
   if (error) throw error;
   return (data || []).map((row) => ({
     id: row.id,
-    negocio_id: row.business_id,
-    nome: row.name,
-    oficio: row.occupation,
-    anos_experiencia: row.years_experience,
-    horarios: Array.isArray(row.availability) ? row.availability.map(mapDashboardAvailabilityRow) : [],
+    business_id: row.business_id,
+    name: row.name,
+    occupation: row.occupation,
+    years_experience: row.years_experience,
+    availability: Array.isArray(row.availability) ? row.availability.map(mapDashboardAvailabilityRow) : [],
     status: row.status,
     created_at: row.created_at,
     status_label: row.status_label,
     status_key: row.status_key,
-    total_entregas: row.total_services,
+    total_services: row.total_services,
   }));
 }
 
-export async function excluirProfissionalParceiroSeguramente(profissionalId) {
+export async function deletePartnerProfessional(professionalId) {
   const { data, error } = await withAuthRetry(
-    () => invokeProtectedAction('delete_partner_professional', { p_professional_id: profissionalId }),
+    () => invokeProtectedAction('delete_partner_professional', { p_professional_id: professionalId }),
     6500,
     'excluir-profissional-parceiro'
   );
@@ -532,9 +532,9 @@ export async function excluirProfissionalParceiroSeguramente(profissionalId) {
   return data;
 }
 
-export async function excluirNegocioSeguramente(negocioId) {
+export async function deleteBusinessSafely(businessId) {
   const { data, error } = await withAuthRetry(
-    () => invokeProtectedAction('delete_business', { p_business_id: negocioId }),
+    () => invokeProtectedAction('delete_business', { p_business_id: businessId }),
     6500,
     'excluir-negocio'
   );
@@ -542,9 +542,9 @@ export async function excluirNegocioSeguramente(negocioId) {
   return data;
 }
 
-export async function excluirEntregaSeguramente(entregaId) {
+export async function deleteServiceSafely(serviceId) {
   const { data, error } = await withAuthRetry(
-    () => invokeProtectedAction('delete_service', { p_service_id: entregaId }),
+    () => invokeProtectedAction('delete_service', { p_service_id: serviceId }),
     6500,
     'excluir-entrega'
   );
@@ -552,9 +552,9 @@ export async function excluirEntregaSeguramente(entregaId) {
   return data;
 }
 
-export async function inativarEntregaSeguramente(entregaId) {
+export async function deactivateService(serviceId) {
   const { data, error } = await withAuthRetry(
-    () => invokeProtectedAction('deactivate_service', { p_service_id: entregaId }),
+    () => invokeProtectedAction('deactivate_service', { p_service_id: serviceId }),
     6500,
     'inativar-entrega'
   );
@@ -562,9 +562,9 @@ export async function inativarEntregaSeguramente(entregaId) {
   return data;
 }
 
-export async function ativarEntregaSeguramente(entregaId) {
+export async function activateService(serviceId) {
   const { data, error } = await withAuthRetry(
-    () => invokeProtectedAction('activate_service', { p_service_id: entregaId }),
+    () => invokeProtectedAction('activate_service', { p_service_id: serviceId }),
     6500,
     'ativar-entrega'
   );
@@ -572,11 +572,11 @@ export async function ativarEntregaSeguramente(entregaId) {
   return data;
 }
 
-export async function aprovarParceiroProfissional(profissionalId, negocioId) {
+export async function aprovarPartnerProfessional(professionalId, businessId) {
   const { data, error } = await withAuthRetry(
     () => invokeProtectedAction('approve_partner_professional', {
-      p_professional_id: profissionalId,
-      p_business_id: negocioId,
+      p_professional_id: professionalId,
+      p_business_id: businessId,
     }),
     6500,
     'aprovar-parceiro'
@@ -585,9 +585,9 @@ export async function aprovarParceiroProfissional(profissionalId, negocioId) {
   return data;
 }
 
-export async function concluirAgendamentoProfissional(agendamentoId) {
+export async function completeAppointmentProfessional(appointmentId) {
   const { data, error } = await withAuthRetry(
-    () => invokeProtectedAction('complete_professional_booking', { p_appointment_id: agendamentoId }),
+    () => invokeProtectedAction('complete_professional_booking', { p_appointment_id: appointmentId }),
     6500,
     'concluir-agendamento'
   );
@@ -595,9 +595,9 @@ export async function concluirAgendamentoProfissional(agendamentoId) {
   return data;
 }
 
-export async function cancelarAgendamentoProfissional(agendamentoId) {
+export async function cancelProfessionalAppointment(appointmentId) {
   const { data, error } = await withAuthRetry(
-    () => invokeProtectedAction('cancel_professional_booking', { p_appointment_id: agendamentoId }),
+    () => invokeProtectedAction('cancel_professional_booking', { p_appointment_id: appointmentId }),
     6500,
     'cancelar-agendamento-profissional'
   );
@@ -605,20 +605,20 @@ export async function cancelarAgendamentoProfissional(agendamentoId) {
   return data;
 }
 
-export async function fetchEntregasPage({
-  negocioId,
-  profissionalId,
+export async function fetchServicesPage({
+  businessId,
+  professionalId,
   limit = 6,
   cursor = null,
 }) {
-  if (!negocioId || !profissionalId) return { rows: [], totalCount: 0 };
+  if (!businessId || !professionalId) return { rows: [], totalCount: 0 };
   const { data, error } = await withAuthRetry(
     () => supabase.rpc('get_dashboard_services_page', {
-      p_business_id: negocioId,
-      p_professional_id: profissionalId,
+      p_business_id: businessId,
+      p_professional_id: professionalId,
       p_limit: Math.max(1, Number(limit) || 1),
-      p_cursor_is_active: cursor?.ativo ?? null,
-      p_cursor_price: cursor?.valor ?? null,
+      p_cursor_is_active: cursor?.is_active ?? null,
+      p_cursor_price: cursor?.price ?? null,
       p_cursor_id: cursor?.id ?? null,
     }),
     7000,
@@ -628,15 +628,15 @@ export async function fetchEntregasPage({
   if (error) throw error;
   const rows = (data || []).map((item) => ({
     id: item.id,
-    negocio_id: item.business_id,
-    profissional_id: item.professional_id,
-    nome: item.name,
-    tempo_minutos: item.duration_minutes,
-    valor: item.price,
-    valor_oferta: item.offer_price,
-    ativo: item.is_active,
+    business_id: item.business_id,
+    professional_id: item.professional_id,
+    name: item.name,
+    duration_minutes: item.duration_minutes,
+    price: item.price,
+    offer_price: item.offer_price,
+    is_active: item.is_active,
     created_at: item.created_at,
-    profissionais: { id: item.prof_id ?? item.professional_id, nome: item.professional_name },
+    professionals: { id: item.prof_id ?? item.professional_id, name: item.professional_name },
   }));
   return {
     rows,
@@ -644,17 +644,17 @@ export async function fetchEntregasPage({
   };
 }
 
-export async function fetchEntregasFirstPages({
-  negocioId,
-  profissionalIds,
+export async function fetchServicesFirstPages({
+  businessId,
+  professionalIds,
   limit = 6,
 }) {
-  const ids = Array.isArray(profissionalIds) ? profissionalIds.filter(Boolean) : [];
-  if (!negocioId || !ids.length) return [];
+  const ids = Array.isArray(professionalIds) ? professionalIds.filter(Boolean) : [];
+  if (!businessId || !ids.length) return [];
 
   const { data, error } = await withAuthRetry(
     () => supabase.rpc('get_dashboard_services_initial_pages', {
-      p_business_id: negocioId,
+      p_business_id: businessId,
       p_professional_ids: ids,
       p_limit: Math.max(1, Number(limit) || 1),
     }),
@@ -665,36 +665,36 @@ export async function fetchEntregasFirstPages({
   if (error) throw error;
   return (data || []).map((item) => ({
     id: item.id,
-    negocio_id: item.business_id,
-    profissional_id: item.professional_id,
-    nome: item.name,
-    tempo_minutos: item.duration_minutes,
-    valor: item.price,
-    valor_oferta: item.offer_price,
-    ativo: item.is_active,
+    business_id: item.business_id,
+    professional_id: item.professional_id,
+    name: item.name,
+    duration_minutes: item.duration_minutes,
+    price: item.price,
+    offer_price: item.offer_price,
+    is_active: item.is_active,
     created_at: item.created_at,
-    profissionais: { id: item.prof_id ?? item.professional_id, nome: item.professional_name },
+    professionals: { id: item.prof_id ?? item.professional_id, name: item.professional_name },
     total_count: item.total_count,
   }));
 }
 
-export async function fetchAgendamentosNegocio({
-  negocioId,
-  profissionalIds,
-  dataInicio,
-  dataFim = null,
+export async function fetchAppointmentsBusiness({
+  businessId,
+  professionalIds,
+  startDate,
+  endDate = null,
   limit = null,
   cursor = null,
 }) {
   const { data, error } = await withAuthRetry(
     () => supabase.rpc('get_business_bookings', {
-      p_business_id: negocioId,
-      p_professional_ids: profissionalIds,
-      p_start_date: dataInicio,
-      p_end_date: dataFim,
+      p_business_id: businessId,
+      p_professional_ids: professionalIds,
+      p_start_date: startDate,
+      p_end_date: endDate,
       p_limit: limit,
-      p_cursor_date: cursor?.data ?? null,
-      p_cursor_start_time: cursor?.horario_inicio ?? null,
+      p_cursor_date: cursor?.date ?? null,
+      p_cursor_start_time: cursor?.start_time ?? null,
       p_cursor_id: cursor?.id ?? null,
     }),
     7000,
@@ -702,25 +702,25 @@ export async function fetchAgendamentosNegocio({
   );
 
   if (error) throw error;
-  return (data || []).map(normalizeAgRow);
+  return (data || []).map(mapAppointmentRow);
 }
 
-export async function fetchClientesDashboard({
-  negocioId,
+export async function fetchClientsDashboard({
+  businessId,
   limit = 50,
   search = null,
   cursor = null,
 }) {
   const { data, error } = await withAuthRetry(
     () => supabase.rpc('get_dashboard_clients', {
-      p_business_id: negocioId,
+      p_business_id: businessId,
       p_limit: limit,
       p_search: search,
-      p_cursor_latest_date: cursor?.ultimo_data ?? null,
-      p_cursor_latest_start_time: cursor?.ultimo_horario_inicio ?? null,
-      p_cursor_latest_created_at: cursor?.ultimo_created_at ?? null,
-      p_cursor_latest_appointment_id: cursor?.ultimo_agendamento_id ?? null,
-      p_cursor_client_id: cursor?.cliente_id ?? null,
+      p_cursor_latest_date: cursor?.latest_date ?? null,
+      p_cursor_latest_start_time: cursor?.latest_start_time ?? null,
+      p_cursor_latest_created_at: cursor?.latest_created_at ?? null,
+      p_cursor_latest_appointment_id: cursor?.latest_appointment_id ?? null,
+      p_cursor_client_id: cursor?.client_id ?? null,
     }),
     7000,
     'clientes-dashboard'
@@ -728,34 +728,34 @@ export async function fetchClientesDashboard({
 
   if (error) throw error;
   return (data || []).map((row) => ({
-    cliente_id: row.client_id,
-    cliente_nome: row.client_name,
-    cliente_avatar_path: row.client_avatar_path,
-    ultimo_agendamento_id: row.latest_appointment_id,
-    ultimo_profissional_id: row.latest_professional_id,
-    ultimo_profissional_nome: row.latest_professional_name,
-    ultimo_data: row.latest_date,
-    ultimo_horario_inicio: row.latest_start_time,
-    ultimo_created_at: row.latest_created_at,
-    ultimo_entrega_nome: row.latest_service_name,
-    ultimo_valor: row.latest_price,
+    client_id: row.client_id,
+    client_name: row.client_name,
+    client_avatar_path: row.client_avatar_path,
+    latest_appointment_id: row.latest_appointment_id,
+    latest_professional_id: row.latest_professional_id,
+    latest_professional_name: row.latest_professional_name,
+    latest_date: row.latest_date,
+    latest_start_time: row.latest_start_time,
+    latest_created_at: row.latest_created_at,
+    latest_service_name: row.latest_service_name,
+    latest_price: row.latest_price,
   }));
 }
 
 export async function fetchDashboardOverview({
-  negocioId,
+  businessId,
   refDateISO,
-  faturamentoDateISO,
-  periodo = '7d',
-  profissionalId = null,
+  revenueDateISO,
+  period = '7d',
+  professionalId = null,
 }) {
   const params = {
-    p_business_id: negocioId,
+    p_business_id: businessId,
     p_ref_date: refDateISO,
-    p_revenue_date: faturamentoDateISO || refDateISO,
-    p_period: periodo || '7d',
+    p_revenue_date: revenueDateISO || refDateISO,
+    p_period: period || '7d',
   };
-  if (profissionalId) params.p_professional_id = profissionalId;
+  if (professionalId) params.p_professional_id = professionalId;
 
   const { data, error } = await withAuthRetry(
     () => supabase.rpc('get_dashboard_overview', params),
@@ -766,17 +766,17 @@ export async function fetchDashboardOverview({
   if (data?.error) throw new Error(String(data.error));
 
   return {
-    metricsHoje: { today: mapDashboardDayMetrics(data?.today) },
+    todayMetrics: { today: mapDashboardDayMetrics(data?.today) },
     metricsTopCards: mapDashboardTopCards(data?.top_cards),
-    metricsDia: { selected_day: mapDashboardDayMetrics(data?.selected_day) },
+    metricsDay: { selected_day: mapDashboardDayMetrics(data?.selected_day) },
     metricsPeriodoData: { period: mapDashboardPeriodMetrics(data?.period) },
-    metricsAgendaDiaSeguinte: { agenda_dia_seguinte: mapDashboardNextDaySchedule(data?.next_day_schedule) },
+    nextDayScheduleMetrics: { next_day_schedule: mapDashboardNextDaySchedule(data?.next_day_schedule) },
     metricsFutureBookings: { future_bookings: mapDashboardFutureBookings(data?.future_bookings) },
-    proximoAgendamento: data?.next_appointment ? normalizeAgRow(data.next_appointment) : null,
+    nextAppointment: data?.next_appointment ? mapAppointmentRow(data.next_appointment) : null,
   };
 }
 
-export async function fetchUserNome(userId) {
+export async function fetchUserName(userId) {
   const { data, error } = await withAuthRetry(
     () => supabase
       .from('users')
@@ -794,9 +794,9 @@ export async function insertProfessional(payload) {
   return insertWithStableId('professionals', payload, 6000, 'professional-insert');
 }
 
-export async function updateNegocioLogo(negocioId, ownerId, logoPatch) {
+export async function updateBusinessLogo(businessId, ownerId, logoPatch) {
   const { data, error } = await withAuthRetry(
-    () => supabase.from('businesses').update(toBusinessDbPatch(logoPatch)).eq('id', negocioId).eq('owner_id', ownerId).select('id').maybeSingle(),
+    () => supabase.from('businesses').update(logoPatch).eq('id', businessId).eq('owner_id', ownerId).select('id').maybeSingle(),
     6000,
     'negocio-logo-update'
   );
@@ -804,18 +804,18 @@ export async function updateNegocioLogo(negocioId, ownerId, logoPatch) {
   if (!data?.id) throw new Error('logo_path_update_missing_business');
 }
 
-export async function updateNegocioInfo(negocioId, ownerId, payload) {
+export async function updateBusinessInfo(businessId, ownerId, payload) {
   const { error } = await withAuthRetry(
-    () => supabase.from('businesses').update(toBusinessDbPatch(payload)).eq('id', negocioId).eq('owner_id', ownerId),
+    () => supabase.from('businesses').update(payload).eq('id', businessId).eq('owner_id', ownerId),
     6000,
     'negocio-info-update'
   );
   if (error) throw error;
 }
 
-export async function updateNegocioTema(negocioId, ownerId, tema) {
+export async function updateBusinessTheme(businessId, ownerId, theme) {
   const { data, error } = await withAuthRetry(
-    () => supabase.from('businesses').update({ theme: tema }).eq('id', negocioId).eq('owner_id', ownerId).select('theme').single(),
+    () => supabase.from('businesses').update({ theme: theme }).eq('id', businessId).eq('owner_id', ownerId).select('theme').single(),
     6000,
     'negocio-tema-update'
   );
@@ -848,7 +848,7 @@ export async function deleteGalleryItem(itemId) {
   if (error) throw error;
 }
 
-export async function insertEntrega(payload) {
+export async function insertService(payload) {
   const { error } = await withAuthRetry(
     () => supabase.from('services').insert([payload]),
     6000,
@@ -857,36 +857,36 @@ export async function insertEntrega(payload) {
   if (error) throw error;
 }
 
-export async function updateEntregaById(entregaId, negocioId, payload) {
+export async function updateServiceById(serviceId, businessId, payload) {
   const { error } = await withAuthRetry(
-    () => supabase.from('services').update(payload).eq('id', entregaId).eq('business_id', negocioId),
+    () => supabase.from('services').update(payload).eq('id', serviceId).eq('business_id', businessId),
     6000,
     'entrega-update'
   );
   if (error) throw error;
 }
 
-export async function updateProfissionalStatus(profissionalId, negocioId, status) {
+export async function updateProfessionalStatus(professionalId, businessId, status) {
   const { error } = await withAuthRetry(
     () => supabase
       .from('professionals')
       .update({ status })
-      .eq('id', profissionalId)
-      .eq('business_id', negocioId),
+      .eq('id', professionalId)
+      .eq('business_id', businessId),
     6000,
     'profissional-status-update'
   );
   if (error) throw error;
 }
 
-export async function updateProfissionalComHorarios(profissionalId, payload) {
+export async function updateProfessionalWithAvailability(professionalId, payload) {
   const { error } = await withAuthRetry(
     () => supabase.rpc('update_professional_with_availability', {
-      p_professional_id: profissionalId,
-      p_name: payload.nome,
-      p_occupation: payload.oficio,
-      p_years_experience: payload.anos_experiencia,
-      p_availability: Array.isArray(payload.horarios) ? payload.horarios.map(mapAvailabilityToDb) : payload.horarios,
+      p_professional_id: professionalId,
+      p_name: payload.name,
+      p_occupation: payload.occupation,
+      p_years_experience: payload.years_experience,
+      p_availability: Array.isArray(payload.availability) ? payload.availability.map(mapAvailabilityToDb) : payload.availability,
     }),
     6500,
     'update-profissional-horarios'

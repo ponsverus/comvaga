@@ -3,17 +3,17 @@ import {
   fetchBusinessBookingAvailability,
   fetchOfficialDate,
   fetchShowcaseReviews,
-  fetchVitrineEntregasFirstPages,
-  fetchVitrineEntregasPage,
+  fetchShowcaseServicesFirstPages,
+  fetchShowcaseServicesPage,
   fetchShowcaseGallery,
-  fetchVitrineNegocioBySlug,
-  fetchVitrineProfissionais,
+  fetchShowcaseBusinessBySlug,
+  fetchShowcaseProfessionals,
 } from '../api/showcaseApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
-import { buildEntregaPagesByProf, flattenEntregaPages } from '../../../utils/services';
+import { buildServicePagesByProfessional, flattenServicePages } from '../../../utils/services';
 
 const EMPTY_NOW = { ts: null, dow: 0, date: '', source: 'db', minutes: 0 };
-const GALERIA_PAGE_SIZE = 12;
+const GALLERY_PAGE_SIZE = 12;
 const DEPOIMENTOS_PAGE_SIZE = 12;
 const ENTREGAS_PAGE_SIZE = 6;
 
@@ -21,23 +21,23 @@ function getLastItem(rows) {
   return Array.isArray(rows) && rows.length ? rows[rows.length - 1] : null;
 }
 
-function getEntregaCursor(rows) {
+function getServiceCursor(rows) {
   const last = getLastItem(rows);
-  return last ? { valor_final: last.valor_final, nome: last.nome, id: last.id } : null;
+  return last ? { effective_price: last.effective_price, name: last.name, id: last.id } : null;
 }
 
-export function useVitrineBootstrap({ slug, rpcSequence, getMsg, authUserId = null, initialBusiness = null }) {
-  const [negocio, setNegocio] = useState(initialBusiness);
+export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = null, initialBusiness = null }) {
+  const [business, setBusiness] = useState(initialBusiness);
   const initialBusinessRef = useRef(initialBusiness);
-  const [profissionais, setProfissionais] = useState([]);
-  const [entregaPagesByProf, setEntregaPagesByProf] = useState({});
-  const entregas = useMemo(() => flattenEntregaPages(entregaPagesByProf), [entregaPagesByProf]);
-  const [depoimentos, setDepoimentos] = useState([]);
-  const [depoimentosHasMore, setDepoimentosHasMore] = useState(false);
-  const [depoimentosLoadingMore, setDepoimentosLoadingMore] = useState(false);
-  const [galeriaItems, setGaleriaItems] = useState([]);
-  const [galeriaHasMore, setGaleriaHasMore] = useState(false);
-  const [galeriaLoadingMore, setGaleriaLoadingMore] = useState(false);
+  const [professionals, setProfessionals] = useState([]);
+  const [servicePagesByProfessional, setServicePagesByProfessional] = useState({});
+  const services = useMemo(() => flattenServicePages(servicePagesByProfessional), [servicePagesByProfessional]);
+  const [reviews, setReviews] = useState([]);
+  const [reviewsHasMore, setReviewsHasMore] = useState(false);
+  const [reviewsLoadingMore, setReviewsLoadingMore] = useState(false);
+  const [galleryItems, setGalleryItems] = useState([]);
+  const [galleryHasMore, setGalleryHasMore] = useState(false);
+  const [galleryLoadingMore, setGalleryLoadingMore] = useState(false);
   const [billingStatus, setBillingStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -64,17 +64,17 @@ export function useVitrineBootstrap({ slug, rpcSequence, getMsg, authUserId = nu
     return request;
   }, [rpcSequence]);
 
-  const loadEntregasPage = useCallback(async (profissionalId, page = 0, { force = false } = {}) => {
-    if (!profissionalId) return [];
+  const loadServicesPage = useCallback(async (professionalId, page = 0, { force = false } = {}) => {
+    if (!professionalId) return [];
     const pageIndex = Math.max(0, Number(page) || 0);
-    const currentState = entregaPagesByProf?.[profissionalId] || { pages: {}, totalCount: 0, version: 0 };
+    const currentState = servicePagesByProfessional?.[professionalId] || { pages: {}, totalCount: 0, version: 0 };
     const cached = currentState.pages?.[pageIndex];
     if (cached && !force) return cached;
 
-    setEntregaPagesByProf((current) => ({
+    setServicePagesByProfessional((current) => ({
       ...current,
-      [profissionalId]: {
-        ...(current[profissionalId] || { pages: {}, totalCount: 0, version: 0 }),
+      [professionalId]: {
+        ...(current[professionalId] || { pages: {}, totalCount: 0, version: 0 }),
         loadingPage: pageIndex,
       },
     }));
@@ -86,13 +86,13 @@ export function useVitrineBootstrap({ slug, rpcSequence, getMsg, authUserId = nu
       for (let index = 0; index <= pageIndex; index += 1) {
         if (pages[index] && !force) continue;
 
-        const cursor = index === 0 ? null : getEntregaCursor(pages[index - 1]);
+        const cursor = index === 0 ? null : getServiceCursor(pages[index - 1]);
         if (index > 0 && !cursor) {
           pages[index] = [];
           break;
         }
 
-        const { rows, totalCount: nextTotalCount } = await fetchVitrineEntregasPage(profissionalId, {
+        const { rows, totalCount: nextTotalCount } = await fetchShowcaseServicesPage(professionalId, {
           limit: ENTREGAS_PAGE_SIZE,
           cursor,
         });
@@ -101,11 +101,11 @@ export function useVitrineBootstrap({ slug, rpcSequence, getMsg, authUserId = nu
       }
 
       const targetRows = pages[pageIndex] || [];
-      setEntregaPagesByProf((current) => {
-        const previous = current[profissionalId] || { pages: {}, totalCount: 0, version: 0 };
+      setServicePagesByProfessional((current) => {
+        const previous = current[professionalId] || { pages: {}, totalCount: 0, version: 0 };
         return {
           ...current,
-          [profissionalId]: {
+          [professionalId]: {
             ...previous,
             pages,
             totalCount: targetRows.length > 0 || pageIndex === 0 ? totalCount : previous.totalCount,
@@ -116,11 +116,11 @@ export function useVitrineBootstrap({ slug, rpcSequence, getMsg, authUserId = nu
       });
       return targetRows;
     } catch (error) {
-      setEntregaPagesByProf((current) => {
-        const previous = current[profissionalId] || { pages: {}, totalCount: 0, version: 0 };
+      setServicePagesByProfessional((current) => {
+        const previous = current[professionalId] || { pages: {}, totalCount: 0, version: 0 };
         return {
           ...current,
-          [profissionalId]: {
+          [professionalId]: {
             ...previous,
             loadingPage: null,
           },
@@ -128,92 +128,92 @@ export function useVitrineBootstrap({ slug, rpcSequence, getMsg, authUserId = nu
       });
       throw error;
     }
-  }, [entregaPagesByProf]);
+  }, [servicePagesByProfessional]);
 
-  const refreshDepoimentos = useCallback(async (negocioId) => {
+  const refreshReviews = useCallback(async (businessId) => {
     const [deps, profile] = await Promise.all([
-      fetchShowcaseReviews(negocioId, { limit: DEPOIMENTOS_PAGE_SIZE + 1, cursor: null }),
-      fetchVitrineNegocioBySlug(slug),
+      fetchShowcaseReviews(businessId, { limit: DEPOIMENTOS_PAGE_SIZE + 1, cursor: null }),
+      fetchShowcaseBusinessBySlug(slug),
     ]);
-    if (profile?.id === negocioId) {
-      setNegocio((current) => current?.id === negocioId ? {
+    if (profile?.id === businessId) {
+      setBusiness((current) => current?.id === businessId ? {
         ...current, preview_rating: profile.preview_rating, professional_ratings: profile.professional_ratings,
       } : current);
     }
     const visibleRows = deps.slice(0, DEPOIMENTOS_PAGE_SIZE);
-    setDepoimentos(visibleRows);
-    setDepoimentosHasMore(deps.length > DEPOIMENTOS_PAGE_SIZE);
+    setReviews(visibleRows);
+    setReviewsHasMore(deps.length > DEPOIMENTOS_PAGE_SIZE);
     return visibleRows;
   }, [slug]);
 
-  const applyDepoimentosPage = useCallback((rows, mode = 'replace') => {
+  const applyReviewsPage = useCallback((rows, mode = 'replace') => {
     const safeRows = rows || [];
     const visibleRows = safeRows.slice(0, DEPOIMENTOS_PAGE_SIZE);
-    setDepoimentosHasMore(safeRows.length > DEPOIMENTOS_PAGE_SIZE);
+    setReviewsHasMore(safeRows.length > DEPOIMENTOS_PAGE_SIZE);
 
     if (mode === 'append') {
-      setDepoimentos((current) => {
+      setReviews((current) => {
         const existingIds = new Set(current.map((item) => item.id));
         return [...current, ...visibleRows.filter((item) => !existingIds.has(item.id))];
       });
       return;
     }
 
-    setDepoimentos(visibleRows);
+    setReviews(visibleRows);
   }, []);
 
-  const applyGaleriaPage = useCallback((rows, mode = 'replace') => {
+  const applyGalleryPage = useCallback((rows, mode = 'replace') => {
     const safeRows = rows || [];
-    const visibleRows = safeRows.slice(0, GALERIA_PAGE_SIZE);
-    setGaleriaHasMore(safeRows.length > GALERIA_PAGE_SIZE);
+    const visibleRows = safeRows.slice(0, GALLERY_PAGE_SIZE);
+    setGalleryHasMore(safeRows.length > GALLERY_PAGE_SIZE);
 
     if (mode === 'append') {
-      setGaleriaItems((current) => {
+      setGalleryItems((current) => {
         const existingIds = new Set(current.map((item) => item.id));
         return [...current, ...visibleRows.filter((item) => !existingIds.has(item.id))];
       });
       return;
     }
 
-    setGaleriaItems(visibleRows);
+    setGalleryItems(visibleRows);
   }, []);
 
-  const applyEntregaFirstPages = useCallback((rows, profissionalIds) => {
-    setEntregaPagesByProf((current) => buildEntregaPagesByProf(rows, profissionalIds, current));
+  const applyServiceFirstPages = useCallback((rows, professionalIds) => {
+    setServicePagesByProfessional((current) => buildServicePagesByProfessional(rows, professionalIds, current));
   }, []);
 
-  const loadMoreGaleria = useCallback(async () => {
-    if (!negocio?.id || galeriaLoadingMore || !galeriaHasMore) return;
+  const loadMoreGallery = useCallback(async () => {
+    if (!business?.id || galleryLoadingMore || !galleryHasMore) return;
 
     try {
-      setGaleriaLoadingMore(true);
-      const rows = await fetchShowcaseGallery(negocio.id, {
-        limit: GALERIA_PAGE_SIZE + 1,
-        cursor: getLastItem(galeriaItems),
+      setGalleryLoadingMore(true);
+      const rows = await fetchShowcaseGallery(business.id, {
+        limit: GALLERY_PAGE_SIZE + 1,
+        cursor: getLastItem(galleryItems),
       });
-      applyGaleriaPage(rows, 'append');
+      applyGalleryPage(rows, 'append');
     } finally {
-      setGaleriaLoadingMore(false);
+      setGalleryLoadingMore(false);
     }
-  }, [applyGaleriaPage, galeriaHasMore, galeriaItems, galeriaLoadingMore, negocio?.id]);
+  }, [applyGalleryPage, galleryHasMore, galleryItems, galleryLoadingMore, business?.id]);
 
-  const loadMoreDepoimentos = useCallback(async () => {
-    if (!negocio?.id || depoimentosLoadingMore || !depoimentosHasMore) return;
+  const loadMoreReviews = useCallback(async () => {
+    if (!business?.id || reviewsLoadingMore || !reviewsHasMore) return;
 
     try {
-      setDepoimentosLoadingMore(true);
-      const rows = await fetchShowcaseReviews(negocio.id, {
+      setReviewsLoadingMore(true);
+      const rows = await fetchShowcaseReviews(business.id, {
         limit: DEPOIMENTOS_PAGE_SIZE + 1,
-        cursor: getLastItem(depoimentos),
+        cursor: getLastItem(reviews),
       });
-      applyDepoimentosPage(rows, 'append');
+      applyReviewsPage(rows, 'append');
       return rows.slice(0, DEPOIMENTOS_PAGE_SIZE).length > 0;
     } finally {
-      setDepoimentosLoadingMore(false);
+      setReviewsLoadingMore(false);
     }
-  }, [applyDepoimentosPage, depoimentos, depoimentosHasMore, depoimentosLoadingMore, negocio?.id]);
+  }, [applyReviewsPage, reviews, reviewsHasMore, reviewsLoadingMore, business?.id]);
 
-  const loadVitrine = useCallback(async () => {
+  const loadShowcase = useCallback(async () => {
     const runId = loadRunRef.current + 1;
     loadRunRef.current = runId;
     setLoading(true);
@@ -228,34 +228,34 @@ export function useVitrineBootstrap({ slug, rpcSequence, getMsg, authUserId = nu
     try {
       const initial = initialBusinessRef.current;
       initialBusinessRef.current = null;
-      const negocioData = initial?.slug === slug ? initial : await fetchVitrineNegocioBySlug(slug);
+      const businessData = initial?.slug === slug ? initial : await fetchShowcaseBusinessBySlug(slug);
       if (loadRunRef.current !== runId) return;
-      if (!negocioData) {
-        setNegocio(null);
-        setProfissionais([]);
-        setEntregaPagesByProf({});
-        setDepoimentos([]);
-        setDepoimentosHasMore(false);
-        setDepoimentosLoadingMore(false);
-        setGaleriaItems([]);
-        setGaleriaHasMore(false);
-        setGaleriaLoadingMore(false);
+      if (!businessData) {
+        setBusiness(null);
+        setProfessionals([]);
+        setServicePagesByProfessional({});
+        setReviews([]);
+        setReviewsHasMore(false);
+        setReviewsLoadingMore(false);
+        setGalleryItems([]);
+        setGalleryHasMore(false);
+        setGalleryLoadingMore(false);
         setBillingStatus(null);
         return;
       }
 
-      setNegocio(negocioData);
+      setBusiness(businessData);
       if (initial?.slug === slug) {
-        fetchVitrineNegocioBySlug(slug)
+        fetchShowcaseBusinessBySlug(slug)
           .then((freshProfile) => {
-            if (loadRunRef.current === runId && freshProfile?.id === negocioData.id) {
-              setNegocio(freshProfile);
+            if (loadRunRef.current === runId && freshProfile?.id === businessData.id) {
+              setBusiness(freshProfile);
             }
           })
           .catch(() => {});
       }
       if (authUserId) {
-        fetchBusinessBookingAvailability(negocioData.id)
+        fetchBusinessBookingAvailability(businessData.id)
           .then((status) => {
             if (loadRunRef.current === runId) setBillingStatus(status);
           })
@@ -266,23 +266,23 @@ export function useVitrineBootstrap({ slug, rpcSequence, getMsg, authUserId = nu
         setBillingStatus(null);
       }
 
-      const profs = await fetchVitrineProfissionais(negocioData.id);
+      const profs = await fetchShowcaseProfessionals(businessData.id);
       if (loadRunRef.current !== runId) return;
-      setProfissionais(profs);
+      setProfessionals(profs);
 
-      const profissionalIds = profs.map((p) => p.id).filter(Boolean);
-      const [entregaRows, galeriaData, deps] = await Promise.all([
-        fetchVitrineEntregasFirstPages(negocioData.id, profissionalIds, {
+      const professionalIds = profs.map((p) => p.id).filter(Boolean);
+      const [serviceRows, galleryData, deps] = await Promise.all([
+        fetchShowcaseServicesFirstPages(businessData.id, professionalIds, {
           limit: ENTREGAS_PAGE_SIZE,
         }),
-        fetchShowcaseGallery(negocioData.id, { limit: GALERIA_PAGE_SIZE + 1, cursor: null }),
-        fetchShowcaseReviews(negocioData.id, { limit: DEPOIMENTOS_PAGE_SIZE + 1, cursor: null }),
+        fetchShowcaseGallery(businessData.id, { limit: GALLERY_PAGE_SIZE + 1, cursor: null }),
+        fetchShowcaseReviews(businessData.id, { limit: DEPOIMENTOS_PAGE_SIZE + 1, cursor: null }),
       ]);
       if (loadRunRef.current !== runId) return;
 
-      applyEntregaFirstPages(entregaRows, profissionalIds);
-      applyGaleriaPage(galeriaData);
-      applyDepoimentosPage(deps);
+      applyServiceFirstPages(serviceRows, professionalIds);
+      applyGalleryPage(galleryData);
+      applyReviewsPage(deps);
     } catch (e) {
       if (loadRunRef.current !== runId) return;
       const requestKey = getRequestErrorKey(e);
@@ -292,15 +292,15 @@ export function useVitrineBootstrap({ slug, rpcSequence, getMsg, authUserId = nu
         console.error('Vitrine load error:', e);
         setError(getMsg('load_error', 'Erro ao carregar a vitrine.'));
       }
-      setNegocio(null);
-      setProfissionais([]);
-      setEntregaPagesByProf({});
-      setDepoimentos([]);
-      setDepoimentosHasMore(false);
-      setDepoimentosLoadingMore(false);
-      setGaleriaItems([]);
-      setGaleriaHasMore(false);
-      setGaleriaLoadingMore(false);
+      setBusiness(null);
+      setProfessionals([]);
+      setServicePagesByProfessional({});
+      setReviews([]);
+      setReviewsHasMore(false);
+      setReviewsLoadingMore(false);
+      setGalleryItems([]);
+      setGalleryHasMore(false);
+      setGalleryLoadingMore(false);
       setBillingStatus(null);
     } finally {
       clearTimeout(watchdog);
@@ -308,11 +308,11 @@ export function useVitrineBootstrap({ slug, rpcSequence, getMsg, authUserId = nu
         setLoading(false);
       }
     }
-  }, [applyDepoimentosPage, applyEntregaFirstPages, applyGaleriaPage, authUserId, getMsg, slug]);
+  }, [applyReviewsPage, applyServiceFirstPages, applyGalleryPage, authUserId, getMsg, slug]);
 
   useEffect(() => {
-    loadVitrine();
-  }, [loadVitrine]);
+    loadShowcase();
+  }, [loadShowcase]);
 
   useEffect(() => {
     fetchNowFromDb().catch(() => {});
@@ -325,26 +325,26 @@ export function useVitrineBootstrap({ slug, rpcSequence, getMsg, authUserId = nu
   }, [fetchNowFromDb]);
 
   return {
-    negocio,
-    profissionais,
-    entregas,
-    entregaPagesByProf,
-    depoimentos,
-    depoimentosHasMore,
-    depoimentosLoadingMore,
-    galeriaItems,
-    galeriaHasMore,
-    galeriaLoadingMore,
+    business,
+    professionals,
+    services,
+    servicePagesByProfessional,
+    reviews,
+    reviewsHasMore,
+    reviewsLoadingMore,
+    galleryItems,
+    galleryHasMore,
+    galleryLoadingMore,
     billingStatus,
     loading,
     error,
     serverNow: officialTime.serverNow,
     clockUnavailable: officialTime.unavailable,
     fetchNowFromDb,
-    refreshDepoimentos,
-    loadMoreDepoimentos,
-    loadMoreGaleria,
-    loadEntregasPage,
-    loadVitrine,
+    refreshReviews,
+    loadMoreReviews,
+    loadMoreGallery,
+    loadServicesPage,
+    loadShowcase,
   };
 }

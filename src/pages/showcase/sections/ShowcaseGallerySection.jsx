@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import ModalDialog from '../../../components/ModalDialog';
 
-export default function VitrineGallerySection({ items, hasMore = false, loadingMore = false, onLoadMore }) {
+export default function ShowcaseGallerySection({ items, hasMore = false, loadingMore = false, onLoadMore }) {
   const sentinelRef = useRef(null);
   const closeButtonRef = useRef(null);
   const [selectedImage, setSelectedImage] = useState(null);

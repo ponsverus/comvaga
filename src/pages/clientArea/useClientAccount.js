@@ -2,32 +2,32 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { convertImageToWebp, isImageFile, MEDIA_LIMITS } from '../../utils/media';
 import { formatPhoneForDisplay, normalizeBrazilPhone } from '../../utils/phone';
 import { getRequestErrorKey } from '../../utils/requestError';
-import { excluirContaCliente, salvarAvatarCliente, salvarEmailCliente, salvarNomeCliente, salvarSenhaCliente, salvarTelefoneCliente } from './api/clientAreaApi';
+import { deleteClientAccount, saveClientAvatar, saveClientEmail, saveClientName, saveClientPassword, saveClientPhone } from './api/clientAreaApi';
 
 export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm }) {
   const [avatarPath,      setAvatarPath]      = useState(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileInputRef = useRef(null);
 
-  const [nomePerfil,   setNomePerfil]   = useState('');
-  const [savingPerfil, setSavingPerfil] = useState(false);
+  const [profileName,   setProfileName]   = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
 
-  const [novoEmail,      setNovoEmail]      = useState(user?.email || '');
-  const [telefoneCliente, setTelefoneCliente] = useState('');
-  const [novaSenha,      setNovaSenha]      = useState('');
-  const [confirmarSenha, setConfirmarSenha] = useState('');
-  const [savingDados,    setSavingDados]    = useState(false);
+  const [newEmail,      setNewEmail]      = useState(user?.email || '');
+  const [clientPhone, setClientPhone] = useState('');
+  const [newPassword,      setNewPassword]      = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [savingAccountField,    setSavingAccountField]    = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [emailVisivel,   setEmailVisivel]   = useState(false);
-  const [editingDados, setEditingDados] = useState({});
-  const [dadosBaselines, setDadosBaselines] = useState({});
+  const [editingAccount, setEditingAccount] = useState({});
+  const [accountFieldBaselines, setAccountFieldBaselines] = useState({});
 
-  useEffect(() => { setNovoEmail(user?.email || ''); }, [user?.email]);
+  useEffect(() => { setNewEmail(user?.email || ''); }, [user?.email]);
 
   const applyProfile = useCallback((perfil) => {
-    setNomePerfil(perfil.nome);
+    setProfileName(perfil.name);
     setAvatarPath(perfil.avatarPath);
-    setTelefoneCliente(formatPhoneForDisplay(perfil.telefone) || '');
+    setClientPhone(formatPhoneForDisplay(perfil.phone) || '');
   }, []);
 
   const openFilePicker = () => fileInputRef.current?.click();
@@ -43,7 +43,7 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
       setUploadingAvatar(true);
       const convertedFile = await convertImageToWebp(file, { maxDimension: MEDIA_LIMITS.avatarMaxDimension });
       const path = `${user.id}/avatar-${Date.now()}.webp`;
-      await salvarAvatarCliente({ userId: user.id, path, file: convertedFile });
+      await saveClientAvatar({ userId: user.id, path, file: convertedFile });
       setAvatarPath(path);
       uiAlert('clientArea.avatar_updated', 'success');
     } catch {
@@ -53,120 +53,120 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
     }
   };
 
-  const salvarNome = async () => {
-    const nome = String(nomePerfil || '').trim();
-    if (!nome) { uiAlert('clientArea.profile_name_required', 'error'); return false; }
+  const saveName = async () => {
+    const name = String(profileName || '').trim();
+    if (!name) { uiAlert('clientArea.profile_name_required', 'error'); return false; }
     try {
-      setSavingPerfil(true);
-      await salvarNomeCliente(user.id, nome);
+      setSavingProfile(true);
+      await saveClientName(user.id, name);
       uiAlert('clientArea.profile_name_updated', 'success');
       return true;
     } catch {
       uiAlert('clientArea.profile_name_update_error', 'error');
       return false;
     } finally {
-      setSavingPerfil(false);
+      setSavingProfile(false);
     }
   };
 
-  const salvarEmail = async () => {
-    const email = String(novoEmail || '').trim();
+  const saveEmail = async () => {
+    const email = String(newEmail || '').trim();
     if (!email || !email.includes('@')) { uiAlert('clientArea.account_email_invalid', 'error'); return false; }
     try {
-      setSavingDados(true);
-      await salvarEmailCliente(email);
+      setSavingAccountField(true);
+      await saveClientEmail(email);
       uiAlert('clientArea.account_email_update_sent', 'success');
       return true;
     } catch {
       uiAlert('clientArea.account_email_update_error', 'error');
       return false;
     } finally {
-      setSavingDados(false);
+      setSavingAccountField(false);
     }
   };
 
-  const salvarTelefone = async () => {
-    const telefone = normalizeBrazilPhone(telefoneCliente);
-    if (telefone === null) {
+  const savePhone = async () => {
+    const phone = normalizeBrazilPhone(clientPhone);
+    if (phone === null) {
       uiAlert('clientArea.phone_invalid', 'error');
       return false;
     }
 
     try {
-      setSavingDados(true);
-      await salvarTelefoneCliente(user.id, telefone);
+      setSavingAccountField(true);
+      await saveClientPhone(user.id, phone);
       uiAlert('clientArea.phone_updated', 'success');
       return true;
     } catch {
       uiAlert('clientArea.phone_update_error', 'error');
       return false;
     } finally {
-      setSavingDados(false);
+      setSavingAccountField(false);
     }
   };
 
-  const salvarSenha = async () => {
-    const pass = String(novaSenha || '');
-    const conf = String(confirmarSenha || '');
+  const savePassword = async () => {
+    const pass = String(newPassword || '');
+    const conf = String(confirmPassword || '');
     if (pass.length < 7) { uiAlert('clientArea.account_password_too_short', 'error'); return false; }
     if (pass !== conf)   { uiAlert('clientArea.account_password_mismatch',  'error'); return false; }
     try {
-      setSavingDados(true);
-      await salvarSenhaCliente(pass);
-      setNovaSenha('');
-      setConfirmarSenha('');
+      setSavingAccountField(true);
+      await saveClientPassword(pass);
+      setNewPassword('');
+      setConfirmPassword('');
       uiAlert('clientArea.account_password_updated', 'success');
       return true;
     } catch {
       uiAlert('clientArea.account_password_update_error', 'error');
       return false;
     } finally {
-      setSavingDados(false);
+      setSavingAccountField(false);
     }
   };
 
-  const getDadosFieldValue = (field) => {
-    if (field === 'nome') return String(nomePerfil ?? '');
-    if (field === 'email') return String(novoEmail ?? '');
-    if (field === 'telefone') return String(telefoneCliente ?? '');
-    if (field === 'senha') return JSON.stringify([novaSenha || '', confirmarSenha || '']);
+  const getAccountFieldValue = (field) => {
+    if (field === 'name') return String(profileName ?? '');
+    if (field === 'email') return String(newEmail ?? '');
+    if (field === 'phone') return String(clientPhone ?? '');
+    if (field === 'senha') return JSON.stringify([newPassword || '', confirmPassword || '']);
     return '';
   };
 
-  const isDadosEditing = (field) => Boolean(editingDados[field]);
-  const dadosFieldChanged = (field) => isDadosEditing(field) && dadosBaselines[field] !== getDadosFieldValue(field);
-  const dadosInputStateClass = (editing) => editing ? '' : 'cursor-default text-gray-300 focus:text-gray-300';
+  const isAccountFieldEditing = (field) => Boolean(editingAccount[field]);
+  const accountFieldChanged = (field) => isAccountFieldEditing(field) && accountFieldBaselines[field] !== getAccountFieldValue(field);
+  const accountInputStateClass = (editing) => editing ? '' : 'cursor-default text-gray-300 focus:text-gray-300';
 
-  const startDadosEditing = (field) => {
+  const startAccountEditing = (field) => {
     if (field === 'email') setEmailVisivel(true);
-    setDadosBaselines((current) => ({ ...current, [field]: getDadosFieldValue(field) }));
-    setEditingDados((current) => ({ ...current, [field]: true }));
+    setAccountFieldBaselines((current) => ({ ...current, [field]: getAccountFieldValue(field) }));
+    setEditingAccount((current) => ({ ...current, [field]: true }));
   };
 
-  const stopDadosEditing = (field) => {
+  const stopAccountEditing = (field) => {
     if (field === 'email') setEmailVisivel(false);
-    setEditingDados((current) => ({ ...current, [field]: false }));
-    setDadosBaselines((current) => {
+    setEditingAccount((current) => ({ ...current, [field]: false }));
+    setAccountFieldBaselines((current) => {
       const next = { ...current };
       delete next[field];
       return next;
     });
   };
 
-  const saveDadosField = async (field, saveFn) => {
-    if (!dadosFieldChanged(field)) return;
+  const saveAccountField = async (field, saveFn) => {
+    if (!accountFieldChanged(field)) return;
     const saved = await Promise.resolve(saveFn());
-    if (saved !== false) stopDadosEditing(field);
+    if (saved !== false) stopAccountEditing(field);
   };
 
-  const handleExcluirContaCliente = async () => {
+  const handleDeleteContaClient = async () => {
     if (deletingAccount) return;
     const ok = await uiConfirm('clientArea.account_delete_confirm', 'danger');
     if (!ok) return;
 
     try {
       setDeletingAccount(true);
-      await excluirContaCliente();
+      await deleteClientAccount();
       await uiAlert('clientArea.account_deleted', 'success');
       const logoutResult = onLogout?.('/');
       if (logoutResult?.catch) logoutResult.catch(() => {});
@@ -187,32 +187,32 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
     avatarPath,
     uploadingAvatar,
     fileInputRef,
-    nomePerfil,
-    setNomePerfil,
-    savingPerfil,
-    novoEmail,
-    setNovoEmail,
-    telefoneCliente,
-    setTelefoneCliente,
-    novaSenha,
-    setNovaSenha,
-    confirmarSenha,
-    setConfirmarSenha,
-    savingDados,
+    profileName,
+    setProfileName,
+    savingProfile,
+    newEmail,
+    setNewEmail,
+    clientPhone,
+    setClientPhone,
+    newPassword,
+    setNewPassword,
+    confirmPassword,
+    setConfirmPassword,
+    savingAccountField,
     deletingAccount,
     emailVisivel,
-    isDadosEditing,
-    dadosFieldChanged,
-    dadosInputStateClass,
-    startDadosEditing,
-    saveDadosField,
+    isAccountFieldEditing,
+    accountFieldChanged,
+    accountInputStateClass,
+    startAccountEditing,
+    saveAccountField,
     openFilePicker,
     onPickAvatar,
-    salvarNome,
-    salvarEmail,
-    salvarTelefone,
-    salvarSenha,
-    handleExcluirContaCliente,
+    saveName,
+    saveEmail,
+    savePhone,
+    savePassword,
+    handleDeleteContaClient,
     applyProfile,
   };
 }

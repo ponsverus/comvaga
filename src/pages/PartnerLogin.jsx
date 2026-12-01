@@ -5,9 +5,9 @@ import { supabase } from '../supabase';
 import { ptBR } from '../feedback/messages/ptBR';
 import { useFeedback } from '../feedback/useFeedback';
 import { fetchUserAccessProfile } from '../utils/profileAccess';
-import { getParceiroLoginAlert } from '../utils/friendlyErrors';
+import { getPartnerLoginAlert } from '../utils/friendlyErrors';
 
-const msgs = ptBR.parceiroLogin;
+const msgs = ptBR.partnerLogin;
 
 
 function FieldRow({ label, children, last = false }) {
@@ -21,12 +21,12 @@ function FieldRow({ label, children, last = false }) {
 
 const fieldInputClass = 'w-full bg-transparent px-0 py-2 text-sm text-white placeholder-gray-600 outline-none focus:text-white';
 
-export default function LoginParceiro({ onLogin, beginAuthFlow, endAuthFlow, confirmationNotice }) {
+export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow, confirmationNotice }) {
   const navigate = useNavigate();
   const feedback = useFeedback();
 
   const [email, setEmail] = useState('');
-  const [senha, setSenha] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
@@ -47,7 +47,7 @@ export default function LoginParceiro({ onLogin, beginAuthFlow, endAuthFlow, con
     const emailClean = email.trim().toLowerCase();
 
     if (!emailClean || !emailClean.includes('@')) return showPartnerAlert(msgs.email_invalid);
-    if (senha.length < 7) return showPartnerAlert(msgs.senha_too_short);
+    if (password.length < 7) return showPartnerAlert(msgs.password_too_short);
 
     setLoading(true);
     const authFlowId = beginAuthFlow();
@@ -56,7 +56,7 @@ export default function LoginParceiro({ onLogin, beginAuthFlow, endAuthFlow, con
     try {
       const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
         email: emailClean,
-        password: senha,
+        password: password,
       });
 
       if (signInErr) {
@@ -82,7 +82,7 @@ export default function LoginParceiro({ onLogin, beginAuthFlow, endAuthFlow, con
 
       if (accessProfile.professionalRole === 'owner') {
         await supabase.auth.signOut();
-        return showPartnerAlert(ptBR.parceiroCadastro.owner_cannot_request_partner_access);
+        return showPartnerAlert(ptBR.partnerSignup.owner_cannot_request_partner_access);
       }
 
       if (accessProfile.professionalRole !== 'partner') {
@@ -99,7 +99,7 @@ export default function LoginParceiro({ onLogin, beginAuthFlow, endAuthFlow, con
       );
       navigate('/selecionar-negocio-parceiro', { replace: true });
     } catch (e2) {
-      const alert = getParceiroLoginAlert(e2, msgs);
+      const alert = getPartnerLoginAlert(e2, msgs);
       if (!signedInWithSession || alert !== msgs.profile_access_unavailable) showPartnerAlert(alert);
       console.error('Partner login error:', e2);
     } finally {
@@ -167,8 +167,8 @@ export default function LoginParceiro({ onLogin, beginAuthFlow, endAuthFlow, con
               <div className="relative min-w-0">
                 <input
                   type={showPassword ? 'text' : 'password'}
-                  value={senha}
-                  onChange={(e) => setSenha(e.target.value)}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   className={`${fieldInputClass} pr-10`}
                   required

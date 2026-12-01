@@ -1,81 +1,81 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchClientesDashboard } from '../api/dashboardApi';
+import { fetchClientsDashboard } from '../api/dashboardApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { useFeedback } from '../../../feedback/useFeedback';
 
 const CLIENTES_PAGE_SIZE = 50;
 
-export function useDashboardClientes({ negocioId }) {
+export function useDashboardClients({ businessId }) {
   const feedback = useFeedback();
-  const [clientes, setClientes] = useState([]);
-  const [clientesHasMore, setClientesHasMore] = useState(false);
-  const [clientesLoading, setClientesLoading] = useState(false);
-  const [clientesLoadingMore, setClientesLoadingMore] = useState(false);
-  const [clientesError, setClientesError] = useState('');
+  const [clients, setClients] = useState([]);
+  const [clientsHasMore, setClientsHasMore] = useState(false);
+  const [clientsLoading, setClientsLoading] = useState(false);
+  const [clientsLoadingMore, setClientsLoadingMore] = useState(false);
+  const [clientsError, setClientsError] = useState('');
 
-  const loadClientes = useCallback(async ({ cursor = null, append = false } = {}) => {
-    if (!negocioId) return;
-    const rows = await fetchClientesDashboard({
-      negocioId,
+  const loadClients = useCallback(async ({ cursor = null, append = false } = {}) => {
+    if (!businessId) return;
+    const rows = await fetchClientsDashboard({
+      businessId,
       limit: CLIENTES_PAGE_SIZE + 1,
       cursor,
     });
     const visibleRows = rows.slice(0, CLIENTES_PAGE_SIZE);
 
-    setClientes((prev) => {
+    setClients((prev) => {
       const next = append ? [...prev, ...visibleRows] : visibleRows;
       const seen = new Set();
       return next.filter((item) => {
-        if (!item?.cliente_id || seen.has(item.cliente_id)) return false;
-        seen.add(item.cliente_id);
+        if (!item?.client_id || seen.has(item.client_id)) return false;
+        seen.add(item.client_id);
         return true;
       });
     });
-    setClientesHasMore(rows.length > CLIENTES_PAGE_SIZE);
-  }, [negocioId]);
+    setClientsHasMore(rows.length > CLIENTES_PAGE_SIZE);
+  }, [businessId]);
 
   useEffect(() => {
-    if (!negocioId) {
-      setClientes([]);
-      setClientesHasMore(false);
+    if (!businessId) {
+      setClients([]);
+      setClientsHasMore(false);
       return;
     }
 
     let active = true;
-    setClientesLoading(true);
-    setClientesError('');
-    setClientesHasMore(false);
+    setClientsLoading(true);
+    setClientsError('');
+    setClientsHasMore(false);
 
-      loadClientes({ cursor: null, append: false })
+      loadClients({ cursor: null, append: false })
       .catch((error) => {
         if (!active) return;
-        setClientes([]);
+        setClients([]);
         const requestKey = getRequestErrorKey(error);
         if (requestKey === 'alerts.request_timeout') {
-          setClientesError(ptBR.dashboard.inline_errors.clients_load_timeout);
+          setClientsError(ptBR.dashboard.inline_errors.clients_load_timeout);
         } else if (requestKey === 'alerts.rate_limit_exceeded') {
-          setClientesError(ptBR.alerts.rate_limit_exceeded.body);
+          setClientsError(ptBR.alerts.rate_limit_exceeded.body);
         } else {
           console.error('Dashboard clients load error:', error);
-          setClientesError(ptBR.dashboard.inline_errors.clients_load_error);
+          setClientsError(ptBR.dashboard.inline_errors.clients_load_error);
         }
       })
       .finally(() => {
-        if (active) setClientesLoading(false);
+        if (active) setClientsLoading(false);
       });
 
     return () => {
       active = false;
     };
-  }, [loadClientes, negocioId]);
+  }, [loadClients, businessId]);
 
-  const loadMoreClientes = useCallback(async () => {
-    if (clientesLoadingMore || !clientesHasMore || !negocioId) return;
+  const loadMoreClients = useCallback(async () => {
+    if (clientsLoadingMore || !clientsHasMore || !businessId) return;
     try {
-      setClientesLoadingMore(true);
-      const cursor = clientes.length ? clientes[clientes.length - 1] : null;
-      await loadClientes({ cursor, append: true });
+      setClientsLoadingMore(true);
+      const cursor = clients.length ? clients[clients.length - 1] : null;
+      await loadClients({ cursor, append: true });
     } catch (error) {
       const requestKey = getRequestErrorKey(error);
       let message;
@@ -89,16 +89,16 @@ export function useDashboardClientes({ negocioId }) {
       }
       feedback.showCustom({ title: 'Clientes', body: message, variant: 'danger', screen: 'dark', buttonText: 'OK' });
     } finally {
-      setClientesLoadingMore(false);
+      setClientsLoadingMore(false);
     }
-  }, [clientes, clientesHasMore, clientesLoadingMore, feedback, loadClientes, negocioId]);
+  }, [clients, clientsHasMore, clientsLoadingMore, feedback, loadClients, businessId]);
 
   return {
-    clientes,
-    clientesLoading,
-    clientesError,
-    clientesHasMore,
-    clientesLoadingMore,
-    loadMoreClientes,
+    clients,
+    clientsLoading,
+    clientsError,
+    clientsHasMore,
+    clientsLoadingMore,
+    loadMoreClients,
   };
 }

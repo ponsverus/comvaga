@@ -1,18 +1,18 @@
 import { alerts } from './ptBR/alerts.js';
 import { dashboard } from './ptBR/dashboard/index.js';
 import { professionalAccount } from './ptBR/professionalAccount.js';
-import { parceiroCadastro, parceiroLogin, partnerBusinessCenter } from './ptBR/partners.js';
+import { partnerSignup, partnerLogin, partnerBusinessCenter } from './ptBR/partners.js';
 import { clientArea } from './ptBR/clientArea.js';
 import { home } from './ptBR/home.js';
 import { login, signupChoice, signupClient, signupProfessional } from './ptBR/auth.js';
-import { vitrine } from './ptBR/showcase.js';
+import { showcase } from './ptBR/showcase.js';
 
 export const ptBR = {
   alerts,
   dashboard,
   professionalAccount,
-  parceiroCadastro,
-  parceiroLogin,
+  partnerSignup,
+  partnerLogin,
   partnerBusinessCenter,
   clientArea,
   home,
@@ -20,5 +20,5 @@ export const ptBR = {
   signupChoice,
   signupClient,
   signupProfessional,
-  vitrine,
+  showcase,
 };

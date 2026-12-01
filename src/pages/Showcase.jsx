@@ -9,65 +9,65 @@ import { useBusinessGroup } from '../businessTerms';
 import { getPublicUrl } from './showcase/api/showcaseApi';
 import { isRateLimitError } from '../utils/errorUtils';
 import { NOW_RPC_SEQUENCE } from '../utils/officialDate';
-import { useVitrineBootstrap } from './showcase/hooks/useShowcaseBootstrap';
-import { useVitrineBooking } from './showcase/hooks/useShowcaseBooking';
-import { useVitrineInteractions } from './showcase/hooks/useShowcaseInteractions';
-import { useVitrinePresentation, resolveInstagram, resolveFacebook } from './showcase/hooks/useShowcasePresentation';
+import { useShowcaseBootstrap } from './showcase/hooks/useShowcaseBootstrap';
+import { useShowcaseBooking } from './showcase/hooks/useShowcaseBooking';
+import { useShowcaseInteractions } from './showcase/hooks/useShowcaseInteractions';
+import { useShowcasePresentation, resolveInstagram, resolveFacebook } from './showcase/hooks/useShowcasePresentation';
 import BookingConfirmedModal from './showcase/components/BookingConfirmedModal';
-import VitrineDepoimentosSection from './showcase/sections/ShowcaseReviewsSection';
-import VitrineEntregasSection from './showcase/sections/ShowcaseServicesSection';
-import VitrineGallerySection from './showcase/sections/ShowcaseGallerySection';
-import VitrineProfessionalsSection from './showcase/sections/ShowcaseProfessionalsSection.js';
-import VitrineTopSection from './showcase/sections/ShowcaseTopSection.js';
+import ShowcaseReviewsSection from './showcase/sections/ShowcaseReviewsSection';
+import ShowcaseServicesSection from './showcase/sections/ShowcaseServicesSection';
+import ShowcaseGallerySection from './showcase/sections/ShowcaseGallerySection';
+import ShowcaseProfessionalsSection from './showcase/sections/ShowcaseProfessionalsSection.js';
+import ShowcaseTopSection from './showcase/sections/ShowcaseTopSection.js';
 import { applyMetadata, applyBusinessMetadataWithImage, buildBusinessMetadata, businessLogoUrl } from '../utils/seoMetadata.js';
 import { applyBusinessStructuredData } from '../utils/businessSeo.js';
 import PublicBusinessPreview from '../components/PublicBusinessPreview.js';
 import BusinessGroupNotice from '../components/BusinessGroupNotice';
 import { SelectionBar } from './showcase/components/ShowcaseOverlays';
-import VitrineFeedbackOverlay from './showcase/components/ShowcaseFeedbackOverlay';
+import ShowcaseFeedbackOverlay from './showcase/components/ShowcaseFeedbackOverlay';
 import { useFeedback } from '../feedback/useFeedback';
 import { discardFeedbackByPresentation } from '../feedback/feedbackStore';
 import {
   formatDateBR,
   getDowFromDateSP,
   getCalendarPlatformMode,
-  gerarLinkGoogle,
-  gerarArquivoICS,
-  getValorFinalEntrega,
+  buildGoogleCalendarUrl,
+  buildIcsEvent,
+  getEffectiveServicePrice,
   sanitizeTel,
 } from './showcase/utils';
 
-export default function Vitrine({ user, userType, professionalRole = null, onLogout, initialBusiness = null }) {
+export default function Showcase({ user, userType, professionalRole = null, onLogout, initialBusiness = null }) {
   const { slug } = useParams();
   const initial = initialBusiness?.slug === slug ? initialBusiness : null;
   const navigate = useNavigate();
   const location = useLocation();
-  const vitrineMsgs = useMemo(() => ptBR?.vitrine || {}, []);
-  const getMsg = useCallback((key, fallback) => vitrineMsgs?.[key] || fallback, [vitrineMsgs]);
+  const showcaseMessages = useMemo(() => ptBR?.showcase || {}, []);
+  const getMsg = useCallback((key, fallback) => showcaseMessages?.[key] || fallback, [showcaseMessages]);
 
   const {
-    negocio,
-    profissionais,
-    entregas,
-    entregaPagesByProf,
-    depoimentos,
-    depoimentosHasMore,
-    depoimentosLoadingMore,
-    galeriaItems,
-    galeriaHasMore,
-    galeriaLoadingMore,
+    business,
+    professionals,
+    services,
+    servicePagesByProfessional,
+    reviews,
+    reviewsHasMore,
+    reviewsLoadingMore,
+    galleryItems,
+    galleryHasMore,
+    galleryLoadingMore,
     billingStatus,
     loading,
     error,
     serverNow,
     clockUnavailable,
     fetchNowFromDb,
-    refreshDepoimentos,
-    loadMoreDepoimentos,
-    loadMoreGaleria,
-    loadEntregasPage,
-    loadVitrine,
-  } = useVitrineBootstrap({
+    refreshReviews,
+    loadMoreReviews,
+    loadMoreGallery,
+    loadServicesPage,
+    loadShowcase,
+  } = useShowcaseBootstrap({
     slug,
     rpcSequence: NOW_RPC_SEQUENCE,
     getMsg,
@@ -76,13 +76,13 @@ export default function Vitrine({ user, userType, professionalRole = null, onLog
   });
 
   const { group: businessGroup, status: businessGroupStatus, retry: retryBusinessGroup } =
-    useBusinessGroup(negocio?.tipo_negocio, negocio?.business_group, negocio?.id);
-  const bizV = vitrineMsgs?.business || {};
+    useBusinessGroup(business?.business_type, business?.business_group, business?.id);
+  const bizV = showcaseMessages?.business || {};
   const sectionTitle = bizV?.section_title?.[businessGroup] ?? '';
-  const counterSingular = ptBR?.vitrine?.business?.counter_singular?.[businessGroup] ?? '';
-  const counterPlural = ptBR?.vitrine?.business?.counter_plural?.[businessGroup] ?? '';
-  const emptyListMsg = ptBR?.vitrine?.business?.empty_list?.[businessGroup] ?? ':(';
-  const loadMoreErrorMsg = ptBR?.vitrine?.business?.load_more_error?.[businessGroup] ?? 'Erro ao carregar mais itens. Tente novamente.';
+  const counterSingular = ptBR?.showcase?.business?.counter_singular?.[businessGroup] ?? '';
+  const counterPlural = ptBR?.showcase?.business?.counter_plural?.[businessGroup] ?? '';
+  const emptyListMsg = ptBR?.showcase?.business?.empty_list?.[businessGroup] ?? ':(';
+  const loadMoreErrorMsg = ptBR?.showcase?.business?.load_more_error?.[businessGroup] ?? 'Erro ao carregar mais itens. Tente novamente.';
 
   const { showCustom, confirmCustom } = useFeedback();
   const feedbackMountedRef = useRef(false);
@@ -91,18 +91,18 @@ export default function Vitrine({ user, userType, professionalRole = null, onLog
     feedbackMountedRef.current = true;
     return () => {
       feedbackMountedRef.current = false;
-      discardFeedbackByPresentation('vitrine');
+      discardFeedbackByPresentation('showcase');
     };
   }, [slug]);
 
-  const [depoimentoNota, setDepoimentoNota] = useState(0);
-  const [depoimentoTexto, setDepoimentoTexto] = useState('');
+  const [reviewRating, setReviewRating] = useState(0);
+  const [reviewText, setReviewText] = useState('');
   const reviewFormRef = useRef(null);
 
   const openAlert = useCallback(({ title, body, buttonText, variant }) => {
     if (!feedbackMountedRef.current) return;
     showCustom({
-      presentation: 'vitrine',
+      presentation: 'showcase',
       variant,
       title: title || getMsg('generic_title', 'Aviso'),
       body: body || '',
@@ -111,15 +111,15 @@ export default function Vitrine({ user, userType, professionalRole = null, onLog
   }, [getMsg, showCustom]);
 
   const alertKey = useCallback((key, fallbackTitle, fallbackBody, fallbackBtn = 'OK') => {
-    const m = vitrineMsgs?.[key];
+    const m = showcaseMessages?.[key];
     openAlert({
       title: m?.title || fallbackTitle || getMsg('generic_title', 'Aviso'),
       body: m?.body || fallbackBody || '',
       buttonText: m?.buttonText || fallbackBtn || 'OK',
     });
-  }, [getMsg, openAlert, vitrineMsgs]);
+  }, [getMsg, openAlert, showcaseMessages]);
 
-  const handleEntregasPageError = () => {
+  const handleServicesPageError = () => {
     openAlert({
       title: 'Erro ao carregar',
       body: loadMoreErrorMsg,
@@ -127,46 +127,46 @@ export default function Vitrine({ user, userType, professionalRole = null, onLog
     });
   };
 
-  const handleDepoimentosLoadMoreError = () => {
-    alertKey('depoimentos_load_more_error', 'Erro ao carregar', 'Erro ao carregar mais depoimentos. Tente novamente.', 'OK');
+  const handleReviewsLoadMoreError = () => {
+    alertKey('reviews_load_more_error', 'Erro ao carregar', 'Erro ao carregar mais depoimentos. Tente novamente.', 'OK');
   };
 
   const confirmKey = useCallback((key, fallbackTitle, fallbackBody, fallbackConfirm = 'CONFIRMAR', fallbackCancel = 'CANCELAR') => {
     if (!feedbackMountedRef.current) return Promise.resolve(false);
-    const m = vitrineMsgs?.[key];
+    const m = showcaseMessages?.[key];
     return confirmCustom({
-      presentation: 'vitrine',
+      presentation: 'showcase',
       title: m?.title || fallbackTitle || getMsg('generic_title', 'Confirmar'),
       body: m?.body || fallbackBody || '',
       confirmText: m?.confirmText || fallbackConfirm,
       cancelText: m?.cancelText || fallbackCancel,
     });
-  }, [confirmCustom, getMsg, vitrineMsgs]);
+  }, [confirmCustom, getMsg, showcaseMessages]);
 
   const isProfessional = user && userType === 'professional';
   const calendarPlatformMode = useMemo(() => getCalendarPlatformMode(), []);
 
   const {
-    isFavorito,
-    favoritoLoading,
-    depoimentoLoading,
-    checkFavorito,
-    toggleFavorito: toggleFavoritoState,
-    enviarDepoimento: enviarDepoimentoState,
-  } = useVitrineInteractions({
+    isFavorite,
+    favoriteLoading,
+    reviewLoading,
+    checkFavorite,
+    toggleFavorite: toggleFavoriteState,
+    submitReview: submitReviewAction,
+  } = useShowcaseInteractions({
     user,
     userType,
-    negocioId: negocio?.id,
-    depoimentoNota,
-    depoimentoTexto,
-    refreshDepoimentos,
+    businessId: business?.id,
+    reviewRating,
+    reviewText,
+    refreshReviews,
   });
 
   useEffect(() => {
-    if (user && negocio?.id) checkFavorito();
-  }, [checkFavorito, negocio?.id, user]);
+    if (user && business?.id) checkFavorite();
+  }, [checkFavorite, business?.id, user]);
 
-  const toggleFavorito = async () => {
+  const toggleFavorite = async () => {
     if (!user) {
       alertKey('favorite_need_login', 'Login necessário', 'É necessário login para favoritar.', 'ENTENDI');
       return;
@@ -179,21 +179,21 @@ export default function Vitrine({ user, userType, professionalRole = null, onLog
       alertKey('favorite_only_client', 'Acesso exclusivo', 'Apenas CLIENTE pode favoritar negócios.', 'ENTENDI');
       return;
     }
-    if (!negocio?.id) {
+    if (!business?.id) {
       alertKey('favorite_invalid_business', 'Negócio inválido', 'Negócio inválido.', 'ENTENDI');
       return;
     }
     try {
-      await toggleFavoritoState();
+      await toggleFavoriteState();
     } catch {
       alertKey('favorite_toggle_error', 'Erro', 'Erro ao favoritar. Tente novamente.', 'OK');
     }
   };
 
-  const abrirDepoimento = async () => {
+  const openReview = async () => {
     if (!user) {
       const ok = await confirmKey(
-        'depoimento_need_login_confirm',
+        'review_need_login_confirm',
         'Login necessário',
         'Você precisa fazer login para deixar um depoimento. Deseja fazer login agora?',
         'IR PARA LOGIN',
@@ -207,18 +207,18 @@ export default function Vitrine({ user, userType, professionalRole = null, onLog
       return;
     }
     if (userType !== 'client') {
-      alertKey('depoimento_only_client', 'Acesso exclusivo', 'Apenas CLIENTE pode deixar depoimentos.', 'ENTENDI');
+      alertKey('review_only_client', 'Acesso exclusivo', 'Apenas CLIENTE pode deixar depoimentos.', 'ENTENDI');
       return;
     }
-    setDepoimentoNota(0);
-    setDepoimentoTexto('');
+    setReviewRating(0);
+    setReviewText('');
     reviewFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
-  const enviarDepoimento = async () => {
+  const submitReview = async () => {
     if (!user) {
       const ok = await confirmKey(
-        'depoimento_need_login_confirm',
+        'review_need_login_confirm',
         'Login necessário',
         'Você precisa fazer login para deixar um depoimento. Deseja fazer login agora?',
         'IR PARA LOGIN',
@@ -232,47 +232,47 @@ export default function Vitrine({ user, userType, professionalRole = null, onLog
       return;
     }
     if (userType !== 'client') {
-      alertKey('depoimento_only_client', 'Acesso exclusivo', 'Apenas CLIENTE pode deixar depoimentos.', 'ENTENDI');
+      alertKey('review_only_client', 'Acesso exclusivo', 'Apenas CLIENTE pode deixar depoimentos.', 'ENTENDI');
       return;
     }
-    if (!negocio?.id) {
-      alertKey('depoimento_invalid_business', 'Negócio inválido', 'Negócio inválido.', 'ENTENDI');
+    if (!business?.id) {
+      alertKey('review_invalid_business', 'Negócio inválido', 'Negócio inválido.', 'ENTENDI');
       return;
     }
-    if (!Number.isInteger(depoimentoNota) || depoimentoNota < 1 || depoimentoNota > 5) return;
+    if (!Number.isInteger(reviewRating) || reviewRating < 1 || reviewRating > 5) return;
     try {
-      const ok = await enviarDepoimentoState();
+      const ok = await submitReviewAction();
       if (!ok) return;
-      setDepoimentoNota(0);
-      setDepoimentoTexto('');
-      alertKey('depoimento_sent', 'Depoimento registrado', 'Seu depoimento foi entregue com sucesso :)', 'OK');
+      setReviewRating(0);
+      setReviewText('');
+      alertKey('review_sent', 'Depoimento registrado', 'Seu depoimento foi entregue com sucesso :)', 'OK');
     } catch (e) {
       if (isRateLimitError(e)) {
-        alertKey('depoimento_rate_limit', 'Limite de depoimentos atingido', 'Você já enviou muitos depoimentos hoje.\n\nTente novamente mais tarde.', 'ENTENDI');
+        alertKey('review_rate_limit', 'Limite de depoimentos atingido', 'Você já enviou muitos depoimentos hoje.\n\nTente novamente mais tarde.', 'ENTENDI');
         return;
       }
       console.error('Vitrine review send error:', e);
       openAlert({
-        title: getMsg('depoimento_send_error_title', 'Erro ao enviar depoimento'),
-        body: getMsg('depoimento_send_error_body', 'Tente novamente em instantes.'),
+        title: getMsg('review_send_error_title', 'Erro ao enviar depoimento'),
+        body: getMsg('review_send_error_body', 'Tente novamente em instantes.'),
         buttonText: getMsg('common_ok', 'ENTENDI'),
       });
     }
   };
 
-  const nomeNegocioLabel = String(negocio?.nome || '').trim() || 'NEGÓCIO';
+  const businessNameLabel = String(business?.name || '').trim() || 'NEGÓCIO';
   const {
     flow,
-    temEntregasSelecionadas,
-    entregasSelecionadas,
-    entregaVirtual,
+    hasSelectedServices,
+    selectedServices,
+    combinedService,
     calendarActionConfig,
-    handleConfirmarEntregasSelecionadas,
-    handleLimparEntregasSelecionadas,
+    handleConfirmSelectedServices,
+    handleClearSelectedServices,
     handleBookingConfirm,
     closeBooking,
     bookingSectionState,
-  } = useVitrineBooking({
+  } = useShowcaseBooking({
     user,
     userType,
     todayISO: serverNow.date,
@@ -282,14 +282,14 @@ export default function Vitrine({ user, userType, professionalRole = null, onLog
     navigate,
     location,
     loading,
-    negocio,
-    nomeNegocioLabel,
-    profissionais,
-    entregas,
+    business,
+    businessNameLabel,
+    professionals,
+    services,
     counterPlural,
-    getValorFinalEntrega,
-    gerarLinkGoogle,
-    gerarArquivoICS,
+    getEffectiveServicePrice,
+    buildGoogleCalendarUrl,
+    buildIcsEvent,
     calendarPlatformMode,
     billingStatus,
   });
@@ -298,50 +298,50 @@ export default function Vitrine({ user, userType, professionalRole = null, onLog
     logoUrl,
     instagramUrl,
     facebookUrl,
-    depoimentosView,
-    profissionaisView,
-    entregaCards,
-    galeriaView,
-    mediaDepoimentos,
-    temaAtivo,
+    reviewsView,
+    professionalsView,
+    serviceCards,
+    galleryView,
+    averageRating,
+    activeTheme,
     isLight,
     styles,
-  } = useVitrinePresentation({
-    negocio,
-    profissionais,
-    entregas,
-    entregaPagesByProf,
-    depoimentos,
-    galeriaItems,
+  } = useShowcasePresentation({
+    business,
+    professionals,
+    services,
+    servicePagesByProfessional,
+    reviews,
+    galleryItems,
     isProfessional,
-    isFavorito,
-    depoimentoNota,
+    isFavorite,
+    reviewRating,
     serverNow,
     getPublicUrl,
-    getValorFinalEntrega,
+    getEffectiveServicePrice,
     getDowFromDateSP,
     resolveInstagram,
     resolveFacebook,
   });
 
   useEffect(() => {
-    if (!negocio?.nome) return;
-    const candidate = businessLogoUrl(negocio.logo_path, import.meta.env.VITE_SUPABASE_URL);
-    return applyBusinessMetadataWithImage(buildBusinessMetadata(negocio, entregas, candidate), candidate, {
+    if (!business?.name) return;
+    const candidate = businessLogoUrl(business.logo_path, import.meta.env.VITE_SUPABASE_URL);
+    return applyBusinessMetadataWithImage(buildBusinessMetadata(business, services, candidate), candidate, {
       applyMetadata: (metadata) => {
         const restoreMetadata = applyMetadata(metadata);
-        const removeSchema = applyBusinessStructuredData(negocio, metadata.image);
+        const removeSchema = applyBusinessStructuredData(business, metadata.image);
         return () => { restoreMetadata(); removeSchema(); };
       },
     });
-  }, [negocio, entregas]);
+  }, [business, services]);
 
-  const feedbackOverlay = <VitrineFeedbackOverlay isLight={isLight} />;
+  const feedbackOverlay = <ShowcaseFeedbackOverlay isLight={isLight} />;
 
   if (loading && initial) return <>{feedbackOverlay}<PublicBusinessPreview business={initial} /></>;
   if (loading) return <>{feedbackOverlay}<div className="min-h-screen bg-black flex items-center justify-center"><div className="text-primary text-2xl font-normal animate-pulse">CARREGANDO...</div></div></>;
-  if (error) return <>{feedbackOverlay}<div className="min-h-screen bg-black flex items-center justify-center p-4"><div className="max-w-md w-full bg-dark-100 border border-red-500/40 rounded-custom p-8 text-center"><AlertCircle className="w-14 h-14 text-red-400 mx-auto mb-4" /><h1 className="text-2xl font-normal text-white mb-2">Houve um erro ao carregar</h1><p className="text-gray-400 mb-6">{error}</p><button type="button" onClick={loadVitrine} className="w-full px-6 py-3 bg-primary/20 border border-primary/50 text-primary rounded-button font-normal uppercase">Tentar novamente</button></div></div></>;
-  if (!negocio) return <>{feedbackOverlay}<NotFound /></>;
+  if (error) return <>{feedbackOverlay}<div className="min-h-screen bg-black flex items-center justify-center p-4"><div className="max-w-md w-full bg-dark-100 border border-red-500/40 rounded-custom p-8 text-center"><AlertCircle className="w-14 h-14 text-red-400 mx-auto mb-4" /><h1 className="text-2xl font-normal text-white mb-2">Houve um erro ao carregar</h1><p className="text-gray-400 mb-6">{error}</p><button type="button" onClick={loadShowcase} className="w-full px-6 py-3 bg-primary/20 border border-primary/50 text-primary rounded-button font-normal uppercase">Tentar novamente</button></div></div></>;
+  if (!business) return <>{feedbackOverlay}<NotFound /></>;
   if (!businessGroup) return (
     <>{feedbackOverlay}<div className="min-h-screen bg-black flex items-center justify-center p-4">
       <BusinessGroupNotice status={businessGroupStatus} onRetry={retryBusinessGroup} />
@@ -349,23 +349,23 @@ export default function Vitrine({ user, userType, professionalRole = null, onLog
   );
 
   return (
-    <div className={`min-h-screen bg-vbg text-vtext${isLight ? ' vitrine-light' : ''}${temEntregasSelecionadas ? ' pb-[72px]' : ''}`}>
+    <div className={`min-h-screen bg-vbg text-vtext${isLight ? ' vitrine-light' : ''}${hasSelectedServices ? ' pb-[72px]' : ''}`}>
       {feedbackOverlay}
 
-      <VitrineTopSection
+      <ShowcaseTopSection
         header={{
-          backClass: styles.headerVoltar,
-          depoimentoBtn: styles.depoimentoBtn,
-          favoritoBtn: styles.favoritoBtn,
-          isFavorito,
-          favoritoLoading,
+          backClass: styles.headerBack,
+          reviewButton: styles.reviewButton,
+          favoriteButton: styles.favoriteButton,
+          isFavorite,
+          favoriteLoading,
           isProfessional,
           heroBg: styles.heroBg,
         }}
         business={{
-          negocio,
+          business,
           logoUrl,
-          mediaDepoimentos,
+          averageRating,
           isLight,
           mediaColor: styles.mediaColor,
           addrClass: styles.addrClass,
@@ -376,26 +376,26 @@ export default function Vitrine({ user, userType, professionalRole = null, onLog
         }}
         actions={{
           onBack: () => navigate(-1),
-          onAbrirDepoimento: abrirDepoimento,
-          onToggleFavorito: toggleFavorito,
+          onOpenReview: openReview,
+          onToggleFavorite: toggleFavorite,
           sanitizeTel,
         }}
       />
 
-      <VitrineProfessionalsSection
-        cards={profissionaisView}
+      <ShowcaseProfessionalsSection
+        cards={professionalsView}
         counterSingular={counterSingular}
         counterPlural={counterPlural}
       />
 
-      <VitrineEntregasSection
-        cards={entregaCards}
+      <ShowcaseServicesSection
+        cards={serviceCards}
         sectionTitle={sectionTitle}
         emptyListMsg={emptyListMsg}
         counterSingular={counterSingular}
         counterPlural={counterPlural}
-        onLoadPage={loadEntregasPage}
-        onLoadPageError={handleEntregasPageError}
+        onLoadPage={loadServicesPage}
+        onLoadPageError={handleServicesPageError}
         booking={{
           ...bookingSectionState,
           isProfessional: isProfessional && !bookingSectionState.isAssistedBooking,
@@ -403,67 +403,67 @@ export default function Vitrine({ user, userType, professionalRole = null, onLog
         }}
       />
 
-      <VitrineGallerySection
-        items={galeriaView}
-        hasMore={galeriaHasMore}
-        loadingMore={galeriaLoadingMore}
-        onLoadMore={loadMoreGaleria}
+      <ShowcaseGallerySection
+        items={galleryView}
+        hasMore={galleryHasMore}
+        loadingMore={galleryLoadingMore}
+        onLoadMore={loadMoreGallery}
       />
 
-      <VitrineDepoimentosSection
+      <ShowcaseReviewsSection
         isProfessional={isProfessional}
-        depoimentos={depoimentosView}
-        nomeNegocioLabel={nomeNegocioLabel}
+        reviews={reviewsView}
+        businessNameLabel={businessNameLabel}
         isLight={isLight}
         reviewRef={reviewFormRef}
         reviewState={{
-          nota: depoimentoNota,
-          texto: depoimentoTexto,
-          loading: depoimentoLoading,
+          nota: reviewRating,
+          text: reviewText,
+          loading: reviewLoading,
         }}
         reviewActions={{
-          setNota: setDepoimentoNota,
-          setTexto: setDepoimentoTexto,
-          onEnviar: enviarDepoimento,
+          setNota: setReviewRating,
+          setText: setReviewText,
+          onSubmit: submitReview,
         }}
         pagination={{
-          hasMore: depoimentosHasMore,
-          loadingMore: depoimentosLoadingMore,
-          onLoadMore: loadMoreDepoimentos,
-          onLoadMoreError: handleDepoimentosLoadMoreError,
+          hasMore: reviewsHasMore,
+          loadingMore: reviewsLoadingMore,
+          onLoadMore: loadMoreReviews,
+          onLoadMoreError: handleReviewsLoadMoreError,
         }}
       />
 
-      <SelectionBar itens={entregasSelecionadas} counterSingular={counterSingular} counterPlural={counterPlural} onConfirm={handleConfirmarEntregasSelecionadas} onClear={handleLimparEntregasSelecionadas} isLight={isLight} />
+      <SelectionBar items={selectedServices} counterSingular={counterSingular} counterPlural={counterPlural} onConfirm={handleConfirmSelectedServices} onClear={handleClearSelectedServices} isLight={isLight} />
 
-      {flow.step === 'booking' && entregaVirtual && (
+      {flow.step === 'booking' && combinedService && (
         <BookingCalendar
-          profissional={flow.profissional}
-          entrega={entregaVirtual}
+          professional={flow.professional}
+          service={combinedService}
           todayISO={serverNow.date}
           officialTimeUnavailable={clockUnavailable}
           onRetryOfficialTime={fetchNowFromDb}
-          negocioId={negocio.id}
+          businessId={business.id}
           actorUserId={user?.id}
-          assistedClienteId={bookingSectionState.isAssistedBooking ? bookingSectionState.assistedClienteId : null}
+          assistedClientId={bookingSectionState.isAssistedBooking ? bookingSectionState.assistedClientId : null}
           assistedBooking={bookingSectionState.isAssistedBooking}
           onConfirm={handleBookingConfirm}
           onClose={closeBooking}
-          temaAtivo={temaAtivo}
+          activeTheme={activeTheme}
           onAlert={openAlert}
         />
       )}
 
       <BookingConfirmedModal
-        open={flow.step === 'confirmado'}
+        open={flow.step === 'confirmed'}
         booking={flow}
         styles={{
-          bg: styles.confirmadoBg,
-          title: styles.confirmadoTitle,
-          hora: styles.confirmadoHora,
-          data: styles.confirmadoData,
-          sub: styles.confirmadoSub,
-          actionBtn: styles.confirmadoAgBtn,
+          bg: styles.confirmationBg,
+          title: styles.confirmationTitle,
+          time: styles.confirmationTime,
+          data: styles.confirmationDate,
+          sub: styles.confirmationSubtitle,
+          actionBtn: styles.confirmationActionButton,
           box: isLight ? 'bg-[#f8f2eb] border-[#ccb59f]' : 'bg-white/5 border-white/10',
           hint: isLight ? 'text-[#9a6c4c]' : 'text-[#c7b19c]',
           secondaryBtn: isLight ? 'border-[#c6a98d] text-[#4a2f1d] hover:bg-[#ead9c9]' : 'border-white/15 text-white hover:bg-white/8',
@@ -474,7 +474,7 @@ export default function Vitrine({ user, userType, professionalRole = null, onLog
         navigate={navigate}
         assistedBooking={bookingSectionState.isAssistedBooking}
         assistedReturnTo={bookingSectionState.assistedReturnTo}
-        negocioId={negocio.id}
+        businessId={business.id}
       />
 
 

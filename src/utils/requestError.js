@@ -21,7 +21,7 @@ export function getRequestErrorKey(error, options = {}) {
   }
 
   if (raw.includes('service_future_bookings_blocked')) {
-    return options.entregaFutureBookingsKey || null;
+    return options.serviceFutureBookingsKey || null;
   }
 
   if (raw.includes('client_future_bookings_blocked')) {
