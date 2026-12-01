@@ -37,6 +37,12 @@ beforeEach(() => {
 });
 
 describe('Calendário de agendamento com backend totalmente simulado', () => {
+  it('exibe o preço efetivo fornecido ao calendário', () => {
+    render(<BookingCalendar {...base} service={{ ...base.service, effective_price: 80 }} />);
+
+    expect(screen.getByText(/R\$ 80,00/)).toBeInTheDocument();
+  });
+
   it('abre como diálogo, identifica os controles e devolve o foco ao fechar', () => {
     function Launcher() {
       const [open, setOpen] = useState(false);

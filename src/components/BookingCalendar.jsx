@@ -7,7 +7,7 @@ import { ZapIcon } from '../components/icons';
 import { useBookingSlots } from './booking/useBookingSlots.js';
 import { useBookingConfirmation } from './booking/useBookingConfirmation.js';
 import ModalDialog from './ModalDialog.jsx';
-import { formatMoneyBR } from '../utils/money';
+import { formatMoneyBR, getEffectiveServicePrice } from '../utils/money';
 
 function parseISO(iso) {
   if (!iso) return null;
@@ -109,9 +109,7 @@ export default function BookingCalendar({
 
   const canGoPrev    = !(viewYear === today?.year && viewMonth === today?.month);
   const workingDays = getWorkingDays(professional);
-  const displayedPrice = formatMoneyBR(service?.offer_price
-    ? Number(service.offer_price)
-    : Number(service?.price ?? 0));
+  const displayedPrice = formatMoneyBR(getEffectiveServicePrice(service));
 
   const totalDays = daysInMonth(viewYear, viewMonth);
   const startDow  = firstDow(viewYear, viewMonth);
