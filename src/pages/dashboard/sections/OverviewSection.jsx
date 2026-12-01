@@ -54,7 +54,7 @@ function ProfessionalRevenueCard({ name, price }) {
   );
 }
 
-export default function GeralSection({
+export default function OverviewSection({
   todayMetrics,
   nextAppointment,
   isOwner,

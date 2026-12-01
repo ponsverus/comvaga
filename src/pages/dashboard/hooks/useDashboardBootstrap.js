@@ -9,7 +9,7 @@ import {
   fetchOwnerBusiness,
   fetchPartnerBusinessIds,
   fetchProfessionalsWithStatus,
-  fetchProfessionalsEquipe,
+  fetchTeamProfessionals,
 } from '../api/dashboardApi';
 import { fetchOwnerBusinessCount } from '../../../api/businessesApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
@@ -141,7 +141,7 @@ export function useDashboardBootstrap({
     if (!id) return;
     const [allProfessionals, equipe] = await Promise.all([
       fetchProfessionalsWithStatus(id),
-      businessOwnerId === userId ? Promise.resolve([]) : fetchProfessionalsEquipe(id),
+      businessOwnerId === userId ? Promise.resolve([]) : fetchTeamProfessionals(id),
     ]);
     const { scoped, partner } = scopeProfessionals(allProfessionals, businessOwnerId);
     setProfessionals(scoped);
@@ -416,7 +416,7 @@ export function useDashboardBootstrap({
       const isBusinessOwner = businessData.owner_id === userId;
       const [allProfessionals, equipe] = await Promise.all([
         fetchProfessionalsWithStatus(businessData.id),
-        isBusinessOwner ? Promise.resolve([]) : fetchProfessionalsEquipe(businessData.id),
+        isBusinessOwner ? Promise.resolve([]) : fetchTeamProfessionals(businessData.id),
       ]);
       if (!isCurrentRun()) return;
 

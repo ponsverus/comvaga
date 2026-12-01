@@ -152,7 +152,7 @@ export default function CreateBusiness({ user }) {
       await sleep(300);
       navigate('/selecionar-negocio');
     } catch (err) {
-      console.error('CriarNegocio error:', err);
+      console.error('CreateBusiness error:', err);
       showMessage('signupProfessional.business_create_error');
     } finally {
       setLoading(false);

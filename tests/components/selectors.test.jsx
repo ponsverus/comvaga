@@ -8,7 +8,7 @@ const professionals = [
   { id: 'p2', name: 'Bruno', status: 'inactive' },
 ];
 
-describe('ProfissionalSelect', () => {
+describe('ProfessionalSelect', () => {
   it('exibe placeholder sem profissional selecionado', () => {
     render(<ProfessionalSelect value={null} onChange={() => {}} professionals={professionals} />);
     expect(screen.getByRole('button', { name: /selecione/i })).toBeInTheDocument();

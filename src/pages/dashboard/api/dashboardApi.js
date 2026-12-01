@@ -500,11 +500,11 @@ export async function fetchProfessionalsWithStatus(businessId) {
     .filter((row) => !isAdminExcludedProfessional(row));
 }
 
-export async function fetchProfessionalsEquipe(businessId) {
+export async function fetchTeamProfessionals(businessId) {
   const { data, error } = await withAuthRetry(
     () => supabase.rpc('get_dashboard_team_professionals', { p_business_id: businessId }),
     6000,
-    'profissionais-equipe'
+    'team-professionals'
   );
   if (error) throw error;
   return (data || []).map((row) => ({
