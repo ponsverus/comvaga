@@ -11,7 +11,7 @@ export { getPublicUrl } from '../../../utils/storage';
 export async function fetchOfficialDate(rpcSequence) {
   const { payload, rpcName } = await fetchOfficialDatePayload(
     rpcSequence,
-    (name) => withPublicAuthRetry(() => supabase.rpc(name), 6000, `data-oficial:${name}`)
+    (name) => withPublicAuthRetry(() => supabase.rpc(name), 6000, `official-date:${name}`)
   );
 
   return {
@@ -55,7 +55,7 @@ export async function fetchShowcaseBusinessBySlug(slug) {
   const { data, error } = await withPublicAuthRetry(
     () => supabase.rpc('get_public_business_profile', { p_slug: slug }),
     7000,
-    'negocio'
+    'showcase-business'
   );
   if (error) throw error;
   return mapPublicBusinessProfile(data);
@@ -65,7 +65,7 @@ export async function fetchShowcaseProfessionals(businessId) {
   const { data, error } = await withPublicAuthRetry(
     () => supabase.rpc('get_showcase_professionals', { p_business_id: businessId }),
     7000,
-    'profissionais'
+    'showcase-professionals'
   );
   if (error) throw error;
   return (data || []).map(mapShowcaseProfessionalRow);
@@ -148,7 +148,7 @@ export async function fetchShowcaseGallery(businessId, { limit = null, cursor = 
       p_cursor_id: cursor?.id ?? null,
     }),
     7000,
-    'galerias'
+    'showcase-gallery'
   );
   if (error) throw error;
   return data || [];
@@ -165,7 +165,7 @@ export async function fetchShowcaseReviews(businessId, { limit = null, cursor = 
   const { data, error } = await withPublicAuthRetry(
     () => supabase.rpc('get_showcase_reviews', params),
     7000,
-    'depoimentos'
+    'showcase-reviews'
   );
   if (error) throw error;
   return (data || []).map((review) => ({
@@ -193,7 +193,7 @@ export async function fetchBusinessFavorite({ clientId, businessId }) {
       .eq('business_id', businessId)
       .maybeSingle(),
     6000,
-    'favorito'
+    'business-favorite'
   );
   if (error) throw error;
   return !!data;
@@ -203,7 +203,7 @@ export async function fetchCurrentClientId() {
   const { data, error } = await withAuthRetry(
     () => supabase.rpc('get_current_client_id'),
     6000,
-    'cliente-atual'
+    'current-client-id'
   );
   if (error) throw error;
   return data || null;
@@ -215,7 +215,7 @@ export async function addBusinessFavorite({ clientId, businessId }) {
       .from('favorites')
       .insert({ client_id: clientId, favorite_type: 'business', business_id: businessId, professional_id: null }),
     6000,
-    'favorito-insert'
+    'business-favorite-insert'
   );
   if (error) throw error;
 }
@@ -229,7 +229,7 @@ export async function removeBusinessFavorite({ clientId, businessId }) {
       .eq('favorite_type', 'business')
       .eq('business_id', businessId),
     6000,
-    'favorito-delete'
+    'business-favorite-delete'
   );
   if (error) throw error;
 }
@@ -242,7 +242,7 @@ export async function createBusinessReview({ businessId, rating, comment }) {
       p_comment: comment ?? null,
     }),
     7000,
-    'enviar-depoimento'
+    'create-review'
   );
   if (error) throw error;
 }

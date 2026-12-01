@@ -277,7 +277,7 @@ export function mapAppointmentRow(a) {
 export async function fetchOfficialDate(rpcNames) {
   const { payload, rpcName } = await fetchOfficialDatePayload(
     rpcNames,
-    (name) => withAuthRetry(() => supabase.rpc(name), 6000, `data-oficial:${name}`)
+    (name) => withAuthRetry(() => supabase.rpc(name), 6000, `official-date:${name}`)
   );
 
   return {
@@ -294,7 +294,7 @@ export async function fetchBusinessById(businessId) {
       .eq('id', businessId)
       .maybeSingle(),
     6000,
-    'negocio-by-id'
+    'business-by-id'
   );
 
   if (error) throw error;
@@ -309,7 +309,7 @@ export async function fetchOwnerBusiness(ownerId) {
       .eq('owner_id', ownerId)
       .maybeSingle(),
     6000,
-    'negocio-owner'
+    'business-owner'
   );
 
   if (error) throw error;
@@ -471,7 +471,7 @@ export async function fetchGallery(businessId, { limit = null, cursor = null } =
     return query;
   };
 
-  const { data, error } = await withAuthRetry(() => buildGalleryQuery(), 6000, 'galerias-dashboard');
+  const { data, error } = await withAuthRetry(() => buildGalleryQuery(), 6000, 'dashboard-gallery');
 
   return { data: data || [], error };
 }
@@ -480,7 +480,7 @@ export async function fetchProfessionalsWithStatus(businessId) {
   const { data, error } = await withAuthRetry(
     () => supabase.rpc('get_professionals_with_status', { p_business_id: businessId }),
     6000,
-    'profissionais-status'
+    'professionals-with-status'
   );
   if (error) throw error;
   return (data || [])
@@ -527,7 +527,7 @@ export async function deletePartnerProfessional(professionalId) {
   const { data, error } = await withAuthRetry(
     () => invokeProtectedAction('delete_partner_professional', { p_professional_id: professionalId }),
     6500,
-    'excluir-profissional-parceiro'
+    'delete-partner-professional'
   );
   if (error) throw error;
   return data;
@@ -537,7 +537,7 @@ export async function deleteBusinessSafely(businessId) {
   const { data, error } = await withAuthRetry(
     () => invokeProtectedAction('delete_business', { p_business_id: businessId }),
     6500,
-    'excluir-negocio'
+    'delete-business'
   );
   if (error) throw error;
   return data;
@@ -547,7 +547,7 @@ export async function deleteServiceSafely(serviceId) {
   const { data, error } = await withAuthRetry(
     () => invokeProtectedAction('delete_service', { p_service_id: serviceId }),
     6500,
-    'excluir-entrega'
+    'delete-service'
   );
   if (error) throw error;
   return data;
@@ -557,7 +557,7 @@ export async function deactivateService(serviceId) {
   const { data, error } = await withAuthRetry(
     () => invokeProtectedAction('deactivate_service', { p_service_id: serviceId }),
     6500,
-    'inativar-entrega'
+    'deactivate-service'
   );
   if (error) throw error;
   return data;
@@ -567,7 +567,7 @@ export async function activateService(serviceId) {
   const { data, error } = await withAuthRetry(
     () => invokeProtectedAction('activate_service', { p_service_id: serviceId }),
     6500,
-    'ativar-entrega'
+    'activate-service'
   );
   if (error) throw error;
   return data;
@@ -580,7 +580,7 @@ export async function aprovarPartnerProfessional(professionalId, businessId) {
       p_business_id: businessId,
     }),
     6500,
-    'aprovar-parceiro'
+    'approve-partner-professional'
   );
   if (error) throw error;
   return data;
@@ -590,7 +590,7 @@ export async function completeAppointmentProfessional(appointmentId) {
   const { data, error } = await withAuthRetry(
     () => invokeProtectedAction('complete_professional_booking', { p_appointment_id: appointmentId }),
     6500,
-    'concluir-agendamento'
+    'complete-professional-booking'
   );
   if (error) throw error;
   return data;
@@ -600,7 +600,7 @@ export async function cancelProfessionalAppointment(appointmentId) {
   const { data, error } = await withAuthRetry(
     () => invokeProtectedAction('cancel_professional_booking', { p_appointment_id: appointmentId }),
     6500,
-    'cancelar-agendamento-profissional'
+    'cancel-professional-booking'
   );
   if (error) throw error;
   return data;
@@ -623,7 +623,7 @@ export async function fetchServicesPage({
       p_cursor_id: cursor?.id ?? null,
     }),
     7000,
-    'entregas-dashboard-page'
+    'dashboard-services-page'
   );
 
   if (error) throw error;
@@ -660,7 +660,7 @@ export async function fetchServicesFirstPages({
       p_limit: Math.max(1, Number(limit) || 1),
     }),
     7000,
-    'entregas-dashboard-first-pages'
+    'dashboard-services-first-pages'
   );
 
   if (error) throw error;
@@ -699,7 +699,7 @@ export async function fetchAppointmentsBusiness({
       p_cursor_id: cursor?.id ?? null,
     }),
     7000,
-    'agendamentos-negocio'
+    'business-bookings'
   );
 
   if (error) throw error;
@@ -724,7 +724,7 @@ export async function fetchClientsDashboard({
       p_cursor_client_id: cursor?.client_id ?? null,
     }),
     7000,
-    'clientes-dashboard'
+    'dashboard-clients'
   );
 
   if (error) throw error;
@@ -785,7 +785,7 @@ export async function fetchUserName(userId) {
       .eq('id', userId)
       .maybeSingle(),
     6000,
-    'user-nome'
+    'user-name'
   );
   if (error) throw error;
   return data || null;
@@ -799,7 +799,7 @@ export async function updateBusinessLogo(businessId, ownerId, logoPatch) {
   const { data, error } = await withAuthRetry(
     () => supabase.from('businesses').update(logoPatch).eq('id', businessId).eq('owner_id', ownerId).select('id').maybeSingle(),
     6000,
-    'negocio-logo-update'
+    'business-logo-update'
   );
   if (error) throw error;
   if (!data?.id) throw new Error('logo_path_update_missing_business');
@@ -818,14 +818,14 @@ export async function updateBusinessTheme(businessId, ownerId, theme) {
   const { data, error } = await withAuthRetry(
     () => supabase.from('businesses').update({ theme: theme }).eq('id', businessId).eq('owner_id', ownerId).select('theme').single(),
     6000,
-    'negocio-tema-update'
+    'business-theme-update'
   );
   if (error) throw error;
   return data.theme;
 }
 
 export async function insertGalleryItem(businessId, path) {
-  return insertWithStableId('galleries', { business_id: businessId, path }, 6000, 'galeria-insert');
+  return insertWithStableId('galleries', { business_id: businessId, path }, 6000, 'gallery-insert');
 }
 
 export async function enqueueGalleryOrphanDelete(businessId, path) {
@@ -835,7 +835,7 @@ export async function enqueueGalleryOrphanDelete(businessId, path) {
       p_path: path,
     }),
     6000,
-    'galeria-enqueue-orphan-delete'
+    'gallery-enqueue-orphan-delete'
   );
   if (error) throw error;
 }
@@ -844,7 +844,7 @@ export async function deleteGalleryItem(itemId) {
   const { error } = await withAuthRetry(
     () => supabase.from('galleries').delete().eq('id', itemId),
     6000,
-    'galeria-delete'
+    'gallery-delete'
   );
   if (error) throw error;
 }
@@ -853,7 +853,7 @@ export async function insertService(payload) {
   const { error } = await withAuthRetry(
     () => supabase.from('services').insert([payload]),
     6000,
-    'entrega-insert'
+    'service-insert'
   );
   if (error) throw error;
 }
@@ -862,7 +862,7 @@ export async function updateServiceById(serviceId, businessId, payload) {
   const { error } = await withAuthRetry(
     () => supabase.from('services').update(payload).eq('id', serviceId).eq('business_id', businessId),
     6000,
-    'entrega-update'
+    'service-update'
   );
   if (error) throw error;
 }
@@ -875,7 +875,7 @@ export async function updateProfessionalStatus(professionalId, businessId, statu
       .eq('id', professionalId)
       .eq('business_id', businessId),
     6000,
-    'profissional-status-update'
+    'professional-status-update'
   );
   if (error) throw error;
 }

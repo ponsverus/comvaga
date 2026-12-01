@@ -266,7 +266,7 @@ export default function BookingsSection({
         typeRequests.current.set(type, withAuthRetry(
           () => supabase.rpc('business_type_group', { p_type: type }),
           6000,
-          'grupo-do-negocio'
+          'business-type-group'
         )
           .then(({ data, error }) => {
             if (error) throw error;

@@ -33,7 +33,7 @@ export async function fetchOwnerBusinessCount(ownerId) {
       .select('id', { count: 'exact', head: true })
       .eq('owner_id', ownerId),
     6000,
-    'negocios-count'
+    'business-count'
   );
 
   if (error) throw error;
