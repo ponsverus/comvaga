@@ -59,7 +59,7 @@ export function usePlansController({
       const plansData = await fetchBillingPlans();
       setPlans(plansData);
     } catch (err) {
-      console.error('PlanosSection load error:', err);
+      console.error('PlansSection load error:', err);
       const requestKey = getRequestErrorKey(err);
       if (requestKey === 'alerts.request_timeout') {
         showPlanAlert(messageBody('alerts.request_timeout'));
