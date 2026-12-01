@@ -661,7 +661,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                 clientsHasMore={clientsHasMore}
                 clientsLoadingMore={clientsLoadingMore}
                 loadMoreClients={loadMoreClients}
-                onAgendarClient={bookForClient}
+                onBookForClient={bookForClient}
                 itemLabel={counterSingular}
               />
             )}

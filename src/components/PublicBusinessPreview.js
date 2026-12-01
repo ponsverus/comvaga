@@ -17,7 +17,7 @@ export default function PublicBusinessPreview({ business }) {
     reviewSummary: prof.rating == null ? null : { average: Number(prof.rating).toFixed(1) },
   }));
   return h('div', {
-    className: `min-h-screen bg-vbg text-vtext${isLight ? ' vitrine-light' : ''}`,
+    className: `min-h-screen bg-vbg text-vtext${isLight ? ' showcase-light' : ''}`,
     'data-public-business-preview': business.slug,
   },
   h(ShowcaseTopSection, {

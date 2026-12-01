@@ -1,3 +1,5 @@
+export const SERVICES_PAGE_SIZE = 6;
+
 export function mapShowcaseServiceRow(row, { includeTotalCount = true } = {}) {
   return {
     id: row.id,

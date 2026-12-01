@@ -17,10 +17,6 @@
       "destination": "/api/showcase?slug=:slug"
     },
     {
-      "source": "/api/vitrine",
-      "destination": "/api/showcase"
-    },
-    {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap?page=0"
     },

@@ -10,12 +10,11 @@ import {
   fetchShowcaseProfessionals,
 } from '../api/showcaseApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
-import { buildServicePagesByProfessional, flattenServicePages } from '../../../utils/services';
+import { buildServicePagesByProfessional, flattenServicePages, SERVICES_PAGE_SIZE } from '../../../utils/services';
 
 const EMPTY_NOW = { ts: null, dow: 0, date: '', source: 'db', minutes: 0 };
 const GALLERY_PAGE_SIZE = 12;
-const DEPOIMENTOS_PAGE_SIZE = 12;
-const ENTREGAS_PAGE_SIZE = 6;
+const REVIEWS_PAGE_SIZE = 12;
 
 function getLastItem(rows) {
   return Array.isArray(rows) && rows.length ? rows[rows.length - 1] : null;
@@ -93,7 +92,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
         }
 
         const { rows, totalCount: nextTotalCount } = await fetchShowcaseServicesPage(professionalId, {
-          limit: ENTREGAS_PAGE_SIZE,
+          limit: SERVICES_PAGE_SIZE,
           cursor,
         });
         pages[index] = rows;
@@ -132,7 +131,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
 
   const refreshReviews = useCallback(async (businessId) => {
     const [deps, profile] = await Promise.all([
-      fetchShowcaseReviews(businessId, { limit: DEPOIMENTOS_PAGE_SIZE + 1, cursor: null }),
+      fetchShowcaseReviews(businessId, { limit: REVIEWS_PAGE_SIZE + 1, cursor: null }),
       fetchShowcaseBusinessBySlug(slug),
     ]);
     if (profile?.id === businessId) {
@@ -140,16 +139,16 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
         ...current, preview_rating: profile.preview_rating, professional_ratings: profile.professional_ratings,
       } : current);
     }
-    const visibleRows = deps.slice(0, DEPOIMENTOS_PAGE_SIZE);
+    const visibleRows = deps.slice(0, REVIEWS_PAGE_SIZE);
     setReviews(visibleRows);
-    setReviewsHasMore(deps.length > DEPOIMENTOS_PAGE_SIZE);
+    setReviewsHasMore(deps.length > REVIEWS_PAGE_SIZE);
     return visibleRows;
   }, [slug]);
 
   const applyReviewsPage = useCallback((rows, mode = 'replace') => {
     const safeRows = rows || [];
-    const visibleRows = safeRows.slice(0, DEPOIMENTOS_PAGE_SIZE);
-    setReviewsHasMore(safeRows.length > DEPOIMENTOS_PAGE_SIZE);
+    const visibleRows = safeRows.slice(0, REVIEWS_PAGE_SIZE);
+    setReviewsHasMore(safeRows.length > REVIEWS_PAGE_SIZE);
 
     if (mode === 'append') {
       setReviews((current) => {
@@ -203,11 +202,11 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
     try {
       setReviewsLoadingMore(true);
       const rows = await fetchShowcaseReviews(business.id, {
-        limit: DEPOIMENTOS_PAGE_SIZE + 1,
+        limit: REVIEWS_PAGE_SIZE + 1,
         cursor: getLastItem(reviews),
       });
       applyReviewsPage(rows, 'append');
-      return rows.slice(0, DEPOIMENTOS_PAGE_SIZE).length > 0;
+      return rows.slice(0, REVIEWS_PAGE_SIZE).length > 0;
     } finally {
       setReviewsLoadingMore(false);
     }
@@ -273,10 +272,10 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
       const professionalIds = profs.map((p) => p.id).filter(Boolean);
       const [serviceRows, galleryData, deps] = await Promise.all([
         fetchShowcaseServicesFirstPages(businessData.id, professionalIds, {
-          limit: ENTREGAS_PAGE_SIZE,
+          limit: SERVICES_PAGE_SIZE,
         }),
         fetchShowcaseGallery(businessData.id, { limit: GALLERY_PAGE_SIZE + 1, cursor: null }),
-        fetchShowcaseReviews(businessData.id, { limit: DEPOIMENTOS_PAGE_SIZE + 1, cursor: null }),
+        fetchShowcaseReviews(businessData.id, { limit: REVIEWS_PAGE_SIZE + 1, cursor: null }),
       ]);
       if (loadRunRef.current !== runId) return;
 
@@ -289,7 +288,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
       if (requestKey === 'alerts.request_timeout') {
         setError(getMsg('load_timeout', 'Demorou demais para carregar. Tente novamente.'));
       } else {
-        console.error('Vitrine load error:', e);
+        console.error('Showcase load error:', e);
         setError(getMsg('load_error', 'Erro ao carregar a vitrine.'));
       }
       setBusiness(null);

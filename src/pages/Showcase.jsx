@@ -250,7 +250,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
         alertKey('review_rate_limit', 'Limite de depoimentos atingido', 'Você já enviou muitos depoimentos hoje.\n\nTente novamente mais tarde.', 'ENTENDI');
         return;
       }
-      console.error('Vitrine review send error:', e);
+      console.error('Showcase review send error:', e);
       openAlert({
         title: getMsg('review_send_error_title', 'Erro ao enviar depoimento'),
         body: getMsg('review_send_error_body', 'Tente novamente em instantes.'),
@@ -346,7 +346,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
   );
 
   return (
-    <div className={`min-h-screen bg-vbg text-vtext${isLight ? ' vitrine-light' : ''}${hasSelectedServices ? ' pb-[72px]' : ''}`}>
+    <div className={`min-h-screen bg-vbg text-vtext${isLight ? ' showcase-light' : ''}${hasSelectedServices ? ' pb-[72px]' : ''}`}>
       {feedbackOverlay}
 
       <ShowcaseTopSection

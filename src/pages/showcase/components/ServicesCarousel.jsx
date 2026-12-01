@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CalendarIcon, CheckIcon, SelectIcon } from '../../../components/icons';
 import { formatMoneyBR, getEffectiveServicePrice } from '../../../utils/money';
-
-const ENTREGAS_POR_PAGINA = 6;
+import { SERVICES_PAGE_SIZE } from '../../../utils/services';
 
 function ServiceButtons({
   service,
@@ -11,8 +10,8 @@ function ServiceButtons({
   selectedProfessionalId,
   selectedServices = [],
   isProfessional,
-  onAgendarAgora,
-  onAgendarClick,
+  onBookNow,
+  onOfferBookingClick,
   onToggleSelectedService,
   isLight,
   animateOffer,
@@ -51,8 +50,8 @@ function ServiceButtons({
         type="button"
         onClick={() => {
           if (bookingDisabled) return;
-          onAgendarClick?.(service.id);
-          onAgendarAgora(professional, [service]);
+          onOfferBookingClick?.(service.id);
+          onBookNow(professional, [service]);
         }}
         disabled={bookingDisabled}
         aria-label={`Agendar ${service.name}`}
@@ -104,8 +103,8 @@ function ServiceCard({
   selectedProfessionalId,
   selectedServices = [],
   isProfessional,
-  onAgendarAgora,
-  onAgendarClick,
+  onBookNow,
+  onOfferBookingClick,
   onToggleSelectedService,
   isLight,
   offerHighlightEnded,
@@ -148,8 +147,8 @@ function ServiceCard({
         selectedProfessionalId={selectedProfessionalId}
         selectedServices={selected}
         isProfessional={isProfessional}
-        onAgendarAgora={onAgendarAgora}
-        onAgendarClick={hasDiscount ? onAgendarClick : undefined}
+        onBookNow={onBookNow}
+        onOfferBookingClick={hasDiscount ? onOfferBookingClick : undefined}
         onToggleSelectedService={onToggleSelectedService}
         isLight={isLight}
         animateOffer={animateOffer}
@@ -170,7 +169,7 @@ export default function ServicesCarousel({
   selectedProfessionalId,
   selectedServices = [],
   isProfessional,
-  onAgendarAgora,
+  onBookNow,
   onToggleSelectedService,
   emptyMsg,
   isLight,
@@ -194,12 +193,12 @@ export default function ServicesCarousel({
     });
   };
   const totalItens = Number.isFinite(Number(totalCount)) ? Number(totalCount) : listaSegura.length;
-  const totalPages = Math.ceil(totalItens / ENTREGAS_POR_PAGINA);
+  const totalPages = Math.ceil(totalItens / SERVICES_PAGE_SIZE);
   const getPageItems = (pageIndex) => {
     if (pages && Object.prototype.hasOwnProperty.call(pages, pageIndex)) return pages[pageIndex] || [];
     return listaSegura.slice(
-      pageIndex * ENTREGAS_POR_PAGINA,
-      pageIndex * ENTREGAS_POR_PAGINA + ENTREGAS_POR_PAGINA
+      pageIndex * SERVICES_PAGE_SIZE,
+      pageIndex * SERVICES_PAGE_SIZE + SERVICES_PAGE_SIZE
     );
   };
 
@@ -309,8 +308,8 @@ export default function ServicesCarousel({
                 selectedProfessionalId={selectedProfessionalId}
                 selectedServices={selected}
                 isProfessional={isProfessional}
-                onAgendarAgora={onAgendarAgora}
-                onAgendarClick={endOfferHighlight}
+                onBookNow={onBookNow}
+                onOfferBookingClick={endOfferHighlight}
                 onToggleSelectedService={onToggleSelectedService}
                 isLight={isLight}
                 offerHighlightEnded={offersWithEndedHighlights.has(item.id)}
@@ -329,8 +328,8 @@ export default function ServicesCarousel({
               selectedProfessionalId={selectedProfessionalId}
               selectedServices={selected}
               isProfessional={isProfessional}
-              onAgendarAgora={onAgendarAgora}
-              onAgendarClick={endOfferHighlight}
+              onBookNow={onBookNow}
+              onOfferBookingClick={endOfferHighlight}
               onToggleSelectedService={onToggleSelectedService}
               isLight={isLight}
               offerHighlightEnded={offersWithEndedHighlights.has(item.id)}

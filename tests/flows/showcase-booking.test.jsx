@@ -30,7 +30,7 @@ describe('Fluxo simulado de escolha e abertura do agendamento', () => {
   it('cliente autenticado inicia agendamento sem chamar o banco', async () => {
     const props = config();
     const { result } = renderHook(() => useShowcaseBooking(props));
-    await act(async () => result.current.handleAgendarAgora(ana, [corte]));
+    await act(async () => result.current.handleBookNow(ana, [corte]));
     expect(result.current.flow.step).toBe('booking');
     expect(result.current.flow.professional).toEqual(ana);
     expect(result.current.combinedService.price).toBe(80);
@@ -41,7 +41,7 @@ describe('Fluxo simulado de escolha e abertura do agendamento', () => {
   it('impede agendamento quando o plano bloqueia', async () => {
     const props = config({ billingStatus: { booking_allowed: false } });
     const { result } = renderHook(() => useShowcaseBooking(props));
-    await act(async () => result.current.handleAgendarAgora(ana, [corte]));
+    await act(async () => result.current.handleBookNow(ana, [corte]));
     expect(result.current.flow.step).toBe('idle');
     expect(props.alertKey).toHaveBeenCalledWith('schedule_blocked', expect.any(String), expect.any(String), expect.any(String));
   });
@@ -49,7 +49,7 @@ describe('Fluxo simulado de escolha e abertura do agendamento', () => {
   it('solicita login ao visitante e navega se autorizado', async () => {
     const props = config({ user: null, userType: null });
     const { result } = renderHook(() => useShowcaseBooking(props));
-    await act(async () => result.current.handleAgendarAgora(ana, [corte]));
+    await act(async () => result.current.handleBookNow(ana, [corte]));
     expect(result.current.flow.step).toBe('idle');
     expect(props.confirmKey).toHaveBeenCalledOnce();
     expect(props.navigate).toHaveBeenCalledWith('/login');
@@ -58,7 +58,7 @@ describe('Fluxo simulado de escolha e abertura do agendamento', () => {
   it('impede uso profissional sem agendamento assistido', async () => {
     const props = config({ userType: 'professional' });
     const { result } = renderHook(() => useShowcaseBooking(props));
-    await act(async () => result.current.handleAgendarAgora(ana, [corte]));
+    await act(async () => result.current.handleBookNow(ana, [corte]));
     expect(result.current.flow.step).toBe('idle');
     expect(props.alertKey).toHaveBeenCalledWith('schedule_only_client', expect.any(String), expect.any(String), expect.any(String));
   });
@@ -66,7 +66,7 @@ describe('Fluxo simulado de escolha e abertura do agendamento', () => {
   it('busca horario oficial quando ausente', async () => {
     const props = config({ todayISO: null });
     const { result } = renderHook(() => useShowcaseBooking(props));
-    await act(async () => result.current.handleAgendarAgora(ana, [corte]));
+    await act(async () => result.current.handleBookNow(ana, [corte]));
     expect(props.fetchNowFromDb).toHaveBeenCalledOnce();
     expect(result.current.flow.step).toBe('booking');
   });
@@ -74,14 +74,14 @@ describe('Fluxo simulado de escolha e abertura do agendamento', () => {
   it('falha ao consultar horario oficial interrompe agendamento', async () => {
     const props = config({ todayISO: null, fetchNowFromDb: vi.fn().mockRejectedValue(new Error('sem horário')) });
     const { result } = renderHook(() => useShowcaseBooking(props));
-    await act(async () => result.current.handleAgendarAgora(ana, [corte]));
+    await act(async () => result.current.handleBookNow(ana, [corte]));
     expect(result.current.flow.step).toBe('idle');
     expect(props.alertKey).toHaveBeenCalledWith('schedule_time_unavailable');
   });
 
   it('combina trabalhos e soma tempo e valores de oferta', async () => {
     const { result } = renderHook(() => useShowcaseBooking(config()));
-    await act(async () => result.current.handleAgendarAgora(ana, [corte, barba]));
+    await act(async () => result.current.handleBookNow(ana, [corte, barba]));
     expect(result.current.combinedService).toMatchObject({
       name: '2 trabalhos', duration_minutes: 50, price: 120, service_ids: ['e1', 'e2'],
     });
@@ -101,7 +101,7 @@ describe('Fluxo simulado de escolha e abertura do agendamento', () => {
 
   it('fecha formulario e retorna ao estado inicial', async () => {
     const { result } = renderHook(() => useShowcaseBooking(config()));
-    await act(async () => result.current.handleAgendarAgora(ana, [corte]));
+    await act(async () => result.current.handleBookNow(ana, [corte]));
     act(() => result.current.closeBooking());
     expect(result.current.flow.step).toBe('idle');
   });
