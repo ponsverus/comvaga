@@ -1,4 +1,5 @@
 import { VALID_BUSINESS_SLUG, DEFAULT_SEO_IMAGE } from './seoMetadata.js';
+import { normalizeBusinessGroup } from './businessGroupResolution.js';
 
 export const PUBLIC_BUSINESS_DATA_ID = 'comvaga-public-business';
 
@@ -24,7 +25,7 @@ export function mapPublicBusinessProfile(row) {
     complement: row.complement,
     neighborhood: row.neighborhood,
     zip_code: row.zip_code,
-    business_group: row.business_group,
+    business_group: normalizeBusinessGroup(row.business_group),
     meta_title: row.meta_title,
     meta_description: row.meta_description,
     preview_today_dow: row.preview_today_dow,
@@ -63,7 +64,6 @@ const TEXT_FIELDS = [
   'logo_path', 'theme', 'announcement', 'formatted_address', 'zip_code', 'street', 'number', 'complement',
   'neighborhood', 'city', 'state', 'meta_title', 'meta_description',
 ];
-const GROUPS = new Set(['servs', 'consultas', 'aulas']);
 
 function previewAvatarUrl(prof, supabaseUrl) {
   try {
@@ -114,7 +114,7 @@ function previewProfessionals(value, supabaseUrl) {
 export function publicBusinessSnapshot(value, image = DEFAULT_SEO_IMAGE, supabaseUrl = null) {
   if (!value || typeof value !== 'object' || !VALID_BUSINESS_SLUG.test(value.slug || '')) return null;
   const business = Object.fromEntries(TEXT_FIELDS.map((key) => [key, typeof value[key] === 'string' ? value[key] : null]));
-  business.business_group = GROUPS.has(value.business_group) ? value.business_group : 'servs';
+  business.business_group = normalizeBusinessGroup(value.business_group) || 'services';
   business.seo_image = typeof image === 'string' && /^https:\/\//.test(image) ? image : DEFAULT_SEO_IMAGE;
   business.seo_services = [...new Set((Array.isArray(value.seo_services) ? value.seo_services : [])
     .filter((item) => item?.is_active === true)

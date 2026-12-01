@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Share2 } from 'lucide-react';
 import { supabase } from '../../../supabase';
 import { withAuthRetry } from '../../../utils/authSession';
+import { normalizeBusinessGroup } from '../../../utils/businessGroupResolution';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { useFeedback } from '../../../feedback/useFeedback';
 import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '../../../utils/appointmentPdf';
@@ -269,8 +270,9 @@ export default function BookingsSection({
         )
           .then(({ data, error }) => {
             if (error) throw error;
-            if (!['servs', 'consultas', 'aulas'].includes(data)) throw new Error('Grupo de atendimento desconhecido');
-            return [type, data];
+            const group = normalizeBusinessGroup(data);
+            if (!group) throw new Error('Grupo de atendimento desconhecido');
+            return [type, group];
           }).catch((error) => {
             typeRequests.current.delete(type);
             throw error;
@@ -293,7 +295,7 @@ export default function BookingsSection({
     setSharingId(booking.id);
     try {
       const business = booking.professionals?.businesses;
-      const group = groupsByType[business?.business_type] || 'servs';
+      const group = groupsByType[business?.business_type] || 'services';
       const file = createHistoryPdfFile(renderer, {
         filename: `agendamento-${booking.id}.pdf`,
         fields: [
