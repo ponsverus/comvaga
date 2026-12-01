@@ -24,6 +24,7 @@ import BusinessInfoSection from './dashboard/sections/BusinessInfoSection';
 import PlansSection from './dashboard/sections/PlansSection';
 import {
   DEFAULT_PROFESSIONAL_AVAILABILITY,
+  EMPTY_SERVICE_FORM,
   SUPORTE_HREF,
   WEEKDAYS,
   compareAppointmentDateTimeDesc,
@@ -160,7 +161,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const [showNewService, setShowNewService]       = useState(false);
   const [editingServiceId, setEditingServiceId]     = useState(null);
 
-  const [formService, setFormService] = useState({ name: '', duration_minutes: '', amount: '', offer_price: '', professional_id: '' });
+  const [formService, setFormService] = useState(EMPTY_SERVICE_FORM);
 
   const [formInfo, setFormInfo] = useState({
     name: '',
@@ -758,7 +759,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
         onClose={() => {
           setShowNewService(false);
           setEditingServiceId(null);
-          setFormService({ name: '', duration_minutes: '', amount: '', offer_price: '', professional_id: '' });
+          setFormService(EMPTY_SERVICE_FORM);
         }}
         onSubmit={editingServiceId ? updateService : createService}
       />

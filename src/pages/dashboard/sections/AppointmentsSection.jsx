@@ -1,11 +1,10 @@
 import { formatPhoneForWhatsAppLink } from '../../../utils/phone';
-import { formatMoneyBR } from '../../../utils/money';
+import { formatMoneyBR, getAppointmentPrice } from '../../../utils/money';
 import {
   computeStatusFromDb,
   formatDateBRFromISO,
   getAppointmentDate,
   getAppointmentStartTime,
-  getAppointmentPrice,
   isCancelStatus,
   isDoneStatus,
   timeToMinutes,

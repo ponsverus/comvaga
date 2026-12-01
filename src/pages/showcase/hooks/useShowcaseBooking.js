@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getEffectiveServicePrice } from '../../../utils/money';
 import { fetchShowcaseServiceById } from '../api/showcaseApi';
 
 export function useShowcaseBooking({
@@ -16,7 +17,6 @@ export function useShowcaseBooking({
   professionals,
   services,
   counterPlural,
-  getEffectiveServicePrice,
   buildGoogleCalendarUrl,
   buildIcsEvent,
   calendarPlatformMode,
@@ -170,7 +170,7 @@ export function useShowcaseBooking({
       offer_price: null,
       service_ids: flow.selectedServices.map((item) => item.id).filter(Boolean),
     };
-  }, [counterPlural, flow.selectedServices, getEffectiveServicePrice]);
+  }, [counterPlural, flow.selectedServices]);
 
   const handleBookingConfirm = useCallback((slot) => {
     const firstService = flow.selectedServices?.[0];

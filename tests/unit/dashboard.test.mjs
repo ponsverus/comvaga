@@ -1,12 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_PROFESSIONAL_AVAILABILITY, normalizeProfessionalAvailability, getAvailabilityForDay,
+  EMPTY_SERVICE_FORM, DEFAULT_PROFESSIONAL_AVAILABILITY, normalizeProfessionalAvailability, getAvailabilityForDay,
   getWorkingDaysFromAvailability, formatAvailabilitySummary, timeToMinutes,
   toNumberOrNull, compareAppointmentDateTimeDesc, normalizeStatus,
   isCancelStatus, isDoneStatus, isCancellationScheduled, isScheduledDowngradeSync,
 } from '../../src/pages/dashboard/utils.js';
 
+test('dashboard: o formulário de serviço começa com o preço vazio', () => {
+  assert.deepEqual(EMPTY_SERVICE_FORM, {
+    name: '',
+    duration_minutes: '',
+    price: '',
+    offer_price: '',
+    professional_id: '',
+  });
+});
 test('dashboard: horários iniciais abrangem 7 dias', () => assert.equal(DEFAULT_PROFESSIONAL_AVAILABILITY.length, 7));
 test('dashboard: horários iniciais ativam apenas dias úteis', () => assert.deepEqual(getWorkingDaysFromAvailability(DEFAULT_PROFESSIONAL_AVAILABILITY), [1, 2, 3, 4, 5]));
 test('dashboard: normaliza intervalos', () => {

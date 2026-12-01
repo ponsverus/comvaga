@@ -6,14 +6,13 @@ import { withAuthRetry } from '../../../utils/authSession';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { useFeedback } from '../../../feedback/useFeedback';
 import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '../../../utils/appointmentPdf';
-import { formatMoneyBR } from '../../../utils/money';
+import { formatMoneyBR, getAppointmentPrice } from '../../../utils/money';
 import { CalendarIcon } from '../../../components/icons';
 import ReviewStar from './ReviewStar';
 import {
   formatDateBRFromISO,
   getStatusColor,
   getStatusText,
-  getAppointmentPrice,
 } from '../utils';
 
 function BookingGroup({

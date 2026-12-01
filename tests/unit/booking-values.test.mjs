@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  PAGE_SIZE, formatDateBRFromISO, getEffectiveServicePrice, getAppointmentPrice,
+  PAGE_SIZE, formatDateBRFromISO,
   mergeById, getStatusText, getStatusColor, sortByDateThenTimeDesc,
 } from '../../src/pages/clientArea/utils.js';
-import { formatMoneyBR } from '../../src/utils/money.js';
+import { formatMoneyBR, getAppointmentPrice, getEffectiveServicePrice } from '../../src/utils/money.js';
 
 test('página: limite de itens definido', () => assert.equal(PAGE_SIZE, 50));
 test('valor de oferta: menor que o original prevalece', () => assert.equal(getEffectiveServicePrice({ price: 100, offer_price: 80 }), 80));
@@ -12,6 +12,9 @@ test('valor de oferta: maior que o original é ignorado', () => assert.equal(get
 test('valor de oferta: igual ao original é ignorado', () => assert.equal(getEffectiveServicePrice({ price: 100, offer_price: 100 }), 100));
 test('valor de oferta: zero é ignorado', () => assert.equal(getEffectiveServicePrice({ price: 100, offer_price: 0 }), 100));
 test('valor de oferta: vazio é ignorado', () => assert.equal(getEffectiveServicePrice({ price: '80', offer_price: '' }), 80));
+test('vitrine: usa o preço efetivo devolvido pela consulta', () => {
+  assert.equal(getEffectiveServicePrice({ price: 100, offer_price: 80, effective_price: '90.00' }), 90);
+});
 test('agendamento: valor final registrado permanece preservado', () => assert.equal(getAppointmentPrice({ final_price: 25, services: { price: 100 } }), 25));
 test('agendamento: zero é um valor final válido', () => assert.equal(getAppointmentPrice({ final_price: 0, services: { price: 100 } }), 0));
 test('agendamento: valor final inválido usa o valor do trabalho', () => assert.equal(getAppointmentPrice({ final_price: 'invalido', services: { price: 100, offer_price: 80 } }), 80));

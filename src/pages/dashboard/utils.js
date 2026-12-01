@@ -9,6 +9,13 @@ export const SUPORTE_MSG = 'Olá, sou cadastrado como Profissional e gostaria de
 export const SUPORTE_HREF = getSupportHref('professional');
 
 export const AG_PAGE_SIZE = 50;
+export const EMPTY_SERVICE_FORM = {
+  name: '',
+  duration_minutes: '',
+  price: '',
+  offer_price: '',
+  professional_id: '',
+};
 export const IMAGE_EXT_BY_MIME = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -180,23 +187,6 @@ export function getImageExt(file) {
 }
 
 export const toUpperClean = (s) => String(s || '').trim().replace(/\s+/g, ' ').toUpperCase();
-export function getServicePrice(service) {
-  const price = Number(service?.price ?? 0);
-  const rawOfferPrice = service?.offer_price;
-  const offerPrice = (rawOfferPrice == null || rawOfferPrice === '') ? null : Number(rawOfferPrice);
-  if (offerPrice != null && Number.isFinite(offerPrice) && offerPrice > 0 && offerPrice < price) return offerPrice;
-  return price;
-}
-
-export function getAppointmentPrice(a) {
-  const raw = a?.final_price;
-  if (raw != null && raw !== '') {
-    const frozen = Number(raw);
-    if (Number.isFinite(frozen) && frozen >= 0) return frozen;
-  }
-  return getServicePrice(a?.services);
-}
-
 export const normalizeKey = (s) => String(s || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 export const getBizLabel = (group, key) =>

@@ -3,7 +3,7 @@ import { ChevronRight, X } from 'lucide-react';
 import { CalendarIcon } from '../../../components/icons';
 import ModalDialog from '../../../components/ModalDialog';
 import FeedbackPaginationActions from '../../../feedback/ui/FeedbackPaginationActions';
-import { getEffectiveServicePrice } from '../utils';
+import { getEffectiveServicePrice } from '../../../utils/money';
 import { formatMoneyBR } from '../../../utils/money';
 
 function secondaryActionClass(isLight) {

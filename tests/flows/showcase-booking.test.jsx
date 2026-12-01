@@ -2,7 +2,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useShowcaseBooking } from '../../src/pages/showcase/hooks/useShowcaseBooking.js';
-import { getEffectiveServicePrice } from '../../src/pages/showcase/utils.js';
 import { fetchShowcaseServiceById } from '../../src/pages/showcase/api/showcaseApi.js';
 
 vi.mock('../../src/pages/showcase/api/showcaseApi.js', () => ({ fetchShowcaseServiceById: vi.fn() }));
@@ -17,7 +16,7 @@ function config(overrides = {}) {
     fetchNowFromDb: vi.fn(), confirmKey: vi.fn().mockResolvedValue(true), alertKey: vi.fn(),
     navigate: vi.fn(), location: { pathname: '/v/teste', key: 'a', state: {} },
     loading: false, business: { id: 'n1' }, businessNameLabel: 'Barbearia', professionals: [ana],
-    services: [corte, barba], counterPlural: 'trabalhos', getEffectiveServicePrice,
+    services: [corte, barba], counterPlural: 'trabalhos',
     buildGoogleCalendarUrl: vi.fn().mockReturnValue('https://calendar.google.com/teste'),
     buildIcsEvent: vi.fn().mockReturnValue({ filename: 'evento.ics', content: 'BEGIN:VCALENDAR' }),
     calendarPlatformMode: 'ics', billingStatus: { booking_allowed: true },

@@ -106,13 +106,6 @@ export function buildIcsEvent({ title, dateISO, startHHMM, endHHMM, durationMinu
   };
 }
 
-export function getEffectiveServicePrice(s) {
-  const price = Number(s?.price ?? 0);
-  const offerPrice = Number(s?.offer_price ?? 0);
-  const hasDiscount = Number.isFinite(offerPrice) && offerPrice > 0 && offerPrice < price;
-  return hasDiscount ? offerPrice : price;
-}
-
 export function sanitizeTel(raw) {
   const v = String(raw || '').trim();
   if (!v) return '';

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import { formatMoneyBR } from '../../../utils/money';
+import { formatMoneyBR, getEffectiveServicePrice } from '../../../utils/money';
+import { EMPTY_SERVICE_FORM } from '../utils';
 
 const ENTREGAS_PER_PAGE = 6;
 
@@ -94,14 +95,14 @@ function ProfessionalServicesBlock({
           >
               {visibleServices.map(s => {
                 const price = Number(s.price ?? 0);
-                const offerPrice = s.offer_price == null ? null : Number(s.offer_price);
+                const effectivePrice = getEffectiveServicePrice(s);
                 const isInactive = s.is_active === false;
                 return (
                   <div key={s.id} className={`relative bg-dark-100 border rounded-custom p-5 ${isInactive ? 'border-gray-700' : 'border-gray-800'}`}>
                     <div className="flex justify-between items-start mb-4">
                       <span className="inline-flex items-center rounded-full border border-gray-700 bg-transparent px-3 py-1 text-xs text-gray-500">{s.duration_minutes} MIN</span>
-                      {offerPrice != null && offerPrice > 0 && offerPrice < price ? (
-                        <div className="text-xl font-normal text-green-400">R$ {formatMoneyBR(offerPrice)}</div>
+                      {effectivePrice < price ? (
+                        <div className="text-xl font-normal text-green-400">R$ {formatMoneyBR(effectivePrice)}</div>
                       ) : (<div className="text-xl font-normal text-primary">R$ {formatMoneyBR(price)}</div>)}
                     </div>
                     <h3 className="flex items-center gap-2 text-sm font-normal text-white mb-0.5">
@@ -189,7 +190,7 @@ export default function ServicesSection({
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-normal">{sectionTitle}</h2>
         <button
-          onClick={() => { const profId = partnerProfessional ? partnerProfessional.id : ''; setShowNewService(true); setEditingServiceId(null); setFormService({ name: '', duration_minutes: '', price: '', offer_price: '', professional_id: profId }); }}
+          onClick={() => { const profId = partnerProfessional ? partnerProfessional.id : ''; setShowNewService(true); setEditingServiceId(null); setFormService({ ...EMPTY_SERVICE_FORM, professional_id: profId }); }}
           className="flex items-center gap-2 px-5 py-2.5 rounded-button font-normal uppercase border bg-gradient-to-r from-primary to-yellow-600 text-black border-transparent">
           <Plus className="w-5 h-5" />{btnAddLabel}
         </button>
