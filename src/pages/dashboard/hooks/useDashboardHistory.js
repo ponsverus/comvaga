@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AG_PAGE_SIZE, compareAppointmentDateTimeDesc } from '../utils';
+import { HISTORY_PAGE_SIZE, compareAppointmentDateTimeDesc } from '../utils';
 import { fetchAppointmentsBusiness } from '../api/dashboardApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { useFeedback } from '../../../feedback/useFeedback';
@@ -32,10 +32,10 @@ export function useDashboardHistory({
       professionalIds: profIds,
       startDate: date,
       endDate: date,
-      limit: AG_PAGE_SIZE + 1,
+      limit: HISTORY_PAGE_SIZE + 1,
       cursor,
     });
-    const visibleRows = rows.slice(0, AG_PAGE_SIZE);
+    const visibleRows = rows.slice(0, HISTORY_PAGE_SIZE);
 
     setAppointmentsHistory((prev) => {
       const next = append ? [...prev, ...visibleRows] : visibleRows;
@@ -44,7 +44,7 @@ export function useDashboardHistory({
         .filter((item) => (seen.has(item.id) ? false : (seen.add(item.id), true)))
         .sort(compareAppointmentDateTimeDesc);
     });
-    setHistoryHasMore(rows.length > AG_PAGE_SIZE);
+    setHistoryHasMore(rows.length > HISTORY_PAGE_SIZE);
     setHistoryCursor(visibleRows.length ? visibleRows[visibleRows.length - 1] : cursor);
     setHistoryError('');
   }, [businessId]);

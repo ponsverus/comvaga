@@ -4,7 +4,7 @@ import { invokeProtectedAction } from '../../../utils/protectedAction';
 import { fetchOfficialDatePayload } from '../../../utils/officialDate';
 import { mapPublicBusinessProfile } from '../../../utils/publicBusinessPage';
 import { getEffectiveServicePrice } from '../../../utils/money';
-import { mapShowcaseServiceRow } from '../../../utils/services';
+import { mapShowcaseServiceRow, SERVICES_PAGE_SIZE } from '../../../utils/services';
 
 export { getPublicUrl } from '../../../utils/storage';
 
@@ -81,7 +81,7 @@ export async function fetchBusinessBookingAvailability(businessId) {
   return data || null;
 }
 
-export async function fetchShowcaseServicesPage(professionalId, { limit = 4, cursor = null } = {}) {
+export async function fetchShowcaseServicesPage(professionalId, { limit = SERVICES_PAGE_SIZE, cursor = null } = {}) {
   if (!professionalId) return { rows: [], totalCount: 0 };
   const { data, error } = await withPublicAuthRetry(
     () => supabase.rpc('get_showcase_services_page', {
@@ -92,7 +92,7 @@ export async function fetchShowcaseServicesPage(professionalId, { limit = 4, cur
       p_cursor_id: cursor?.id ?? null,
     }),
     7000,
-    'entregas-vitrine'
+    'showcase-services-page'
   );
   if (error) throw error;
   return {
@@ -101,7 +101,7 @@ export async function fetchShowcaseServicesPage(professionalId, { limit = 4, cur
   };
 }
 
-export async function fetchShowcaseServicesFirstPages(businessId, professionalIds, { limit = 4 } = {}) {
+export async function fetchShowcaseServicesFirstPages(businessId, professionalIds, { limit = SERVICES_PAGE_SIZE } = {}) {
   const ids = Array.isArray(professionalIds) ? professionalIds.filter(Boolean) : [];
   if (!businessId || !ids.length) return [];
 
@@ -112,7 +112,7 @@ export async function fetchShowcaseServicesFirstPages(businessId, professionalId
       p_limit: Math.max(1, Number(limit) || 1),
     }),
     7000,
-    'entregas-vitrine-first-pages'
+    'showcase-services-first-pages'
   );
   if (error) throw error;
   return (data || []).map((row) => mapShowcaseServiceRow(row));
@@ -131,7 +131,7 @@ export async function fetchShowcaseServiceById({ serviceId, professionalId }) {
       .is('deletion_reason', null)
       .maybeSingle(),
     7000,
-    'entrega-vitrine-id'
+    'showcase-service-by-id'
   );
   if (error) throw error;
   if (!service) return null;

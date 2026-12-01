@@ -6,7 +6,7 @@ import { EMPTY_SERVICE_FORM } from '../utils';
 
 function ProfessionalServicesBlock({
   professional,
-  lista,
+  serviceItems,
   pageState,
   onLoadPage,
   onLoadPageError,
@@ -21,7 +21,7 @@ function ProfessionalServicesBlock({
   setShowNewService,
 }) {
   const [page, setPage] = useState(0);
-  const totalCount = Number.isFinite(Number(pageState?.totalCount)) ? Number(pageState.totalCount) : lista.length;
+  const totalCount = Number.isFinite(Number(pageState?.totalCount)) ? Number(pageState.totalCount) : serviceItems.length;
   const pageCount = Math.max(1, Math.ceil(totalCount / SERVICES_PAGE_SIZE));
   const currentPage = Math.min(page, pageCount - 1);
   const loadingPage = pageState?.loadingPage ?? null;
@@ -38,8 +38,8 @@ function ProfessionalServicesBlock({
     const pages = pageState?.pages || {};
     if (Object.prototype.hasOwnProperty.call(pages, currentPage)) return pages[currentPage] || [];
     const start = currentPage * SERVICES_PAGE_SIZE;
-    return lista.slice(start, start + SERVICES_PAGE_SIZE);
-  }, [currentPage, lista, pageState?.pages]);
+    return serviceItems.slice(start, start + SERVICES_PAGE_SIZE);
+  }, [currentPage, serviceItems, pageState?.pages]);
 
   const goToPage = async (targetPage) => {
     const nextPage = Math.max(0, Math.min(targetPage, pageCount - 1));
@@ -197,16 +197,16 @@ export default function ServicesSection({
       {professionals.length === 0 ? <div className="text-gray-500">:(</div> : (
         <div className="space-y-4">
           {professionals.map(p => {
-            const lista = (servicesByProfessional.get(p.id) || []).slice().sort((a, b) => {
+            const serviceItems = (servicesByProfessional.get(p.id) || []).slice().sort((a, b) => {
               if (a.is_active !== b.is_active) return a.is_active === false ? 1 : -1;
               return Number(b.price || 0) - Number(a.price || 0);
             });
-            const pageState = servicePagesByProfessional?.[p.id] || { pages: { 0: lista }, totalCount: lista.length, loadingPage: null, version: 0 };
+            const pageState = servicePagesByProfessional?.[p.id] || { pages: { 0: serviceItems }, totalCount: serviceItems.length, loadingPage: null, version: 0 };
             return (
               <ProfessionalServicesBlock
                 key={p.id}
                 professional={p}
-                lista={lista}
+                serviceItems={serviceItems}
                 pageState={pageState}
                 onLoadPage={loadServicesPage}
                 onLoadPageError={onLoadPageError}

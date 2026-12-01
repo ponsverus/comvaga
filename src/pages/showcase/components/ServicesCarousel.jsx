@@ -158,7 +158,7 @@ function ServiceCard({
 }
 
 export default function ServicesCarousel({
-  lista = [],
+  serviceItems = [],
   pages = null,
   totalCount = null,
   loadingPage = null,
@@ -176,13 +176,13 @@ export default function ServicesCarousel({
 }) {
   const [page, setPage] = useState(0);
   const [animDir, setAnimDir] = useState(null);
-  const [exibindo, setExibindo] = useState(0);
-  const [animando, setAnimando] = useState(false);
+  const [displayedPage, setDisplayedPage] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
   const [loadingTargetPage, setLoadingTargetPage] = useState(null);
   const [offersWithEndedHighlights, setOffersWithEndedHighlights] = useState(() => new Set());
   const touchStartX = useRef(null);
   const animationTimeoutRef = useRef(null);
-  const listaSegura = Array.isArray(lista) ? lista : [];
+  const safeServiceItems = Array.isArray(serviceItems) ? serviceItems : [];
   const selected = Array.isArray(selectedServices) ? selectedServices : [];
   const endOfferHighlight = (id) => {
     setOffersWithEndedHighlights((previous) => {
@@ -192,11 +192,11 @@ export default function ServicesCarousel({
       return updatedItems;
     });
   };
-  const totalItens = Number.isFinite(Number(totalCount)) ? Number(totalCount) : listaSegura.length;
-  const totalPages = Math.ceil(totalItens / SERVICES_PAGE_SIZE);
+  const totalItems = Number.isFinite(Number(totalCount)) ? Number(totalCount) : safeServiceItems.length;
+  const totalPages = Math.ceil(totalItems / SERVICES_PAGE_SIZE);
   const getPageItems = (pageIndex) => {
     if (pages && Object.prototype.hasOwnProperty.call(pages, pageIndex)) return pages[pageIndex] || [];
-    return listaSegura.slice(
+    return safeServiceItems.slice(
       pageIndex * SERVICES_PAGE_SIZE,
       pageIndex * SERVICES_PAGE_SIZE + SERVICES_PAGE_SIZE
     );
@@ -208,24 +208,24 @@ export default function ServicesCarousel({
       animationTimeoutRef.current = null;
     }
     setPage(0);
-    setExibindo(0);
+    setDisplayedPage(0);
     setAnimDir(null);
-    setAnimando(false);
+    setIsAnimating(false);
     setLoadingTargetPage(null);
   }, [professional.id, version]);
 
   useEffect(() => {
     const lastPage = Math.max(totalPages - 1, 0);
-    if (page <= lastPage && exibindo <= lastPage) return;
+    if (page <= lastPage && displayedPage <= lastPage) return;
     if (animationTimeoutRef.current) {
       clearTimeout(animationTimeoutRef.current);
       animationTimeoutRef.current = null;
     }
     setPage((prev) => Math.min(prev, lastPage));
-    setExibindo((prev) => Math.min(prev, lastPage));
+    setDisplayedPage((prev) => Math.min(prev, lastPage));
     setAnimDir(null);
-    setAnimando(false);
-  }, [exibindo, page, totalPages]);
+    setIsAnimating(false);
+  }, [displayedPage, page, totalPages]);
 
   useEffect(() => () => {
     if (animationTimeoutRef.current) clearTimeout(animationTimeoutRef.current);
@@ -245,20 +245,20 @@ export default function ServicesCarousel({
     }
   };
 
-  const irPara = async (idx) => {
-    const alvo = Math.max(0, Math.min(idx, totalPages - 1));
-    if (alvo === page || animando || loadingTargetPage !== null || loadingPage !== null) return;
-    const loaded = await ensurePage(alvo);
+  const goToPage = async (idx) => {
+    const nextPage = Math.max(0, Math.min(idx, totalPages - 1));
+    if (nextPage === page || isAnimating || loadingTargetPage !== null || loadingPage !== null) return;
+    const loaded = await ensurePage(nextPage);
     if (!loaded) return;
-    const dir = alvo > page ? 'left' : 'right';
+    const dir = nextPage > page ? 'left' : 'right';
     setAnimDir(dir);
-    setAnimando(true);
-    setPage(alvo);
+    setIsAnimating(true);
+    setPage(nextPage);
     if (animationTimeoutRef.current) clearTimeout(animationTimeoutRef.current);
     animationTimeoutRef.current = setTimeout(() => {
-      setExibindo(alvo);
+      setDisplayedPage(nextPage);
       setAnimDir(null);
-      setAnimando(false);
+      setIsAnimating(false);
       animationTimeoutRef.current = null;
     }, 320);
   };
@@ -270,33 +270,33 @@ export default function ServicesCarousel({
   const onTouchEnd = (e) => {
     if (touchStartX.current === null) return;
     const diff = touchStartX.current - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 40) irPara(page + (diff > 0 ? 1 : -1));
+    if (Math.abs(diff) > 40) goToPage(page + (diff > 0 ? 1 : -1));
     touchStartX.current = null;
   };
 
-  if (!totalItens) return <p className="text-vmuted font-normal">{emptyMsg}</p>;
+  if (!totalItems) return <p className="text-vmuted font-normal">{emptyMsg}</p>;
 
-  const previousPage = exibindo;
+  const previousPage = displayedPage;
   const targetPage = page;
   const previousItems = getPageItems(previousPage);
   const newItems = getPageItems(targetPage);
-  const visibleItems = animando ? previousItems : newItems;
+  const visibleItems = isAnimating ? previousItems : newItems;
   const slideOutClass = animDir === 'left' ? '-translate-x-full' : animDir === 'right' ? 'translate-x-full' : 'translate-x-0';
-  const slideInClass = animando
+  const slideInClass = isAnimating
     ? animDir === 'left'
       ? 'translate-x-full'
       : animDir === 'right'
         ? '-translate-x-full'
         : 'translate-x-0'
     : 'translate-x-0';
-  const slideTransitionClass = animando ? 'carousel-slide-transition' : 'carousel-slide-no-transition';
+  const slideTransitionClass = isAnimating ? 'carousel-slide-transition' : 'carousel-slide-no-transition';
   const dotInactive = isLight ? 'bg-vborder hover:bg-vsub/40' : 'bg-gray-700 hover:bg-gray-500';
   const navBtnCl = isLight ? 'hover:bg-vcard2 text-vmuted hover:text-vtext' : 'hover:bg-vcard2 text-vsub hover:text-vtext';
 
   return (
     <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="relative overflow-hidden">
-        {animando && (
+        {isAnimating && (
           <div
             className={`absolute inset-x-0 top-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 ${slideOutClass} carousel-slide-transition`}
           >
@@ -320,7 +320,7 @@ export default function ServicesCarousel({
         <div
           className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 ${slideInClass} ${slideTransitionClass}`}
         >
-          {(animando ? newItems : visibleItems).map((item) => (
+          {(isAnimating ? newItems : visibleItems).map((item) => (
             <ServiceCard
               key={item.id}
               service={item}
@@ -339,19 +339,19 @@ export default function ServicesCarousel({
       </div>
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-3 mt-4">
-          <button type="button" onClick={() => irPara(page - 1)} disabled={page === 0 || loadingTargetPage !== null || loadingPage !== null} className={`inline-flex h-7 w-7 items-center justify-center rounded-full border border-vborder transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${navBtnCl}`}>
+          <button type="button" onClick={() => goToPage(page - 1)} disabled={page === 0 || loadingTargetPage !== null || loadingPage !== null} className={`inline-flex h-7 w-7 items-center justify-center rounded-full border border-vborder transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${navBtnCl}`}>
             <ChevronLeft className="w-4 h-4" />
           </button>
           {Array.from({ length: totalPages }).map((_, i) => (
             <button
               type="button"
               key={i}
-              onClick={() => irPara(i)}
+              onClick={() => goToPage(i)}
               className={['rounded-full transition-all duration-300', i === page ? 'w-4 h-2 bg-vprimary' : `w-2 h-2 ${dotInactive}`].join(' ')}
               aria-label={`Página ${i + 1}`}
             />
           ))}
-          <button type="button" onClick={() => irPara(page + 1)} disabled={page === totalPages - 1 || loadingTargetPage !== null || loadingPage !== null} className={`inline-flex h-7 w-7 items-center justify-center rounded-full border border-vborder transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${navBtnCl}`}>
+          <button type="button" onClick={() => goToPage(page + 1)} disabled={page === totalPages - 1 || loadingTargetPage !== null || loadingPage !== null} className={`inline-flex h-7 w-7 items-center justify-center rounded-full border border-vborder transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${navBtnCl}`}>
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
