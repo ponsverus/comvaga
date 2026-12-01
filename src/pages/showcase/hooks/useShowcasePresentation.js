@@ -75,7 +75,6 @@ export function useShowcasePresentation({
   reviewRating,
   serverNow,
   getPublicUrl,
-  getEffectiveServicePrice,
   getDowFromDateSP,
   resolveInstagram,
   resolveFacebook,
@@ -126,23 +125,19 @@ export function useShowcasePresentation({
   const serviceCards = useMemo(() => (
     professionals.map((prof) => {
       const pageState = servicePagesByProfessional?.[prof.id] || { pages: {}, totalCount: 0, loadingPage: null, version: 0 };
-      const pages = Object.fromEntries(Object.entries(pageState.pages || {}).map(([page, rows]) => [
-        page,
-        (rows || []).map((service) => ({ ...service, effective_price: getEffectiveServicePrice(service) })),
-      ]));
-      const lista = (servicesByProfessional.get(prof.id) || []).map((service) => ({ ...service, effective_price: getEffectiveServicePrice(service) }));
+      const lista = servicesByProfessional.get(prof.id) || [];
       return {
         id: prof.id,
         name: prof.name,
         professional: prof,
         lista,
-        pages,
+        pages: pageState.pages,
         totalServices: Number(pageState.totalCount || 0),
         loadingPage: pageState.loadingPage,
         version: pageState.version || 0,
       };
     })
-  ), [servicePagesByProfessional, servicesByProfessional, getEffectiveServicePrice, professionals]);
+  ), [servicePagesByProfessional, servicesByProfessional, professionals]);
 
   const galleryView = useMemo(() => (
     galleryItems

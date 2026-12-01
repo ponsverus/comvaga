@@ -8,23 +8,6 @@ export function formatDateBRFromISO(dateStr) {
   return `${d}.${m}.${y}`;
 }
 
-export const getEffectiveServicePrice = (e) => {
-  const price = Number(e?.price ?? 0);
-  const rawOfferPrice = e?.offer_price;
-  const offerPrice = (rawOfferPrice == null || rawOfferPrice === '') ? 0 : Number(rawOfferPrice);
-  const hasDiscount = Number.isFinite(offerPrice) && offerPrice > 0 && offerPrice < price;
-  return hasDiscount ? offerPrice : price;
-};
-
-export const getAppointmentPrice = (a) => {
-  const raw = a?.final_price;
-  if (raw != null && raw !== '') {
-    const frozen = Number(raw);
-    if (Number.isFinite(frozen) && frozen >= 0) return frozen;
-  }
-  return getEffectiveServicePrice(a?.services);
-};
-
 export const mergeById = (current, incoming) => {
   const seen = new Set();
   return [...current, ...incoming].filter(item => {

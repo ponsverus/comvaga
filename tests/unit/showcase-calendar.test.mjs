@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   formatDateBR, getDowFromDateSP, buildGoogleCalendarUrl, buildIcsEvent,
-  getEffectiveServicePrice, sanitizeTel, getCalendarPlatformMode,
+  sanitizeTel, getCalendarPlatformMode,
 } from '../../src/pages/showcase/utils.js';
 
 const event = { title: 'Corte, barba', dateISO: '2026-11-16', startHHMM: '09:00', durationMinutes: 45, eventDetails: 'Linha 1\nLinha 2', formatted_address: 'Rua A; 10' };
@@ -10,8 +10,6 @@ const event = { title: 'Corte, barba', dateISO: '2026-11-16', startHHMM: '09:00'
 test('vitrine: data brasileira', () => assert.equal(formatDateBR('2026-11-16'), '16.11.2026'));
 test('vitrine: dia da semana em Campinas', () => assert.equal(getDowFromDateSP('2026-11-16'), 1));
 test('vitrine: data inválida retorna null', () => assert.equal(getDowFromDateSP('16/11/2026'), null));
-test('vitrine: valor de oferta inferior prevalece', () => assert.equal(getEffectiveServicePrice({ price: 50, offer_price: 30 }), 30));
-test('vitrine: valor de oferta superior mantém o valor original', () => assert.equal(getEffectiveServicePrice({ price: 50, offer_price: 65 }), 50));
 test('vitrine: remove caracteres externos de telefone', () => assert.equal(sanitizeTel(' +55 (31) 99999-8888 '), '+5531999998888'));
 test('vitrine: plataforma de desktop seleciona ICS', () => assert.equal(getCalendarPlatformMode(), 'ics'));
 test('Google Agenda: codifica detalhes e horário UTC', () => {

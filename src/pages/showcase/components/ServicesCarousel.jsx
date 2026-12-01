@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CalendarIcon, CheckIcon, SelectIcon } from '../../../components/icons';
-import { formatMoneyBR } from '../../../utils/money';
+import { formatMoneyBR, getEffectiveServicePrice } from '../../../utils/money';
 
 const ENTREGAS_POR_PAGINA = 6;
 
@@ -114,9 +114,8 @@ function ServiceCard({
   const [visivel, setVisivel] = useState(false);
   const selected = Array.isArray(selectedServices) ? selectedServices : [];
   const price = Number(service.price ?? 0);
-  const offerPrice = Number(service.offer_price ?? 0);
-  const hasDiscount = Number.isFinite(offerPrice) && offerPrice > 0 && offerPrice < price;
-  const finalPrice = Number(service.effective_price ?? 0);
+  const effectivePrice = getEffectiveServicePrice(service);
+  const hasDiscount = effectivePrice < price;
   const animateOffer = hasDiscount && visivel && !offerHighlightEnded && !isProfessional && selected.length === 0;
 
   useEffect(() => {
@@ -137,9 +136,9 @@ function ServiceCard({
           {service.duration_minutes} MIN
         </span>
         {hasDiscount ? (
-          <div className="font-normal text-base text-voferta shrink-0">R$ {formatMoneyBR(finalPrice)}</div>
+          <div className="font-normal text-base text-voferta shrink-0">R$ {formatMoneyBR(effectivePrice)}</div>
         ) : (
-          <div className="text-vprimary font-normal text-base shrink-0">R$ {formatMoneyBR(finalPrice)}</div>
+          <div className="text-vprimary font-normal text-base shrink-0">R$ {formatMoneyBR(effectivePrice)}</div>
         )}
       </div>
       <div className="font-normal text-sm leading-tight mt-4">{service.name}</div>

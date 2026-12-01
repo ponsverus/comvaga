@@ -3,6 +3,7 @@ import { withAuthRetry, withPublicAuthRetry } from '../../../utils/authSession';
 import { invokeProtectedAction } from '../../../utils/protectedAction';
 import { fetchOfficialDatePayload } from '../../../utils/officialDate';
 import { mapPublicBusinessProfile } from '../../../utils/publicBusinessPage';
+import { getEffectiveServicePrice } from '../../../utils/money';
 import { mapShowcaseServiceRow } from '../../../utils/services';
 
 export { getPublicUrl } from '../../../utils/storage';
@@ -134,23 +135,7 @@ export async function fetchShowcaseServiceById({ serviceId, professionalId }) {
   );
   if (error) throw error;
   if (!service) return null;
-  const data = {
-    id: service.id,
-    business_id: service.business_id,
-    professional_id: service.professional_id,
-    name: service.name,
-    duration_minutes: service.duration_minutes,
-    price: service.price,
-    offer_price: service.offer_price,
-    is_active: service.is_active,
-  };
-  const price = Number(data.price ?? 0);
-  const offerPrice = Number(data.offer_price ?? 0);
-  const hasDiscount = Number.isFinite(offerPrice) && offerPrice > 0 && offerPrice < price;
-  return {
-    ...data,
-    effective_price: hasDiscount ? offerPrice : price,
-  };
+  return { ...service, effective_price: getEffectiveServicePrice(service) };
 }
 
 export async function fetchShowcaseGallery(businessId, { limit = null, cursor = null } = {}) {

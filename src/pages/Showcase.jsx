@@ -33,7 +33,6 @@ import {
   getCalendarPlatformMode,
   buildGoogleCalendarUrl,
   buildIcsEvent,
-  getEffectiveServicePrice,
   sanitizeTel,
 } from './showcase/utils';
 
@@ -287,7 +286,6 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     professionals,
     services,
     counterPlural,
-    getEffectiveServicePrice,
     buildGoogleCalendarUrl,
     buildIcsEvent,
     calendarPlatformMode,
@@ -318,7 +316,6 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     reviewRating,
     serverNow,
     getPublicUrl,
-    getEffectiveServicePrice,
     getDowFromDateSP,
     resolveInstagram,
     resolveFacebook,

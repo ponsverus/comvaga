@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { toNumberOrNull, toUpperClean } from '../utils';
+import { EMPTY_SERVICE_FORM, toNumberOrNull, toUpperClean } from '../utils';
 import {
   activateService,
   deleteServiceSafely,
@@ -38,7 +38,7 @@ export function useDashboardServiceMutations({
   const resetServiceForm = () => {
     setShowNewService(false);
     setEditingServiceId(null);
-    setFormService({ name: '', duration_minutes: '', price: '', offer_price: '', professional_id: '' });
+    setFormService(EMPTY_SERVICE_FORM);
   };
 
   const createService = async (e) => {
