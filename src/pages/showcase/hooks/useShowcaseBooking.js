@@ -121,7 +121,7 @@ export function useShowcaseBooking({
     return true;
   }, [alertKey, bookingAllowed, confirmKey, fetchNowFromDb, isAssistedBooking, navigate, todayISO, user, userType]);
 
-  const handleAgendarAgora = useCallback(async (professional, services) => {
+  const handleBookNow = useCallback(async (professional, services) => {
     if (!(await requireLogin())) return;
     setSelectedProfessionalId(null);
     setSelectedServices([]);
@@ -255,7 +255,7 @@ export function useShowcaseBooking({
     selectedServices,
     combinedService,
     calendarActionConfig,
-    handleAgendarAgora,
+    handleBookNow,
     handleToggleSelectedService,
     handleConfirmSelectedServices,
     handleClearSelectedServices,
@@ -264,7 +264,7 @@ export function useShowcaseBooking({
     bookingSectionState: {
       selectedProfessionalId,
       selectedServices,
-      onAgendarAgora: handleAgendarAgora,
+      onBookNow: handleBookNow,
       onToggleSelectedService: handleToggleSelectedService,
       isAssistedBooking,
       assistedClientId: assistedBooking?.clientId || null,

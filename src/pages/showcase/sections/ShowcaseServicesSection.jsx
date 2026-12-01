@@ -37,7 +37,7 @@ export default function ShowcaseServicesSection({
                     selectedProfessionalId={booking.selectedProfessionalId}
                     selectedServices={booking.selectedServices}
                     isProfessional={booking.isProfessional}
-                    onAgendarAgora={booking.onAgendarAgora}
+                    onBookNow={booking.onBookNow}
                     onToggleSelectedService={booking.onToggleSelectedService}
                     emptyMsg={emptyListMsg}
                     isLight={booking.isLight}

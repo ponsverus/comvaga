@@ -14,7 +14,7 @@ export default function ShowcaseFeedbackOverlay({ isLight }) {
   };
 
   return (
-    <div className={isLight ? 'vitrine-light' : undefined}>
+    <div className={isLight ? 'showcase-light' : undefined}>
       {payload.type === 'confirm' ? (
         <ConfirmModal
           open

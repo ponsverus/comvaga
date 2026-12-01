@@ -2,6 +2,7 @@ import { supabase } from '../../../supabase';
 import { withAuthRetry } from '../../../utils/authSession';
 import { invokeProtectedAction } from '../../../utils/protectedAction';
 import { fetchOfficialDatePayload } from '../../../utils/officialDate';
+import { SERVICES_PAGE_SIZE } from '../../../utils/services';
 import { BUSINESS_SELECT_FIELDS } from '../../../api/businessesApi';
 export { getPublicUrl } from '../../../utils/storage';
 
@@ -608,7 +609,7 @@ export async function cancelProfessionalAppointment(appointmentId) {
 export async function fetchServicesPage({
   businessId,
   professionalId,
-  limit = 6,
+  limit = SERVICES_PAGE_SIZE,
   cursor = null,
 }) {
   if (!businessId || !professionalId) return { rows: [], totalCount: 0 };
@@ -647,7 +648,7 @@ export async function fetchServicesPage({
 export async function fetchServicesFirstPages({
   businessId,
   professionalIds,
-  limit = 6,
+  limit = SERVICES_PAGE_SIZE,
 }) {
   const ids = Array.isArray(professionalIds) ? professionalIds.filter(Boolean) : [];
   if (!businessId || !ids.length) return [];

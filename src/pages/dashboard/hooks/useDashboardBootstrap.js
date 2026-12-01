@@ -14,12 +14,11 @@ import {
 import { fetchOwnerBusinessCount } from '../../../api/businessesApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { isAuthSessionError, signOutLocalSession } from '../../../utils/authSession';
-import { buildServicePagesByProfessional, flattenServicePages } from '../../../utils/services';
+import { buildServicePagesByProfessional, flattenServicePages, SERVICES_PAGE_SIZE } from '../../../utils/services';
 import { ptBR } from '../../../feedback/messages/ptBR';
 
-const AGENDAMENTOS_PAGE_SIZE = 50;
+const APPOINTMENTS_PAGE_SIZE = 50;
 const GALLERY_PAGE_SIZE = 12;
-const ENTREGAS_PAGE_SIZE = 6;
 const PARTNER_DASHBOARD_ACCESS_ERROR = {
   type: 'partner_dashboard_access_inactive',
   title: ptBR.dashboard.partner_dashboard_access_inactive.title,
@@ -182,7 +181,7 @@ export function useDashboardBootstrap({
         const { rows, totalCount: nextTotalCount } = await fetchServicesPage({
           businessId: id,
           professionalId,
-          limit: ENTREGAS_PAGE_SIZE,
+          limit: SERVICES_PAGE_SIZE,
           cursor,
         });
         pages[index] = rows;
@@ -229,7 +228,7 @@ export function useDashboardBootstrap({
     const rows = await fetchServicesFirstPages({
       businessId: id,
       professionalIds: ids,
-      limit: ENTREGAS_PAGE_SIZE,
+      limit: SERVICES_PAGE_SIZE,
     });
     setServicePagesByProfessional((current) => {
       const next = { ...current, ...buildServicePagesByProfessional(rows, ids, current) };
@@ -258,12 +257,12 @@ export function useDashboardBootstrap({
       businessId: id,
       professionalIds: ids,
       startDate: dataBase,
-      limit: AGENDAMENTOS_PAGE_SIZE + 1,
+      limit: APPOINTMENTS_PAGE_SIZE + 1,
       cursor: null,
     });
-    const visibleRows = rows.slice(0, AGENDAMENTOS_PAGE_SIZE);
+    const visibleRows = rows.slice(0, APPOINTMENTS_PAGE_SIZE);
     setAppointments(visibleRows);
-    setAppointmentsHasMore(rows.length > AGENDAMENTOS_PAGE_SIZE);
+    setAppointmentsHasMore(rows.length > APPOINTMENTS_PAGE_SIZE);
     return visibleRows;
   }, [business?.id, professionals]);
 
@@ -280,15 +279,15 @@ export function useDashboardBootstrap({
         businessId: id,
         professionalIds: ids,
         startDate: dataBase,
-        limit: AGENDAMENTOS_PAGE_SIZE + 1,
+        limit: APPOINTMENTS_PAGE_SIZE + 1,
         cursor,
       });
-      const visibleRows = rows.slice(0, AGENDAMENTOS_PAGE_SIZE);
+      const visibleRows = rows.slice(0, APPOINTMENTS_PAGE_SIZE);
       setAppointments((current) => {
         const existingIds = new Set(current.map((item) => item.id));
         return [...current, ...visibleRows.filter((item) => !existingIds.has(item.id))];
       });
-      setAppointmentsHasMore(rows.length > AGENDAMENTOS_PAGE_SIZE);
+      setAppointmentsHasMore(rows.length > APPOINTMENTS_PAGE_SIZE);
     } finally {
       setAppointmentsLoadingMore(false);
     }
@@ -464,21 +463,21 @@ export function useDashboardBootstrap({
         fetchServicesFirstPages({
           businessId: businessData.id,
           professionalIds: ids,
-          limit: ENTREGAS_PAGE_SIZE,
+          limit: SERVICES_PAGE_SIZE,
         }),
         todayDate ? fetchAppointmentsBusiness({
           businessId: businessData.id,
           professionalIds: ids,
           startDate: todayDate,
-          limit: AGENDAMENTOS_PAGE_SIZE + 1,
+          limit: APPOINTMENTS_PAGE_SIZE + 1,
           cursor: null,
         }) : Promise.resolve([]),
       ]);
 
       if (!isCurrentRun()) return;
       applyServiceFirstPages(serviceRows, ids);
-      setAppointments(appointmentRows.slice(0, AGENDAMENTOS_PAGE_SIZE));
-      setAppointmentsHasMore(appointmentRows.length > AGENDAMENTOS_PAGE_SIZE);
+      setAppointments(appointmentRows.slice(0, APPOINTMENTS_PAGE_SIZE));
+      setAppointmentsHasMore(appointmentRows.length > APPOINTMENTS_PAGE_SIZE);
       setBootstrapState('ready');
     } catch (e) {
       if (!isCurrentRun()) return;

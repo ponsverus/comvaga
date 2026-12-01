@@ -40,7 +40,7 @@
   --verror-text:   #f87171;
 }
 
-.vitrine-light {
+.showcase-light {
   --vbg:           #f5f5f5;
   --vcard:         #ffffff;
   --vcard2:        #eeeeee;
@@ -211,12 +211,12 @@ body {
   .oferta-booking-drop { display: none; }
 }
 
-.vitrine-selection-bar {
+.showcase-selection-bar {
   background: rgba(10,10,10,0.97);
   border-top: 1px solid rgba(212,160,23,0.25);
 }
 
-.vitrine-light .vitrine-selection-bar {
+.showcase-light .showcase-selection-bar {
   background: rgba(255,255,255,0.96);
   border-top-color: rgba(214,203,182,0.9);
 }

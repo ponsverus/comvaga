@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { formatMoneyBR, getEffectiveServicePrice } from '../../../utils/money';
+import { SERVICES_PAGE_SIZE } from '../../../utils/services';
 import { EMPTY_SERVICE_FORM } from '../utils';
-
-const ENTREGAS_PER_PAGE = 6;
 
 function ProfessionalServicesBlock({
   professional,
@@ -23,7 +22,7 @@ function ProfessionalServicesBlock({
 }) {
   const [page, setPage] = useState(0);
   const totalCount = Number.isFinite(Number(pageState?.totalCount)) ? Number(pageState.totalCount) : lista.length;
-  const pageCount = Math.max(1, Math.ceil(totalCount / ENTREGAS_PER_PAGE));
+  const pageCount = Math.max(1, Math.ceil(totalCount / SERVICES_PAGE_SIZE));
   const currentPage = Math.min(page, pageCount - 1);
   const loadingPage = pageState?.loadingPage ?? null;
 
@@ -38,8 +37,8 @@ function ProfessionalServicesBlock({
   const visibleServices = useMemo(() => {
     const pages = pageState?.pages || {};
     if (Object.prototype.hasOwnProperty.call(pages, currentPage)) return pages[currentPage] || [];
-    const start = currentPage * ENTREGAS_PER_PAGE;
-    return lista.slice(start, start + ENTREGAS_PER_PAGE);
+    const start = currentPage * SERVICES_PAGE_SIZE;
+    return lista.slice(start, start + SERVICES_PAGE_SIZE);
   }, [currentPage, lista, pageState?.pages]);
 
   const goToPage = async (targetPage) => {

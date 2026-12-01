@@ -94,7 +94,7 @@ export function SelectionBar({ items, counterSingular, counterPlural, onConfirm,
   const clearBtn = isLight ? 'text-vmuted hover:text-vtext' : 'text-gray-600 hover:text-gray-400';
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[60] vitrine-selection-bar">
+    <div className="fixed bottom-0 left-0 right-0 z-[60] showcase-selection-bar">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-8 h-8 rounded-full bg-vprimary flex items-center justify-center text-vprimary-text text-xs font-normal shrink-0 tabular-nums">{count}</div>

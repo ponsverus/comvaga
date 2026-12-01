@@ -8,7 +8,7 @@ import { formatMoneyBR } from '../../../utils/money';
 
 const CLIENTES_PER_PAGE = 6;
 
-function ClientCard({ client, itemLabelText, onAgendarClient }) {
+function ClientCard({ client, itemLabelText, onBookForClient }) {
   const avatarUrl = getPublicUrl('avatars', client.client_avatar_path);
   const name = String(client.client_name || 'Cliente').trim();
   const inicial = name?.[0]?.toUpperCase() || '?';
@@ -47,7 +47,7 @@ function ClientCard({ client, itemLabelText, onAgendarClient }) {
 
       <button
         type="button"
-        onClick={() => onAgendarClient(client)}
+        onClick={() => onBookForClient(client)}
         className="mt-auto w-full py-2 bg-primary/20 hover:bg-primary/30 border border-primary/50 text-primary rounded-button text-sm font-normal uppercase transition-all flex items-center justify-center gap-2"
       >
         <CalendarIcon className="w-4 h-4" />
@@ -64,7 +64,7 @@ export default function ClientsSection({
   clientsHasMore,
   clientsLoadingMore,
   loadMoreClients,
-  onAgendarClient,
+  onBookForClient,
   itemLabel = 'SERV',
 }) {
   const itemLabelText = String(itemLabel || 'SERV').toUpperCase();
@@ -139,7 +139,7 @@ export default function ClientsSection({
             onTouchEnd={handleTouchEnd}
           >
             {visibleClients.map((client) => (
-              <ClientCard key={client.client_id} client={client} itemLabelText={itemLabelText} onAgendarClient={onAgendarClient} />
+              <ClientCard key={client.client_id} client={client} itemLabelText={itemLabelText} onBookForClient={onBookForClient} />
             ))}
           </div>
 
