@@ -12,12 +12,12 @@ import AccountDataSection from './dashboard/sections/AccountDataSection';
 export default function ProfessionalAccount({ user, onLogout, professionalRole = null }) {
   const navigate = useNavigate();
   const feedback = useFeedback();
-  const [nomePerfil, setNomePerfil] = useState('');
-  const [savingPerfil, setSavingPerfil] = useState(false);
-  const [novoEmail, setNovoEmail] = useState(user?.email || '');
-  const [novaSenha, setNovaSenha] = useState('');
-  const [confirmarSenha, setConfirmarSenha] = useState('');
-  const [savingDados, setSavingDados] = useState(false);
+  const [profileName, setProfileName] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [newEmail, setNewEmail] = useState(user?.email || '');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [savingAccountField, setSavingAccountField] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [ownedBusinessStatus, setOwnedBusinessStatus] = useState('loading');
 
@@ -31,7 +31,7 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
     return false;
   }, [feedback]);
 
-  useEffect(() => { setNovoEmail(user?.email || ''); }, [user?.email]);
+  useEffect(() => { setNewEmail(user?.email || ''); }, [user?.email]);
 
   useEffect(() => {
     let active = true;
@@ -61,54 +61,54 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
           'professional-account-name'
         );
         if (error) throw error;
-        if (active) setNomePerfil(String(data?.name || fallback).trim());
+        if (active) setProfileName(String(data?.name || fallback).trim());
       } catch {
-        if (active) setNomePerfil(fallback);
+        if (active) setProfileName(fallback);
       }
     })();
 
     return () => { active = false; };
   }, [user?.id, user?.user_metadata?.name]);
 
-  const salvarNomePerfil = useCallback(async () => {
-    const nome = String(nomePerfil || '').trim();
-    if (!nome) {
+  const saveProfileName = useCallback(async () => {
+    const name = String(profileName || '').trim();
+    if (!name) {
       await uiAlert('clientArea.profile_name_required', 'error');
       return false;
     }
     try {
-      setSavingPerfil(true);
+      setSavingProfile(true);
       const { error: updErr } = await withAuthRetry(
-        () => supabase.from('users').update({ name: nome }).eq('id', user.id),
+        () => supabase.from('users').update({ name: name }).eq('id', user.id),
         6000,
         'professional-account-name-update'
       );
       if (updErr) throw updErr;
       const { error: metaErr } = await withAuthRetry(
-        () => supabase.auth.updateUser({ data: { name: nome } }),
+        () => supabase.auth.updateUser({ data: { name: name } }),
         6000,
         'professional-account-auth-name-update'
       );
       if (metaErr) console.warn('Falha ao atualizar metadados do usuario.', metaErr);
-      setNomePerfil(nome);
+      setProfileName(name);
       await uiAlert('clientArea.profile_name_updated', 'success');
       return true;
     } catch {
       await uiAlert('clientArea.profile_name_update_error', 'error');
       return false;
     } finally {
-      setSavingPerfil(false);
+      setSavingProfile(false);
     }
-  }, [nomePerfil, uiAlert, user?.id]);
+  }, [profileName, uiAlert, user?.id]);
 
-  const salvarEmail = async () => {
-    const email = String(novoEmail || '').trim();
+  const saveEmail = async () => {
+    const email = String(newEmail || '').trim();
     if (!email || !email.includes('@')) {
       await uiAlert('dashboard.account_email_invalid', 'error');
       return false;
     }
     try {
-      setSavingDados(true);
+      setSavingAccountField(true);
       const { error } = await withAuthRetry(
         () => supabase.auth.updateUser({ email }),
         6000,
@@ -121,13 +121,13 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
       await uiAlert('dashboard.account_email_update_error', 'error');
       return false;
     } finally {
-      setSavingDados(false);
+      setSavingAccountField(false);
     }
   };
 
-  const salvarSenha = async () => {
-    const pass = String(novaSenha || '');
-    const conf = String(confirmarSenha || '');
+  const savePassword = async () => {
+    const pass = String(newPassword || '');
+    const conf = String(confirmPassword || '');
     if (pass.length < 7) {
       await uiAlert('dashboard.account_password_too_short', 'error');
       return false;
@@ -137,26 +137,26 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
       return false;
     }
     try {
-      setSavingDados(true);
+      setSavingAccountField(true);
       const { error } = await withAuthRetry(
         () => supabase.auth.updateUser({ password: pass }),
         6000,
         'professional-account-password-update'
       );
       if (error) throw error;
-      setNovaSenha('');
-      setConfirmarSenha('');
+      setNewPassword('');
+      setConfirmPassword('');
       await uiAlert('dashboard.account_password_updated', 'success');
       return true;
     } catch {
       await uiAlert('dashboard.account_password_update_error', 'error');
       return false;
     } finally {
-      setSavingDados(false);
+      setSavingAccountField(false);
     }
   };
 
-  const excluirConta = async () => {
+  const deleteAccount = async () => {
     if (deletingAccount) return;
     const confirmed = await uiConfirm('professionalAccount.account_delete_confirm', 'danger');
     if (!confirmed) return;
@@ -233,19 +233,19 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
 
         <div className="overflow-hidden rounded-custom border border-gray-800 bg-dark-100 p-6">
           <AccountDataSection
-            nomePerfil={nomePerfil}
-            setNomePerfil={setNomePerfil}
-            savingPerfil={savingPerfil}
-            salvarNomePerfil={salvarNomePerfil}
-            novoEmail={novoEmail}
-            setNovoEmail={setNovoEmail}
-            savingDados={savingDados}
-            salvarEmail={salvarEmail}
-            novaSenha={novaSenha}
-            setNovaSenha={setNovaSenha}
-            confirmarSenha={confirmarSenha}
-            setConfirmarSenha={setConfirmarSenha}
-            salvarSenha={salvarSenha}
+            profileName={profileName}
+            setProfileName={setProfileName}
+            savingProfile={savingProfile}
+            saveProfileName={saveProfileName}
+            newEmail={newEmail}
+            setNewEmail={setNewEmail}
+            savingAccountField={savingAccountField}
+            saveEmail={saveEmail}
+            newPassword={newPassword}
+            setNewPassword={setNewPassword}
+            confirmPassword={confirmPassword}
+            setConfirmPassword={setConfirmPassword}
+            savePassword={savePassword}
           />
         </div>
 
@@ -262,7 +262,7 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
           )}
           <button
             type="button"
-            onClick={excluirConta}
+            onClick={deleteAccount}
             disabled={deletingAccount}
             className="flex-1 rounded-button border border-red-500/30 py-3 text-[12px] font-normal uppercase text-red-400 transition-colors hover:border-red-400 disabled:opacity-50"
           >

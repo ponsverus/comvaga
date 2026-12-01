@@ -1,24 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  fetchAgendamentosNegocio,
-  fetchEntregasFirstPages,
-  fetchEntregasPage,
+  fetchAppointmentsBusiness,
+  fetchServicesFirstPages,
+  fetchServicesPage,
   fetchGallery,
-  fetchNegocioById,
+  fetchBusinessById,
   fetchOfficialDate,
-  fetchOwnerNegocio,
-  fetchPartnerNegocioIds,
-  fetchProfissionaisComStatus,
-  fetchProfissionaisEquipe,
+  fetchOwnerBusiness,
+  fetchPartnerBusinessIds,
+  fetchProfessionalsWithStatus,
+  fetchProfessionalsEquipe,
 } from '../api/dashboardApi';
 import { fetchOwnerBusinessCount } from '../../../api/businessesApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { isAuthSessionError, signOutLocalSession } from '../../../utils/authSession';
-import { buildEntregaPagesByProf, flattenEntregaPages } from '../../../utils/services';
+import { buildServicePagesByProfessional, flattenServicePages } from '../../../utils/services';
 import { ptBR } from '../../../feedback/messages/ptBR';
 
 const AGENDAMENTOS_PAGE_SIZE = 50;
-const GALERIA_PAGE_SIZE = 12;
+const GALLERY_PAGE_SIZE = 12;
 const ENTREGAS_PAGE_SIZE = 6;
 const PARTNER_DASHBOARD_ACCESS_ERROR = {
   type: 'partner_dashboard_access_inactive',
@@ -32,65 +32,65 @@ function getLastItem(rows) {
   return Array.isArray(rows) && rows.length ? rows[rows.length - 1] : null;
 }
 
-function getEntregaCursor(rows) {
+function getServiceCursor(rows) {
   const last = getLastItem(rows);
-  return last ? { ativo: last.ativo, valor: last.valor, id: last.id } : null;
+  return last ? { is_active: last.is_active, price: last.price, id: last.id } : null;
 }
 
-function getLastPartnerNegocioId(userId) {
+function getLastPartnerBusinessId(userId) {
   if (!userId) return null;
   try {
-    return window.localStorage?.getItem(`comvaga:last-partner-negocio:${userId}`) || null;
+    return window.localStorage?.getItem(`comvaga:last-partner-business:${userId}`) || null;
   } catch {
     return null;
   }
 }
 
-function clearLastPartnerNegocioId(userId) {
+function clearLastPartnerBusinessId(userId) {
   if (!userId) return;
   try {
-    window.localStorage?.removeItem(`comvaga:last-partner-negocio:${userId}`);
+    window.localStorage?.removeItem(`comvaga:last-partner-business:${userId}`);
   } catch {
     return;
   }
 }
 
-function isValidPartnerNegocioId(negocioId, negocioIds) {
-  return !!negocioId && negocioIds.includes(negocioId);
+function isValidPartnerBusinessId(businessId, businessIds) {
+  return !!businessId && businessIds.includes(businessId);
 }
 
-function isActivePartnerProfessional(profissional) {
-  return String(profissional?.status || '').toLowerCase() === 'active';
+function isActivePartnerProfessional(professional) {
+  return String(professional?.status || '').toLowerCase() === 'active';
 }
 
 export function useDashboardBootstrap({
   userId,
   professionalRole,
-  locationNegocioId,
+  locationBusinessId,
   navigate,
   rpcSequence,
   uiAlert,
 }) {
-  const [parceiroProfissional, setParceiroProfissional] = useState(null);
-  const [negocio, setNegocio] = useState(null);
-  const [profissionais, setProfissionais] = useState([]);
-  const [profissionaisEquipe, setProfissionaisEquipe] = useState([]);
-  const [entregaPagesByProf, setEntregaPagesByProf] = useState({});
-  const entregas = useMemo(() => flattenEntregaPages(entregaPagesByProf), [entregaPagesByProf]);
-  const [agendamentos, setAgendamentos] = useState([]);
-  const [agendamentosHasMore, setAgendamentosHasMore] = useState(false);
-  const [agendamentosLoadingMore, setAgendamentosLoadingMore] = useState(false);
-  const [galeriaItems, setGaleriaItems] = useState([]);
-  const [galeriaHasMore, setGaleriaHasMore] = useState(false);
-  const [galeriaLoadingMore, setGaleriaLoadingMore] = useState(false);
+  const [partnerProfessional, setPartnerProfessional] = useState(null);
+  const [business, setBusiness] = useState(null);
+  const [professionals, setProfessionals] = useState([]);
+  const [teamProfessionals, setTeamProfessionals] = useState([]);
+  const [servicePagesByProfessional, setServicePagesByProfessional] = useState({});
+  const services = useMemo(() => flattenServicePages(servicePagesByProfessional), [servicePagesByProfessional]);
+  const [appointments, setAppointments] = useState([]);
+  const [appointmentsHasMore, setAppointmentsHasMore] = useState(false);
+  const [appointmentsLoadingMore, setAppointmentsLoadingMore] = useState(false);
+  const [galleryItems, setGalleryItems] = useState([]);
+  const [galleryHasMore, setGalleryHasMore] = useState(false);
+  const [galleryLoadingMore, setGalleryLoadingMore] = useState(false);
   const [ownerBusinessCount, setOwnerBusinessCount] = useState(0);
   const [bootstrapState, setBootstrapState] = useState('loading');
   const [error, setError] = useState(null);
   const [serverNow, setServerNow] = useState(() => ({ ts: null, dow: 0, date: '', source: 'db', minutes: 0 }));
   const [clockUnavailable, setClockUnavailable] = useState(false);
-  const [hoje, setHoje] = useState('');
+  const [today, setToday] = useState('');
 
-  const hojeRef = useRef('');
+  const todayRef = useRef('');
   const loadDataRunRef = useRef(0);
 
   const handleAuthSessionLost = useCallback(async () => {
@@ -110,58 +110,58 @@ export function useDashboardBootstrap({
     }
     setClockUnavailable(false);
     const date = String(payload.date || '');
-    hojeRef.current = date;
+    todayRef.current = date;
     setServerNow(payload);
-    setHoje(date);
+    setToday(date);
     return date;
   }, [rpcSequence]);
 
-  const reloadNegocio = useCallback(async (negocioId) => {
-    const id = negocioId || negocio?.id;
+  const reloadBusiness = useCallback(async (businessId) => {
+    const id = businessId || business?.id;
     if (!id) return null;
-    const data = await fetchNegocioById(id);
+    const data = await fetchBusinessById(id);
     if (!data) return null;
-    setNegocio(data);
+    setBusiness(data);
     return data;
-  }, [negocio?.id]);
+  }, [business?.id]);
 
-  const scopeProfissionais = useCallback((allProfissionais, negocioOwnerId) => {
-    const ownerContext = negocioOwnerId === userId;
+  const scopeProfessionals = useCallback((allProfessionals, businessOwnerId) => {
+    const ownerContext = businessOwnerId === userId;
     const scoped = ownerContext
-      ? allProfissionais
-      : allProfissionais.filter((item) => item.user_id === userId && isActivePartnerProfessional(item));
+      ? allProfessionals
+      : allProfessionals.filter((item) => item.user_id === userId && isActivePartnerProfessional(item));
     return {
       scoped,
-      parceiro: ownerContext ? null : (scoped[0] || null),
+      partner: ownerContext ? null : (scoped[0] || null),
     };
   }, [userId]);
 
-  const reloadProfissionais = useCallback(async (negocioId, negocioOwnerId = negocio?.owner_id) => {
-    const id = negocioId || negocio?.id;
+  const reloadProfessionals = useCallback(async (businessId, businessOwnerId = business?.owner_id) => {
+    const id = businessId || business?.id;
     if (!id) return;
-    const [allProfissionais, equipe] = await Promise.all([
-      fetchProfissionaisComStatus(id),
-      negocioOwnerId === userId ? Promise.resolve([]) : fetchProfissionaisEquipe(id),
+    const [allProfessionals, equipe] = await Promise.all([
+      fetchProfessionalsWithStatus(id),
+      businessOwnerId === userId ? Promise.resolve([]) : fetchProfessionalsEquipe(id),
     ]);
-    const { scoped, parceiro } = scopeProfissionais(allProfissionais, negocioOwnerId);
-    setProfissionais(scoped);
-    setProfissionaisEquipe(parceiro ? equipe : []);
-    setParceiroProfissional(parceiro);
+    const { scoped, partner } = scopeProfessionals(allProfessionals, businessOwnerId);
+    setProfessionals(scoped);
+    setTeamProfessionals(partner ? equipe : []);
+    setPartnerProfessional(partner);
     return scoped;
-  }, [negocio?.id, negocio?.owner_id, scopeProfissionais, userId]);
+  }, [business?.id, business?.owner_id, scopeProfessionals, userId]);
 
-  const loadEntregasPage = useCallback(async (profissionalId, page = 0, { force = false } = {}) => {
-    const id = negocio?.id;
-    if (!id || !profissionalId) return [];
+  const loadServicesPage = useCallback(async (professionalId, page = 0, { force = false } = {}) => {
+    const id = business?.id;
+    if (!id || !professionalId) return [];
     const pageIndex = Math.max(0, Number(page) || 0);
-    const currentState = entregaPagesByProf?.[profissionalId] || { pages: {}, totalCount: 0, version: 0 };
+    const currentState = servicePagesByProfessional?.[professionalId] || { pages: {}, totalCount: 0, version: 0 };
     const cached = currentState.pages?.[pageIndex];
     if (cached && !force) return cached;
 
-    setEntregaPagesByProf((current) => ({
+    setServicePagesByProfessional((current) => ({
       ...current,
-      [profissionalId]: {
-        ...(current[profissionalId] || { pages: {}, totalCount: 0, version: 0 }),
+      [professionalId]: {
+        ...(current[professionalId] || { pages: {}, totalCount: 0, version: 0 }),
         loadingPage: pageIndex,
       },
     }));
@@ -173,15 +173,15 @@ export function useDashboardBootstrap({
       for (let index = 0; index <= pageIndex; index += 1) {
         if (pages[index] && !force) continue;
 
-        const cursor = index === 0 ? null : getEntregaCursor(pages[index - 1]);
+        const cursor = index === 0 ? null : getServiceCursor(pages[index - 1]);
         if (index > 0 && !cursor) {
           pages[index] = [];
           break;
         }
 
-        const { rows, totalCount: nextTotalCount } = await fetchEntregasPage({
-          negocioId: id,
-          profissionalId,
+        const { rows, totalCount: nextTotalCount } = await fetchServicesPage({
+          businessId: id,
+          professionalId,
           limit: ENTREGAS_PAGE_SIZE,
           cursor,
         });
@@ -190,11 +190,11 @@ export function useDashboardBootstrap({
       }
 
       const targetRows = pages[pageIndex] || [];
-      setEntregaPagesByProf((current) => {
-        const previous = current[profissionalId] || { pages: {}, totalCount: 0, version: 0 };
+      setServicePagesByProfessional((current) => {
+        const previous = current[professionalId] || { pages: {}, totalCount: 0, version: 0 };
         return {
           ...current,
-          [profissionalId]: {
+          [professionalId]: {
             ...previous,
             pages,
             totalCount: targetRows.length > 0 || pageIndex === 0 ? totalCount : previous.totalCount,
@@ -205,11 +205,11 @@ export function useDashboardBootstrap({
       });
       return targetRows;
     } catch (error) {
-      setEntregaPagesByProf((current) => {
-        const previous = current[profissionalId] || { pages: {}, totalCount: 0, version: 0 };
+      setServicePagesByProfessional((current) => {
+        const previous = current[professionalId] || { pages: {}, totalCount: 0, version: 0 };
         return {
           ...current,
-          [profissionalId]: {
+          [professionalId]: {
             ...previous,
             loadingPage: null,
           },
@@ -217,22 +217,22 @@ export function useDashboardBootstrap({
       });
       throw error;
     }
-  }, [entregaPagesByProf, negocio?.id]);
+  }, [servicePagesByProfessional, business?.id]);
 
-  const reloadEntregas = useCallback(async (negocioId, profissionalIds) => {
-    const id = negocioId || negocio?.id;
-    const ids = profissionalIds || profissionais.map((item) => item.id);
+  const reloadServices = useCallback(async (businessId, professionalIds) => {
+    const id = businessId || business?.id;
+    const ids = professionalIds || professionals.map((item) => item.id);
     if (!id || !ids?.length) {
-      setEntregaPagesByProf({});
+      setServicePagesByProfessional({});
       return [];
     }
-    const rows = await fetchEntregasFirstPages({
-      negocioId: id,
-      profissionalIds: ids,
+    const rows = await fetchServicesFirstPages({
+      businessId: id,
+      professionalIds: ids,
       limit: ENTREGAS_PAGE_SIZE,
     });
-    setEntregaPagesByProf((current) => {
-      const next = { ...current, ...buildEntregaPagesByProf(rows, ids, current) };
+    setServicePagesByProfessional((current) => {
+      const next = { ...current, ...buildServicePagesByProfessional(rows, ids, current) };
       return next;
     });
     return rows.map((row) => {
@@ -240,99 +240,99 @@ export function useDashboardBootstrap({
       delete normalized.total_count;
       return normalized;
     });
-  }, [negocio?.id, profissionais]);
+  }, [business?.id, professionals]);
 
-  const applyEntregaFirstPages = useCallback((rows, profissionalIds) => {
-    setEntregaPagesByProf((current) => {
-      const next = buildEntregaPagesByProf(rows, profissionalIds, current);
+  const applyServiceFirstPages = useCallback((rows, professionalIds) => {
+    setServicePagesByProfessional((current) => {
+      const next = buildServicePagesByProfessional(rows, professionalIds, current);
       return next;
     });
   }, []);
 
-  const reloadAgendamentos = useCallback(async (negocioId, profissionalIds, dataHoje) => {
-    const id = negocioId || negocio?.id;
-    const ids = profissionalIds || profissionais.map((item) => item.id);
-    const dataBase = dataHoje || hojeRef.current;
+  const reloadAppointments = useCallback(async (businessId, professionalIds, todayDate) => {
+    const id = businessId || business?.id;
+    const ids = professionalIds || professionals.map((item) => item.id);
+    const dataBase = todayDate || todayRef.current;
     if (!id || !ids?.length || !dataBase) return;
-    const rows = await fetchAgendamentosNegocio({
-      negocioId: id,
-      profissionalIds: ids,
-      dataInicio: dataBase,
+    const rows = await fetchAppointmentsBusiness({
+      businessId: id,
+      professionalIds: ids,
+      startDate: dataBase,
       limit: AGENDAMENTOS_PAGE_SIZE + 1,
       cursor: null,
     });
     const visibleRows = rows.slice(0, AGENDAMENTOS_PAGE_SIZE);
-    setAgendamentos(visibleRows);
-    setAgendamentosHasMore(rows.length > AGENDAMENTOS_PAGE_SIZE);
+    setAppointments(visibleRows);
+    setAppointmentsHasMore(rows.length > AGENDAMENTOS_PAGE_SIZE);
     return visibleRows;
-  }, [negocio?.id, profissionais]);
+  }, [business?.id, professionals]);
 
-  const loadMoreAgendamentos = useCallback(async () => {
-    const id = negocio?.id;
-    const ids = profissionais.map((item) => item.id);
-    const dataBase = hojeRef.current;
-    if (agendamentosLoadingMore || !agendamentosHasMore || !id || !ids.length || !dataBase) return;
+  const loadMoreAppointments = useCallback(async () => {
+    const id = business?.id;
+    const ids = professionals.map((item) => item.id);
+    const dataBase = todayRef.current;
+    if (appointmentsLoadingMore || !appointmentsHasMore || !id || !ids.length || !dataBase) return;
 
     try {
-      setAgendamentosLoadingMore(true);
-      const cursor = agendamentos.length ? agendamentos[agendamentos.length - 1] : null;
-      const rows = await fetchAgendamentosNegocio({
-        negocioId: id,
-        profissionalIds: ids,
-        dataInicio: dataBase,
+      setAppointmentsLoadingMore(true);
+      const cursor = appointments.length ? appointments[appointments.length - 1] : null;
+      const rows = await fetchAppointmentsBusiness({
+        businessId: id,
+        professionalIds: ids,
+        startDate: dataBase,
         limit: AGENDAMENTOS_PAGE_SIZE + 1,
         cursor,
       });
       const visibleRows = rows.slice(0, AGENDAMENTOS_PAGE_SIZE);
-      setAgendamentos((current) => {
+      setAppointments((current) => {
         const existingIds = new Set(current.map((item) => item.id));
         return [...current, ...visibleRows.filter((item) => !existingIds.has(item.id))];
       });
-      setAgendamentosHasMore(rows.length > AGENDAMENTOS_PAGE_SIZE);
+      setAppointmentsHasMore(rows.length > AGENDAMENTOS_PAGE_SIZE);
     } finally {
-      setAgendamentosLoadingMore(false);
+      setAppointmentsLoadingMore(false);
     }
-  }, [agendamentos, agendamentosHasMore, agendamentosLoadingMore, negocio?.id, profissionais]);
+  }, [appointments, appointmentsHasMore, appointmentsLoadingMore, business?.id, professionals]);
 
-  const applyGaleriaPage = useCallback((rows, mode = 'replace') => {
+  const applyGalleryPage = useCallback((rows, mode = 'replace') => {
     const safeRows = rows || [];
-    const visibleRows = safeRows.slice(0, GALERIA_PAGE_SIZE);
-    setGaleriaHasMore(safeRows.length > GALERIA_PAGE_SIZE);
+    const visibleRows = safeRows.slice(0, GALLERY_PAGE_SIZE);
+    setGalleryHasMore(safeRows.length > GALLERY_PAGE_SIZE);
 
     if (mode === 'append') {
-      setGaleriaItems((current) => {
+      setGalleryItems((current) => {
         const existingIds = new Set(current.map((item) => item.id));
         return [...current, ...visibleRows.filter((item) => !existingIds.has(item.id))];
       });
       return;
     }
 
-    setGaleriaItems(visibleRows);
+    setGalleryItems(visibleRows);
   }, []);
 
-  const reloadGaleria = useCallback(async (negocioId) => {
-    const id = negocioId || negocio?.id;
+  const reloadGallery = useCallback(async (businessId) => {
+    const id = businessId || business?.id;
     if (!id) return;
-    const { data } = await fetchGallery(id, { limit: GALERIA_PAGE_SIZE + 1, cursor: null });
-    applyGaleriaPage(data || []);
-    return (data || []).slice(0, GALERIA_PAGE_SIZE);
-  }, [applyGaleriaPage, negocio?.id]);
+    const { data } = await fetchGallery(id, { limit: GALLERY_PAGE_SIZE + 1, cursor: null });
+    applyGalleryPage(data || []);
+    return (data || []).slice(0, GALLERY_PAGE_SIZE);
+  }, [applyGalleryPage, business?.id]);
 
-  const loadMoreGaleria = useCallback(async () => {
-    const id = negocio?.id;
-    if (galeriaLoadingMore || !galeriaHasMore || !id) return;
+  const loadMoreGallery = useCallback(async () => {
+    const id = business?.id;
+    if (galleryLoadingMore || !galleryHasMore || !id) return;
 
     try {
-      setGaleriaLoadingMore(true);
+      setGalleryLoadingMore(true);
       const { data } = await fetchGallery(id, {
-        limit: GALERIA_PAGE_SIZE + 1,
-        cursor: getLastItem(galeriaItems),
+        limit: GALLERY_PAGE_SIZE + 1,
+        cursor: getLastItem(galleryItems),
       });
-      applyGaleriaPage(data || [], 'append');
+      applyGalleryPage(data || [], 'append');
     } finally {
-      setGaleriaLoadingMore(false);
+      setGalleryLoadingMore(false);
     }
-  }, [applyGaleriaPage, galeriaHasMore, galeriaItems, galeriaLoadingMore, negocio?.id]);
+  }, [applyGalleryPage, galleryHasMore, galleryItems, galleryLoadingMore, business?.id]);
 
   const loadData = useCallback(async (dataRef) => {
     if (!userId) {
@@ -347,44 +347,44 @@ export function useDashboardBootstrap({
 
     setBootstrapState('loading');
     setError(null);
-    setParceiroProfissional(null);
-    setNegocio(null);
-    setProfissionais([]);
-    setProfissionaisEquipe([]);
-    setEntregaPagesByProf({});
-    setAgendamentos([]);
-    setAgendamentosHasMore(false);
-    setGaleriaItems([]);
-    setGaleriaHasMore(false);
-    setGaleriaLoadingMore(false);
+    setPartnerProfessional(null);
+    setBusiness(null);
+    setProfessionals([]);
+    setTeamProfessionals([]);
+    setServicePagesByProfessional({});
+    setAppointments([]);
+    setAppointmentsHasMore(false);
+    setGalleryItems([]);
+    setGalleryHasMore(false);
+    setGalleryLoadingMore(false);
 
     try {
       const totalOwnerBusinesses = await fetchOwnerBusinessCount(userId);
       if (!isCurrentRun()) return;
       setOwnerBusinessCount(totalOwnerBusinesses);
 
-      const resolveNegocioData = async () => {
-        if (locationNegocioId) return fetchNegocioById(locationNegocioId);
+      const resolveBusinessData = async () => {
+        if (locationBusinessId) return fetchBusinessById(locationBusinessId);
 
         if (totalOwnerBusinesses > 0) {
           if (totalOwnerBusinesses > 1) {
             navigate('/selecionar-negocio', { replace: true });
             return '__redirect__';
           }
-          return fetchOwnerNegocio(userId);
+          return fetchOwnerBusiness(userId);
         }
 
-        const negocioIds = await fetchPartnerNegocioIds(userId);
-        const savedNegocioId = getLastPartnerNegocioId(userId);
-        const selectedNegocioId = isValidPartnerNegocioId(locationNegocioId, negocioIds)
-          ? locationNegocioId
-          : isValidPartnerNegocioId(savedNegocioId, negocioIds)
-            ? savedNegocioId
-            : negocioIds[0];
+        const businessIds = await fetchPartnerBusinessIds(userId);
+        const savedBusinessId = getLastPartnerBusinessId(userId);
+        const selectedBusinessId = isValidPartnerBusinessId(locationBusinessId, businessIds)
+          ? locationBusinessId
+          : isValidPartnerBusinessId(savedBusinessId, businessIds)
+            ? savedBusinessId
+            : businessIds[0];
 
-        if (selectedNegocioId) return fetchNegocioById(selectedNegocioId);
+        if (selectedBusinessId) return fetchBusinessById(selectedBusinessId);
         if (professionalRole === 'partner') {
-          clearLastPartnerNegocioId(userId);
+          clearLastPartnerBusinessId(userId);
           setError(PARTNER_DASHBOARD_ACCESS_ERROR);
           setBootstrapState('error');
           return '__redirect__';
@@ -393,18 +393,18 @@ export function useDashboardBootstrap({
         return '__redirect__';
       };
 
-      let negocioData = null;
+      let businessData = null;
       for (const delay of [0, 120, 320]) {
         if (delay) await wait(delay);
-        negocioData = await resolveNegocioData();
-        if (negocioData === '__redirect__') return;
-        if (negocioData) break;
+        businessData = await resolveBusinessData();
+        if (businessData === '__redirect__') return;
+        if (businessData) break;
       }
 
       if (!isCurrentRun()) return;
-      if (!negocioData) {
+      if (!businessData) {
         if (professionalRole === 'partner') {
-          clearLastPartnerNegocioId(userId);
+          clearLastPartnerBusinessId(userId);
           setError(PARTNER_DASHBOARD_ACCESS_ERROR);
         } else {
           setError(ptBR.dashboard.inline_errors.no_businesses);
@@ -413,72 +413,72 @@ export function useDashboardBootstrap({
         return;
       }
 
-      const souDonoDoNegocio = negocioData.owner_id === userId;
-      const [allProfissionais, equipe] = await Promise.all([
-        fetchProfissionaisComStatus(negocioData.id),
-        souDonoDoNegocio ? Promise.resolve([]) : fetchProfissionaisEquipe(negocioData.id),
+      const isBusinessOwner = businessData.owner_id === userId;
+      const [allProfessionals, equipe] = await Promise.all([
+        fetchProfessionalsWithStatus(businessData.id),
+        isBusinessOwner ? Promise.resolve([]) : fetchProfessionalsEquipe(businessData.id),
       ]);
       if (!isCurrentRun()) return;
 
-      const { scoped: scopedProfs, parceiro: meuProfissional } = scopeProfissionais(allProfissionais, negocioData.owner_id);
-      if (!souDonoDoNegocio && !isActivePartnerProfessional(meuProfissional)) {
-        setNegocio(null);
-        setParceiroProfissional(null);
-        setProfissionais([]);
-        setProfissionaisEquipe([]);
-        setEntregaPagesByProf({});
-        setAgendamentos([]);
-        setAgendamentosHasMore(false);
-        setGaleriaItems([]);
-        setGaleriaHasMore(false);
-        setGaleriaLoadingMore(false);
-        clearLastPartnerNegocioId(userId);
+      const { scoped: scopedProfs, partner: currentProfessional } = scopeProfessionals(allProfessionals, businessData.owner_id);
+      if (!isBusinessOwner && !isActivePartnerProfessional(currentProfessional)) {
+        setBusiness(null);
+        setPartnerProfessional(null);
+        setProfessionals([]);
+        setTeamProfessionals([]);
+        setServicePagesByProfessional({});
+        setAppointments([]);
+        setAppointmentsHasMore(false);
+        setGalleryItems([]);
+        setGalleryHasMore(false);
+        setGalleryLoadingMore(false);
+        clearLastPartnerBusinessId(userId);
         setError(professionalRole === 'partner' ? PARTNER_DASHBOARD_ACCESS_ERROR : ptBR.dashboard.inline_errors.business_access_denied);
         setBootstrapState('error');
         return;
       }
 
-      setNegocio(negocioData);
-      setParceiroProfissional(meuProfissional);
-      setProfissionais(scopedProfs);
-      setProfissionaisEquipe(equipe);
+      setBusiness(businessData);
+      setPartnerProfessional(currentProfessional);
+      setProfessionals(scopedProfs);
+      setTeamProfessionals(equipe);
 
-      const galeriaResult = await fetchGallery(negocioData.id, { limit: GALERIA_PAGE_SIZE + 1, cursor: null });
+      const galleryResult = await fetchGallery(businessData.id, { limit: GALLERY_PAGE_SIZE + 1, cursor: null });
       if (!isCurrentRun()) return;
-      if (galeriaResult.error) {
+      if (galleryResult.error) {
         await uiAlert('dashboard.gallery_load_warning', 'warning');
       }
-      applyGaleriaPage(galeriaResult.data || []);
+      applyGalleryPage(galleryResult.data || []);
 
       if (!scopedProfs.length) {
-        setEntregaPagesByProf({});
-        setAgendamentos([]);
-        setAgendamentosHasMore(false);
+        setServicePagesByProfessional({});
+        setAppointments([]);
+        setAppointmentsHasMore(false);
         setBootstrapState('ready');
         return;
       }
 
       const ids = scopedProfs.map((item) => item.id);
-      const dataHoje = (typeof dataRef === 'string' && dataRef) ? dataRef : hojeRef.current;
-      const [entregaRows, agendamentoRows] = await Promise.all([
-        fetchEntregasFirstPages({
-          negocioId: negocioData.id,
-          profissionalIds: ids,
+      const todayDate = (typeof dataRef === 'string' && dataRef) ? dataRef : todayRef.current;
+      const [serviceRows, appointmentRows] = await Promise.all([
+        fetchServicesFirstPages({
+          businessId: businessData.id,
+          professionalIds: ids,
           limit: ENTREGAS_PAGE_SIZE,
         }),
-        dataHoje ? fetchAgendamentosNegocio({
-          negocioId: negocioData.id,
-          profissionalIds: ids,
-          dataInicio: dataHoje,
+        todayDate ? fetchAppointmentsBusiness({
+          businessId: businessData.id,
+          professionalIds: ids,
+          startDate: todayDate,
           limit: AGENDAMENTOS_PAGE_SIZE + 1,
           cursor: null,
         }) : Promise.resolve([]),
       ]);
 
       if (!isCurrentRun()) return;
-      applyEntregaFirstPages(entregaRows, ids);
-      setAgendamentos(agendamentoRows.slice(0, AGENDAMENTOS_PAGE_SIZE));
-      setAgendamentosHasMore(agendamentoRows.length > AGENDAMENTOS_PAGE_SIZE);
+      applyServiceFirstPages(serviceRows, ids);
+      setAppointments(appointmentRows.slice(0, AGENDAMENTOS_PAGE_SIZE));
+      setAppointmentsHasMore(appointmentRows.length > AGENDAMENTOS_PAGE_SIZE);
       setBootstrapState('ready');
     } catch (e) {
       if (!isCurrentRun()) return;
@@ -500,7 +500,7 @@ export function useDashboardBootstrap({
       }
       setBootstrapState('error');
     }
-  }, [applyEntregaFirstPages, applyGaleriaPage, handleAuthSessionLost, locationNegocioId, navigate, professionalRole, scopeProfissionais, uiAlert, userId]);
+  }, [applyServiceFirstPages, applyGalleryPage, handleAuthSessionLost, locationBusinessId, navigate, professionalRole, scopeProfessionals, uiAlert, userId]);
 
   const reloadFull = useCallback(async () => {
     try {
@@ -539,40 +539,40 @@ export function useDashboardBootstrap({
   }, [userId, fetchNowFromDb, handleAuthSessionLost, loadData]);
 
   return {
-    parceiroProfissional,
-    setParceiroProfissional,
-    negocio,
-    setNegocio,
-    profissionais,
-    profissionaisEquipe,
-    setProfissionais,
-    entregas,
-    entregaPagesByProf,
-    agendamentos,
-    setAgendamentos,
-    agendamentosHasMore,
-    agendamentosLoadingMore,
-    galeriaItems,
-    setGaleriaItems,
-    galeriaHasMore,
-    galeriaLoadingMore,
+    partnerProfessional,
+    setPartnerProfessional,
+    business,
+    setBusiness,
+    professionals,
+    teamProfessionals,
+    setProfessionals,
+    services,
+    servicePagesByProfessional,
+    appointments,
+    setAppointments,
+    appointmentsHasMore,
+    appointmentsLoadingMore,
+    galleryItems,
+    setGalleryItems,
+    galleryHasMore,
+    galleryLoadingMore,
     ownerBusinessCount,
     bootstrapState,
     error,
     serverNow,
     clockUnavailable,
     setServerNow,
-    hoje,
-    setHoje,
+    today,
+    setToday,
     fetchNowFromDb,
-    reloadNegocio,
-    reloadProfissionais,
-    reloadEntregas,
-    loadEntregasPage,
-    reloadAgendamentos,
-    loadMoreAgendamentos,
-    loadMoreGaleria,
-    reloadGaleria,
+    reloadBusiness,
+    reloadProfessionals,
+    reloadServices,
+    loadServicesPage,
+    reloadAppointments,
+    loadMoreAppointments,
+    loadMoreGallery,
+    reloadGallery,
     loadData,
     reloadFull,
   };

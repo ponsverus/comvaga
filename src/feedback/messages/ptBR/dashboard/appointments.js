@@ -1,4 +1,4 @@
-export const agendamentos = {
+export const appointments = {
   official_time_unavailable: 'Horário indisponível. Dados de hoje incompletos.',
   official_time_retry_action: 'TENTAR NOVAMENTE',
   booking_confirmed: {

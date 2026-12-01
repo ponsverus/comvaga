@@ -27,9 +27,9 @@ import {
   SUSPENDED_SUBSCRIPTION_STATUSES,
 } from './planRules';
 
-export function usePlanosController({
-  negocioId,
-  profissionais = [],
+export function usePlansController({
+  businessId,
+  professionals = [],
   billingStatus = null,
   billingLoading = false,
   onBillingStatusChange,
@@ -48,7 +48,7 @@ export function usePlanosController({
   }, [feedback]);
 
   const loadPlans = useCallback(async () => {
-    if (!negocioId) {
+    if (!businessId) {
       setPlans([]);
       setPlansLoading(false);
       return;
@@ -72,7 +72,7 @@ export function usePlanosController({
     } finally {
       setPlansLoading(false);
     }
-  }, [negocioId, showPlanAlert]);
+  }, [businessId, showPlanAlert]);
 
   useEffect(() => {
     loadPlans();
@@ -110,13 +110,13 @@ export function usePlanosController({
     [currentPlanCode, plans]
   );
   const billableProfessionalsCount = useMemo(
-    () => profissionais.filter((item) => ['active', 'pending'].includes(String(item?.status || '').toLowerCase())).length,
-    [profissionais]
+    () => professionals.filter((item) => ['active', 'pending'].includes(String(item?.status || '').toLowerCase())).length,
+    [professionals]
   );
 
   const handleSelectPlan = async (planCode) => {
     const recoveringCurrentInvoice = planCode === currentPlanCode && canRequestInvoice;
-    if (!negocioId || savingPlan || cancelingCheckout || (billingActionPending && !recoveringCurrentInvoice)) return;
+    if (!businessId || savingPlan || cancelingCheckout || (billingActionPending && !recoveringCurrentInvoice)) return;
     const targetPlan = plans.find((plan) => plan.code === planCode);
     const replacingDowngrade = replaceableScheduledDowngrade
       && selectedPlan
@@ -143,15 +143,15 @@ export function usePlanosController({
     setSavingPlan(planCode);
     try {
       if (planCode === currentPlanCode && recoverExistingSubscription) {
-        const recovery = await recoverAsaasSubscriptionPayment(negocioId);
+        const recovery = await recoverAsaasSubscriptionPayment(businessId);
         window.location.assign(recovery.invoice_url);
       } else if (freeAccessOpen && !resumeCheckout) {
-        const result = await setBusinessPlan(negocioId, planCode);
+        const result = await setBusinessPlan(businessId, planCode);
         if (result) {
           onBillingStatusChange?.(result);
         }
       } else if (planCode === currentPlanCode && providerStatus === 'INACTIVE' && !resumeCheckout) {
-        const result = await reactivateAsaasSubscription(negocioId);
+        const result = await reactivateAsaasSubscription(businessId);
         onBillingStatusChange?.(result.billing_status);
         if (result.invoice_url) {
           window.location.assign(result.invoice_url);
@@ -161,7 +161,7 @@ export function usePlanosController({
           showPlanAlert(messageBody('dashboard.billing_reactivation_success'), 'success');
         }
       } else {
-        const checkout = await createAsaasCheckout(negocioId, planCode);
+        const checkout = await createAsaasCheckout(businessId, planCode);
         if (checkout?.billing_status) {
           onBillingStatusChange?.(checkout.billing_status);
         }
@@ -192,7 +192,7 @@ export function usePlanosController({
   };
 
   const handleCancelPlan = async (planCode) => {
-    if (!negocioId || savingPlan || cancelingPlan || cancelingCheckout || billingActionPending) return;
+    if (!businessId || savingPlan || cancelingPlan || cancelingCheckout || billingActionPending) return;
     if (hasActiveCheckout || providerSyncPending) {
       showPlanAlert(hasActiveCheckout ? messageBody('dashboard.billing_checkout_in_progress') : messageBody('dashboard.billing_provider_sync_in_progress'), 'warning');
       return;
@@ -202,7 +202,7 @@ export function usePlanosController({
 
     setCancelingPlan(planCode);
     try {
-      const result = await cancelAsaasSubscription(negocioId);
+      const result = await cancelAsaasSubscription(businessId);
       if (result?.billing_status) {
         onBillingStatusChange?.(result.billing_status);
       } else {
@@ -227,13 +227,13 @@ export function usePlanosController({
   };
 
   const handleCancelDowngrade = async () => {
-    if (!negocioId || savingPlan || cancelingPlan || cancelingDowngrade || cancelingCheckout) return;
+    if (!businessId || savingPlan || cancelingPlan || cancelingDowngrade || cancelingCheckout) return;
     const confirmed = await feedback.confirm('dashboard.billing_cancel_downgrade_confirm');
     if (!confirmed) return;
 
     setCancelingDowngrade(true);
     try {
-      const result = await cancelAsaasPlanDowngrade(negocioId);
+      const result = await cancelAsaasPlanDowngrade(businessId);
       if (result?.billing_status) {
         onBillingStatusChange?.(result.billing_status);
       } else {
@@ -256,13 +256,13 @@ export function usePlanosController({
 
 
   const handleCancelCheckout = async () => {
-    if (!negocioId || !canCancelCheckout || savingPlan || cancelingPlan || cancelingDowngrade || cancelingCheckout) return;
+    if (!businessId || !canCancelCheckout || savingPlan || cancelingPlan || cancelingDowngrade || cancelingCheckout) return;
     const confirmed = await feedback.confirm('dashboard.billing_cancel_checkout_confirm');
     if (!confirmed) return;
 
     setCancelingCheckout(true);
     try {
-      const result = await cancelAsaasCheckout(negocioId);
+      const result = await cancelAsaasCheckout(businessId);
       if (result?.billing_status) {
         onBillingStatusChange?.(result.billing_status);
       } else {

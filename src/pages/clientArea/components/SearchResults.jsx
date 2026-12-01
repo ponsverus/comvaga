@@ -3,19 +3,19 @@ import { ProfessionalIcon } from '../../../components/icons';
 import SearchEmptyState from '../../../components/SearchEmptyState';
 
 function SearchResult({ row, onSelect }) {
-  const tipo = String(row?.tipo || '').toLowerCase();
-  const isNegocio = tipo === 'business';
-  const subtitle = String(row?.subtitulo || '').trim();
+  const type = String(row?.type || '').toLowerCase();
+  const isBusiness = type === 'business';
+  const subtitle = String(row?.subtitle || '').trim();
 
-  if (!isNegocio) {
+  if (!isBusiness) {
     return (
       <Link
-        key={`${row?.tipo || 'item'}-${row?.id || row?.slug}`}
+        key={`${row?.type || 'item'}-${row?.id || row?.slug}`}
         to={`/v/${row?.slug}`}
         onClick={onSelect}
         className="block border-b border-white/5 px-5 py-4 text-left transition-colors hover:bg-dark-200/90 last:border-b-0"
       >
-        <div className="font-normal text-white uppercase">{row?.nome || '\u2014'}</div>
+        <div className="font-normal text-white uppercase">{row?.name || '\u2014'}</div>
         {subtitle && (
           <div className="mt-1 text-sm text-gray-400">{subtitle}</div>
         )}
@@ -25,7 +25,7 @@ function SearchResult({ row, onSelect }) {
 
   return (
     <Link
-      key={`${row?.tipo || 'item'}-${row?.id || row?.slug}`}
+      key={`${row?.type || 'item'}-${row?.id || row?.slug}`}
       to={`/v/${row?.slug}`}
       onClick={onSelect}
       className="block border-b border-white/5 px-4 py-4 text-left transition-colors hover:bg-dark-200/90 last:border-b-0"
@@ -35,7 +35,7 @@ function SearchResult({ row, onSelect }) {
           <ProfessionalIcon className="h-5 w-5 text-primary" />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-normal uppercase text-white">{row?.nome || '\u2014'}</div>
+          <div className="truncate text-sm font-normal uppercase text-white">{row?.name || '\u2014'}</div>
           {subtitle && (
             <div className="mt-1 truncate text-xs uppercase text-gray-500">{subtitle}</div>
           )}
@@ -78,7 +78,7 @@ export default function SearchResults({
       {!searching && !searchError && searchRows.length > 0 && (
         <div>
           {searchRows.map((row) => (
-            <SearchResult key={`${row?.tipo || 'item'}-${row?.id || row?.slug}`} row={row} onSelect={onSelectResult} />
+            <SearchResult key={`${row?.type || 'item'}-${row?.id || row?.slug}`} row={row} onSelect={onSelectResult} />
           ))}
         </div>
       )}

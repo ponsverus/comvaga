@@ -7,8 +7,8 @@ import { useFeedback } from '../feedback/useFeedback';
 import { getPublicUrl } from '../utils/storage';
 import { getRequestErrorKey } from '../utils/requestError';
 import {
-  fetchClientePerfil,
-  fetchCurrentClienteId,
+  fetchClientProfile,
+  fetchCurrentClientId,
 } from './clientArea/api/clientAreaApi';
 import Heart from './clientArea/components/Heart';
 import BookingsSection from './clientArea/components/BookingsSection';
@@ -35,7 +35,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     return !!(await feedback.confirm(key, { variant }));
   };
 
-  const [activeTab,       setActiveTab]       = useState('agendamentos');
+  const [activeTab,       setActiveTab]       = useState('appointments');
   const [loading,         setLoading]         = useState(true);
   const {
     searchOpen,
@@ -54,89 +54,89 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     avatarPath,
     uploadingAvatar,
     fileInputRef,
-    nomePerfil,
-    setNomePerfil,
-    savingPerfil,
-    novoEmail,
-    setNovoEmail,
-    telefoneCliente,
-    setTelefoneCliente,
-    novaSenha,
-    setNovaSenha,
-    confirmarSenha,
-    setConfirmarSenha,
-    savingDados,
+    profileName,
+    setProfileName,
+    savingProfile,
+    newEmail,
+    setNewEmail,
+    clientPhone,
+    setClientPhone,
+    newPassword,
+    setNewPassword,
+    confirmPassword,
+    setConfirmPassword,
+    savingAccountField,
     deletingAccount,
     emailVisivel,
-    isDadosEditing,
-    dadosFieldChanged,
-    dadosInputStateClass,
-    startDadosEditing,
-    saveDadosField,
+    isAccountFieldEditing,
+    accountFieldChanged,
+    accountInputStateClass,
+    startAccountEditing,
+    saveAccountField,
     openFilePicker,
     onPickAvatar,
-    salvarNome,
-    salvarEmail,
-    salvarTelefone,
-    salvarSenha,
-    handleExcluirContaCliente,
+    saveName,
+    saveEmail,
+    savePhone,
+    savePassword,
+    handleDeleteContaClient,
     applyProfile,
   } = useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm });
 
-  const [clienteId, setClienteId] = useState(null);
+  const [clientId, setClientId] = useState(null);
   const {
-    agendamentos,
-    favoritos,
-    agendamentosHasMore,
-    favoritosHasMore,
-    agendamentosLoadingMore,
-    favoritosLoadingMore,
-    removingFavoritoId,
-    depoimentosPorAgendamento,
-    depoimentoLoading,
-    depoimentoAlvo,
-    depoimentoNota,
-    setDepoimentoNota,
-    depoimentoTexto,
-    setDepoimentoTexto,
-    agendamentosPorStatus,
-    fetchAgendamentos,
-    fetchFavoritos,
+    appointments,
+    favorites,
+    appointmentsHasMore,
+    favoritesHasMore,
+    appointmentsLoadingMore,
+    favoritesLoadingMore,
+    removingFavoriteId,
+    reviewsByAppointment,
+    reviewLoading,
+    reviewTarget,
+    reviewRating,
+    setReviewRating,
+    reviewText,
+    setReviewText,
+    appointmentsByStatus,
+    fetchAppointments,
+    fetchFavorites,
     applyInitialRows,
     clearActivity,
     subscribeRealtime,
-    cancelarAgendamento,
+    cancelAppointment,
     marcarNovamente,
-    abrirDepoimento,
-    enviarDepoimentoAgendamento,
-    removerFavorito,
-    carregarMaisAgendamentos,
-    carregarMaisFavoritos,
-  } = useClientActivity({ clienteId, uiAlert, uiConfirm, feedback, navigate });
+    openReview,
+    submitAppointmentReview,
+    removeFavorite,
+    loadMoreAppointments,
+    loadMoreFavorites,
+  } = useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navigate });
 
-  const fetchClienteId = useCallback(async () => {
-    return fetchCurrentClienteId();
+  const fetchClientId = useCallback(async () => {
+    return fetchCurrentClientId();
   }, []);
 
-  const loadPerfil = useCallback(async () => {
-    return fetchClientePerfil(user.id);
+  const loadProfile = useCallback(async () => {
+    return fetchClientProfile(user.id);
   }, [user.id]);
 
   const loadData = useCallback(async () => {
     if (!user?.id) return;
     setLoading(true);
     try {
-      const [perfil, currentClienteId] = await Promise.all([
-        loadPerfil(),
-        fetchClienteId(),
+      const [perfil, currentClientId] = await Promise.all([
+        loadProfile(),
+        fetchClientId(),
       ]);
-      setClienteId(currentClienteId);
-      const [agendamentosRows, favoritosRows] = await Promise.all([
-        fetchAgendamentos({ clienteId: currentClienteId, limit: PAGE_SIZE + 1 }),
-        fetchFavoritos({ clienteId: currentClienteId, limit: PAGE_SIZE + 1 }),
+      setClientId(currentClientId);
+      const [appointmentsRows, favoriteRows] = await Promise.all([
+        fetchAppointments({ clientId: currentClientId, limit: PAGE_SIZE + 1 }),
+        fetchFavorites({ clientId: currentClientId, limit: PAGE_SIZE + 1 }),
       ]);
       applyProfile(perfil);
-      await applyInitialRows(agendamentosRows, favoritosRows);
+      await applyInitialRows(appointmentsRows, favoriteRows);
     } catch (error) {
       const requestKey = getRequestErrorKey(error);
       if (requestKey === 'alerts.request_timeout') {
@@ -151,7 +151,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     } finally {
       setLoading(false);
     }
-  }, [user?.id, loadPerfil, fetchClienteId, fetchAgendamentos, fetchFavoritos, applyProfile, applyInitialRows, clearActivity, uiAlert]);
+  }, [user?.id, loadProfile, fetchClientId, fetchAppointments, fetchFavorites, applyProfile, applyInitialRows, clearActivity, uiAlert]);
 
   useEffect(() => {
     if (user?.id) loadData();
@@ -164,12 +164,12 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
   const dataInputClass = 'w-full bg-transparent px-0 py-2 text-[14px] text-white placeholder-gray-600 outline-none focus:text-white';
   const dataPillInputClass = 'w-full rounded-full border border-gray-800 bg-transparent px-4 py-2 text-center text-[14px] text-white placeholder-gray-600 outline-none focus:border-primary/50 focus:text-white';
 
-  const renderDadosAction = (field, saveFn, saving) => (
-    isDadosEditing(field) ? (
+  const renderAccountAction = (field, saveFn, saving) => (
+    isAccountFieldEditing(field) ? (
       <button
         type="button"
-        disabled={saving || !dadosFieldChanged(field)}
-        onClick={() => saveDadosField(field, saveFn)}
+        disabled={saving || !accountFieldChanged(field)}
+        onClick={() => saveAccountField(field, saveFn)}
         className={dataSaveButtonClass}
       >
         {saving ? 'SALVANDO' : 'SALVAR'}
@@ -178,7 +178,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
       <button
         type="button"
         disabled={saving}
-        onClick={() => startDadosEditing(field)}
+        onClick={() => startAccountEditing(field)}
         className={dataEditButtonClass}
       >
         EDITAR
@@ -186,8 +186,8 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     )
   );
   const avatarUrl      = getPublicUrl('avatars', avatarPath);
-  const nomeCliente  = String(nomePerfil || user?.user_metadata?.name || '—').trim();
-  const avatarFallback = nomeCliente?.[0]?.toUpperCase() || '?';
+  const clientName  = String(profileName || user?.user_metadata?.name || '—').trim();
+  const avatarFallback = clientName?.[0]?.toUpperCase() || '?';
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
@@ -304,19 +304,19 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
         </div>
 
         <div className="mb-8">
-          <h2 className="text-3xl sm:text-4xl font-normal mb-2">Olá {nomeCliente} :)</h2>
+          <h2 className="text-3xl sm:text-4xl font-normal mb-2">Olá {clientName} :)</h2>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8 items-start">
-          <button onClick={() => setActiveTab('agendamentos')} className="bg-dark-100 border border-gray-800 rounded-custom p-6 hover:border-primary/50 transition-all text-left">
+          <button onClick={() => setActiveTab('appointments')} className="bg-dark-100 border border-gray-800 rounded-custom p-6 hover:border-primary/50 transition-all text-left">
             <TimePastIcon className="w-8 h-8 text-blue-400 mb-3" />
-            <h3 className="text-lg font-normal mb-1">{agendamentos.length} AGENDAMENTOS</h3>
+            <h3 className="text-lg font-normal mb-1">{appointments.length} AGENDAMENTOS</h3>
           </button>
-          <button onClick={() => setActiveTab('favoritos')} className="bg-dark-100 border border-gray-800 rounded-custom p-6 hover:border-primary/50 transition-all text-left">
+          <button onClick={() => setActiveTab('favorites')} className="bg-dark-100 border border-gray-800 rounded-custom p-6 hover:border-primary/50 transition-all text-left">
             <Heart filled size={32} className="text-red-500 mb-3" />
-            <h3 className="text-lg font-normal mb-1">{favoritos.length} FAVORITOS</h3>
+            <h3 className="text-lg font-normal mb-1">{favorites.length} FAVORITOS</h3>
           </button>
-          <button onClick={() => setActiveTab('dados')} className="bg-dark-100 border border-gray-800 rounded-custom p-6 hover:border-primary/50 transition-all text-left">
+          <button onClick={() => setActiveTab('account')} className="bg-dark-100 border border-gray-800 rounded-custom p-6 hover:border-primary/50 transition-all text-left">
             <UserIcon className="w-8 h-8 text-primary mb-3" />
             <h3 className="text-lg font-normal mb-1">DADOS</h3>
           </button>
@@ -324,7 +324,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
 
         <div className="bg-dark-100 border border-gray-800 rounded-custom overflow-hidden">
           <div className="flex border-b border-gray-800">
-            {['agendamentos', 'favoritos', 'dados'].map(tab => (
+            {['appointments', 'favorites', 'account'].map(tab => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -332,78 +332,78 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                   activeTab === tab ? 'bg-primary/20 text-primary border-b-2 border-primary' : 'text-gray-400 hover:text-white'
                 }`}
               >
-                {tab === 'agendamentos' ? 'AGENDAMENTOS' : tab === 'favoritos' ? 'FAVORITOS' : 'DADOS'}
+                {tab === 'appointments' ? 'AGENDAMENTOS' : tab === 'favorites' ? 'FAVORITOS' : 'DADOS'}
               </button>
             ))}
           </div>
 
-          <div className={activeTab === 'dados' ? '' : 'p-4 sm:p-6'}>
+          <div className={activeTab === 'account' ? '' : 'p-4 sm:p-6'}>
             <h2 className="sr-only">
-              {activeTab === 'agendamentos' ? 'Agendamentos' : activeTab === 'favoritos' ? 'Favoritos' : 'Dados da conta'}
+              {activeTab === 'appointments' ? 'Agendamentos' : activeTab === 'favorites' ? 'Favoritos' : 'Dados da conta'}
             </h2>
 
-            {activeTab === 'agendamentos' && (
+            {activeTab === 'appointments' && (
               <BookingsSection
-                clienteNome={nomePerfil}
-                groups={agendamentosPorStatus}
-                hasMore={agendamentosHasMore}
-                loadingMore={agendamentosLoadingMore}
-                onLoadMore={carregarMaisAgendamentos}
-                onCancel={cancelarAgendamento}
+                clientName={profileName}
+                groups={appointmentsByStatus}
+                hasMore={appointmentsHasMore}
+                loadingMore={appointmentsLoadingMore}
+                onLoadMore={loadMoreAppointments}
+                onCancel={cancelAppointment}
                 onRebook={marcarNovamente}
-                onOpenReview={abrirDepoimento}
-                reviewsByBooking={depoimentosPorAgendamento}
-                reviewTarget={depoimentoAlvo}
-                reviewRating={depoimentoNota}
-                setReviewRating={setDepoimentoNota}
-                reviewText={depoimentoTexto}
-                setReviewText={setDepoimentoTexto}
-                reviewLoading={depoimentoLoading}
-                onSubmitReview={enviarDepoimentoAgendamento}
+                onOpenReview={openReview}
+                reviewsByBooking={reviewsByAppointment}
+                reviewTarget={reviewTarget}
+                reviewRating={reviewRating}
+                setReviewRating={setReviewRating}
+                reviewText={reviewText}
+                setReviewText={setReviewText}
+                reviewLoading={reviewLoading}
+                onSubmitReview={submitAppointmentReview}
               />
             )}
 
-            {activeTab === 'favoritos' && (
+            {activeTab === 'favorites' && (
               <FavoritesSection
-                favoritos={favoritos}
-                removingFavoritoId={removingFavoritoId}
-                hasMore={favoritosHasMore}
-                loadingMore={favoritosLoadingMore}
-                onRemove={removerFavorito}
-                onLoadMore={carregarMaisFavoritos}
+                favorites={favorites}
+                removingFavoriteId={removingFavoriteId}
+                hasMore={favoritesHasMore}
+                loadingMore={favoritesLoadingMore}
+                onRemove={removeFavorite}
+                onLoadMore={loadMoreFavorites}
               />
             )}
 
-            {activeTab === 'dados' && (
+            {activeTab === 'account' && (
               <>
                 <div className="flex items-start gap-3 border-b border-gray-800 px-4 py-3 sm:px-6">
                   <span className="w-[74px] shrink-0 py-2 text-[14px] leading-5 text-gray-500">NOME</span>
                   <div className="min-w-0 flex-1">
                     <input
                       type="text"
-                      value={nomePerfil}
-                      onChange={(e) => setNomePerfil(e.target.value)}
-                      readOnly={!isDadosEditing('nome')}
-                      className={`${dataInputClass} uppercase ${dadosInputStateClass(isDadosEditing('nome'))}`}
+                      value={profileName}
+                      onChange={(e) => setProfileName(e.target.value)}
+                      readOnly={!isAccountFieldEditing('name')}
+                      className={`${dataInputClass} uppercase ${accountInputStateClass(isAccountFieldEditing('name'))}`}
                       placeholder="NOME DO PERFIL"
                     />
                   </div>
-                  {renderDadosAction('nome', salvarNome, savingPerfil)}
+                  {renderAccountAction('name', saveName, savingProfile)}
                 </div>
 
                 <div className="flex items-start gap-3 border-b border-gray-800 px-4 py-3 sm:px-6">
                   <span className="w-[74px] shrink-0 py-2 text-[14px] leading-5 text-gray-500">E-MAIL</span>
                   <div className="min-w-0 flex-1">
                     <input
-                      type={emailVisivel || isDadosEditing('email') ? 'email' : 'text'}
-                      value={isDadosEditing('email') ? novoEmail : maskedPrivateValue}
-                      onChange={(e) => setNovoEmail(e.target.value)}
-                      readOnly={!isDadosEditing('email')}
-                      className={`${dataInputClass} uppercase truncate pr-2 ${dadosInputStateClass(isDadosEditing('email'))}`}
+                      type={emailVisivel || isAccountFieldEditing('email') ? 'email' : 'text'}
+                      value={isAccountFieldEditing('email') ? newEmail : maskedPrivateValue}
+                      onChange={(e) => setNewEmail(e.target.value)}
+                      readOnly={!isAccountFieldEditing('email')}
+                      className={`${dataInputClass} uppercase truncate pr-2 ${accountInputStateClass(isAccountFieldEditing('email'))}`}
                       placeholder="E-MAIL DE ACESSO"
                     />
                   </div>
-                  {renderDadosAction('email', salvarEmail, savingDados)}
+                  {renderAccountAction('email', saveEmail, savingAccountField)}
                 </div>
 
                 <div className="flex items-start gap-3 border-b border-gray-800 px-4 py-3 sm:px-6">
@@ -411,37 +411,37 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                   <div className="min-w-0 flex-1">
                     <input
                       type="tel"
-                      value={telefoneCliente}
-                      onChange={(e) => setTelefoneCliente(e.target.value)}
-                      readOnly={!isDadosEditing('telefone')}
-                      className={`${dataInputClass} uppercase ${dadosInputStateClass(isDadosEditing('telefone'))}`}
+                      value={clientPhone}
+                      onChange={(e) => setClientPhone(e.target.value)}
+                      readOnly={!isAccountFieldEditing('phone')}
+                      className={`${dataInputClass} uppercase ${accountInputStateClass(isAccountFieldEditing('phone'))}`}
                       placeholder="WHATSAPP"
                     />
                   </div>
-                  {renderDadosAction('telefone', salvarTelefone, savingDados)}
+                  {renderAccountAction('phone', savePhone, savingAccountField)}
                 </div>
 
                 <div className="px-4 py-3 sm:px-6">
                   <div className="mb-3 flex items-center justify-between gap-3">
                     <span className="text-[14px] leading-5 text-gray-500">SENHA</span>
-                    {renderDadosAction('senha', salvarSenha, savingDados)}
+                    {renderAccountAction('senha', savePassword, savingAccountField)}
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
                     <input
                       type="password"
-                      value={novaSenha}
-                      onChange={(e) => setNovaSenha(e.target.value)}
-                      readOnly={!isDadosEditing('senha')}
-                      className={`${dataPillInputClass} ${dadosInputStateClass(isDadosEditing('senha'))}`}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      readOnly={!isAccountFieldEditing('senha')}
+                      className={`${dataPillInputClass} ${accountInputStateClass(isAccountFieldEditing('senha'))}`}
                       placeholder="NOVA SENHA"
                     />
                     <input
                       type="password"
-                      value={confirmarSenha}
-                      onChange={(e) => setConfirmarSenha(e.target.value)}
-                      readOnly={!isDadosEditing('senha')}
-                      className={`${dataPillInputClass} ${dadosInputStateClass(isDadosEditing('senha'))}`}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      readOnly={!isAccountFieldEditing('senha')}
+                      className={`${dataPillInputClass} ${accountInputStateClass(isAccountFieldEditing('senha'))}`}
                       placeholder="CONFIRMAR"
                     />
                   </div>
@@ -450,7 +450,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                 <div className="border-t border-gray-800 px-4 py-4 sm:px-6">
                   <button
                     type="button"
-                    onClick={handleExcluirContaCliente}
+                    onClick={handleDeleteContaClient}
                     disabled={deletingAccount}
                     className="w-full rounded-full border border-red-500/30 py-3 text-center text-[12px] font-normal uppercase text-red-400 transition-colors hover:border-red-400/60 hover:text-red-300 disabled:opacity-50"
                   >

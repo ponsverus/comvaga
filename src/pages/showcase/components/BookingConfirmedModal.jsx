@@ -10,7 +10,7 @@ export default function BookingConfirmedModal({
   navigate,
   assistedBooking = false,
   assistedReturnTo = '/dashboard',
-  negocioId = null,
+  businessId = null,
 }) {
   if (!open) return null;
 
@@ -21,8 +21,8 @@ export default function BookingConfirmedModal({
           <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4"><CalendarIcon className="w-10 h-10 text-green-500" /></div>
           <h3 className={`text-2xl font-normal mb-2 ${styles.title}`}>AGENDADO :)</h3>
           <p className="font-normal mb-1">
-            {booking.lastSlot?.label && <span className={`font-normal ${styles.hora}`}>{booking.lastSlot.label}</span>}
-            {booking.lastSlot?.dataISO && <span className={styles.data}> • {formatDateBR(booking.lastSlot.dataISO)}</span>}
+            {booking.lastSlot?.label && <span className={`font-normal ${styles.time}`}>{booking.lastSlot.label}</span>}
+            {booking.lastSlot?.dateISO && <span className={styles.data}> • {formatDateBR(booking.lastSlot.dateISO)}</span>}
           </p>
           {!assistedBooking && (
             <div className={`rounded-custom border p-4 text-left mb-6 ${styles.box}`}>
@@ -49,7 +49,7 @@ export default function BookingConfirmedModal({
               type="button"
               onClick={() => {
                 onClose();
-                navigate(assistedReturnTo, { state: { negocioId, activeTab: 'clientes' } });
+                navigate(assistedReturnTo, { state: { businessId, activeTab: 'clients' } });
               }}
               className="w-full py-3 bg-primary/20 hover:bg-primary/30 border border-primary/50 text-primary rounded-button uppercase font-normal transition-colors"
             >

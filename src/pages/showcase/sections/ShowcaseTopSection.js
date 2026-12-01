@@ -67,8 +67,8 @@ function StarChar({ size = 18, className = "" }) {
 		"aria-hidden": "true"
 	}, "★");
 }
-export default function VitrineTopSection({ header, business, actions }) {
-	const announcement = String(business.negocio.anuncio || "").trim() || "COMVAGA";
+export default function ShowcaseTopSection({ header, business, actions }) {
+	const announcement = String(business.business.announcement || "").trim() || "COMVAGA";
 	return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-primary overflow-hidden relative h-10 flex items-center" }, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, announcement), /* @__PURE__ */ React.createElement("div", { className: "announcement-bar-marquee flex whitespace-nowrap", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("div", { className: "flex animate-marquee-sync" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center shrink-0" }, [...Array(20)].map((_, i) => /* @__PURE__ */ React.createElement("div", {
 		key: `a-${i}`,
 		className: "flex items-center"
@@ -84,38 +84,38 @@ export default function VitrineTopSection({ header, business, actions }) {
 		className: `flex items-center gap-2 transition-colors uppercase ${header.backClass}`
 	}, /* @__PURE__ */ React.createElement(ArrowLeft, { className: "w-5 h-5" }), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "Voltar")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", {
 		type: "button",
-		onClick: actions.onAbrirDepoimento,
+		onClick: actions.onOpenReview,
 		disabled: !!header.isProfessional || !!header.loading,
-		className: `flex items-center gap-2 h-9 px-5 rounded-button transition-all border uppercase focus:outline-none focus:ring-0 ${header.depoimentoBtn}`
+		className: `flex items-center gap-2 h-9 px-5 rounded-button transition-all border uppercase focus:outline-none focus:ring-0 ${header.reviewButton}`
 	}, /* @__PURE__ */ React.createElement(StarChar, {
 		size: 18,
 		className: "text-primary"
 	}), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "Depoimento")), /* @__PURE__ */ React.createElement("button", {
 		type: "button",
-		onClick: actions.onToggleFavorito,
-		disabled: !!header.isProfessional || !!header.favoritoLoading || !!header.loading,
-		className: `h-9 flex items-center gap-2 px-5 rounded-button transition-all uppercase border focus:outline-none focus:ring-0 disabled:opacity-60 ${header.favoritoBtn}`
+		onClick: actions.onToggleFavorite,
+		disabled: !!header.isProfessional || !!header.favoriteLoading || !!header.loading,
+		className: `h-9 flex items-center gap-2 px-5 rounded-button transition-all uppercase border focus:outline-none focus:ring-0 disabled:opacity-60 ${header.favoriteButton}`
 	}, /* @__PURE__ */ React.createElement(HeartIcon, {
-		filled: header.isFavorito,
+		filled: header.isFavorite,
 		size: 20,
-		className: header.isFavorito ? "text-red-500" : ""
-	}), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, header.isProfessional ? "Somente Cliente" : header.favoritoLoading ? "Salvando" : header.isFavorito ? "Favoritado" : "Favoritar")))))), /* @__PURE__ */ React.createElement("section", { className: `relative py-12 sm:py-16 px-4 sm:px-6 lg:px-8 ${header.heroBg}` }, /* @__PURE__ */ React.createElement("div", { className: "max-w-7xl mx-auto" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row items-start gap-6" }, business.logoUrl ? /* @__PURE__ */ React.createElement("div", { className: "w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border border-vborder bg-vcard" }, /* @__PURE__ */ React.createElement("img", {
+		className: header.isFavorite ? "text-red-500" : ""
+	}), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, header.isProfessional ? "Somente Cliente" : header.favoriteLoading ? "Salvando" : header.isFavorite ? "Favoritado" : "Favoritar")))))), /* @__PURE__ */ React.createElement("section", { className: `relative py-12 sm:py-16 px-4 sm:px-6 lg:px-8 ${header.heroBg}` }, /* @__PURE__ */ React.createElement("div", { className: "max-w-7xl mx-auto" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row items-start gap-6" }, business.logoUrl ? /* @__PURE__ */ React.createElement("div", { className: "w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border border-vborder bg-vcard" }, /* @__PURE__ */ React.createElement("img", {
 		src: business.logoUrl,
 		alt: "Logo",
 		className: "w-full h-full object-cover"
-	})) : /* @__PURE__ */ React.createElement("div", { className: "w-20 h-20 sm:w-24 sm:h-24 bg-vprimary rounded-full flex items-center justify-center text-vprimary-text" }, /* @__PURE__ */ React.createElement(ProfessionalIcon, { className: "w-12 h-12 sm:w-14 sm:h-14" })), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("h1", { className: "text-3xl sm:text-4xl md:text-5xl font-normal" }, business.negocio.nome), /* @__PURE__ */ React.createElement(CheckedIcon, {
+	})) : /* @__PURE__ */ React.createElement("div", { className: "w-20 h-20 sm:w-24 sm:h-24 bg-vprimary rounded-full flex items-center justify-center text-vprimary-text" }, /* @__PURE__ */ React.createElement(ProfessionalIcon, { className: "w-12 h-12 sm:w-14 sm:h-14" })), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("h1", { className: "text-3xl sm:text-4xl md:text-5xl font-normal" }, business.business.name), /* @__PURE__ */ React.createElement(CheckedIcon, {
 		title: "Negócio verificado",
 		className: "w-6 h-6 sm:w-7 sm:h-7 shrink-0 text-vprimary"
-	})), /* @__PURE__ */ React.createElement("p", { className: "text-base sm:text-lg text-vsub mb-4 font-normal" }, business.negocio.sobre), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-4 sm:gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(StarChar, {
+	})), /* @__PURE__ */ React.createElement("p", { className: "text-base sm:text-lg text-vsub mb-4 font-normal" }, business.business.about), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-4 sm:gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(StarChar, {
 		size: 18,
 		className: "text-primary"
-	}), /* @__PURE__ */ React.createElement("span", { className: `text-xl font-normal ${business.mediaColor}` }, business.mediaDepoimentos)), business.negocio.local && /* @__PURE__ */ React.createElement("div", { className: `w-full flex items-start gap-2 text-sm ${business.addrClass}` }, /* @__PURE__ */ React.createElement(LocationIcon, { className: "w-4 h-4 mt-0.5 shrink-0 opacity-80" }), /* @__PURE__ */ React.createElement("span", { className: "font-normal" }, business.negocio.local)), business.negocio.telefone && /* @__PURE__ */ React.createElement("a", {
-		href: `tel:${actions.sanitizeTel(business.negocio.telefone) || business.negocio.telefone}`,
+	}), /* @__PURE__ */ React.createElement("span", { className: `text-xl font-normal ${business.mediaColor}` }, business.averageRating)), business.business.formatted_address && /* @__PURE__ */ React.createElement("div", { className: `w-full flex items-start gap-2 text-sm ${business.addrClass}` }, /* @__PURE__ */ React.createElement(LocationIcon, { className: "w-4 h-4 mt-0.5 shrink-0 opacity-80" }), /* @__PURE__ */ React.createElement("span", { className: "font-normal" }, business.business.formatted_address)), business.business.phone && /* @__PURE__ */ React.createElement("a", {
+		href: `tel:${actions.sanitizeTel(business.business.phone) || business.business.phone}`,
 		className: `flex items-center gap-2 text-sm font-normal transition-colors ${business.telClass}`
 	}, /* @__PURE__ */ React.createElement(Phone, {
 		className: "w-4 h-4",
 		strokeWidth: 1.5
-	}), formatPhoneForDisplay(business.negocio.telefone)), (business.instagramUrl || business.facebookUrl) && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, business.instagramUrl && /* @__PURE__ */ React.createElement("a", {
+	}), formatPhoneForDisplay(business.business.phone)), (business.instagramUrl || business.facebookUrl) && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, business.instagramUrl && /* @__PURE__ */ React.createElement("a", {
 		href: business.instagramUrl,
 		target: "_blank",
 		rel: "noreferrer",

@@ -2,14 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { fetchBusinessBillingStatus } from '../api/dashboardApi';
 import { isScheduledDowngradeSync } from '../utils';
 
-export function useDashboardBillingStatus({ negocio, souDono }) {
+export function useDashboardBillingStatus({ business, isOwner }) {
   const [billingStatus, setBillingStatus] = useState(null);
   const [billingLoading, setBillingLoading] = useState(false);
   const [billingStatusLoadError, setBillingStatusLoadError] = useState(false);
 
   useEffect(() => {
     let active = true;
-    if (!negocio?.id || !souDono) {
+    if (!business?.id || !isOwner) {
       setBillingStatus(null);
       setBillingStatusLoadError(false);
       setBillingLoading(false);
@@ -17,7 +17,7 @@ export function useDashboardBillingStatus({ negocio, souDono }) {
     }
     setBillingStatusLoadError(false);
     setBillingLoading(true);
-    fetchBusinessBillingStatus(negocio.id)
+    fetchBusinessBillingStatus(business.id)
       .then((status) => {
         if (active) {
           setBillingStatus(status);
@@ -34,10 +34,10 @@ export function useDashboardBillingStatus({ negocio, souDono }) {
         if (active) setBillingLoading(false);
       });
     return () => { active = false; };
-  }, [negocio?.id, souDono]);
+  }, [business?.id, isOwner]);
 
   const reloadBillingStatus = useCallback(async () => {
-    if (!negocio?.id || !souDono) {
+    if (!business?.id || !isOwner) {
       setBillingStatus(null);
       setBillingStatusLoadError(false);
       setBillingLoading(false);
@@ -47,7 +47,7 @@ export function useDashboardBillingStatus({ negocio, souDono }) {
     setBillingStatusLoadError(false);
     setBillingLoading(true);
     try {
-      const status = await fetchBusinessBillingStatus(negocio.id);
+      const status = await fetchBusinessBillingStatus(business.id);
       setBillingStatus(status);
       setBillingStatusLoadError(false);
       return status;
@@ -58,10 +58,10 @@ export function useDashboardBillingStatus({ negocio, souDono }) {
     } finally {
       setBillingLoading(false);
     }
-  }, [negocio?.id, souDono]);
+  }, [business?.id, isOwner]);
 
   useEffect(() => {
-    if (!souDono) return undefined;
+    if (!isOwner) return undefined;
 
     const refreshBillingStatus = () => {
       if (document.visibilityState === 'visible') void reloadBillingStatus();
@@ -73,11 +73,11 @@ export function useDashboardBillingStatus({ negocio, souDono }) {
       window.removeEventListener('focus', refreshBillingStatus);
       document.removeEventListener('visibilitychange', refreshBillingStatus);
     };
-  }, [reloadBillingStatus, souDono]);
+  }, [reloadBillingStatus, isOwner]);
 
   useEffect(() => {
     const checkoutStatus = String(billingStatus?.active_checkout_status || '').toLowerCase();
-    if (!souDono || !negocio?.id || !billingStatus?.has_active_checkout
+    if (!isOwner || !business?.id || !billingStatus?.has_active_checkout
       || (checkoutStatus === 'active' && billingStatus?.active_checkout_url)
       || !['creating', 'unknown', 'active'].includes(checkoutStatus)) return undefined;
 
@@ -93,7 +93,7 @@ export function useDashboardBillingStatus({ negocio, souDono }) {
 
       attempts += 1;
       try {
-        const nextStatus = await fetchBusinessBillingStatus(negocio.id);
+        const nextStatus = await fetchBusinessBillingStatus(business.id);
         if (stopped) return;
         setBillingStatus(nextStatus);
         setBillingStatusLoadError(false);
@@ -112,7 +112,7 @@ export function useDashboardBillingStatus({ negocio, souDono }) {
       window.clearTimeout(timer);
     };
   }, [billingStatus?.has_active_checkout, billingStatus?.active_checkout_status,
-    billingStatus?.active_checkout_url, negocio?.id, souDono]);
+    billingStatus?.active_checkout_url, business?.id, isOwner]);
 
   useEffect(() => {
     const status = String(billingStatus?.status || '').toLowerCase();
@@ -120,7 +120,7 @@ export function useDashboardBillingStatus({ negocio, souDono }) {
     const paymentStatus = String(billingStatus?.payment_method_status || '').toLowerCase();
     const awaitingConfirmation = status === 'payment_grace'
       || (['blocked', 'past_due'].includes(status) && (remaining >= 1 || paymentStatus === 'valid'));
-    if (!souDono || !negocio?.id || !awaitingConfirmation) return undefined;
+    if (!isOwner || !business?.id || !awaitingConfirmation) return undefined;
 
     let stopped = false;
     let attempts = 0;
@@ -129,7 +129,7 @@ export function useDashboardBillingStatus({ negocio, souDono }) {
       if (stopped || document.visibilityState !== 'visible') return;
       attempts += 1;
       try {
-        const nextStatus = await fetchBusinessBillingStatus(negocio.id);
+        const nextStatus = await fetchBusinessBillingStatus(business.id);
         if (stopped) return;
         setBillingStatus(nextStatus);
         setBillingStatusLoadError(false);
@@ -145,12 +145,12 @@ export function useDashboardBillingStatus({ negocio, souDono }) {
       stopped = true;
       window.clearTimeout(timer);
     };
-  }, [billingStatus?.status, billingStatus?.due_charge_count, billingStatus?.payment_method_status, negocio?.id, souDono]);
+  }, [billingStatus?.status, billingStatus?.due_charge_count, billingStatus?.payment_method_status, business?.id, isOwner]);
 
   useEffect(() => {
     const syncStatus = String(billingStatus?.provider_sync_status || '').toLowerCase();
     const scheduledDowngrade = isScheduledDowngradeSync(billingStatus);
-    if (!souDono
+    if (!isOwner
       || !billingStatus?.provider_sync_pending
       || (syncStatus === 'failed' && !scheduledDowngrade)) return undefined;
 
@@ -165,7 +165,7 @@ export function useDashboardBillingStatus({ negocio, souDono }) {
     const pollBillingStatus = async () => {
       if (document.visibilityState !== 'visible') return;
       try {
-        const status = await fetchBusinessBillingStatus(negocio.id);
+        const status = await fetchBusinessBillingStatus(business.id);
         if (stopped) return;
         setBillingStatus(status);
         setBillingStatusLoadError(false);
@@ -179,7 +179,7 @@ export function useDashboardBillingStatus({ negocio, souDono }) {
       stopped = true;
       window.clearTimeout(timer);
     };
-  }, [billingStatus, negocio?.id, souDono]);
+  }, [billingStatus, business?.id, isOwner]);
 
   return {
     billingStatus,

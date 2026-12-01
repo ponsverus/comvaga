@@ -6,8 +6,7 @@ import { isAuthSessionError, withAuthRetry } from '../utils/authSession';
 import { ptBR } from '../feedback/messages/ptBR.js';
 import { getSupportHref } from '../support';
 import PublicBusinessPreview from '../components/PublicBusinessPreview.js';
-import { SelecionarNegocio } from './lazyPages';
-import { mapBusinessRow } from '../api/businessesApi';
+import { SelectBusiness } from './lazyPages';
 
 const PRIVATE_PROFILE_PATHS = new Set([
   '/cadastro/profissional/retomada', '/dashboard', '/minha-area',
@@ -167,8 +166,8 @@ export function LogoutRedirectResetter({ redirectPath, onClear }) {
   return null;
 }
 
-export function SelecionarNegocioRouteGuard({ user, onLogout, onSessionExpired, professionalRole }) {
-  const [businessLoad, setBusinessLoad] = useState({ status: 'loading', negocios: [] });
+export function SelectBusinessRouteGuard({ user, onLogout, onSessionExpired, professionalRole }) {
+  const [businessLoad, setBusinessLoad] = useState({ status: 'loading', businesses: [] });
   const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
@@ -180,7 +179,7 @@ export function SelecionarNegocioRouteGuard({ user, onLogout, onSessionExpired, 
       return () => { active = false; };
     }
 
-    setBusinessLoad({ status: 'loading', negocios: [] });
+    setBusinessLoad({ status: 'loading', businesses: [] });
     (async () => {
       try {
         const { data, error } = await withAuthRetry(
@@ -196,14 +195,14 @@ export function SelecionarNegocioRouteGuard({ user, onLogout, onSessionExpired, 
         if (!active) return;
         if (error) throw error;
         if (!Array.isArray(data)) throw new Error('business_list_invalid_response');
-        setBusinessLoad({ status: 'ready', negocios: data.map(mapBusinessRow) });
+        setBusinessLoad({ status: 'ready', businesses: data });
       } catch (error) {
         if (!active) return;
         if (isAuthSessionError(error)) {
           await onSessionExpired?.('/login');
           return;
         }
-        setBusinessLoad({ status: 'error', negocios: [] });
+        setBusinessLoad({ status: 'error', businesses: [] });
       }
     })();
 
@@ -220,13 +219,13 @@ export function SelecionarNegocioRouteGuard({ user, onLogout, onSessionExpired, 
       onRetry={() => setRetryKey((current) => current + 1)}
     />
   );
-  if (businessLoad.negocios.length > 1) return (
-    <SelecionarNegocio
+  if (businessLoad.businesses.length > 1) return (
+    <SelectBusiness
       onLogout={onLogout}
       professionalRole={professionalRole}
-      negocios={businessLoad.negocios}
+      businesses={businessLoad.businesses}
     />
   );
-  if (businessLoad.negocios.length === 0) return <Navigate to="/conta-profissional" replace />;
+  if (businessLoad.businesses.length === 0) return <Navigate to="/conta-profissional" replace />;
   return <Navigate to="/dashboard" replace />;
 }

@@ -15,7 +15,7 @@ export const clientArea = {
     screen: 'dark',
     buttonText: 'ENTENDI',
   },
-  load_more_agendamentos_error: {
+  load_more_appointments_error: {
     title: 'Erro ao carregar agendamentos',
     body:
       'O carregamento de novos agendamentos falhou neste momento.\n' +
@@ -24,7 +24,7 @@ export const clientArea = {
     screen: 'dark',
     buttonText: 'ENTENDI',
   },
-  load_more_favoritos_error: {
+  load_more_favorites_error: {
     title: 'Erro ao carregar favoritos',
     body:
       'O carregamento da lista de favoritos falhou agora.\n' +
@@ -228,14 +228,14 @@ export const clientArea = {
     screen: 'dark',
     buttonText: 'OK',
   },
-  depoimento_send_error: {
+  review_send_error: {
     title: 'Erro ao enviar depoimento',
     body: 'Erro ao enviar seu depoimento agora. Tente novamente em instantes.',
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',
   },
-  depoimento_rate_limit: {
+  review_rate_limit: {
     title: 'Limite de depoimentos atingido',
     body: 'Você já enviou muitos depoimentos hoje. Tente novamente mais tarde.',
     variant: 'warning',

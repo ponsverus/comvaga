@@ -1,10 +1,10 @@
 import { getSupportHref } from '../support';
-import VitrineDepoimentosSection from '../pages/showcase/sections/ShowcaseReviewsSection.jsx';
+import ShowcaseReviewsSection from '../pages/showcase/sections/ShowcaseReviewsSection.jsx';
 import HomeHeader from './home/HomeHeader.jsx';
 import HomeHeroSection from './home/HomeHeroSection.jsx';
 import HomeHowItWorksSection from './home/HomeHowItWorksSection.jsx';
 import HomeBenefitsSection from './home/HomeBenefitsSection.jsx';
-import HomeVitrineShowcaseSection from './home/HomeShowcaseSection.jsx';
+import HomeShowcaseShowcaseSection from './home/HomeShowcaseSection.jsx';
 import HomePlansSection from './home/HomePlansSection.jsx';
 import HomeFinalCtaSection from './home/HomeFinalCtaSection.jsx';
 import HomeFooter from './home/HomeFooter.jsx';
@@ -15,9 +15,9 @@ export default function HomePublicContent({
   setSearchOpen,
   searchTerm,
   setSearchTerm,
-  resultadosBusca,
-  setResultadosBusca,
-  buscando,
+  searchResults,
+  setSearchResults,
+  searching,
   searchFailed,
   plansSectionRef,
   isLogged,
@@ -36,23 +36,23 @@ export default function HomePublicContent({
         setSearchOpen={setSearchOpen}
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
-        resultadosBusca={resultadosBusca}
-        setResultadosBusca={setResultadosBusca}
-        buscando={buscando}
+        searchResults={searchResults}
+        setSearchResults={setSearchResults}
+        searching={searching}
         searchFailed={searchFailed}
       />
       <HomeHeroSection />
       <HomeHowItWorksSection />
       <HomeBenefitsSection />
-      <HomeVitrineShowcaseSection />
+      <HomeShowcaseShowcaseSection />
       <HomePlansSection plansSectionRef={plansSectionRef} />
       <HomeFinalCtaSection />
-      <VitrineDepoimentosSection
+      <ShowcaseReviewsSection
         isProfessional={false}
         title="Depoimentos sobre a Comvaga"
-        depoimentos={appReviews?.items || []}
+        reviews={appReviews?.items || []}
         rating={appReviews?.rating}
-        nomeNegocioLabel="COMVAGA"
+        businessNameLabel="COMVAGA"
         isLight={false}
         reviewState={appReviews?.form}
         reviewActions={appReviews?.actions}

@@ -130,7 +130,7 @@ export async function serveNotFound(req, res, options = {}) {
   }
 }
 
-export async function serveVitrine(req, res, options = {}) {
+export async function serveShowcase(req, res, options = {}) {
   if (!allowRead(req, res)) return;
   const url = new URL(req.url, PUBLIC_ORIGIN);
   const requestedSlug = req.query?.slug ?? url.searchParams.get('slug') ?? url.pathname.split('/v/')[1];
@@ -141,8 +141,8 @@ export async function serveVitrine(req, res, options = {}) {
   }
   try {
     const rpc = options.rpc || createPublicRpc(options.env || process.env, fetch, req);
-    const negocio = mapPublicBusinessProfile(await rpc('get_public_business_profile', { p_slug: slug }));
-    if (!negocio) {
+    const business = mapPublicBusinessProfile(await rpc('get_public_business_profile', { p_slug: slug }));
+    if (!business) {
       await serveNotFound(req, res, options);
       return;
     }
@@ -154,13 +154,13 @@ export async function serveVitrine(req, res, options = {}) {
       return;
     }
     const env = options.env || process.env;
-    const candidate = businessLogoUrl(negocio.logo_path, env.SUPABASE_URL || env.VITE_SUPABASE_URL);
+    const candidate = businessLogoUrl(business.logo_path, env.SUPABASE_URL || env.VITE_SUPABASE_URL);
     const image = await (options.resolveImage || resolveBusinessSeoImage)(candidate);
     const template = await (
       options.template ||
       (() => readFile(resolve(process.cwd(), 'dist/index.template.html'), 'utf8'))
     )();
-    const html = renderSeoHtml(template, buildBusinessMetadata(negocio, [], image), negocio, env.SUPABASE_URL || env.VITE_SUPABASE_URL);
+    const html = renderSeoHtml(template, buildBusinessMetadata(business, [], image), business, env.SUPABASE_URL || env.VITE_SUPABASE_URL);
     send(req, res, 200, 'text/html', html, 300);
   } catch (error) {
     console.error('Public business SEO unavailable:', error.message);

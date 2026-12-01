@@ -1,27 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildEntregaPagesByProf, flattenEntregaPages, mapShowcaseServiceRow } from '../../src/utils/services.js';
+import { buildServicePagesByProfessional, flattenServicePages, mapShowcaseServiceRow } from '../../src/utils/services.js';
 import { businessGroupContext, pendingBusinessGroup, resolveBusinessGroup } from '../../src/utils/businessGroupResolution.js';
 import { normalizeSeoText, buildBusinessSeo, SEO_TITLE_LIMIT, SEO_DESCRIPTION_LIMIT } from '../../src/utils/businessSeoRules.js';
 import { publicHomeReviewsSnapshot } from '../../src/utils/publicHomeReviews.js';
-import { publicBusinessSnapshot } from '../../src/utils/publicBusinessPage.js';
+import {
+  mapPublicBusinessProfile,
+  publicBusinessSnapshot,
+  readPublicBusinessSnapshot,
+} from '../../src/utils/publicBusinessPage.js';
 import { buildBusinessStructuredData } from '../../src/utils/businessSeo.js';
 
 test('entregas: concatena blocos em ordem crescente', () => {
-  const rows = flattenEntregaPages({ x: { pages: { 2: [{ id: 'segundo' }], 1: [{ id: 'primeiro' }] } } });
+  const rows = flattenServicePages({ x: { pages: { 2: [{ id: 'segundo' }], 1: [{ id: 'primeiro' }] } } });
   assert.deepEqual(rows.map(x => x.id), ['primeiro', 'segundo']);
 });
 test('entregas: remove IDs repetidos entre profissionais', () => {
-  assert.deepEqual(flattenEntregaPages({ a: { pages: { 1: [{ id: 1 }] } }, b: { pages: { 1: [{ id: 1 }, { id: 2 }] } } }).map(x => x.id), [1, 2]);
+  assert.deepEqual(flattenServicePages({ a: { pages: { 1: [{ id: 1 }] } }, b: { pages: { 1: [{ id: 1 }, { id: 2 }] } } }).map(x => x.id), [1, 2]);
 });
-test('entregas: ignora sem id', () => assert.deepEqual(flattenEntregaPages({ a: { pages: { 1: [{ nome: 'sem id' }] } } }), []));
+test('entregas: ignora sem id', () => assert.deepEqual(flattenServicePages({ a: { pages: { 1: [{ name: 'sem id' }] } } }), []));
 test('vitrine entregas: preserva total_count ao montar páginas iniciais', () => {
   const dbRow = {
     id: 's1', business_id: 'b1', professional_id: 'p1', name: 'Corte',
     duration_minutes: 30, price: 50, offer_price: null, effective_price: 50, is_active: true, total_count: 5,
   };
   const mapped = [mapShowcaseServiceRow(dbRow)];
-  const pagesByProf = buildEntregaPagesByProf(mapped, ['p1']);
+  const pagesByProf = buildServicePagesByProfessional(mapped, ['p1']);
   assert.equal(pagesByProf.p1.totalCount, 5);
   assert.equal(pagesByProf.p1.pages[0].length, 1);
   assert.equal(pagesByProf.p1.pages[0][0].total_count, undefined);
@@ -45,24 +49,48 @@ test('grupo: recusa grupo externo desconhecido', async () => {
   await assert.rejects(resolveBusinessGroup(businessGroupContext('Outro', null, 'n1'), async () => 'inventado'), /desconhecido/);
 });
 test('SEO: compacta caracteres em branco', () => assert.equal(normalizeSeoText(' A\n  B \t C '), 'A B C'));
-test('SEO: usa nome comercial', () => assert.match(buildBusinessSeo({ nome: 'Studio X', tipo_negocio: 'barbearia', cidade: 'Campinas' }).title, /Studio X/));
+test('SEO: usa nome comercial', () => assert.match(buildBusinessSeo({ name: 'Studio X', business_type: 'barbearia', city: 'Campinas' }).title, /Studio X/));
 test('SEO: limita tamanho', () => {
-  const { title, description } = buildBusinessSeo({ nome: 'A'.repeat(120), sobre: 'B'.repeat(200) });
+  const { title, description } = buildBusinessSeo({ name: 'A'.repeat(120), about: 'B'.repeat(200) });
   assert.ok(Array.from(title).length <= SEO_TITLE_LIMIT);
   assert.ok(Array.from(description).length <= SEO_DESCRIPTION_LIMIT);
   assert.ok(description.startsWith('B'));
 });
-test('Vitrine pública: preserva local e publica seus dados estruturados', () => {
-  const local = 'Rua A, 10 - Centro, Campinas, SP';
-  const sobre = 'Atendimento personalizado.';
-  const snapshot = publicBusinessSnapshot({
-    slug: 'teste', nome: 'Teste', local, sobre, rua: 'Rua A', numero: '10', cidade: 'Campinas', estado: 'SP',
+test('Vitrine pública: os dados iniciais e os dados da consulta usam as mesmas chaves', () => {
+  const result = mapPublicBusinessProfile({
+    slug: 'teste',
+    name: 'Teste',
+    formatted_address: 'Rua A, 10 - Centro, Campinas, SP',
+    about: 'Atendimento personalizado.',
+    street: 'Rua A',
+    number: '10',
+    city: 'Campinas',
+    state: 'SP',
+    seo_services: [{ name: 'Corte', is_active: true }],
+    preview_professionals: [{
+      id: 'p1',
+      name: 'Ana',
+      status_key: 'OPEN',
+      availability: [{ day_of_week: 1, is_active: true, start_time: '09:00', end_time: '18:00' }],
+    }],
   });
-  assert.equal(snapshot.local, local);
-  assert.equal(snapshot.sobre, sobre);
+  const snapshot = publicBusinessSnapshot(result);
+  const document = {
+    getElementById: () => ({
+      getAttribute: () => 'application/json',
+      textContent: JSON.stringify(snapshot),
+    }),
+  };
+
+  assert.deepEqual(readPublicBusinessSnapshot(document, '/v/teste'), snapshot);
+  assert.equal(snapshot.name, result.name);
+  assert.equal(snapshot.formatted_address, result.formatted_address);
+  assert.equal(snapshot.preview_professionals[0].availability[0].start_time, '09:00');
+  assert.deepEqual(snapshot.seo_services, [{ name: 'Corte', is_active: true }]);
+
   const schema = buildBusinessStructuredData(snapshot);
   assert.equal(schema.mainEntity['@type'], 'LocalBusiness');
-  assert.equal(schema.mainEntity.description, sobre);
+  assert.equal(schema.mainEntity.description, result.about);
   assert.equal(schema.mainEntity.address.streetAddress, 'Rua A, 10');
 });
 test('reviews da Home: rejeita contagem incoerente', () => assert.throws(() => publicHomeReviewsSnapshot({ items: [{ id: 1 }], rating_count: 0 }), /Invalid/));
@@ -71,7 +99,7 @@ test('reviews da Home: limita a 12 e prepara rating', () => {
   assert.equal(snap.items.length, 12);
   assert.equal(snap.hasMore, true);
   assert.deepEqual(snap.rating, { count: 13, value: 4.5 });
-  assert.deepEqual(snap.items[0].users, { nome: 'Ana' });
+  assert.deepEqual(snap.items[0].users, { name: 'Ana' });
   assert.equal(snap.items[0].rating, 5);
   assert.equal(snap.items[0].comment, 'Ótimo');
 });

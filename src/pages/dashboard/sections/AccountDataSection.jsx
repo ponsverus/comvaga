@@ -21,28 +21,28 @@ function normalizedFieldValue(value) {
 }
 
 export default function AccountDataSection({
-  nomePerfil,
-  setNomePerfil,
-  savingPerfil,
-  salvarNomePerfil,
-  novoEmail,
-  setNovoEmail,
-  savingDados,
-  salvarEmail,
-  novaSenha,
-  setNovaSenha,
-  confirmarSenha,
-  setConfirmarSenha,
-  salvarSenha,
+  profileName,
+  setProfileName,
+  savingProfile,
+  saveProfileName,
+  newEmail,
+  setNewEmail,
+  savingAccountField,
+  saveEmail,
+  newPassword,
+  setNewPassword,
+  confirmPassword,
+  setConfirmPassword,
+  savePassword,
 }) {
   const [emailVisivel, setEmailVisivel] = useState(false);
   const [editingFields, setEditingFields] = useState({});
   const [fieldBaselines, setFieldBaselines] = useState({});
 
   const getFieldValue = (field) => {
-    if (field === 'nome') return normalizedFieldValue(nomePerfil);
-    if (field === 'email') return normalizedFieldValue(novoEmail);
-    if (field === 'senha') return JSON.stringify([novaSenha || '', confirmarSenha || '']);
+    if (field === 'name') return normalizedFieldValue(profileName);
+    if (field === 'email') return normalizedFieldValue(newEmail);
+    if (field === 'senha') return JSON.stringify([newPassword || '', confirmPassword || '']);
     return '';
   };
 
@@ -87,22 +87,22 @@ export default function AccountDataSection({
 
   return (
     <div className="-m-6">
-      <DataRow label="NOME" action={editAction('nome', salvarNomePerfil, savingPerfil)}>
+      <DataRow label="NOME" action={editAction('name', saveProfileName, savingProfile)}>
         <input
           type="text"
-          value={nomePerfil}
-          onChange={(e) => setNomePerfil(e.target.value)}
-          readOnly={!isEditing('nome')}
-          className={`${inputClass} uppercase ${inputStateClass(isEditing('nome'))}`}
+          value={profileName}
+          onChange={(e) => setProfileName(e.target.value)}
+          readOnly={!isEditing('name')}
+          className={`${inputClass} uppercase ${inputStateClass(isEditing('name'))}`}
           placeholder="NOME COMPLETO"
         />
       </DataRow>
 
-      <DataRow label="E-MAIL" action={editAction('email', salvarEmail, savingDados)}>
+      <DataRow label="E-MAIL" action={editAction('email', saveEmail, savingAccountField)}>
         <input
           type={emailVisivel ? 'email' : 'text'}
-          value={emailVisivel ? novoEmail : maskedPrivateValue}
-          onChange={(e) => setNovoEmail(e.target.value)}
+          value={emailVisivel ? newEmail : maskedPrivateValue}
+          onChange={(e) => setNewEmail(e.target.value)}
           readOnly={!isEditing('email')}
           className={`${inputClass} uppercase ${inputStateClass(isEditing('email'))}`}
           placeholder="E-MAIL DE ACESSO"
@@ -112,22 +112,22 @@ export default function AccountDataSection({
       <div className="px-4 py-3 sm:px-6">
         <div className="mb-3 flex items-center justify-between gap-3">
           <span className="text-[14px] leading-5 text-gray-500">SENHA</span>
-          {editAction('senha', salvarSenha, savingDados)}
+          {editAction('senha', savePassword, savingAccountField)}
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <input
             type="password"
-            value={novaSenha}
-            onChange={(e) => setNovaSenha(e.target.value)}
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
             readOnly={!isEditing('senha')}
             className={`${pillInputClass} ${inputStateClass(isEditing('senha'))}`}
             placeholder="NOVA SENHA"
           />
           <input
             type="password"
-            value={confirmarSenha}
-            onChange={(e) => setConfirmarSenha(e.target.value)}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
             readOnly={!isEditing('senha')}
             className={`${pillInputClass} ${inputStateClass(isEditing('senha'))}`}
             placeholder="CONFIRMAR"

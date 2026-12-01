@@ -1,7 +1,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { loadEnv } from 'vite';
-import { serveVitrine, serveSitemap, serveNotFound, escapeMarkup, renderSeoHtml } from './publicSeo.js';
+import { serveShowcase, serveSitemap, serveNotFound, escapeMarkup, renderSeoHtml } from './publicSeo.js';
 import { DEFAULT_SEO_TITLE, DEFAULT_SEO_DESCRIPTION } from '../src/utils/seoMetadata.js';
 import { STATIC_SEO } from '../src/utils/staticSeo.js';
 import { getBlogPost } from '../src/data/blogPosts/index.js';
@@ -55,7 +55,7 @@ export function publicSeoPlugin() {
           res.setHeader('Content-Type', 'text/html; charset=utf-8');
           res.end(req.method === 'HEAD' ? undefined : html);
         } else if (/^\/v\/[^/]+$/.test(path)) {
-          await serveVitrine(req, res, {
+          await serveShowcase(req, res, {
             ...options,
             template: async () => server.transformIndexHtml(
               req.url, await readFile(resolve(server.config.root, 'index.html'), 'utf8'),

@@ -1,4 +1,4 @@
-export const planos = {
+export const plans = {
   billing_checkout_success: {
     title: 'Aguardando processamento',
     body: 'Recebemos o retorno do checkout. Seu plano será atualizado assim que o Asaas processar o pagamento.',

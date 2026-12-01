@@ -32,12 +32,12 @@ function ProfessionalInfoPill({ label, value, tone = 'text-white', border = 'bor
 }
 
 export default function FutureBookings({
-  souDono,
+  isOwner,
   metricsFutureBookings,
   metricsFutureBookingsLoading,
 }) {
   const data = metricsFutureBookings?.future_bookings || {};
-  const porProfissional = Array.isArray(data?.por_profissional) ? data.por_profissional : [];
+  const porProfessional = Array.isArray(data?.by_professional) ? data.by_professional : [];
 
   return (
     <div className="bg-dark-200 border border-gray-800 rounded-custom p-5">
@@ -46,7 +46,7 @@ export default function FutureBookings({
           <h3 className="text-lg font-normal uppercase">Receita Futura Projetada</h3>
         </div>
         <div className="inline-flex items-center self-start rounded-full border border-gray-700 bg-dark-100 px-3 py-1 text-sm text-gray-300">
-          {formatDateDots(data?.dia_seguinte)}
+          {formatDateDots(data?.tomorrow_date)}
         </div>
       </div>
 
@@ -54,32 +54,32 @@ export default function FutureBookings({
         <MetricCard
           label="RECEITA PROJETADA"
           tone="text-primary"
-          value={metricsFutureBookingsLoading ? '...' : formatCurrency(data?.receita_projetada)}
+          value={metricsFutureBookingsLoading ? '...' : formatCurrency(data?.projected_revenue)}
         />
         <MetricCard
           label="AGENDAMENTOS FUTUROS"
-          value={metricsFutureBookingsLoading ? '...' : Number(data?.total_agendamentos || 0)}
+          value={metricsFutureBookingsLoading ? '...' : Number(data?.total_appointments || 0)}
         />
         <MetricCard
           label="TICKET MÉDIO FUTURO"
           tone="text-green-400"
-          value={metricsFutureBookingsLoading ? '...' : formatCurrency(data?.ticket_medio)}
+          value={metricsFutureBookingsLoading ? '...' : formatCurrency(data?.average_ticket)}
         />
       </div>
 
-      {souDono && porProfissional.length > 0 ? (
+      {isOwner && porProfessional.length > 0 ? (
         <div className="mt-4">
           <ScrollableCardsRow
-            items={porProfissional}
-            keyExtractor={(item) => String(item?.profissional_id || item?.nome)}
+            items={porProfessional}
+            keyExtractor={(item) => String(item?.professional_id || item?.name)}
             cardClassName="bg-dark-100 border border-gray-800 rounded-custom p-4"
             renderItem={(item) => (
               <>
                 <div className="text-xs text-gray-500 mb-1">PROFISSIONAL</div>
-                <div className="font-normal text-white uppercase">{String(item?.nome || 'PROFISSIONAL')}</div>
+                <div className="font-normal text-white uppercase">{String(item?.name || 'PROFISSIONAL')}</div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <ProfessionalInfoPill value={formatCurrency(item?.receita_projetada)} tone="text-primary" border="border-primary/30" bg="bg-primary/10" />
-                  <ProfessionalInfoPill label="Agendam." value={Number(item?.total_agendamentos || 0)} />
+                  <ProfessionalInfoPill value={formatCurrency(item?.projected_revenue)} tone="text-primary" border="border-primary/30" bg="bg-primary/10" />
+                  <ProfessionalInfoPill label="Agendam." value={Number(item?.total_appointments || 0)} />
                 </div>
               </>
             )}

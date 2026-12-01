@@ -1,7 +1,7 @@
 const GROUPS = new Set(['servs', 'consultas', 'aulas']);
 
-export function businessGroupContext(tipoNegocio, publicGroup, businessId) {
-  const type = typeof tipoNegocio === 'string' ? tipoNegocio.trim() : '';
+export function businessGroupContext(businessType, publicGroup, businessId) {
+  const type = typeof businessType === 'string' ? businessType.trim() : '';
   return {
     key: JSON.stringify([businessId || null, type]),
     type,

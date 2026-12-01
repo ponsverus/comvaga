@@ -1,4 +1,4 @@
-export default function TemaToggle({ value, onChange, loading }) {
+export default function ThemeToggle({ value, onChange, loading }) {
   const isLight = value === 'light';
 
   return (

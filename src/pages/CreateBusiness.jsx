@@ -39,24 +39,24 @@ function SplitField({ label, children, divider = false }) {
 
 const fieldInputClass = 'w-full bg-transparent px-0 py-2 text-sm text-white placeholder-gray-600 outline-none focus:text-white';
 
-export default function CriarNegocio({ user }) {
+export default function CreateBusiness({ user }) {
   const navigate = useNavigate();
   const { showMessage } = useFeedback();
   const [loading, setLoading] = useState(false);
   const [ownerBusinessCount, setOwnerBusinessCount] = useState(0);
 
   const [formData, setFormData] = useState({
-    nomeNegocio: '',
-    urlNegocio: '',
-    tipoNegocio: '',
-    telefone: '',
-    cep: '',
-    rua: '',
-    numero: '',
-    complemento: '',
-    bairro: '',
-    cidade: '',
-    estado: '',
+    businessName: '',
+    urlBusiness: '',
+    businessType: '',
+    phone: '',
+    zip_code: '',
+    street: '',
+    number: '',
+    complement: '',
+    neighborhood: '',
+    city: '',
+    state: '',
   });
 
   useEffect(() => {
@@ -87,18 +87,18 @@ export default function CriarNegocio({ user }) {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
 
-  const handleNomeChange = (value) => {
-    const nomeUpper = value.toUpperCase();
-    setFormData(prev => ({ ...prev, nomeNegocio: nomeUpper, urlNegocio: generateSlug(nomeUpper) }));
+  const handleNameChange = (value) => {
+    const uppercaseName = value.toUpperCase();
+    setFormData(prev => ({ ...prev, businessName: uppercaseName, urlBusiness: generateSlug(uppercaseName) }));
   };
 
-  const validarLocal = () => {
-    if (!onlyTrim(formData.rua)) return 'signupProfessional.address_street_required';
-    if (!onlyTrim(formData.numero)) return 'signupProfessional.address_number_required';
-    if (!onlyTrim(formData.bairro)) return 'signupProfessional.address_neighborhood_required';
-    if (!onlyTrim(formData.cidade)) return 'signupProfessional.address_city_required';
-    if (!onlyTrim(formData.estado)) return 'signupProfessional.address_state_required';
-    if (!onlyTrim(formData.cep)) return 'signupProfessional.address_zip_required';
+  const validateAddress = () => {
+    if (!onlyTrim(formData.street)) return 'signupProfessional.address_street_required';
+    if (!onlyTrim(formData.number)) return 'signupProfessional.address_number_required';
+    if (!onlyTrim(formData.neighborhood)) return 'signupProfessional.address_neighborhood_required';
+    if (!onlyTrim(formData.city)) return 'signupProfessional.address_city_required';
+    if (!onlyTrim(formData.state)) return 'signupProfessional.address_state_required';
+    if (!onlyTrim(formData.zip_code)) return 'signupProfessional.address_zip_required';
     return null;
   };
 
@@ -106,25 +106,25 @@ export default function CriarNegocio({ user }) {
     e.preventDefault();
     if (loading) return;
 
-    const nomeNegocio = onlyTrim(formData.nomeNegocio);
-    const slug = onlyTrim(formData.urlNegocio);
-    const tipoNegocio = onlyTrim(formData.tipoNegocio);
-    const telefoneRaw = onlyTrim(formData.telefone);
-    const telefone = normalizeBrazilPhone(telefoneRaw);
+    const businessName = onlyTrim(formData.businessName);
+    const slug = onlyTrim(formData.urlBusiness);
+    const businessType = onlyTrim(formData.businessType);
+    const rawPhone = onlyTrim(formData.phone);
+    const phone = normalizeBrazilPhone(rawPhone);
 
-    if (!nomeNegocio) { showMessage('signupProfessional.business_name_required'); return; }
+    if (!businessName) { showMessage('signupProfessional.business_name_required'); return; }
     if (!slug || slug.length < 3) { showMessage('signupProfessional.business_slug_invalid'); return; }
-    if (!tipoNegocio) { showMessage('signupProfessional.business_type_required'); return; }
-    if (!telefoneRaw) { showMessage('signupProfessional.phone_required'); return; }
-    if (telefone === null) { showMessage('signupProfessional.phone_invalid'); return; }
+    if (!businessType) { showMessage('signupProfessional.business_type_required'); return; }
+    if (!rawPhone) { showMessage('signupProfessional.phone_required'); return; }
+    if (phone === null) { showMessage('signupProfessional.phone_invalid'); return; }
 
-    const localKey = validarLocal();
+    const localKey = validateAddress();
     if (localKey) { showMessage(localKey); return; }
 
     setLoading(true);
 
     try {
-      const { data, error } = await createOwnerBusiness({ nomeNegocio, slug, telefone, tipoNegocio, formData });
+      const { data, error } = await createOwnerBusiness({ businessName, slug, phone, businessType, formData });
 
       if (error) {
         const code = String(error.message || '').split(':')[0].trim();
@@ -195,8 +195,8 @@ export default function CriarNegocio({ user }) {
             <FieldRow label="NOME">
               <input
                 type="text"
-                value={formData.nomeNegocio}
-                onChange={(e) => handleNomeChange(e.target.value)}
+                value={formData.businessName}
+                onChange={(e) => handleNameChange(e.target.value)}
                 placeholder="EX: BLACKLINE"
                 className={`${fieldInputClass} uppercase`}
                 required
@@ -206,8 +206,8 @@ export default function CriarNegocio({ user }) {
             <FieldRow label="TELEFONE">
               <input
                 type="tel"
-                value={formData.telefone}
-                onChange={(e) => setFormData(prev => ({ ...prev, telefone: e.target.value }))}
+                value={formData.phone}
+                onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
                 placeholder="WHATSAPP"
                 className={fieldInputClass}
                 required
@@ -217,8 +217,8 @@ export default function CriarNegocio({ user }) {
             <FieldRow label="TIPO">
               <input
                 type="text"
-                value={formData.tipoNegocio}
-                onChange={(e) => setFormData(prev => ({ ...prev, tipoNegocio: e.target.value.toUpperCase() }))}
+                value={formData.businessType}
+                onChange={(e) => setFormData(prev => ({ ...prev, businessType: e.target.value.toUpperCase() }))}
                 placeholder="ESTÚDIO"
                 className={`${fieldInputClass} uppercase`}
                 required
@@ -230,8 +230,8 @@ export default function CriarNegocio({ user }) {
                 <span className="shrink-0 text-sm text-gray-600">COMVAGA.COM.BR/V/</span>
                 <input
                   type="text"
-                  value={formData.urlNegocio}
-                  onChange={(e) => setFormData(prev => ({ ...prev, urlNegocio: generateSlug(e.target.value) }))}
+                  value={formData.urlBusiness}
+                  onChange={(e) => setFormData(prev => ({ ...prev, urlBusiness: generateSlug(e.target.value) }))}
                   placeholder="BLACKLINE"
                   className={`${fieldInputClass} uppercase`}
                   required
@@ -244,8 +244,8 @@ export default function CriarNegocio({ user }) {
               <SplitField label="CEP" divider>
                 <input
                   type="text"
-                  value={formData.cep}
-                  onChange={(e) => setFormData(prev => ({ ...prev, cep: e.target.value }))}
+                  value={formData.zip_code}
+                  onChange={(e) => setFormData(prev => ({ ...prev, zip_code: e.target.value }))}
                   className={fieldInputClass}
                   required
                 />
@@ -254,8 +254,8 @@ export default function CriarNegocio({ user }) {
               <SplitField label="BAIRRO">
                 <input
                   type="text"
-                  value={formData.bairro}
-                  onChange={(e) => setFormData(prev => ({ ...prev, bairro: e.target.value }))}
+                  value={formData.neighborhood}
+                  onChange={(e) => setFormData(prev => ({ ...prev, neighborhood: e.target.value }))}
                   className={fieldInputClass}
                   required
                 />
@@ -266,8 +266,8 @@ export default function CriarNegocio({ user }) {
               <SplitField label="RUA" divider>
                 <input
                   type="text"
-                  value={formData.rua}
-                  onChange={(e) => setFormData(prev => ({ ...prev, rua: e.target.value }))}
+                  value={formData.street}
+                  onChange={(e) => setFormData(prev => ({ ...prev, street: e.target.value }))}
                   className={fieldInputClass}
                   required
                 />
@@ -276,8 +276,8 @@ export default function CriarNegocio({ user }) {
               <SplitField label="NÚMERO">
                 <input
                   type="text"
-                  value={formData.numero}
-                  onChange={(e) => setFormData(prev => ({ ...prev, numero: e.target.value }))}
+                  value={formData.number}
+                  onChange={(e) => setFormData(prev => ({ ...prev, number: e.target.value }))}
                   className={fieldInputClass}
                   required
                 />
@@ -287,8 +287,8 @@ export default function CriarNegocio({ user }) {
             <FieldRow label="COMPL.">
               <input
                 type="text"
-                value={formData.complemento}
-                onChange={(e) => setFormData(prev => ({ ...prev, complemento: e.target.value }))}
+                value={formData.complement}
+                onChange={(e) => setFormData(prev => ({ ...prev, complement: e.target.value }))}
                 className={fieldInputClass}
                 placeholder="OPCIONAL"
               />
@@ -298,8 +298,8 @@ export default function CriarNegocio({ user }) {
               <SplitField label="CIDADE" divider>
                 <input
                   type="text"
-                  value={formData.cidade}
-                  onChange={(e) => setFormData(prev => ({ ...prev, cidade: e.target.value }))}
+                  value={formData.city}
+                  onChange={(e) => setFormData(prev => ({ ...prev, city: e.target.value }))}
                   className={fieldInputClass}
                   required
                 />
@@ -308,8 +308,8 @@ export default function CriarNegocio({ user }) {
               <SplitField label="ESTADO">
                 <input
                   type="text"
-                  value={formData.estado}
-                  onChange={(e) => setFormData(prev => ({ ...prev, estado: e.target.value }))}
+                  value={formData.state}
+                  onChange={(e) => setFormData(prev => ({ ...prev, state: e.target.value }))}
                   placeholder="EX: MG"
                   className={fieldInputClass}
                   required

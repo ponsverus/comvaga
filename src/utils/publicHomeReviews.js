@@ -6,8 +6,8 @@ export function mapAppReviewItem(row, resolveAvatarUrl) {
     created_at: row.created_at,
     rating: row.rating,
     comment: row.comment,
-    users: { nome: row.public_name },
-    avatarClienteUrl: resolveAvatarUrl(row.avatar_path),
+    users: { name: row.public_name },
+    avatarClientUrl: resolveAvatarUrl(row.avatar_path),
   };
 }
 

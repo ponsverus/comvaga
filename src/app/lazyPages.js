@@ -41,11 +41,11 @@ function lazyRoute(loader, pageName) {
     }
   });
 }
-export const Dashboard                 = lazyRoute(() => import('../pages/Dashboard'), 'Dashboard');
-export const Vitrine                   = lazyRoute(() => import('../pages/Showcase'), 'Vitrine');
-export const ClientArea                = lazyRoute(() => import('../pages/ClientArea'), 'ClientArea');
-export const CriarNegocio              = lazyRoute(() => import('../pages/CreateBusiness'), 'CriarNegocio');
-export const ProfessionalAccount       = lazyRoute(() => import('../pages/ProfessionalAccount'), 'ProfessionalAccount');
-export const SelecionarNegocio         = lazyRoute(() => import('../pages/SelectBusiness'), 'SelecionarNegocio');
-export const SelecionarNegocioParceiro = lazyRoute(() => import('../pages/SelectPartnerBusiness'), 'SelecionarNegocioParceiro');
-export const SignupProfessionalResume  = lazyRoute(() => import('../pages/SignupProfessionalResume'), 'SignupProfessionalResume');
+export const Dashboard = lazyRoute(() => import('../pages/Dashboard'), 'Dashboard');
+export const Showcase = lazyRoute(() => import('../pages/Showcase'), 'Showcase');
+export const ClientArea = lazyRoute(() => import('../pages/ClientArea'), 'ClientArea');
+export const CreateBusiness = lazyRoute(() => import('../pages/CreateBusiness'), 'CreateBusiness');
+export const ProfessionalAccount = lazyRoute(() => import('../pages/ProfessionalAccount'), 'ProfessionalAccount');
+export const SelectBusiness = lazyRoute(() => import('../pages/SelectBusiness'), 'SelectBusiness');
+export const SelectPartnerBusiness = lazyRoute(() => import('../pages/SelectPartnerBusiness'), 'SelectPartnerBusiness');
+export const SignupProfessionalResume = lazyRoute(() => import('../pages/SignupProfessionalResume'), 'SignupProfessionalResume');

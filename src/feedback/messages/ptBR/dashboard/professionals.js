@@ -1,4 +1,4 @@
-export const profissionais = {
+export const professionals = {
   professional_updated: {
     title: 'Profissional atualizado',
     body: 'Os ajustes foram salvos com sucesso.',
@@ -92,14 +92,14 @@ export const profissionais = {
     screen: 'dark',
     buttonText: 'ENTENDI',
   },
-  professional_pausa_blocked: {
+  professional_break_blocked: {
     title: 'Pausa bloqueada',
     body: 'Há agendamentos futuros que entram em conflito com o novo horário da pausa.\nCancele esses agendamentos antes de salvar este ajuste.',
     variant: 'warning',
     screen: 'dark',
     buttonText: 'ENTENDI',
   },
-  professional_dia_blocked: {
+  professional_day_blocked: {
     title: 'Dia de trabalho bloqueado',
     body: 'Existe um agendamento futuro no dia que você está tentando desativar.\nCancele ou reagende esse atendimento antes de remover este dia.',
     variant: 'warning',

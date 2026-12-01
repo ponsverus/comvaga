@@ -20,8 +20,8 @@ function isConnectionError(error) {
 }
 
 export function useBookingConfirmation({
-  profissional, entrega, selectedDay, selectedSlot, actorUserId, negocioId,
-  assistedBooking, assistedClienteId, onConfirm, fetchSlots, onAlert,
+  professional, service, selectedDay, selectedSlot, actorUserId, businessId,
+  assistedBooking, assistedClientId, onConfirm, fetchSlots, onAlert,
 }) {
   const [confirming, setConfirming] = useState(false);
   const mountedRef = useRef(true);
@@ -30,34 +30,34 @@ export function useBookingConfirmation({
     mountedRef.current = true;
     return () => { mountedRef.current = false; };
   }, []);
-  const entregaIds = Array.isArray(entrega?.entrega_ids) && entrega.entrega_ids.length
-    ? entrega.entrega_ids.filter(Boolean)
-    : [entrega?.id].filter(Boolean);
+  const serviceIds = Array.isArray(service?.service_ids) && service.service_ids.length
+    ? service.service_ids.filter(Boolean)
+    : [service?.id].filter(Boolean);
 
   const handleConfirm = async () => {
-    const clienteIdAssistido = assistedBooking ? assistedClienteId : null;
-    if (!selectedSlot || !selectedDay || !actorUserId || !negocioId) return;
-    if (assistedBooking && !clienteIdAssistido) return;
+    const bookingClientId = assistedBooking ? assistedClientId : null;
+    if (!selectedSlot || !selectedDay || !actorUserId || !businessId) return;
+    if (assistedBooking && !bookingClientId) return;
 
     setConfirming(true);
     try {
-      const isMultiplo = entregaIds.length > 1;
-      const bookingRequest = () => isMultiplo
+      const isMultiple = serviceIds.length > 1;
+      const bookingRequest = () => isMultiple
         ? invokeProtectedAction(assistedBooking ? 'create_multiple_assisted_bookings' : 'create_multiple_bookings', {
-            ...(assistedBooking ? { p_client_id: clienteIdAssistido } : {}),
-            p_business_id: negocioId,
-            p_professional_id: profissional.id,
-            p_service_ids: entregaIds,
+            ...(assistedBooking ? { p_client_id: bookingClientId } : {}),
+            p_business_id: businessId,
+            p_professional_id: professional.id,
+            p_service_ids: serviceIds,
             p_date: selectedDay,
-            p_start_time: selectedSlot.hora,
+            p_start_time: selectedSlot.time,
           })
         : invokeProtectedAction(assistedBooking ? 'create_assisted_booking' : 'create_booking', {
-            ...(assistedBooking ? { p_client_id: clienteIdAssistido } : {}),
-            p_business_id: negocioId,
-            p_professional_id: profissional.id,
-            p_service_id: entregaIds[0],
+            ...(assistedBooking ? { p_client_id: bookingClientId } : {}),
+            p_business_id: businessId,
+            p_professional_id: professional.id,
+            p_service_id: serviceIds[0],
             p_date: selectedDay,
-            p_start_time: selectedSlot.hora,
+            p_start_time: selectedSlot.time,
           });
       const { data, error } = await withAuthRetry(bookingRequest, 8000, 'booking-confirm');
       if (error) throw error;
@@ -66,10 +66,10 @@ export function useBookingConfirmation({
       const firstResult = rows[0];
       const lastResult = rows[rows.length - 1];
       onConfirm?.({
-        inicio: firstResult?.start_time ?? selectedSlot.hora,
-        fim: lastResult?.end_time ?? null,
-        label: selectedSlot.hora,
-        dataISO: selectedDay,
+        start: firstResult?.start_time ?? selectedSlot.time,
+        end: lastResult?.end_time ?? null,
+        label: selectedSlot.time,
+        dateISO: selectedDay,
       });
     } catch (error) {
       
@@ -87,21 +87,21 @@ export function useBookingConfirmation({
         || String(error?.code || '') === '23P01';
       let errorMessage;
       if (scheduleBlocked) {
-        errorMessage = ptBR.vitrine.schedule_errors.plan_blocked;
+        errorMessage = ptBR.showcase.schedule_errors.plan_blocked;
       } else if (limited) {
-        errorMessage = ptBR.vitrine.schedule_errors.rate_limit;
+        errorMessage = ptBR.showcase.schedule_errors.rate_limit;
       } else if (expired) {
-        errorMessage = ptBR.vitrine.schedule_errors.slot_expired;
+        errorMessage = ptBR.showcase.schedule_errors.slot_expired;
         fetchSlots(selectedDay);
       } else if (overlap) {
-        errorMessage = ptBR.vitrine.schedule_errors.slot_conflict;
+        errorMessage = ptBR.showcase.schedule_errors.slot_conflict;
         fetchSlots(selectedDay);
       } else if (notAllowed) {
-        errorMessage = ptBR.vitrine.schedule_errors.not_allowed;
+        errorMessage = ptBR.showcase.schedule_errors.not_allowed;
       } else if (connectionFailed) {
-        errorMessage = ptBR.vitrine.schedule_errors.connection;
+        errorMessage = ptBR.showcase.schedule_errors.connection;
       } else {
-        errorMessage = ptBR.vitrine.schedule_errors.unexpected;
+        errorMessage = ptBR.showcase.schedule_errors.unexpected;
       }
       onAlert?.({
         title: 'Agendamento',

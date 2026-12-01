@@ -3,9 +3,9 @@ import { supabase } from './supabase';
 import { withPublicAuthRetry } from './utils/authSession';
 import { businessGroupContext, pendingBusinessGroup, resolveBusinessGroup } from './utils/businessGroupResolution.js';
 
-export function useBusinessGroup(tipoNegocio, publicGroup = null, businessId = null) {
-  const context = useMemo(() => businessGroupContext(tipoNegocio, publicGroup, businessId),
-    [tipoNegocio, publicGroup, businessId]);
+export function useBusinessGroup(businessType, publicGroup = null, businessId = null) {
+  const context = useMemo(() => businessGroupContext(businessType, publicGroup, businessId),
+    [businessType, publicGroup, businessId]);
   const [resolution, setResolution] = useState(() => pendingBusinessGroup(context));
   const [attempt, setAttempt] = useState(0);
   const retry = useCallback(() => {

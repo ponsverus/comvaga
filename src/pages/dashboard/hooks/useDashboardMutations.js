@@ -1,42 +1,42 @@
 import { useRef } from 'react';
 import {
-  cancelarAgendamentoProfissional,
-  concluirAgendamentoProfissional,
+  cancelProfessionalAppointment,
+  completeAppointmentProfessional,
 } from '../api/dashboardApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { useDashboardBusinessMutations } from './useDashboardBusinessMutations';
-import { useDashboardEntregaMutations } from './useDashboardServiceMutations';
+import { useDashboardServiceMutations } from './useDashboardServiceMutations';
 import { useDashboardProfessionalMutations } from './useDashboardProfessionalMutations';
 
 export function useDashboardMutations({
   userId,
-  negocio,
+  business,
   businessGroup,
-  parceiroProfissional,
-  reloadNegocio,
-  reloadProfissionais,
-  reloadEntregas,
-  reloadAgendamentos,
-  reloadGaleria,
+  partnerProfessional,
+  reloadBusiness,
+  reloadProfessionals,
+  reloadServices,
+  reloadAppointments,
+  reloadGallery,
   loadOverview,
   navigate,
-  verificarAcessoAoProfissional,
+  checkProfessionalAccess,
   uiAlert,
   uiConfirm,
-  setNegocio,
-  setGaleriaItems,
+  setBusiness,
+  setGalleryItems,
   formInfo,
   setFormInfo,
-  formEntrega,
-  setFormEntrega,
-  entregas,
-  editingEntregaId,
-  setEditingEntregaId,
-  setShowNovaEntrega,
-  formProfissional,
-  editingProfissionalId,
-  setEditingProfissionalId,
-  setShowEditProfissional,
+  formService,
+  setFormService,
+  services,
+  editingServiceId,
+  setEditingServiceId,
+  setShowNewService,
+  formProfessional,
+  editingProfessionalId,
+  setEditingProfessionalId,
+  setShowEditProfessional,
 }) {
   const actionLocksRef = useRef(new Set());
 
@@ -61,26 +61,26 @@ export function useDashboardMutations({
   const {
     logoUploading,
     infoSaving,
-    temaSaving,
+    themeSaving,
     galleryUploading,
     deletingBusiness,
-    uploadLogoNegocio,
-    salvarInfoNegocio,
-    salvarTema,
-    excluirNegocio,
-    uploadGaleria,
-    excluirImagemGaleria,
+    uploadLogoBusiness,
+    saveBusinessInfo,
+    saveTheme,
+    deleteBusiness,
+    uploadGallery,
+    deleteGalleryImage,
   } = useDashboardBusinessMutations({
     userId,
-    negocio,
-    parceiroProfissional,
-    reloadNegocio,
-    reloadGaleria,
+    business,
+    partnerProfessional,
+    reloadBusiness,
+    reloadGallery,
     navigate,
     uiAlert,
     uiConfirm,
-    setNegocio,
-    setGaleriaItems,
+    setBusiness,
+    setGalleryItems,
     formInfo,
     setFormInfo,
     lockAction,
@@ -88,67 +88,67 @@ export function useDashboardMutations({
   });
 
   const {
-    submittingEntrega,
-    createEntrega,
-    updateEntrega,
-    deleteEntrega,
-    toggleStatusEntrega,
-  } = useDashboardEntregaMutations({
-    negocio,
+    submittingService,
+    createService,
+    updateService,
+    deleteService,
+    toggleStatusService,
+  } = useDashboardServiceMutations({
+    business,
     businessGroup,
-    reloadEntregas,
-    verificarAcessoAoProfissional,
+    reloadServices,
+    checkProfessionalAccess,
     uiAlert,
     uiConfirm,
-    formEntrega,
-    setFormEntrega,
-    entregas,
-    editingEntregaId,
-    setEditingEntregaId,
-    setShowNovaEntrega,
+    formService,
+    setFormService,
+    services,
+    editingServiceId,
+    setEditingServiceId,
+    setShowNewService,
     lockAction,
     unlockAction,
     getBillingErrorKey,
   });
 
   const {
-    submittingProfissional,
+    submittingProfessional,
     submittingAdminProf,
-    cadastrarAdminComoProfissional,
-    toggleStatusProfissional,
-    excluirProfissional,
-    updateProfissional,
-    aprovarParceiro,
+    registerOwnerAsProfessional,
+    toggleStatusProfessional,
+    deleteProfessional,
+    updateProfessional,
+    aprovarPartner,
   } = useDashboardProfessionalMutations({
     userId,
-    negocio,
-    parceiroProfissional,
-    reloadProfissionais,
-    reloadEntregas,
-    verificarAcessoAoProfissional,
+    business,
+    partnerProfessional,
+    reloadProfessionals,
+    reloadServices,
+    checkProfessionalAccess,
     uiAlert,
     uiConfirm,
-    formProfissional,
-    editingProfissionalId,
-    setEditingProfissionalId,
-    setShowEditProfissional,
+    formProfessional,
+    editingProfessionalId,
+    setEditingProfessionalId,
+    setShowEditProfessional,
     lockAction,
     unlockAction,
     getBillingErrorKey,
   });
 
-  const confirmarAtendimento = async (a) => {
+  const confirmAppointment = async (a) => {
     const lockKey = `agendamento-confirmar:${a?.id || 'item'}`;
     if (!lockAction(lockKey)) return;
-    if (!await verificarAcessoAoProfissional(a.profissional_id)) {
+    if (!await checkProfessionalAccess(a.professional_id)) {
       unlockAction(lockKey);
       return;
     }
     try {
-      await concluirAgendamentoProfissional(a.id);
+      await completeAppointmentProfessional(a.id);
       await uiAlert('dashboard.booking_confirmed', 'success');
-      await reloadAgendamentos();
-      await loadOverview(negocio.id, undefined, undefined, undefined, parceiroProfissional?.id ?? null, { silent: true });
+      await reloadAppointments();
+      await loadOverview(business.id, undefined, undefined, undefined, partnerProfessional?.id ?? null, { silent: true });
     } catch (error) {
       const requestKey = getRequestErrorKey(error);
       if (requestKey) await uiAlert(requestKey, 'warning');
@@ -158,10 +158,10 @@ export function useDashboardMutations({
     }
   };
 
-  const cancelarAgendamento = async (a) => {
+  const cancelAppointment = async (a) => {
     const lockKey = `agendamento-cancelar:${a?.id || 'item'}`;
     if (!lockAction(lockKey)) return;
-    if (!await verificarAcessoAoProfissional(a.profissional_id)) {
+    if (!await checkProfessionalAccess(a.professional_id)) {
       unlockAction(lockKey);
       return;
     }
@@ -171,10 +171,10 @@ export function useDashboardMutations({
       return;
     }
     try {
-      await cancelarAgendamentoProfissional(a.id);
+      await cancelProfessionalAppointment(a.id);
       await uiAlert('dashboard.booking_canceled', 'error');
-      await reloadAgendamentos();
-      await loadOverview(negocio.id, undefined, undefined, undefined, parceiroProfissional?.id ?? null, { silent: true });
+      await reloadAppointments();
+      await loadOverview(business.id, undefined, undefined, undefined, partnerProfessional?.id ?? null, { silent: true });
     } catch (error) {
       const requestKey = getRequestErrorKey(error);
       if (requestKey) await uiAlert(requestKey, 'warning');
@@ -187,28 +187,28 @@ export function useDashboardMutations({
   return {
     logoUploading,
     infoSaving,
-    temaSaving,
+    themeSaving,
     galleryUploading,
-    submittingEntrega,
-    submittingProfissional,
+    submittingService,
+    submittingProfessional,
     submittingAdminProf,
     deletingBusiness,
-    cadastrarAdminComoProfissional,
-    uploadLogoNegocio,
-    salvarInfoNegocio,
-    salvarTema,
-    excluirNegocio,
-    uploadGaleria,
-    excluirImagemGaleria,
-    createEntrega,
-    updateEntrega,
-    deleteEntrega,
-    toggleStatusEntrega,
-    toggleStatusProfissional,
-    excluirProfissional,
-    updateProfissional,
-    aprovarParceiro,
-    confirmarAtendimento,
-    cancelarAgendamento,
+    registerOwnerAsProfessional,
+    uploadLogoBusiness,
+    saveBusinessInfo,
+    saveTheme,
+    deleteBusiness,
+    uploadGallery,
+    deleteGalleryImage,
+    createService,
+    updateService,
+    deleteService,
+    toggleStatusService,
+    toggleStatusProfessional,
+    deleteProfessional,
+    updateProfessional,
+    aprovarPartner,
+    confirmAppointment,
+    cancelAppointment,
   };
 }

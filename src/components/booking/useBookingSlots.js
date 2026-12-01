@@ -9,11 +9,11 @@ function timeToMin(t) {
   return h * 60 + (m || 0);
 }
 
-export function useBookingSlots({ profissional, entrega, todayISO, todayValid, onAlert }) {
+export function useBookingSlots({ professional, service, todayISO, todayValid, onAlert }) {
   const [selectedDay, setSelectedDay] = useState(null);
   const [selectedSlot, setSelectedSlot] = useState(null);
-  const [horariosHot, setHorariosHot] = useState([]);
-  const [horariosAll, setHorariosAll] = useState([]);
+  const [hotSlots, setHotSlots] = useState([]);
+  const [allAvailability, setAllAvailability] = useState([]);
   const [showAll, setShowAll] = useState(false);
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [slotsError, setSlotsError] = useState(null);
@@ -34,15 +34,15 @@ export function useBookingSlots({ profissional, entrega, todayISO, todayValid, o
     slotsRequestRef.current += 1;
     setSelectedDay(null);
     setSelectedSlot(null);
-    setHorariosHot([]);
-    setHorariosAll([]);
+    setHotSlots([]);
+    setAllAvailability([]);
     setShowAll(false);
     setSlotsError(null);
     setSlotsLoading(false);
   }, [todayISO, todayValid]);
 
   const fetchSlots = useCallback(async (dayISO) => {
-    if (!profissional?.id || !entrega?.tempo_minutos || !dayISO) return;
+    if (!professional?.id || !service?.duration_minutes || !dayISO) return;
 
     const requestId = slotsRequestRef.current + 1;
     slotsRequestRef.current = requestId;
@@ -50,18 +50,18 @@ export function useBookingSlots({ profissional, entrega, todayISO, todayValid, o
 
     setSlotsLoading(true);
     setSlotsError(null);
-    setHorariosHot([]);
-    setHorariosAll([]);
+    setHotSlots([]);
+    setAllAvailability([]);
     setShowAll(false);
     setSelectedSlot(null);
 
     try {
-      const tempoMinutos = Number(entrega.tempo_minutos);
+      const durationMinutes = Number(service.duration_minutes);
       const { data, error } = await withAuthRetry(
         () => supabase.rpc('get_booking_slots', {
-          p_professional_id: profissional.id,
+          p_professional_id: professional.id,
           p_date: dayISO,
-          p_service_minutes: tempoMinutos,
+          p_service_minutes: durationMinutes,
           p_margin_minutes: 5,
           p_mode: 'all',
         }),
@@ -72,26 +72,26 @@ export function useBookingSlots({ profissional, entrega, todayISO, todayValid, o
       if (!canApply()) return;
 
       const list = (data || []).map((slot) => ({
-        hora: String(slot.label || '').slice(0, 5),
+        time: String(slot.label || '').slice(0, 5),
         isHeat: !!slot.is_heat,
         isRaio: !!slot.is_lightning,
-        horario_inicio: slot.start_time || null,
-        horario_fim: slot.end_time || null,
+        start_time: slot.start_time || null,
+        end_time: slot.end_time || null,
       }));
       const rank = (slot) => slot.isRaio ? 3 : slot.isHeat ? 2 : 1;
       const uniq = new Map();
       for (const slot of list) {
-        if (!slot.hora) continue;
-        if (!uniq.has(slot.hora) || rank(slot) > rank(uniq.get(slot.hora))) uniq.set(slot.hora, slot);
+        if (!slot.time) continue;
+        if (!uniq.has(slot.time) || rank(slot) > rank(uniq.get(slot.time))) uniq.set(slot.time, slot);
       }
-      const final = [...uniq.values()].sort((a, b) => timeToMin(a.hora) - timeToMin(b.hora));
+      const final = [...uniq.values()].sort((a, b) => timeToMin(a.time) - timeToMin(b.time));
       const hot = final.filter((slot) => slot.isHeat || slot.isRaio);
 
-      setHorariosAll(final);
-      setHorariosHot(hot);
+      setAllAvailability(final);
+      setHotSlots(hot);
 
       if (!final.length) {
-        const message = ptBR.vitrine.schedule_errors.no_slots;
+        const message = ptBR.showcase.schedule_errors.no_slots;
         setSlotsError(message);
         onAlert?.({ title: 'Horários', body: message, variant: 'warning', buttonText: 'OK' });
       }
@@ -99,13 +99,13 @@ export function useBookingSlots({ profissional, entrega, todayISO, todayValid, o
       setTimeout(() => slotsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
     } catch {
       if (!canApply()) return;
-      const message = ptBR.vitrine.schedule_errors.slots_load_error;
+      const message = ptBR.showcase.schedule_errors.slots_load_error;
       setSlotsError(message);
       onAlert?.({ title: 'Horários', body: message, variant: 'danger', buttonText: 'OK' });
     } finally {
       if (canApply()) setSlotsLoading(false);
     }
-  }, [onAlert, profissional?.id, entrega?.tempo_minutos]);
+  }, [onAlert, professional?.id, service?.duration_minutes]);
 
   const handleSelectDay = (iso) => {
     selectedDayRef.current = iso;
@@ -119,7 +119,7 @@ export function useBookingSlots({ profissional, entrega, todayISO, todayValid, o
   };
 
   return {
-    selectedDay, selectedSlot, horariosHot, horariosAll, showAll, setShowAll,
+    selectedDay, selectedSlot, hotSlots, allAvailability, showAll, setShowAll,
     slotsLoading, slotsError, slotsRef, resumeRef, fetchSlots,
     handleSelectDay, handleSelectSlot,
   };

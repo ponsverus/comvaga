@@ -61,7 +61,7 @@ export function getPasswordUpdateAlertKey(error) {
   return 'login.recovery_password_update_error';
 }
 
-export function getParceiroLoginAlert(error, msgs) {
+export function getPartnerLoginAlert(error, msgs) {
   if (isRateLimitError(error)) return msgs.rate_limit_exceeded || msgs.auth_error;
   if (isEmailNotConfirmedError(error)) return msgs.email_not_confirmed || msgs.auth_error;
   if (isInvalidCredentialsError(error)) return msgs.credentials_invalid || msgs.auth_error;
@@ -69,7 +69,7 @@ export function getParceiroLoginAlert(error, msgs) {
   return msgs.auth_error;
 }
 
-export function getParceiroCadastroAlert(error, msgs) {
+export function getPartnerSignupAlert(error, msgs) {
   const raw = getErrorText(error);
   if (isRateLimitError(error)) return msgs.email_check_rate_limit || msgs.unexpected_error;
   if (raw.includes('already')) return msgs.access_unavailable || msgs.unexpected_error;

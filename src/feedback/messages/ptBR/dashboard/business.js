@@ -1,4 +1,4 @@
-export const negocio = {
+export const business = {
   business_delete_confirm: {
     title: 'Excluir negócio?',
     body:
@@ -190,21 +190,21 @@ export const negocio = {
     buttonText: 'OK',
   },
 
-  entrega_oferta_invalid: {
+  service_offer_price_invalid: {
     title: 'Oferta inválida',
     body: 'O valor da oferta precisa ser menor que o valor original.',
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',
   },
-  entrega_valor_invalid: {
+  service_price_invalid: {
     title: 'Valor inválido',
     body: 'Informe um valor válido para continuar.',
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',
   },
-  entrega_tempo_invalid: {
+  service_duration_invalid: {
     title: 'Tempo inválido',
     body: 'Informe o tempo em minutos.',
     variant: 'danger',
@@ -261,53 +261,53 @@ export const negocio = {
     },
 
     servs: {
-      entrega_created: {
+      service_created: {
         title: 'Serv. criado',
         body: 'O novo serv. já está disponível para agendamento.',
         variant: 'success', screen: 'light', buttonText: 'OK',
       },
-      entrega_updated: {
+      service_updated: {
         title: 'Serv. atualizado',
         body: 'Os ajustes foram salvos com sucesso.',
         variant: 'success', screen: 'light', buttonText: 'OK',
       },
-      entrega_create_error: {
+      service_create_error: {
         title: 'Erro ao criar',
         body: 'Ocorreu uma falha ao criar este serv. Tente novamente.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
       },
-      entrega_update_error: {
+      service_update_error: {
         title: 'Erro ao salvar',
         body: 'Ocorreu uma falha ao atualizar este serv. Tente novamente.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
       },
-      entrega_duplicate_name: {
+      service_duplicate_name: {
         title: 'Nome repetido',
         body: 'Este profissional já possui um serv. com este nome.',
         variant: 'warning', screen: 'dark', buttonText: 'OK',
       },
-      entrega_delete_confirm: {
+      service_delete_confirm: {
         title: 'Excluir serv?',
         body: 'Tem certeza que deseja excluir este serv?',
         variant: 'warning', screen: 'dark',
         confirmText: 'EXCLUIR', cancelText: 'CANCELAR', buttonText: 'EXCLUIR',
       },
-      entrega_deleted: {
+      service_deleted: {
         title: 'Serv. excluído',
         body: 'O serv. foi excluído da lista.',
         variant: 'success', screen: 'light', buttonText: 'OK',
       },
-      entrega_activated: {
+      service_activated: {
         title: 'Serv. ativado',
         body: 'O serv. foi ativado com sucesso.',
         variant: 'success', screen: 'light', buttonText: 'OK',
       },
-      entrega_inactivated: {
+      service_deactivated: {
         title: 'Serv. inativado',
         body: 'O serv. foi inativado com sucesso.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
       },
-      entrega_toggle_error: {
+      service_toggle_error: {
         title: 'Erro',
         body: 'Erro ao alterar o status do serv. agora. Tente novamente.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
@@ -317,19 +317,19 @@ export const negocio = {
         body: 'Erro ao carregar esta página. Tente novamente.',
         variant: 'warning', screen: 'dark', buttonText: 'OK',
       },
-      entrega_delete_error: {
+      service_delete_error: {
         title: 'Erro',
         body: 'Houve um erro ao excluir o serv. Tente novamente.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
       },
-      entrega_future_bookings_blocked: {
+      service_future_bookings_blocked: {
         title: 'Serv. com agendamentos',
         body:
           'Este serv. possui agendamentos marcados para hoje ou para uma data futura.\n' +
           'Cancele ou reagende esses agendamentos antes de inativar ou excluir.',
         variant: 'warning', screen: 'dark', buttonText: 'ENTENDI',
       },
-      entrega_prof_required: {
+      service_professional_required: {
         title: 'Selecione um profissional',
         body: 'Escolha um profissional para o serv.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
@@ -337,53 +337,53 @@ export const negocio = {
     },
 
     consultas: {
-      entrega_created: {
+      service_created: {
         title: 'Consulta criada',
         body: 'A nova consulta já está disponível para agendamento.',
         variant: 'success', screen: 'light', buttonText: 'OK',
       },
-      entrega_updated: {
+      service_updated: {
         title: 'Consulta atualizada',
         body: 'Os ajustes foram salvos com sucesso.',
         variant: 'success', screen: 'light', buttonText: 'OK',
       },
-      entrega_create_error: {
+      service_create_error: {
         title: 'Erro ao criar',
         body: 'Ocorreu uma falha ao criar esta consulta. Tente novamente.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
       },
-      entrega_update_error: {
+      service_update_error: {
         title: 'Erro ao salvar',
         body: 'Ocorreu uma falha ao atualizar esta consulta. Tente novamente.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
       },
-      entrega_duplicate_name: {
+      service_duplicate_name: {
         title: 'Nome repetido',
         body: 'Este profissional já possui uma consulta com este nome.',
         variant: 'warning', screen: 'dark', buttonText: 'OK',
       },
-      entrega_delete_confirm: {
+      service_delete_confirm: {
         title: 'Excluir consulta?',
         body: 'Tem certeza que deseja excluir esta consulta?',
         variant: 'warning', screen: 'dark',
         confirmText: 'EXCLUIR', cancelText: 'CANCELAR', buttonText: 'EXCLUIR',
       },
-      entrega_deleted: {
+      service_deleted: {
         title: 'Consulta excluída',
         body: 'A consulta foi removida da lista.',
         variant: 'success', screen: 'light', buttonText: 'OK',
       },
-      entrega_activated: {
+      service_activated: {
         title: 'Consulta ativada',
         body: 'A consulta foi ativada com sucesso.',
         variant: 'success', screen: 'light', buttonText: 'OK',
       },
-      entrega_inactivated: {
+      service_deactivated: {
         title: 'Consulta inativada',
         body: 'A consulta foi inativada com sucesso.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
       },
-      entrega_toggle_error: {
+      service_toggle_error: {
         title: 'Erro',
         body: 'Erro ao alterar o status da consulta agora. Tente novamente.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
@@ -393,19 +393,19 @@ export const negocio = {
         body: 'Erro ao carregar mais consultas. Tente novamente.',
         variant: 'warning', screen: 'dark', buttonText: 'OK',
       },
-      entrega_delete_error: {
+      service_delete_error: {
         title: 'Erro',
         body: 'Houve um erro ao excluir a consulta. Tente novamente.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
       },
-      entrega_future_bookings_blocked: {
+      service_future_bookings_blocked: {
         title: 'Consulta com agendamentos',
         body:
           'Esta consulta possui agendamentos marcados para hoje ou para uma data futura.\n' +
           'Cancele ou reagende esses agendamentos antes de inativar ou excluir.',
         variant: 'warning', screen: 'dark', buttonText: 'ENTENDI',
       },
-      entrega_prof_required: {
+      service_professional_required: {
         title: 'Selecione um profissional',
         body: 'Escolha um profissional para esta consulta.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
@@ -413,53 +413,53 @@ export const negocio = {
     },
 
     aulas: {
-      entrega_created: {
+      service_created: {
         title: 'Aula criada',
         body: 'A nova aula já está disponível para agendamento.',
         variant: 'success', screen: 'light', buttonText: 'OK',
       },
-      entrega_updated: {
+      service_updated: {
         title: 'Aula atualizada',
         body: 'Os ajustes foram salvos com sucesso.',
         variant: 'success', screen: 'light', buttonText: 'OK',
       },
-      entrega_create_error: {
+      service_create_error: {
         title: 'Erro ao criar',
         body: 'Ocorreu uma falha ao criar esta aula. Tente novamente.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
       },
-      entrega_update_error: {
+      service_update_error: {
         title: 'Erro ao salvar',
         body: 'Ocorreu uma falha ao atualizar esta aula. Tente novamente.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
       },
-      entrega_duplicate_name: {
+      service_duplicate_name: {
         title: 'Nome repetido',
         body: 'Este profissional já possui uma aula com este nome.',
         variant: 'warning', screen: 'dark', buttonText: 'OK',
       },
-      entrega_delete_confirm: {
+      service_delete_confirm: {
         title: 'Excluir aula?',
         body: 'Tem certeza que deseja excluir esta aula?',
         variant: 'warning', screen: 'dark',
         confirmText: 'EXCLUIR', cancelText: 'CANCELAR', buttonText: 'EXCLUIR',
       },
-      entrega_deleted: {
+      service_deleted: {
         title: 'Aula excluída',
         body: 'A aula foi removida da lista.',
         variant: 'success', screen: 'light', buttonText: 'OK',
       },
-      entrega_activated: {
+      service_activated: {
         title: 'Aula ativada',
         body: 'A aula foi ativada com sucesso.',
         variant: 'success', screen: 'light', buttonText: 'OK',
       },
-      entrega_inactivated: {
+      service_deactivated: {
         title: 'Aula inativada',
         body: 'A aula foi inativada com sucesso.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
       },
-      entrega_toggle_error: {
+      service_toggle_error: {
         title: 'Erro',
         body: 'Erro ao alterar o status da aula agora. Tente novamente.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
@@ -469,19 +469,19 @@ export const negocio = {
         body: 'Erro ao carregar mais aulas. Tente novamente.',
         variant: 'warning', screen: 'dark', buttonText: 'OK',
       },
-      entrega_delete_error: {
+      service_delete_error: {
         title: 'Erro',
         body: 'Houve um erro ao excluir a aula. Tente novamente.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',
       },
-      entrega_future_bookings_blocked: {
+      service_future_bookings_blocked: {
         title: 'Aula com agendamentos',
         body:
           'Esta aula possui agendamentos marcados para hoje ou para uma data futura.\n' +
           'Cancele ou reagende esses agendamentos antes de inativar ou excluir.',
         variant: 'warning', screen: 'dark', buttonText: 'ENTENDI',
       },
-      entrega_prof_required: {
+      service_professional_required: {
         title: 'Selecione um profissional',
         body: 'Escolha um profissional para esta aula.',
         variant: 'danger', screen: 'dark', buttonText: 'OK',

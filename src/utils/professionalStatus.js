@@ -14,7 +14,7 @@ const PROFISSIONAL_STATUS_LABEL_PT = {
   INACTIVE: 'INATIVO',
 };
 
-function normalizeProfissionalStatusKey(value) {
+function normalizeProfessionalStatusKey(value) {
   return String(value || '')
     .trim()
     .toUpperCase()
@@ -22,18 +22,18 @@ function normalizeProfissionalStatusKey(value) {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
-export function resolveProfissionalStatusKey(profissional) {
-  return normalizeProfissionalStatusKey(
-    profissional?.status_key || profissional?.status_label || profissional?.status
+export function resolveProfessionalStatusKey(professional) {
+  return normalizeProfessionalStatusKey(
+    professional?.status_key || professional?.status_label || professional?.status
   );
 }
 
-export function getProfissionalStatusLabel(value, fallback = 'FECHADO') {
-  const key = normalizeProfissionalStatusKey(value);
+export function getProfessionalStatusLabel(value, fallback = 'FECHADO') {
+  const key = normalizeProfessionalStatusKey(value);
   return PROFISSIONAL_STATUS_LABEL_PT[key] || fallback;
 }
 
-export function getProfissionalStatusDotClass(value) {
-  const key = normalizeProfissionalStatusKey(value);
+export function getProfessionalStatusDotClass(value) {
+  const key = normalizeProfessionalStatusKey(value);
   return PROFISSIONAL_STATUS_DOT_CLASS[key] || 'bg-gray-500';
 }

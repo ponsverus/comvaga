@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import TimePicker from '../../../components/TimePicker';
-import { DEFAULT_PROFISSIONAL_HORARIOS, toUpperClean } from '../utils';
+import { DEFAULT_PROFESSIONAL_AVAILABILITY, toUpperClean } from '../utils';
 
 function ProfessionalFieldRow({ label, children, last = false }) {
   return (
@@ -23,25 +23,25 @@ function TimeCell({ label, children }) {
 const professionalInputClass = 'w-full bg-transparent px-0 py-2 text-[14px] text-white placeholder-gray-600 outline-none focus:text-white';
 const timePickerClass = 'w-full flex items-center justify-between gap-2 bg-transparent px-0 py-1 text-sm font-normal text-white transition-colors focus:outline-none';
 
-export default function ProfissionalModal({
+export default function ProfessionalModal({
   show,
-  formProfissional,
-  setFormProfissional,
+  formProfessional,
+  setFormProfessional,
   weekdays,
-  submittingProfissional,
+  submittingProfessional,
   onClose,
   onSubmit,
 }) {
   if (!show) return null;
 
-  const horarios = Array.isArray(formProfissional.horarios) && formProfissional.horarios.length === 7
-    ? formProfissional.horarios
-    : DEFAULT_PROFISSIONAL_HORARIOS;
-  const activeCount = horarios.filter((h) => h.ativo !== false).length;
-  const updateHorario = (diaSemana, patch) => {
-    setFormProfissional({
-      ...formProfissional,
-      horarios: horarios.map((h) => (h.dia_semana === diaSemana ? { ...h, ...patch } : h)),
+  const availability = Array.isArray(formProfessional.availability) && formProfessional.availability.length === 7
+    ? formProfessional.availability
+    : DEFAULT_PROFESSIONAL_AVAILABILITY;
+  const activeCount = availability.filter((h) => h.is_active !== false).length;
+  const updateAvailability = (dayOfWeek, patch) => {
+    setFormProfessional({
+      ...formProfessional,
+      availability: availability.map((h) => (h.day_of_week === dayOfWeek ? { ...h, ...patch } : h)),
     });
   };
 
@@ -59,8 +59,8 @@ export default function ProfissionalModal({
           <ProfessionalFieldRow label="NOME">
             <input
               type="text"
-              value={formProfissional.nome}
-              onChange={(e) => setFormProfissional({ ...formProfissional, nome: e.target.value })}
+              value={formProfessional.name}
+              onChange={(e) => setFormProfessional({ ...formProfessional, name: e.target.value })}
               className={`${professionalInputClass} uppercase`}
               required
             />
@@ -69,8 +69,8 @@ export default function ProfissionalModal({
           <ProfessionalFieldRow label="PROFISS.">
             <input
               type="text"
-              value={formProfissional.oficio}
-              onChange={(e) => setFormProfissional({ ...formProfissional, oficio: toUpperClean(e.target.value) })}
+              value={formProfessional.occupation}
+              onChange={(e) => setFormProfessional({ ...formProfessional, occupation: toUpperClean(e.target.value) })}
               className={professionalInputClass}
               placeholder="EX: BARBEIRO, MANICURE..."
             />
@@ -79,8 +79,8 @@ export default function ProfissionalModal({
           <ProfessionalFieldRow label="TEMPO">
             <input
               type="number"
-              value={formProfissional.anos_experiencia}
-              onChange={(e) => setFormProfissional({ ...formProfissional, anos_experiencia: e.target.value })}
+              value={formProfessional.years_experience}
+              onChange={(e) => setFormProfessional({ ...formProfessional, years_experience: e.target.value })}
               className={professionalInputClass}
               placeholder="ANOS DE EXPERIÊNCIA"
             />
@@ -88,9 +88,9 @@ export default function ProfissionalModal({
 
           <div className="border-y border-gray-800">
             {weekdays.map((d, index) => {
-              const item = horarios.find((h) => h.dia_semana === d.value) || DEFAULT_PROFISSIONAL_HORARIOS[d.value];
-              const ativo = item.ativo !== false;
-              const disableToggle = ativo && activeCount <= 1;
+              const item = availability.find((h) => h.day_of_week === d.value) || DEFAULT_PROFESSIONAL_AVAILABILITY[d.value];
+              const is_active = item.is_active !== false;
+              const disableToggle = is_active && activeCount <= 1;
 
               return (
                 <div key={d.value} className={`px-8 py-4 ${index === weekdays.length - 1 ? '' : 'border-b border-gray-800'}`}>
@@ -98,28 +98,28 @@ export default function ProfissionalModal({
                     <button
                       type="button"
                       disabled={disableToggle}
-                      onClick={() => updateHorario(d.value, { ativo: !ativo })}
-                      className={`h-8 w-14 shrink-0 rounded-full border text-[11px] font-normal transition-all disabled:cursor-not-allowed disabled:opacity-60 ${ativo ? 'border-primary/40 bg-primary/15 text-primary' : 'border-gray-800 bg-transparent text-gray-500'}`}
+                      onClick={() => updateAvailability(d.value, { is_active: !is_active })}
+                      className={`h-8 w-14 shrink-0 rounded-full border text-[11px] font-normal transition-all disabled:cursor-not-allowed disabled:opacity-60 ${is_active ? 'border-primary/40 bg-primary/15 text-primary' : 'border-gray-800 bg-transparent text-gray-500'}`}
                     >
                       {d.label}
                     </button>
-                    <div aria-hidden="true" className={`min-w-0 flex-1 border-t-2 border-dotted ${ativo ? 'border-primary' : 'border-gray-600'}`} />
-                    <span className={`text-[11px] uppercase ${ativo ? 'text-primary' : 'text-gray-600'}`}>{ativo ? 'ABERTO' : 'FECHADO'}</span>
+                    <div aria-hidden="true" className={`min-w-0 flex-1 border-t-2 border-dotted ${is_active ? 'border-primary' : 'border-gray-600'}`} />
+                    <span className={`text-[11px] uppercase ${is_active ? 'text-primary' : 'text-gray-600'}`}>{is_active ? 'ABERTO' : 'FECHADO'}</span>
                   </div>
 
-                  <div className={ativo ? 'space-y-4' : 'pointer-events-none space-y-4 opacity-35'}>
+                  <div className={is_active ? 'space-y-4' : 'pointer-events-none space-y-4 opacity-35'}>
                     <div className="grid grid-cols-2 gap-4">
                       <TimeCell label="ABRE">
                         <TimePicker
-                          value={item.horario_inicio}
-                          onChange={(v) => updateHorario(d.value, { horario_inicio: v })}
+                          value={item.start_time}
+                          onChange={(v) => updateAvailability(d.value, { start_time: v })}
                           triggerClassName={timePickerClass}
                         />
                       </TimeCell>
                       <TimeCell label="FECHA">
                         <TimePicker
-                          value={item.horario_fim}
-                          onChange={(v) => updateHorario(d.value, { horario_fim: v })}
+                          value={item.end_time}
+                          onChange={(v) => updateAvailability(d.value, { end_time: v })}
                           triggerClassName={timePickerClass}
                         />
                       </TimeCell>
@@ -127,15 +127,15 @@ export default function ProfissionalModal({
                     <div className="grid grid-cols-2 gap-4">
                       <TimeCell label="PAUSA INÍCIO">
                         <TimePicker
-                          value={item.pausa_inicio || ''}
-                          onChange={(v) => updateHorario(d.value, { pausa_inicio: v })}
+                          value={item.break_start_time || ''}
+                          onChange={(v) => updateAvailability(d.value, { break_start_time: v })}
                           triggerClassName={timePickerClass}
                         />
                       </TimeCell>
                       <TimeCell label="PAUSA FIM">
                         <TimePicker
-                          value={item.pausa_fim || ''}
-                          onChange={(v) => updateHorario(d.value, { pausa_fim: v })}
+                          value={item.break_end_time || ''}
+                          onChange={(v) => updateAvailability(d.value, { break_end_time: v })}
                           triggerClassName={timePickerClass}
                         />
                       </TimeCell>
@@ -150,17 +150,17 @@ export default function ProfissionalModal({
             <button
               type="button"
               onClick={onClose}
-              disabled={submittingProfissional}
+              disabled={submittingProfessional}
               className="flex-1 rounded-button border border-red-500/30 py-3 text-[12px] font-normal uppercase text-red-400 disabled:opacity-50"
             >
               CANCELAR
             </button>
             <button
               type="submit"
-              disabled={submittingProfissional}
-              className={`flex-1 rounded-button border border-primary/30 py-3 text-[12px] font-normal uppercase text-primary hover:border-primary ${submittingProfissional ? 'cursor-not-allowed opacity-60' : ''}`}
+              disabled={submittingProfessional}
+              className={`flex-1 rounded-button border border-primary/30 py-3 text-[12px] font-normal uppercase text-primary hover:border-primary ${submittingProfessional ? 'cursor-not-allowed opacity-60' : ''}`}
             >
-              {submittingProfissional ? 'SALVANDO...' : 'SALVAR'}
+              {submittingProfessional ? 'SALVANDO...' : 'SALVAR'}
             </button>
           </div>
         </form>

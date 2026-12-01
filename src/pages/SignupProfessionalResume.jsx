@@ -13,18 +13,18 @@ function onlyTrim(v) {
   return String(v || '').trim();
 }
 
-function negocioLocalFields(negocio) {
-  if (!negocio) {
-    return { rua: '', numero: '', bairro: '', cidade: '', estado: '', cep: '', complemento: '' };
+function businessLocationFields(business) {
+  if (!business) {
+    return { street: '', number: '', neighborhood: '', city: '', state: '', zip_code: '', complement: '' };
   }
   return {
-    rua: onlyTrim(negocio.rua),
-    numero: onlyTrim(negocio.numero),
-    bairro: onlyTrim(negocio.bairro),
-    cidade: onlyTrim(negocio.cidade),
-    estado: onlyTrim(negocio.estado),
-    cep: onlyTrim(negocio.cep),
-    complemento: onlyTrim(negocio.complemento),
+    street: onlyTrim(business.street),
+    number: onlyTrim(business.number),
+    neighborhood: onlyTrim(business.neighborhood),
+    city: onlyTrim(business.city),
+    state: onlyTrim(business.state),
+    zip_code: onlyTrim(business.zip_code),
+    complement: onlyTrim(business.complement),
   };
 }
 
@@ -64,19 +64,19 @@ export default function SignupProfessionalResume({ user, onLogin }) {
   const [booting, setBooting] = useState(true);
   const [profileName, setProfileName] = useState('');
   const [resumeContexts, setResumeContexts] = useState([]);
-  const [selectedNegocioId, setSelectedNegocioId] = useState('');
+  const [selectedBusinessId, setSelectedBusinessId] = useState('');
   const [formData, setFormData] = useState({
-    nomeNegocio: '',
-    urlNegocio: '',
-    tipoNegocio: '',
-    telefone: '',
-    cep: '',
-    rua: '',
-    numero: '',
-    complemento: '',
-    bairro: '',
-    cidade: '',
-    estado: '',
+    businessName: '',
+    urlBusiness: '',
+    businessType: '',
+    phone: '',
+    zip_code: '',
+    street: '',
+    number: '',
+    complement: '',
+    neighborhood: '',
+    city: '',
+    state: '',
   });
 
   useEffect(() => {
@@ -86,30 +86,30 @@ export default function SignupProfessionalResume({ user, onLogin }) {
       if (!user?.id) return;
 
       try {
-        const { userData, negocioRows } = await fetchOwnerResumeData(user.id);
+        const { userData, businessRows } = await fetchOwnerResumeData(user.id);
         if (!active) return;
 
-        const contexts = (negocioRows || [])
-          .map((negocio) => ({ negocio }));
+        const contexts = (businessRows || [])
+          .map((business) => ({ business }));
 
         const initialContext = contexts[0] || null;
-        const local = negocioLocalFields(initialContext?.negocio);
+        const formatted_address = businessLocationFields(initialContext?.business);
 
         setProfileName(onlyTrim(userData?.name || user?.user_metadata?.name || ''));
         setResumeContexts(contexts);
-        setSelectedNegocioId(initialContext?.negocio?.id || '');
+        setSelectedBusinessId(initialContext?.business?.id || '');
         setFormData({
-          nomeNegocio: onlyTrim(initialContext?.negocio?.nome),
-          urlNegocio: onlyTrim(initialContext?.negocio?.slug),
-          tipoNegocio: onlyTrim(initialContext?.negocio?.tipo_negocio),
-          telefone: formatPhoneForDisplay(initialContext?.negocio?.telefone),
-          cep: local.cep,
-          rua: local.rua,
-          numero: local.numero,
-          complemento: local.complemento,
-          bairro: local.bairro,
-          cidade: local.cidade,
-          estado: local.estado,
+          businessName: onlyTrim(initialContext?.business?.name),
+          urlBusiness: onlyTrim(initialContext?.business?.slug),
+          businessType: onlyTrim(initialContext?.business?.business_type),
+          phone: formatPhoneForDisplay(initialContext?.business?.phone),
+          zip_code: formatted_address.zip_code,
+          street: formatted_address.street,
+          number: formatted_address.number,
+          complement: formatted_address.complement,
+          neighborhood: formatted_address.neighborhood,
+          city: formatted_address.city,
+          state: formatted_address.state,
         });
       } catch (err) {
         console.error('SignupProfessionalResume load error:', err);
@@ -124,24 +124,24 @@ export default function SignupProfessionalResume({ user, onLogin }) {
   }, [showMessage, user?.id, user?.user_metadata?.name]);
 
   useEffect(() => {
-    if (!selectedNegocioId) return;
-    const selectedContext = resumeContexts.find((item) => item.negocio.id === selectedNegocioId);
+    if (!selectedBusinessId) return;
+    const selectedContext = resumeContexts.find((item) => item.business.id === selectedBusinessId);
     if (!selectedContext) return;
-    const local = negocioLocalFields(selectedContext.negocio);
+    const formatted_address = businessLocationFields(selectedContext.business);
     setFormData({
-      nomeNegocio: onlyTrim(selectedContext.negocio?.nome),
-      urlNegocio: onlyTrim(selectedContext.negocio?.slug),
-      tipoNegocio: onlyTrim(selectedContext.negocio?.tipo_negocio),
-      telefone: formatPhoneForDisplay(selectedContext.negocio?.telefone),
-      cep: local.cep,
-      rua: local.rua,
-      numero: local.numero,
-      complemento: local.complemento,
-      bairro: local.bairro,
-      cidade: local.cidade,
-      estado: local.estado,
+      businessName: onlyTrim(selectedContext.business?.name),
+      urlBusiness: onlyTrim(selectedContext.business?.slug),
+      businessType: onlyTrim(selectedContext.business?.business_type),
+      phone: formatPhoneForDisplay(selectedContext.business?.phone),
+      zip_code: formatted_address.zip_code,
+      street: formatted_address.street,
+      number: formatted_address.number,
+      complement: formatted_address.complement,
+      neighborhood: formatted_address.neighborhood,
+      city: formatted_address.city,
+      state: formatted_address.state,
     });
-  }, [selectedNegocioId, resumeContexts]);
+  }, [selectedBusinessId, resumeContexts]);
 
   const generateSlug = (text) => {
     return String(text || '')
@@ -152,22 +152,22 @@ export default function SignupProfessionalResume({ user, onLogin }) {
       .replace(/^-+|-+$/g, '');
   };
 
-  const handleNegocioNameChange = (value) => {
-    const nomeUpper = value.toUpperCase();
+  const handleBusinessNameChange = (value) => {
+    const uppercaseName = value.toUpperCase();
     setFormData((prev) => ({
       ...prev,
-      nomeNegocio: nomeUpper,
-      urlNegocio: generateSlug(nomeUpper),
+      businessName: uppercaseName,
+      urlBusiness: generateSlug(uppercaseName),
     }));
   };
 
-  const validarLocalCompleto = () => {
-    if (!onlyTrim(formData.rua)) return 'signupProfessional.address_street_required';
-    if (!onlyTrim(formData.numero)) return 'signupProfessional.address_number_required';
-    if (!onlyTrim(formData.bairro)) return 'signupProfessional.address_neighborhood_required';
-    if (!onlyTrim(formData.cidade)) return 'signupProfessional.address_city_required';
-    if (!onlyTrim(formData.estado)) return 'signupProfessional.address_state_required';
-    if (!onlyTrim(formData.cep)) return 'signupProfessional.address_zip_required';
+  const validateCompleteAddress = () => {
+    if (!onlyTrim(formData.street)) return 'signupProfessional.address_street_required';
+    if (!onlyTrim(formData.number)) return 'signupProfessional.address_number_required';
+    if (!onlyTrim(formData.neighborhood)) return 'signupProfessional.address_neighborhood_required';
+    if (!onlyTrim(formData.city)) return 'signupProfessional.address_city_required';
+    if (!onlyTrim(formData.state)) return 'signupProfessional.address_state_required';
+    if (!onlyTrim(formData.zip_code)) return 'signupProfessional.address_zip_required';
     return null;
   };
 
@@ -178,33 +178,33 @@ export default function SignupProfessionalResume({ user, onLogin }) {
     setLoading(true);
 
     try {
-      const nome = onlyTrim(profileName || user?.user_metadata?.name);
-      const negocioId = String(selectedNegocioId || '').trim();
-      const nomeNegocio = onlyTrim(formData.nomeNegocio);
-      const slug = onlyTrim(formData.urlNegocio);
-      const tipoNegocio = onlyTrim(formData.tipoNegocio);
-      const telefoneRaw = onlyTrim(formData.telefone);
-      const telefone = normalizeBrazilPhone(telefoneRaw);
+      const name = onlyTrim(profileName || user?.user_metadata?.name);
+      const businessId = String(selectedBusinessId || '').trim();
+      const businessName = onlyTrim(formData.businessName);
+      const slug = onlyTrim(formData.urlBusiness);
+      const businessType = onlyTrim(formData.businessType);
+      const rawPhone = onlyTrim(formData.phone);
+      const phone = normalizeBrazilPhone(rawPhone);
       const isWaitingRoom = !resumeContexts.length;
 
-      if (!nome) { showMessage('signupProfessional.name_required'); return; }
-      if (!telefoneRaw) { showMessage('signupProfessional.phone_required'); return; }
-      if (telefone === null) { showMessage('signupProfessional.phone_invalid'); return; }
-      if (!nomeNegocio) { showMessage('signupProfessional.business_name_required'); return; }
+      if (!name) { showMessage('signupProfessional.name_required'); return; }
+      if (!rawPhone) { showMessage('signupProfessional.phone_required'); return; }
+      if (phone === null) { showMessage('signupProfessional.phone_invalid'); return; }
+      if (!businessName) { showMessage('signupProfessional.business_name_required'); return; }
       if (!slug || slug.length < 3) { showMessage('signupProfessional.business_slug_invalid'); return; }
-      if (!tipoNegocio) { showMessage('signupProfessional.business_type_required'); return; }
+      if (!businessType) { showMessage('signupProfessional.business_type_required'); return; }
 
-      const localKey = validarLocalCompleto();
+      const localKey = validateCompleteAddress();
       if (localKey) { showMessage(localKey); return; }
 
       const { data, error } = await completeOwnerBusinessOnboarding({
-        negocioId: isWaitingRoom ? null : negocioId,
-        nome,
-        nomeNegocio,
+        businessId: isWaitingRoom ? null : businessId,
+        name,
+        businessName,
         slug,
-        telefone,
-        tipoNegocio,
-        local: formData,
+        phone,
+        businessType,
+        formatted_address: formData,
       });
 
       if (error) {
@@ -255,7 +255,7 @@ export default function SignupProfessionalResume({ user, onLogin }) {
       }
 
       onLogin(user, profile.type, profile.onboardingStatus, profile.accessState, profile.professionalRole);
-      navigate('/dashboard', { state: { negocioId: data.business_id } });
+      navigate('/dashboard', { state: { businessId: data.business_id } });
     } catch (err) {
       console.error('SignupProfessionalResume error:', err);
       showMessage('signupProfessional.resume_error');
@@ -313,14 +313,14 @@ export default function SignupProfessionalResume({ user, onLogin }) {
             <div>
               <label className={labelClass}>QUAL NEGÓCIO DESEJA RETOMAR?</label>
               <select
-                value={selectedNegocioId}
-                onChange={(e) => setSelectedNegocioId(e.target.value)}
+                value={selectedBusinessId}
+                onChange={(e) => setSelectedBusinessId(e.target.value)}
                 className={selectClass}
                 required
               >
                 {resumeContexts.map((context) => (
-                  <option key={context.negocio.id} value={context.negocio.id}>
-                    {context.negocio.nome || context.negocio.slug || context.negocio.id}
+                  <option key={context.business.id} value={context.business.id}>
+                    {context.business.name || context.business.slug || context.business.id}
                   </option>
                 ))}
               </select>
@@ -342,8 +342,8 @@ export default function SignupProfessionalResume({ user, onLogin }) {
             <ResumeFieldRow label="NOME">
               <input
                 type="text"
-                value={formData.nomeNegocio}
-                onChange={(e) => handleNegocioNameChange(e.target.value)}
+                value={formData.businessName}
+                onChange={(e) => handleBusinessNameChange(e.target.value)}
                 className={`${fieldInputClass} uppercase`}
                 required
                 placeholder="NOME DO NEGÓCIO"
@@ -353,8 +353,8 @@ export default function SignupProfessionalResume({ user, onLogin }) {
             <ResumeFieldRow label="TELEFONE">
               <input
                 type="tel"
-                value={formData.telefone}
-                onChange={(e) => setFormData((prev) => ({ ...prev, telefone: e.target.value }))}
+                value={formData.phone}
+                onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
                 placeholder="WHATSAPP"
                 className={fieldInputClass}
                 required
@@ -364,8 +364,8 @@ export default function SignupProfessionalResume({ user, onLogin }) {
             <ResumeFieldRow label="TIPO">
               <input
                 type="text"
-                value={formData.tipoNegocio}
-                onChange={(e) => setFormData((prev) => ({ ...prev, tipoNegocio: e.target.value.toUpperCase() }))}
+                value={formData.businessType}
+                onChange={(e) => setFormData((prev) => ({ ...prev, businessType: e.target.value.toUpperCase() }))}
                 className={`${fieldInputClass} uppercase`}
                 required
                 placeholder="EX: BARBEARIA, CLÍNICA..."
@@ -377,8 +377,8 @@ export default function SignupProfessionalResume({ user, onLogin }) {
                 <span className="shrink-0 text-sm text-gray-600">COMVAGA.COM.BR/V/</span>
                 <input
                   type="text"
-                  value={formData.urlNegocio}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, urlNegocio: generateSlug(e.target.value) }))}
+                  value={formData.urlBusiness}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, urlBusiness: generateSlug(e.target.value) }))}
                   className={`${fieldInputClass} uppercase`}
                   required
                   pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$"
@@ -390,8 +390,8 @@ export default function SignupProfessionalResume({ user, onLogin }) {
               <ResumeSplitField label="CEP" divider>
                 <input
                   type="text"
-                  value={formData.cep}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, cep: e.target.value }))}
+                  value={formData.zip_code}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, zip_code: e.target.value }))}
                   className={fieldInputClass}
                   required
                 />
@@ -400,8 +400,8 @@ export default function SignupProfessionalResume({ user, onLogin }) {
               <ResumeSplitField label="BAIRRO">
                 <input
                   type="text"
-                  value={formData.bairro}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, bairro: e.target.value }))}
+                  value={formData.neighborhood}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, neighborhood: e.target.value }))}
                   className={fieldInputClass}
                   required
                 />
@@ -412,8 +412,8 @@ export default function SignupProfessionalResume({ user, onLogin }) {
               <ResumeSplitField label="RUA" divider>
                 <input
                   type="text"
-                  value={formData.rua}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, rua: e.target.value }))}
+                  value={formData.street}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, street: e.target.value }))}
                   className={fieldInputClass}
                   required
                 />
@@ -422,8 +422,8 @@ export default function SignupProfessionalResume({ user, onLogin }) {
               <ResumeSplitField label="NÚM.">
                 <input
                   type="text"
-                  value={formData.numero}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, numero: e.target.value }))}
+                  value={formData.number}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, number: e.target.value }))}
                   className={fieldInputClass}
                   required
                 />
@@ -433,8 +433,8 @@ export default function SignupProfessionalResume({ user, onLogin }) {
             <ResumeFieldRow label="COMPL.">
               <input
                 type="text"
-                value={formData.complemento}
-                onChange={(e) => setFormData((prev) => ({ ...prev, complemento: e.target.value }))}
+                value={formData.complement}
+                onChange={(e) => setFormData((prev) => ({ ...prev, complement: e.target.value }))}
                 className={fieldInputClass}
                 placeholder="OPCIONAL"
               />
@@ -444,8 +444,8 @@ export default function SignupProfessionalResume({ user, onLogin }) {
               <ResumeSplitField label="CIDADE" divider>
                 <input
                   type="text"
-                  value={formData.cidade}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, cidade: e.target.value }))}
+                  value={formData.city}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))}
                   className={fieldInputClass}
                   required
                 />
@@ -454,8 +454,8 @@ export default function SignupProfessionalResume({ user, onLogin }) {
               <ResumeSplitField label="ESTADO">
                 <input
                   type="text"
-                  value={formData.estado}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, estado: e.target.value }))}
+                  value={formData.state}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, state: e.target.value }))}
                   placeholder="EX: MG"
                   className={fieldInputClass}
                   required

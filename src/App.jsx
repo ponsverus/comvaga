@@ -11,8 +11,8 @@ import Login                  from './pages/Login';
 import SignupChoice           from './pages/SignupChoice';
 import SignupClient           from './pages/SignupClient';
 import SignupProfessional     from './pages/SignupProfessional';
-import CadastroParceiro       from './pages/PartnerSignup';
-import LoginParceiro          from './pages/PartnerLogin';
+import PartnerSignup       from './pages/PartnerSignup';
+import PartnerLogin          from './pages/PartnerLogin';
 import ResetPassword          from './pages/ResetPassword';
 import NotFound               from './pages/NotFound';
 import About                  from './pages/About';
@@ -23,11 +23,11 @@ import BlogPublicPreview        from './components/BlogPublicPreview';
 
 import {
   Dashboard,
-  Vitrine,
+  Showcase,
   ClientArea,
-  CriarNegocio,
+  CreateBusiness,
   ProfessionalAccount,
-  SelecionarNegocioParceiro,
+  SelectPartnerBusiness,
   SignupProfessionalResume,
 } from './app/lazyPages';
 import {
@@ -39,7 +39,7 @@ import {
   ScrollToTopOnRouteChange,
   RecoveryWatcher,
   LogoutRedirectResetter,
-  SelecionarNegocioRouteGuard,
+  SelectBusinessRouteGuard,
 } from './app/RouteSupport';
 import { useAppSession } from './app/useAppSession';
 
@@ -112,7 +112,7 @@ export default function App({ initialBusiness = null }) {
             <Route path="/cadastro/parceiro" element={
               isLoggedIn && userType
                 ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
-                : <CadastroParceiro onLogin={handleLogin} beginAuthFlow={beginAuthFlow} endAuthFlow={endAuthFlow} />
+                : <PartnerSignup onLogin={handleLogin} beginAuthFlow={beginAuthFlow} endAuthFlow={endAuthFlow} />
             } />
 
             <Route path="/login/parceiro" element={
@@ -120,7 +120,7 @@ export default function App({ initialBusiness = null }) {
                 ? <ResetPassword defaultRedirect="/login/parceiro" />
                 : isLoggedIn && userType
                   ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
-                  : <LoginParceiro
+                  : <PartnerLogin
                       onLogin={handleLogin}
                       beginAuthFlow={beginAuthFlow}
                       endAuthFlow={endAuthFlow}
@@ -179,7 +179,7 @@ export default function App({ initialBusiness = null }) {
               ) : <Navigate to="/login" />
             } />
 
-            <Route path="/v/:slug" element={<Vitrine initialBusiness={initialBusiness} user={isLoggedIn ? user : null} userType={isLoggedIn ? userType : null} professionalRole={professionalRole} onLogout={handleLogout} />} />
+            <Route path="/v/:slug" element={<Showcase initialBusiness={initialBusiness} user={isLoggedIn ? user : null} userType={isLoggedIn ? userType : null} professionalRole={professionalRole} onLogout={handleLogout} />} />
 
             <Route path="/criar-negocio" element={
               isLoggedIn ? (
@@ -189,7 +189,7 @@ export default function App({ initialBusiness = null }) {
                     ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
                     : professionalRole === 'partner'
                         ? <Navigate to="/selecionar-negocio-parceiro" replace />
-                        : <CriarNegocio user={user} />
+                        : <CreateBusiness user={user} />
                 : userType ? <Navigate to="/minha-area" />
                 : <Navigate to={postLogoutRedirect || "/login"} />
               ) : <Navigate to={postLogoutRedirect || "/login"} />
@@ -201,7 +201,7 @@ export default function App({ initialBusiness = null }) {
                 : userType === 'professional'
                   ? accessState === 'owner_resume'
                     ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
-                    : <SelecionarNegocioRouteGuard user={user} onLogout={handleLogout} onSessionExpired={handleLocalSessionEnded} professionalRole={professionalRole} />
+                    : <SelectBusinessRouteGuard user={user} onLogout={handleLogout} onSessionExpired={handleLocalSessionEnded} professionalRole={professionalRole} />
                 : userType ? <Navigate to="/minha-area" />
                 : <Navigate to={postLogoutRedirect || "/login"} />
               ) : <Navigate to={postLogoutRedirect || "/login"} />
@@ -211,7 +211,7 @@ export default function App({ initialBusiness = null }) {
               isLoggedIn ? (
                 typeLoading ? <FullScreenLoading text="CARREGANDO..." />
                 : userType === 'professional' && professionalRole === 'partner'
-                  ? <SelecionarNegocioParceiro user={user} onLogout={handleLogout} />
+                  ? <SelectPartnerBusiness user={user} onLogout={handleLogout} />
                 : userType === 'professional'
                   ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
                 : userType ? <Navigate to="/minha-area" />

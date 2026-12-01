@@ -1,9 +1,9 @@
 import DatePicker from '../../../components/DatePicker';
-import MesSelect from '../../../components/MonthSelect';
-import AgendaDiaSeguinte from '../components/NextDaySchedule';
+import MonthSelect from '../../../components/MonthSelect';
+import NextDaySchedule from '../components/NextDaySchedule';
 import FutureBookings from '../components/FutureBookings';
 import ScrollableCardsRow from '../components/ScrollableCardsRow';
-import { getAgInicio } from '../utils';
+import { getAppointmentStartTime } from '../utils';
 import { formatMoneyBR } from '../../../utils/money';
 
 function PeriodRevenueBadge({ value }) {
@@ -28,15 +28,15 @@ function PeriodProfessionalsScroller({ items }) {
     <div className="mt-3">
       <ScrollableCardsRow
         items={items}
-        keyExtractor={([nome]) => String(nome)}
+        keyExtractor={([name]) => String(name)}
         cardClassName="relative bg-dark-200 border border-gray-800 rounded-custom p-4 pr-24"
-        renderItem={([nome, valor, concluidos, comparativoPercentual]) => (
+        renderItem={([name, price, completed, percentageChange]) => (
           <>
-            <PeriodRevenueBadge value={comparativoPercentual} />
+            <PeriodRevenueBadge value={percentageChange} />
             <div className="text-xs text-gray-500 mb-1">PROFISSIONAL</div>
-            <div className="font-normal text-white uppercase">{String(nome || '—')}</div>
-            <div className="text-primary font-normal mt-1">R$ {formatMoneyBR(valor)}</div>
-            <div className="mt-2 inline-flex items-center rounded-full border border-gray-700 bg-transparent px-3 py-1 text-xs text-gray-500">{Number(concluidos || 0)} CONCLUÍDOS</div>
+            <div className="font-normal text-white uppercase">{String(name || '—')}</div>
+            <div className="text-primary font-normal mt-1">R$ {formatMoneyBR(price)}</div>
+            <div className="mt-2 inline-flex items-center rounded-full border border-gray-700 bg-transparent px-3 py-1 text-xs text-gray-500">{Number(completed || 0)} CONCLUÍDOS</div>
           </>
         )}
       />
@@ -44,40 +44,40 @@ function PeriodProfessionalsScroller({ items }) {
   );
 }
 
-function ProfessionalRevenueCard({ nome, valor }) {
+function ProfessionalRevenueCard({ name, price }) {
   return (
     <>
       <div className="text-xs text-gray-500 mb-1">PROFISSIONAL</div>
-      <div className="font-normal text-white uppercase">{String(nome || '—')}</div>
-      <div className="text-primary font-normal mt-1">R$ {formatMoneyBR(valor)}</div>
+      <div className="font-normal text-white uppercase">{String(name || '—')}</div>
+      <div className="text-primary font-normal mt-1">R$ {formatMoneyBR(price)}</div>
     </>
   );
 }
 
 export default function GeralSection({
-  metricsHoje,
-  proximoAgendamento,
-  souDono,
-  faturamentoPorProfissionalHoje,
-  faturamentoData,
-  setFaturamentoData,
-  hoje,
-  metricsDiaLoading,
-  metricsDia,
-  faturamentoPorProfissionalFiltro,
-  faturamentoMes,
-  setFaturamentoMes,
+  todayMetrics,
+  nextAppointment,
+  isOwner,
+  todayProfessionalRevenue,
+  revenueByDate,
+  setRevenueByDate,
+  today,
+  dailyMetricsLoading,
+  metricsDay,
+  filteredProfessionalRevenue,
+  revenueByMonth,
+  setRevenueByMonth,
   metricsPeriodoData,
   metricsPeriodoLoading,
-  faturamentoPorProfissionalPeriodo,
-  metricsAgendaDiaSeguinte,
-  metricsAgendaDiaSeguinteLoading,
+  periodProfessionalRevenue,
+  nextDayScheduleMetrics,
+  nextDayScheduleMetricsLoading,
   metricsFutureBookings,
   metricsFutureBookingsLoading,
   counterSingular,
 }) {
-  const comparativoPercentualMensalParceiro = !souDono && faturamentoPorProfissionalPeriodo.length > 0
-    ? faturamentoPorProfissionalPeriodo[0]?.[3]
+  const monthlyPartnerPercentageChange = !isOwner && periodProfessionalRevenue.length > 0
+    ? periodProfessionalRevenue[0]?.[3]
     : null;
 
   return (
@@ -85,55 +85,55 @@ export default function GeralSection({
     <h2 className="sr-only">Geral</h2>
     <div className="space-y-6">
       <div className="grid md:grid-cols-3 gap-4 items-start">
-        <div className="relative bg-dark-200 border border-gray-800 rounded-custom p-5"><div className="text-xs text-gray-500 mb-2">CANCELAMENTOS HOJE</div><div className="absolute right-4 top-4 inline-flex items-center rounded-full border border-red-400/30 bg-red-400/10 px-3 py-1 text-xs text-red-400">{Number(metricsHoje?.today?.taxa_cancelamento || 0).toFixed(1)}%</div><div className="text-3xl font-normal text-white">{Number(metricsHoje?.today?.cancelados || 0)}</div></div>
-        <div className="bg-dark-200 border border-gray-800 rounded-custom p-5"><div className="text-xs text-gray-500 mb-2">CONCLUÍDOS HOJE</div><div className="text-3xl font-normal text-white">{Number(metricsHoje?.today?.concluidos || 0)}</div><div className="mt-2 inline-flex items-center rounded-full border border-gray-700 bg-transparent px-3 py-1 text-xs"><span className="text-gray-500">TICKET MÉDIO</span><span className="ml-1.5 text-primary">R$ {formatMoneyBR(metricsHoje?.today?.ticket_medio)}</span></div></div>
-        <div className="bg-dark-200 border border-gray-800 rounded-custom p-5"><div className="text-xs text-gray-500 mb-2">PRÓXIMO AGENDAMENTO</div>{proximoAgendamento ? (<><div className="text-3xl font-normal text-primary">{getAgInicio(proximoAgendamento)}</div><div className="text-sm text-gray-300 mt-1 uppercase">{proximoAgendamento.cliente?.nome || '—'} • {proximoAgendamento.profissionais?.nome}</div><div className="text-xs text-gray-500 mt-1">{proximoAgendamento.entregas?.nome}</div></>) : <div className="text-sm text-gray-500">:(</div>}</div>
+        <div className="relative bg-dark-200 border border-gray-800 rounded-custom p-5"><div className="text-xs text-gray-500 mb-2">CANCELAMENTOS HOJE</div><div className="absolute right-4 top-4 inline-flex items-center rounded-full border border-red-400/30 bg-red-400/10 px-3 py-1 text-xs text-red-400">{Number(todayMetrics?.today?.cancellation_rate || 0).toFixed(1)}%</div><div className="text-3xl font-normal text-white">{Number(todayMetrics?.today?.canceled || 0)}</div></div>
+        <div className="bg-dark-200 border border-gray-800 rounded-custom p-5"><div className="text-xs text-gray-500 mb-2">CONCLUÍDOS HOJE</div><div className="text-3xl font-normal text-white">{Number(todayMetrics?.today?.completed || 0)}</div><div className="mt-2 inline-flex items-center rounded-full border border-gray-700 bg-transparent px-3 py-1 text-xs"><span className="text-gray-500">TICKET MÉDIO</span><span className="ml-1.5 text-primary">R$ {formatMoneyBR(todayMetrics?.today?.average_ticket)}</span></div></div>
+        <div className="bg-dark-200 border border-gray-800 rounded-custom p-5"><div className="text-xs text-gray-500 mb-2">PRÓXIMO AGENDAMENTO</div>{nextAppointment ? (<><div className="text-3xl font-normal text-primary">{getAppointmentStartTime(nextAppointment)}</div><div className="text-sm text-gray-300 mt-1 uppercase">{nextAppointment.client?.name || '—'} • {nextAppointment.professionals?.name}</div><div className="text-xs text-gray-500 mt-1">{nextAppointment.services?.name}</div></>) : <div className="text-sm text-gray-500">:(</div>}</div>
       </div>
-      {souDono && faturamentoPorProfissionalHoje.length > 0 && (
+      {isOwner && todayProfessionalRevenue.length > 0 && (
         <ScrollableCardsRow
-          items={faturamentoPorProfissionalHoje}
-          keyExtractor={([nome]) => String(nome)}
+          items={todayProfessionalRevenue}
+          keyExtractor={([name]) => String(name)}
           cardClassName="bg-dark-200 border border-gray-800 rounded-custom p-5"
-          renderItem={([nome, valor]) => <ProfessionalRevenueCard nome={nome} valor={valor} />}
+          renderItem={([name, price]) => <ProfessionalRevenueCard name={name} price={price} />}
         />
       )}
-      <AgendaDiaSeguinte
-        souDono={souDono}
-        metricsAgendaDiaSeguinte={metricsAgendaDiaSeguinte}
-        metricsAgendaDiaSeguinteLoading={metricsAgendaDiaSeguinteLoading}
+      <NextDaySchedule
+        isOwner={isOwner}
+        nextDayScheduleMetrics={nextDayScheduleMetrics}
+        nextDayScheduleMetricsLoading={nextDayScheduleMetricsLoading}
       />
       <FutureBookings
-        souDono={souDono}
+        isOwner={isOwner}
         metricsFutureBookings={metricsFutureBookings}
         metricsFutureBookingsLoading={metricsFutureBookingsLoading}
       />
       <div className="bg-dark-200 border border-gray-800 rounded-custom p-5">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4"><h3 className="text-lg font-normal flex items-center gap-2 uppercase"><span className="font-condensed font-normal text-2xl">$</span>FATURAMENTO</h3><DatePicker value={faturamentoData} onChange={(iso) => setFaturamentoData(iso)} todayISO={hoje} /></div>
-        <div className="text-3xl font-normal text-white mb-2">{metricsDiaLoading ? <span className="text-gray-500 text-xl">...</span> : <>R$ {formatMoneyBR(metricsDia?.selected_day?.faturamento)}</>}</div>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4"><h3 className="text-lg font-normal flex items-center gap-2 uppercase"><span className="font-condensed font-normal text-2xl">$</span>FATURAMENTO</h3><DatePicker value={revenueByDate} onChange={(iso) => setRevenueByDate(iso)} todayISO={today} /></div>
+        <div className="text-3xl font-normal text-white mb-2">{dailyMetricsLoading ? <span className="text-gray-500 text-xl">...</span> : <>R$ {formatMoneyBR(metricsDay?.selected_day?.revenue)}</>}</div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4 items-start">
-          <div className="bg-dark-100 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">CONCLUÍDOS</div><div className="text-xl font-normal text-green-400">{Number(metricsDia?.selected_day?.concluidos || 0)}</div></div>
-          <div className="relative bg-dark-100 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">CANCELADOS</div><div className="absolute right-3 top-3 inline-flex items-center rounded-full border border-red-400/30 bg-red-400/10 px-2.5 py-1 text-xs text-red-400">{Number(metricsDia?.selected_day?.taxa_cancelamento || 0).toFixed(1)}%</div><div className="text-xl font-normal text-red-400">{Number(metricsDia?.selected_day?.cancelados || 0)}</div></div>
-          <div className="bg-dark-100 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">FECHAMENTO</div><div className="text-xl font-normal text-white">{Number(metricsDia?.selected_day?.taxa_fechamento || 0).toFixed(1)}%</div><div className="mt-2 inline-flex items-center rounded-full border border-gray-700 bg-transparent px-3 py-1 text-xs text-gray-500">SOBRE {Number(metricsDia?.selected_day?.total || 0)} AGENDAMENTOS</div></div>
-          <div className="bg-dark-100 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">TICKET MÉDIO</div><div className="text-xl font-normal text-primary">R$ {formatMoneyBR(metricsDia?.selected_day?.ticket_medio)}</div></div>
+          <div className="bg-dark-100 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">CONCLUÍDOS</div><div className="text-xl font-normal text-green-400">{Number(metricsDay?.selected_day?.completed || 0)}</div></div>
+          <div className="relative bg-dark-100 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">CANCELADOS</div><div className="absolute right-3 top-3 inline-flex items-center rounded-full border border-red-400/30 bg-red-400/10 px-2.5 py-1 text-xs text-red-400">{Number(metricsDay?.selected_day?.cancellation_rate || 0).toFixed(1)}%</div><div className="text-xl font-normal text-red-400">{Number(metricsDay?.selected_day?.canceled || 0)}</div></div>
+          <div className="bg-dark-100 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">FECHAMENTO</div><div className="text-xl font-normal text-white">{Number(metricsDay?.selected_day?.completion_rate || 0).toFixed(1)}%</div><div className="mt-2 inline-flex items-center rounded-full border border-gray-700 bg-transparent px-3 py-1 text-xs text-gray-500">SOBRE {Number(metricsDay?.selected_day?.total || 0)} AGENDAMENTOS</div></div>
+          <div className="bg-dark-100 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">TICKET MÉDIO</div><div className="text-xl font-normal text-primary">R$ {formatMoneyBR(metricsDay?.selected_day?.average_ticket)}</div></div>
         </div>
-        {souDono && faturamentoPorProfissionalFiltro.length > 0 && (
+        {isOwner && filteredProfessionalRevenue.length > 0 && (
           <div className="mb-4">
             <ScrollableCardsRow
-              items={faturamentoPorProfissionalFiltro}
-              keyExtractor={([nome]) => String(nome)}
+              items={filteredProfessionalRevenue}
+              keyExtractor={([name]) => String(name)}
               cardClassName="bg-dark-100 border border-gray-800 rounded-custom p-4"
-              renderItem={([nome, valor]) => <ProfessionalRevenueCard nome={nome} valor={valor} />}
+              renderItem={([name, price]) => <ProfessionalRevenueCard name={name} price={price} />}
             />
           </div>
         )}
         <div className="mt-2 bg-dark-100 border border-gray-800 rounded-custom p-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3"><div className="text-sm text-white-500 uppercase tracking-wide">FATURAMENTO MÊS</div><MesSelect value={faturamentoMes} onChange={setFaturamentoMes} todayISO={hoje} /></div>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3"><div className="text-sm text-white-500 uppercase tracking-wide">FATURAMENTO MÊS</div><MonthSelect value={revenueByMonth} onChange={setRevenueByMonth} todayISO={today} /></div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start">
-            <div className="bg-dark-200 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">CONCLUÍDOS</div><div className="text-xl font-normal text-green-400">{Number(metricsPeriodoData?.period?.concluidos || 0)}</div></div>
-            <div className="relative bg-dark-200 border border-gray-800 rounded-custom p-4"><PeriodRevenueBadge value={comparativoPercentualMensalParceiro} /><div className="text-xs text-gray-500 mb-1 pr-20">FATURAMENTO</div><div className="text-xl font-normal text-primary">{metricsPeriodoLoading ? '...' : `R$ ${formatMoneyBR(metricsPeriodoData?.period?.faturamento)}`}</div></div>
-            <div className="bg-dark-200 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">MÉDIA POR {counterSingular.toUpperCase()}</div><div className="text-xl font-normal text-white">{metricsPeriodoLoading ? '...' : `R$ ${formatMoneyBR(metricsPeriodoData?.period?.media_por_atendimento)}`}</div></div>
+            <div className="bg-dark-200 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">CONCLUÍDOS</div><div className="text-xl font-normal text-green-400">{Number(metricsPeriodoData?.period?.completed || 0)}</div></div>
+            <div className="relative bg-dark-200 border border-gray-800 rounded-custom p-4"><PeriodRevenueBadge value={monthlyPartnerPercentageChange} /><div className="text-xs text-gray-500 mb-1 pr-20">FATURAMENTO</div><div className="text-xl font-normal text-primary">{metricsPeriodoLoading ? '...' : `R$ ${formatMoneyBR(metricsPeriodoData?.period?.revenue)}`}</div></div>
+            <div className="bg-dark-200 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">MÉDIA POR {counterSingular.toUpperCase()}</div><div className="text-xl font-normal text-white">{metricsPeriodoLoading ? '...' : `R$ ${formatMoneyBR(metricsPeriodoData?.period?.average_per_appointment)}`}</div></div>
           </div>
-          {souDono && faturamentoPorProfissionalPeriodo.length > 0 && <PeriodProfessionalsScroller items={faturamentoPorProfissionalPeriodo} />}
+          {isOwner && periodProfessionalRevenue.length > 0 && <PeriodProfessionalsScroller items={periodProfessionalRevenue} />}
         </div>
       </div>
     </div>

@@ -63,26 +63,26 @@ function ProfessionalCountPill({ label, value, tone = 'text-white', border = 'bo
   );
 }
 
-export default function AgendaDiaSeguinte({
-  souDono,
-  metricsAgendaDiaSeguinte,
-  metricsAgendaDiaSeguinteLoading,
+export default function NextDaySchedule({
+  isOwner,
+  nextDayScheduleMetrics,
+  nextDayScheduleMetricsLoading,
 }) {
-  const data = metricsAgendaDiaSeguinte?.agenda_dia_seguinte || {};
-  const porProfissional = useMemo(
-    () => (Array.isArray(data?.por_profissional) ? data.por_profissional : []),
-    [data?.por_profissional]
+  const data = nextDayScheduleMetrics?.next_day_schedule || {};
+  const porProfessional = useMemo(
+    () => (Array.isArray(data?.by_professional) ? data.by_professional : []),
+    [data?.by_professional]
   );
   const scrollerRef = useRef(null);
   const [activePage, setActivePage] = useState(0);
-  const desktopPageCount = Math.max(1, Math.ceil(porProfissional.length / 3));
+  const desktopPageCount = Math.max(1, Math.ceil(porProfessional.length / 3));
 
   function updateActivePage() {
     const node = scrollerRef.current;
     if (!node) return;
 
     const isDesktop = window.matchMedia('(min-width: 768px)').matches;
-    const pageCount = isDesktop ? desktopPageCount : porProfissional.length;
+    const pageCount = isDesktop ? desktopPageCount : porProfessional.length;
     const cardsPerPage = isDesktop ? 3 : 1;
     const maxScrollLeft = node.scrollWidth - node.clientWidth;
     const nextPage = maxScrollLeft <= 1
@@ -106,7 +106,7 @@ export default function AgendaDiaSeguinte({
     node.scrollTo({ left: index * node.clientWidth, behavior: 'smooth' });
   }
 
-  const mobileActivePage = Math.min(activePage, porProfissional.length - 1);
+  const mobileActivePage = Math.min(activePage, porProfessional.length - 1);
   const desktopActivePage = Math.min(activePage, desktopPageCount - 1);
 
   return (
@@ -116,7 +116,7 @@ export default function AgendaDiaSeguinte({
           <h3 className="text-lg font-normal uppercase">Agenda do dia seguinte</h3>
         </div>
         <div className="inline-flex items-center self-start rounded-full border border-gray-700 bg-dark-100 px-3 py-1 text-sm text-gray-300">
-          {formatDateDots(data?.dia_seguinte)}
+          {formatDateDots(data?.tomorrow_date)}
         </div>
       </div>
 
@@ -124,70 +124,70 @@ export default function AgendaDiaSeguinte({
         <MetricCard
           label="TEMPO DISPONÍVEL"
           tone="text-yellow-400"
-          value={metricsAgendaDiaSeguinteLoading ? '...' : formatDurationFromMinutes(data?.minutos_ociosos)}
+          value={nextDayScheduleMetricsLoading ? '...' : formatDurationFromMinutes(data?.idle_minutes)}
         />
         <MetricCard
           label="TEMPO OCUPADO"
           tone="text-green-400"
-          value={metricsAgendaDiaSeguinteLoading ? '...' : formatDurationFromMinutes(data?.minutos_ocupados)}
+          value={nextDayScheduleMetricsLoading ? '...' : formatDurationFromMinutes(data?.occupied_minutes)}
         />
         <MetricCard
           label="AGENDA RESERVADA"
           tone="text-primary"
-          value={metricsAgendaDiaSeguinteLoading ? '...' : formatPercent(data?.percentual_tempo_reservado)}
+          value={nextDayScheduleMetricsLoading ? '...' : formatPercent(data?.reserved_time_percent)}
         />
         <MetricCard
           label="TEMPO TOTAL"
-          value={metricsAgendaDiaSeguinteLoading ? '...' : formatDurationFromMinutes(data?.minutos_totais)}
+          value={nextDayScheduleMetricsLoading ? '...' : formatDurationFromMinutes(data?.total_minutes)}
         />
         <MetricCard
           label="AGENDAMENTOS"
-          value={metricsAgendaDiaSeguinteLoading ? '...' : Number(data?.agendamentos_validos || 0)}
-          subtle={metricsAgendaDiaSeguinteLoading ? null : (
+          value={nextDayScheduleMetricsLoading ? '...' : Number(data?.valid_appointments || 0)}
+          subtle={nextDayScheduleMetricsLoading ? null : (
             <>
-              <span className="text-red-400">{Number(data?.cancelados || 0)}</span>
+              <span className="text-red-400">{Number(data?.canceled || 0)}</span>
               <span className="text-gray-400">cancelado(s)</span>
             </>
           )}
         />
       </div>
 
-      {souDono && porProfissional.length > 0 ? (
+      {isOwner && porProfessional.length > 0 ? (
         <div className="mt-4">
           <div
             ref={scrollerRef}
             onScroll={updateActivePage}
             className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {porProfissional.map((item) => (
-              <div key={String(item?.profissional_id || item?.nome)} className="shrink-0 basis-full snap-start bg-dark-100 border border-gray-800 rounded-custom p-4 md:basis-[calc((100%-1.5rem)/3)]">
+            {porProfessional.map((item) => (
+              <div key={String(item?.professional_id || item?.name)} className="shrink-0 basis-full snap-start bg-dark-100 border border-gray-800 rounded-custom p-4 md:basis-[calc((100%-1.5rem)/3)]">
                 {(() => {
-                  const validos = Number(item?.agendamentos_validos || 0);
-                  const cancelados = Number(item?.cancelados || 0);
-                  const minutosTotais = Number(item?.minutos_totais || 0);
-                  const minutosOcupados = Number(item?.minutos_ocupados || 0);
-                  const minutosOciosos = Number(item?.minutos_ociosos || 0);
+                  const valid = Number(item?.valid_appointments || 0);
+                  const canceled = Number(item?.canceled || 0);
+                  const totalMinutes = Number(item?.total_minutes || 0);
+                  const occupiedMinutes = Number(item?.occupied_minutes || 0);
+                  const idleMinutes = Number(item?.idle_minutes || 0);
 
                   return (
                     <>
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-[12px] text-gray-500 uppercase tracking-wide">Profissional</div>
-                    <div className="mt-1 font-normal text-white leading-snug uppercase">{String(item?.nome || 'PROFISSIONAL')}</div>
+                    <div className="mt-1 font-normal text-white leading-snug uppercase">{String(item?.name || 'PROFISSIONAL')}</div>
                   </div>
                   <div className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-normal text-primary">
-                    {formatPercent(item?.percentual_tempo_reservado)}
+                    {formatPercent(item?.reserved_time_percent)}
                   </div>
                 </div>
 
                 <div className="mt-4 space-y-3">
-                  <ProfessionalMetricBar label="" value={formatDurationFromMinutes(minutosOciosos)} percent={minutosTotais > 0 ? (minutosOciosos / minutosTotais) * 100 : 0} barClass="bg-yellow-400" />
-                  <ProfessionalMetricBar label="" value={formatDurationFromMinutes(minutosOcupados)} percent={minutosTotais > 0 ? (minutosOcupados / minutosTotais) * 100 : 0} barClass="bg-green-400" />
-                  <ProfessionalMetricBar label="" value={formatPercent(item?.percentual_tempo_reservado)} percent={item?.percentual_tempo_reservado} barClass="bg-primary" />
-                  <ProfessionalMetricBar label="" value={formatDurationFromMinutes(minutosTotais)} percent={minutosTotais > 0 ? 100 : 0} barClass="bg-gray-300" />
+                  <ProfessionalMetricBar label="" value={formatDurationFromMinutes(idleMinutes)} percent={totalMinutes > 0 ? (idleMinutes / totalMinutes) * 100 : 0} barClass="bg-yellow-400" />
+                  <ProfessionalMetricBar label="" value={formatDurationFromMinutes(occupiedMinutes)} percent={totalMinutes > 0 ? (occupiedMinutes / totalMinutes) * 100 : 0} barClass="bg-green-400" />
+                  <ProfessionalMetricBar label="" value={formatPercent(item?.reserved_time_percent)} percent={item?.reserved_time_percent} barClass="bg-primary" />
+                  <ProfessionalMetricBar label="" value={formatDurationFromMinutes(totalMinutes)} percent={totalMinutes > 0 ? 100 : 0} barClass="bg-gray-300" />
                   <div className="flex items-center gap-2 pt-1">
-                    <ProfessionalCountPill label="Válidos" value={validos} />
-                    <ProfessionalCountPill label="Cancelados" value={cancelados} tone="text-red-400" border="border-red-400/30" bg="bg-red-400/10" />
+                    <ProfessionalCountPill label="Válidos" value={valid} />
+                    <ProfessionalCountPill label="Cancelados" value={canceled} tone="text-red-400" border="border-red-400/30" bg="bg-red-400/10" />
                   </div>
                 </div>
                     </>
@@ -197,15 +197,15 @@ export default function AgendaDiaSeguinte({
             ))}
           </div>
 
-          {porProfissional.length > 1 ? (
+          {porProfessional.length > 1 ? (
             <div className="mt-3 flex justify-center gap-1.5 md:hidden" aria-hidden="true">
-              {porProfissional.map((item, index) => (
-                <span key={`${String(item?.profissional_id || item?.nome)}-${index}`} className={`h-1.5 rounded-full transition-all ${index === mobileActivePage ? 'w-4 bg-primary' : 'w-1.5 bg-gray-600'}`} />
+              {porProfessional.map((item, index) => (
+                <span key={`${String(item?.professional_id || item?.name)}-${index}`} className={`h-1.5 rounded-full transition-all ${index === mobileActivePage ? 'w-4 bg-primary' : 'w-1.5 bg-gray-600'}`} />
               ))}
             </div>
           ) : null}
 
-          {porProfissional.length > 3 ? (
+          {porProfessional.length > 3 ? (
             <div className="mt-3 hidden justify-center gap-1.5 md:flex">
               {Array.from({ length: desktopPageCount }).map((_, index) => (
                 <button

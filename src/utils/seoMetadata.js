@@ -14,12 +14,12 @@ export function businessLogoUrl(path, supabaseUrl) {
   return `${new URL(supabaseUrl).origin}/storage/v1/object/public/logos/${parts.map(encodeURIComponent).join('/')}`;
 }
 
-export function buildBusinessMetadata(negocio, entregas = [], image = DEFAULT_SEO_IMAGE) {
+export function buildBusinessMetadata(business, services = [], image = DEFAULT_SEO_IMAGE) {
   return {
-    ...buildBusinessSeo(negocio, entregas),
-    canonical: `${PUBLIC_ORIGIN}/v/${encodeURIComponent(negocio.slug)}`,
+    ...buildBusinessSeo(business, services),
+    canonical: `${PUBLIC_ORIGIN}/v/${encodeURIComponent(business.slug)}`,
     image,
-    imageAlt: image === DEFAULT_SEO_IMAGE ? DEFAULT_SEO_IMAGE_ALT : `Logo de ${negocio.nome}`,
+    imageAlt: image === DEFAULT_SEO_IMAGE ? DEFAULT_SEO_IMAGE_ALT : `Logo de ${business.name}`,
   };
 }
 

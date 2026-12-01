@@ -3,7 +3,7 @@ import { ChevronRight, X } from 'lucide-react';
 import { CalendarIcon } from '../../../components/icons';
 import ModalDialog from '../../../components/ModalDialog';
 import FeedbackPaginationActions from '../../../feedback/ui/FeedbackPaginationActions';
-import { getValorFinalEntrega } from '../utils';
+import { getEffectiveServicePrice } from '../utils';
 import { formatMoneyBR } from '../../../utils/money';
 
 function secondaryActionClass(isLight) {
@@ -83,12 +83,12 @@ export function ConfirmModal({ open, onCancel, onConfirm, title, body, confirmTe
   );
 }
 
-export function SelectionBar({ itens, counterSingular, counterPlural, onConfirm, onClear, isLight }) {
-  const qtd = itens.length;
-  if (qtd === 0) return null;
-  const tempoTotalMinutos = itens.reduce((sum, x) => sum + Number(x.tempo_minutos || 0), 0);
-  const valTotal = itens.reduce((sum, x) => sum + getValorFinalEntrega(x), 0);
-  const label = qtd === 1 ? counterSingular : counterPlural;
+export function SelectionBar({ items, counterSingular, counterPlural, onConfirm, onClear, isLight }) {
+  const count = items.length;
+  if (count === 0) return null;
+  const totalDurationMinutes = items.reduce((sum, x) => sum + Number(x.duration_minutes || 0), 0);
+  const valTotal = items.reduce((sum, x) => sum + getEffectiveServicePrice(x), 0);
+  const label = count === 1 ? counterSingular : counterPlural;
   const textMain = isLight ? 'text-vtext' : 'text-white';
   const textSub = isLight ? 'text-vsub' : 'text-gray-500';
   const clearBtn = isLight ? 'text-vmuted hover:text-vtext' : 'text-gray-600 hover:text-gray-400';
@@ -97,10 +97,10 @@ export function SelectionBar({ itens, counterSingular, counterPlural, onConfirm,
     <div className="fixed bottom-0 left-0 right-0 z-[60] vitrine-selection-bar">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-vprimary flex items-center justify-center text-vprimary-text text-xs font-normal shrink-0 tabular-nums">{qtd}</div>
+          <div className="w-8 h-8 rounded-full bg-vprimary flex items-center justify-center text-vprimary-text text-xs font-normal shrink-0 tabular-nums">{count}</div>
           <div className="min-w-0">
-            <div className={`text-sm font-normal truncate ${textMain}`}>{qtd} {label} SELECIONADO{qtd > 1 ? 's' : ''}</div>
-            <div className={`text-xs font-normal ${textSub}`}>{tempoTotalMinutos} MIN • R$ {formatMoneyBR(valTotal)}</div>
+            <div className={`text-sm font-normal truncate ${textMain}`}>{count} {label} SELECIONADO{count > 1 ? 's' : ''}</div>
+            <div className={`text-xs font-normal ${textSub}`}>{totalDurationMinutes} MIN • R$ {formatMoneyBR(valTotal)}</div>
           </div>
           <button type="button" onClick={onClear} className={`shrink-0 ml-1 ${clearBtn}`} title="Limpar"><X className="w-4 h-4" /></button>
         </div>

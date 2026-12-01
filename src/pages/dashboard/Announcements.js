@@ -191,7 +191,7 @@ function getBillingStatusAnnouncement(status) {
 }
 
 export function getDashboardAnnouncements({
-  souDono,
+  isOwner,
   billingStatusLoadError,
   billingLoading,
   billingStatus,
@@ -201,7 +201,7 @@ export function getDashboardAnnouncements({
   clockUnavailable,
   reloadFull,
 }) {
-  const billingAnnouncements = souDono
+  const billingAnnouncements = isOwner
     ? billingStatusLoadError
       ? [{
         id: 'billing-load-error',
@@ -216,8 +216,8 @@ export function getDashboardAnnouncements({
       ...announcement,
       onAction: billingStatusLoadError
         ? reloadBillingStatus
-        : activeTab !== 'planos'
-          ? () => setActiveTab('planos')
+        : activeTab !== 'plans'
+          ? () => setActiveTab('plans')
           : undefined,
       actionLoading: billingStatusLoadError && billingLoading,
     })),

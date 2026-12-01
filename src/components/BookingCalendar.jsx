@@ -24,11 +24,11 @@ function daysInMonth(y, m)  { return new Date(y, m, 0).getDate(); }
 function firstDow(y, m)     { return new Date(y, m - 1, 1).getDay(); }
 function isoLt(a, b)        { return String(a) < String(b); }
 function isoEq(a, b)        { return String(a) === String(b); }
-function getDiasTrabalho(profissional) {
-  if (Array.isArray(profissional?.horarios) && profissional.horarios.length) {
-    return profissional.horarios
-      .filter((h) => h?.ativo !== false)
-      .map((h) => Number(h.dia_semana))
+function getWorkingDays(professional) {
+  if (Array.isArray(professional?.availability) && professional.availability.length) {
+    return professional.availability
+      .filter((h) => h?.is_active !== false)
+      .map((h) => Number(h.day_of_week))
       .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
   }
   return [1, 2, 3, 4, 5];
@@ -39,39 +39,39 @@ const WEEKDAY_SHORT = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const WEEKDAY_NAMES = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 
 export default function BookingCalendar({
-  profissional,
-  entrega,
+  professional,
+  service,
   todayISO,
   officialTimeUnavailable = false,
   onRetryOfficialTime,
   onConfirm,
   onClose,
-  negocioId,
+  businessId,
   actorUserId,
-  assistedClienteId = null,
+  assistedClientId = null,
   assistedBooking = false,
-  temaAtivo = 'dark',
+  activeTheme = 'dark',
   onAlert,
 }) {
-  const isLight = temaAtivo === 'light';
+  const isLight = activeTheme === 'light';
   const today = parseISO(todayISO);
   const [viewYear,  setViewYear]  = useState(today?.year  ?? new Date().getFullYear());
   const [viewMonth, setViewMonth] = useState(today?.month ?? new Date().getMonth() + 1);
   const {
-    selectedDay, selectedSlot, horariosHot, horariosAll, showAll, setShowAll,
+    selectedDay, selectedSlot, hotSlots, allAvailability, showAll, setShowAll,
     slotsLoading, slotsError, slotsRef, resumeRef, fetchSlots,
     handleSelectDay, handleSelectSlot,
-  } = useBookingSlots({ profissional, entrega, todayISO, todayValid: Boolean(today), onAlert });
+  } = useBookingSlots({ professional, service, todayISO, todayValid: Boolean(today), onAlert });
   const { confirming, handleConfirm } = useBookingConfirmation({
-    profissional, entrega, selectedDay, selectedSlot, actorUserId, negocioId,
-    assistedBooking, assistedClienteId, onConfirm, fetchSlots, onAlert,
+    professional, service, selectedDay, selectedSlot, actorUserId, businessId,
+    assistedBooking, assistedClientId, onConfirm, fetchSlots, onAlert,
   });
   const [retryingOfficialTime, setRetryingOfficialTime] = useState(false);
 
   const containerRef = useRef(null);
   const closeButtonRef = useRef(null);
   const titleId = useId();
-  const entregaNameId = useId();
+  const serviceNameId = useId();
 
   const handleDismiss = useCallback(() => {
     if (confirming || getFeedbackState().open) return;
@@ -108,10 +108,10 @@ export default function BookingCalendar({
   function nextMonth() { if (viewMonth === 12) { setViewYear(y => y + 1); setViewMonth(1); } else setViewMonth(m => m + 1); }
 
   const canGoPrev    = !(viewYear === today?.year && viewMonth === today?.month);
-  const diasTrabalho = getDiasTrabalho(profissional);
-  const valorExibido = formatMoneyBR(entrega?.valor_oferta
-    ? Number(entrega.valor_oferta)
-    : Number(entrega?.valor ?? 0));
+  const workingDays = getWorkingDays(professional);
+  const displayedPrice = formatMoneyBR(service?.offer_price
+    ? Number(service.offer_price)
+    : Number(service?.price ?? 0));
 
   const totalDays = daysInMonth(viewYear, viewMonth);
   const startDow  = firstDow(viewYear, viewMonth);
@@ -141,7 +141,7 @@ export default function BookingCalendar({
     <ModalDialog
       open
       onDismiss={handleDismiss}
-      labelledBy={`${titleId} ${entregaNameId}`}
+      labelledBy={`${titleId} ${serviceNameId}`}
       initialFocusRef={closeButtonRef}
       overlayClassName="bg-black/80"
     >
@@ -152,11 +152,11 @@ export default function BookingCalendar({
         <div className={`flex items-center justify-between px-6 pt-6 pb-4 border-b ${headerBorder}`}>
           <div className="min-w-0">
             <h2 id={titleId} className={`text-xs uppercase tracking-wide ${labelColor}`}>Agendamento</h2>
-            <div id={entregaNameId} className={`font-normal truncate ${titleColor}`}>{entrega?.nome}</div>
+            <div id={serviceNameId} className={`font-normal truncate ${titleColor}`}>{service?.name}</div>
             <div className={`text-xs mt-0.5 ${subtitleColor}`}>
-              <span className="uppercase">{profissional?.nome}</span>
-              {entrega?.tempo_minutos && <span className={`ml-2 ${subMutedColor}`}>• {entrega.tempo_minutos} MIN</span>}
-              <span className="ml-2 text-voferta">• R$ {valorExibido}</span>
+              <span className="uppercase">{professional?.name}</span>
+              {service?.duration_minutes && <span className={`ml-2 ${subMutedColor}`}>• {service.duration_minutes} MIN</span>}
+              <span className="ml-2 text-voferta">• R$ {displayedPrice}</span>
             </div>
           </div>
           <button
@@ -174,7 +174,7 @@ export default function BookingCalendar({
         <div className="px-6 py-5 space-y-6">
           {!todayISO && (
             <div className={`flex flex-col items-center justify-center gap-2 border rounded-button p-3 text-sm font-normal text-center ${slotsErrorClass}`}>
-              <span>{officialTimeUnavailable ? ptBR.vitrine.schedule_time_unavailable.body : 'Sincronizando horário oficial...'}</span>
+              <span>{officialTimeUnavailable ? ptBR.showcase.schedule_time_unavailable.body : 'Sincronizando horário oficial...'}</span>
               {officialTimeUnavailable && onRetryOfficialTime && (
                 <button
                   type="button"
@@ -183,8 +183,8 @@ export default function BookingCalendar({
                   className="font-normal uppercase text-primary hover:opacity-80 disabled:cursor-wait disabled:opacity-60"
                 >
                   {retryingOfficialTime
-                    ? ptBR.vitrine.schedule_time_unavailable.retryingButtonText
-                    : ptBR.vitrine.schedule_time_unavailable.retryButtonText}
+                    ? ptBR.showcase.schedule_time_unavailable.retryingButtonText
+                    : ptBR.showcase.schedule_time_unavailable.retryButtonText}
                 </button>
               )}
             </div>
@@ -228,7 +228,7 @@ export default function BookingCalendar({
                 const dow        = (startDow + day - 1) % 7;
                 const isPast     = isoLt(iso, todayISO);
                 const isToday    = isoEq(iso, todayISO);
-                const isWorkday  = diasTrabalho.includes(dow);
+                const isWorkday  = workingDays.includes(dow);
                 const isSelected = selectedDay && isoEq(iso, selectedDay);
                 const isDisabled = isPast || !isWorkday;
                 return (
@@ -268,16 +268,16 @@ export default function BookingCalendar({
                 </div>
               )}
 
-              {!slotsLoading && !slotsError && horariosAll.length > 0 && (() => {
-                const hotHoras      = new Set(horariosHot.map(h => h.hora));
-                const horariosExtra = horariosAll.filter(h => !hotHoras.has(h.hora));
+              {!slotsLoading && !slotsError && allAvailability.length > 0 && (() => {
+                const hotTimes      = new Set(hotSlots.map(h => h.time));
+                const extraSlots = allAvailability.filter(h => !hotTimes.has(h.time));
                 return (
                   <div>
-                    {horariosHot.length > 0 ? (
+                    {hotSlots.length > 0 ? (
                       <>
                         <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mb-3">
-                          {horariosHot.map((h, i) => (
-                            <SlotButton key={`hot-${i}`} slot={h} isSelected={selectedSlot?.hora === h.hora} onClick={handleSelectSlot} isLight={isLight} />
+                          {hotSlots.map((h, i) => (
+                            <SlotButton key={`hot-${i}`} slot={h} isSelected={selectedSlot?.time === h.time} onClick={handleSelectSlot} isLight={isLight} />
                           ))}
                         </div>
                         <button
@@ -287,21 +287,21 @@ export default function BookingCalendar({
                         >
                           {showAll ? 'Ocultar horários' : 'Ver mais horários'}
                         </button>
-                        {showAll && horariosExtra.length > 0 && (
+                        {showAll && extraSlots.length > 0 && (
                           <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mt-3">
-                            {horariosExtra.map((h, i) => (
-                              <SlotButton key={`extra-${i}`} slot={h} isSelected={selectedSlot?.hora === h.hora} onClick={handleSelectSlot} isLight={isLight} />
+                            {extraSlots.map((h, i) => (
+                              <SlotButton key={`extra-${i}`} slot={h} isSelected={selectedSlot?.time === h.time} onClick={handleSelectSlot} isLight={isLight} />
                             ))}
                           </div>
                         )}
-                        {showAll && horariosExtra.length === 0 && (
+                        {showAll && extraSlots.length === 0 && (
                           <p className={`text-center text-xs mt-3 ${isLight ? 'text-gray-400' : 'text-gray-600'}`}>ESCOLHA ACIMA</p>
                         )}
                       </>
                     ) : (
                       <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                        {horariosAll.map((h, i) => (
-                          <SlotButton key={`all-${i}`} slot={h} isSelected={selectedSlot?.hora === h.hora} onClick={handleSelectSlot} isLight={isLight} />
+                        {allAvailability.map((h, i) => (
+                          <SlotButton key={`all-${i}`} slot={h} isSelected={selectedSlot?.time === h.time} onClick={handleSelectSlot} isLight={isLight} />
                         ))}
                       </div>
                     )}
@@ -364,7 +364,7 @@ function SlotButton({ slot, isSelected, onClick, isLight }) {
       {slot.isRaio && !isSelected && (
         <ZapIcon strokeWidth={1.5} className={`absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 ${isLight ? 'text-gray-700' : 'text-primary'}`} />
       )}
-      <span className="tabular-nums normal-case">{slot.hora}</span>
+      <span className="tabular-nums normal-case">{slot.time}</span>
     </button>
   );
 }

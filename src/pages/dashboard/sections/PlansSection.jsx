@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { Loader2 } from 'lucide-react';
-import { usePlanosController } from './usePlansController';
+import { usePlansController } from './usePlansController';
 import {
   formatCurrencyFromCents,
   getCapacityLabel,
@@ -13,9 +13,9 @@ import {
   SUSPENDED_SUBSCRIPTION_STATUSES,
 } from './planRules';
 
-export default function PlanosSection({
-  negocioId,
-  profissionais = [],
+export default function PlansSection({
+  businessId,
+  professionals = [],
   billingStatus = null,
   billingLoading = false,
   onBillingStatusChange,
@@ -29,8 +29,8 @@ export default function PlanosSection({
     accessEndDate, accessDateLabel, selectedPlan, billableProfessionalsCount,
     savingPlan, cancelingPlan, cancelingDowngrade, cancelingCheckout,
     handleSelectPlan, handleCancelPlan, handleCancelDowngrade, handleCancelCheckout,
-  } = usePlanosController({
-    negocioId, profissionais, billingStatus, billingLoading, onBillingStatusChange, reloadBillingStatus,
+  } = usePlansController({
+    businessId, professionals, billingStatus, billingLoading, onBillingStatusChange, reloadBillingStatus,
   });
   if (loading) {
     return (
@@ -116,9 +116,9 @@ export default function PlanosSection({
             buttonClass: 'bg-transparent border border-primary text-primary hover:bg-primary/10',
           };
 
-          const hasOferta = Boolean(content.oldPriceLabel);
+          const hasOffer = Boolean(content.oldPriceLabel);
           const showStatusBadge = active;
-          const showOfertaBadge = hasOferta && !showStatusBadge;
+          const showOfferBadge = hasOffer && !showStatusBadge;
           const primaryButtonLabel = planLimitBlocked
             ? 'Limite excedido'
             : pendingForPlan
@@ -258,7 +258,7 @@ export default function PlanosSection({
                     </span>
                   )}
 
-                  {showOfertaBadge && (
+                  {showOfferBadge && (
                     <span className="inline-flex items-center rounded-full bg-green-500/20 border border-green-500/30 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-green-400">
                       OFERTA
                     </span>

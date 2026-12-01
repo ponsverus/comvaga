@@ -9,31 +9,31 @@ import { NOW_RPC_SEQUENCE } from '../utils/officialDate';
 import { useFeedback } from '../feedback/useFeedback';
 import { useBusinessGroup } from '../businessTerms';
 import BusinessGroupNotice from '../components/BusinessGroupNotice';
-import EntregaModal from './dashboard/components/ServiceModal';
-import ProfissionalModal from './dashboard/components/ProfessionalModal';
+import ServiceModal from './dashboard/components/ServiceModal';
+import ProfessionalModal from './dashboard/components/ProfessionalModal';
 import DashboardAnnouncementBar from './dashboard/components/DashboardAnnouncementBar';
 import { getDashboardAnnouncements } from './dashboard/Announcements';
 import { DashboardTopCard, InfoPill, RevenueTrendBadge, TrendBadge } from './dashboard/components/DashboardTopCards';
-import GeralSection from './dashboard/sections/OverviewSection';
-import AgendamentosSection from './dashboard/sections/AppointmentsSection';
-import HistoricoSection from './dashboard/sections/HistorySection';
-import ClientesSection from './dashboard/sections/ClientsSection';
-import EntregasSection from './dashboard/sections/ServicesSection';
-import ProfissionaisSection from './dashboard/sections/ProfessionalsSection';
-import InfoNegocioSection from './dashboard/sections/BusinessInfoSection';
-import PlanosSection from './dashboard/sections/PlansSection';
+import OverviewSection from './dashboard/sections/OverviewSection';
+import AppointmentsSection from './dashboard/sections/AppointmentsSection';
+import HistorySection from './dashboard/sections/HistorySection';
+import ClientsSection from './dashboard/sections/ClientsSection';
+import ServicesSection from './dashboard/sections/ServicesSection';
+import ProfessionalsSection from './dashboard/sections/ProfessionalsSection';
+import BusinessInfoSection from './dashboard/sections/BusinessInfoSection';
+import PlansSection from './dashboard/sections/PlansSection';
 import {
-  DEFAULT_PROFISSIONAL_HORARIOS,
+  DEFAULT_PROFESSIONAL_AVAILABILITY,
   SUPORTE_HREF,
   WEEKDAYS,
-  compareAgendamentoDateTimeDesc,
+  compareAppointmentDateTimeDesc,
   getBizLabel,
 } from './dashboard/utils';
 import { getPublicUrl } from './dashboard/api/dashboardApi';
 import { useDashboardBootstrap } from './dashboard/hooks/useDashboardBootstrap';
 import { useDashboardBillingStatus } from './dashboard/hooks/useDashboardBillingStatus';
-import { useDashboardClientes } from './dashboard/hooks/useDashboardClients';
-import { useDashboardHistorico } from './dashboard/hooks/useDashboardHistory';
+import { useDashboardClients } from './dashboard/hooks/useDashboardClients';
+import { useDashboardHistory } from './dashboard/hooks/useDashboardHistory';
 import { useDashboardMetrics } from './dashboard/hooks/useDashboardMetrics';
 import { useDashboardMutations } from './dashboard/hooks/useDashboardMutations';
 import { useDashboardRealtime } from './dashboard/hooks/useDashboardRealtime';
@@ -41,6 +41,17 @@ import { useDashboardRealtime } from './dashboard/hooks/useDashboardRealtime';
 function formatCurrency(value) {
   return `R$ ${formatMoneyBR(value)}`;
 }
+
+const DASHBOARD_TAB_BY_QUERY = {
+  geral: 'overview',
+  agendamentos: 'appointments',
+  historico: 'history',
+  clientes: 'clients',
+  entregas: 'services',
+  profissionais: 'professionals',
+  'info-negocio': 'business-info',
+  planos: 'plans',
+};
 
 const BILLING_CHECKOUT_MESSAGE_KEYS = {
   success: 'dashboard.billing_checkout_success',
@@ -56,48 +67,48 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const uiAlert   = useCallback(async (key, variant = 'info') => { if (feedback?.showMessage) return feedback.showMessage(key, { variant }); return Promise.resolve(); }, [feedback]);
   const uiConfirm = useCallback(async (key, variant = 'warning') => { if (feedback?.confirm) return !!(await feedback.confirm(key, { variant })); return false; }, [feedback]);
 
-  const [activeTab, setActiveTab] = useState('agendamentos');
+  const [activeTab, setActiveTab] = useState('appointments');
   const {
-    parceiroProfissional,
-    negocio,
-    setNegocio,
-    profissionais,
-    profissionaisEquipe,
-    entregas,
-    entregaPagesByProf,
-    agendamentos,
-    agendamentosHasMore,
-    agendamentosLoadingMore,
-    galeriaItems,
-    setGaleriaItems,
-    galeriaHasMore,
-    galeriaLoadingMore,
+    partnerProfessional,
+    business,
+    setBusiness,
+    professionals,
+    teamProfessionals,
+    services,
+    servicePagesByProfessional,
+    appointments,
+    appointmentsHasMore,
+    appointmentsLoadingMore,
+    galleryItems,
+    setGalleryItems,
+    galleryHasMore,
+    galleryLoadingMore,
     ownerBusinessCount,
     bootstrapState,
     error,
     serverNow,
     clockUnavailable,
-    hoje,
-    reloadNegocio,
-    reloadProfissionais,
-    reloadEntregas,
-    loadEntregasPage,
-    reloadAgendamentos,
-    loadMoreAgendamentos,
-    loadMoreGaleria,
-    reloadGaleria,
+    today,
+    reloadBusiness,
+    reloadProfessionals,
+    reloadServices,
+    loadServicesPage,
+    reloadAppointments,
+    loadMoreAppointments,
+    loadMoreGallery,
+    reloadGallery,
     reloadFull,
   } = useDashboardBootstrap({
     userId: user?.id,
     professionalRole,
-    locationNegocioId: location?.state?.negocioId || null,
+    locationBusinessId: location?.state?.businessId || null,
     navigate,
     rpcSequence: NOW_RPC_SEQUENCE,
     uiAlert,
   });
-  const souDono = negocio?.owner_id === user?.id;
-  const parceiroProfissionalId = parceiroProfissional?.id ?? null;
-  const acessoDashboardAutorizado = souDono || !!parceiroProfissional;
+  const isOwner = business?.owner_id === user?.id;
+  const partnerProfessionalId = partnerProfessional?.id ?? null;
+  const dashboardAccessGranted = isOwner || !!partnerProfessional;
 
   const {
     billingStatus,
@@ -105,103 +116,103 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     billingLoading,
     billingStatusLoadError,
     reloadBillingStatus,
-  } = useDashboardBillingStatus({ negocio, souDono });
+  } = useDashboardBillingStatus({ business, isOwner });
 
-  const verificarAcessoAoProfissional = useCallback(async (profissionalId) => {
-    if (!acessoDashboardAutorizado) {
-      await uiAlert('dashboard.parceiro_acesso_restrito', 'warning');
+  const checkProfessionalAccess = useCallback(async (professionalId) => {
+    if (!dashboardAccessGranted) {
+      await uiAlert('dashboard.partner_access_restricted', 'warning');
       return false;
     }
-    if (!parceiroProfissional) return true;
-    if (parceiroProfissional.id === profissionalId) return true;
-    await uiAlert('dashboard.parceiro_acesso_restrito', 'warning');
+    if (!partnerProfessional) return true;
+    if (partnerProfessional.id === professionalId) return true;
+    await uiAlert('dashboard.partner_access_restricted', 'warning');
     return false;
-  }, [acessoDashboardAutorizado, parceiroProfissional, uiAlert]);
+  }, [dashboardAccessGranted, partnerProfessional, uiAlert]);
 
-  const [faturamentoData, setFaturamentoData]             = useState('');
-  const [faturamentoMes, setFaturamentoMes]             = useState('');
+  const [revenueByDate, setRevenueByDate]             = useState('');
+  const [revenueByMonth, setRevenueByMonth]             = useState('');
   const handleMetricsLoadError = useCallback(() => {
     uiAlert('dashboard.metrics_load_error', 'warning');
   }, [uiAlert]);
   const {
-    metricsHoje,
+    todayMetrics,
     metricsTopCards,
-    metricsDia,
+    metricsDay,
     metricsPeriodoData,
-    metricsAgendaDiaSeguinte,
+    nextDayScheduleMetrics,
     metricsFutureBookings,
-    proximoAgendamento,
+    nextAppointment,
     metricsTopCardsLoading,
-    metricsDiaLoading,
+    dailyMetricsLoading,
     metricsPeriodoLoading,
-    metricsAgendaDiaSeguinteLoading,
+    nextDayScheduleMetricsLoading,
     metricsFutureBookingsLoading,
     loadOverview,
   } = useDashboardMetrics({
-    negocioId: negocio?.id,
-    hoje,
-    faturamentoData,
-    faturamentoMes,
-    parceiroProfissionalId,
+    businessId: business?.id,
+    today,
+    revenueByDate,
+    revenueByMonth,
+    partnerProfessionalId,
     onLoadError: handleMetricsLoadError,
   });
 
-  const [showNovaEntrega, setShowNovaEntrega]       = useState(false);
-  const [editingEntregaId, setEditingEntregaId]     = useState(null);
+  const [showNewService, setShowNewService]       = useState(false);
+  const [editingServiceId, setEditingServiceId]     = useState(null);
 
-  const [formEntrega, setFormEntrega] = useState({ nome: '', tempo_minutos: '', valor: '', valor_oferta: '', profissional_id: '' });
+  const [formService, setFormService] = useState({ name: '', duration_minutes: '', amount: '', offer_price: '', professional_id: '' });
 
   const [formInfo, setFormInfo] = useState({
-    nome: '',
-    sobre: '',
+    name: '',
+    about: '',
     meta_title: '',
     meta_description: '',
-    telefone: '',
-    cep: '',
-    rua: '',
-    numero: '',
-    complemento: '',
-    bairro: '',
-    cidade: '',
-    estado: '',
+    phone: '',
+    zip_code: '',
+    street: '',
+    number: '',
+    complement: '',
+    neighborhood: '',
+    city: '',
+    state: '',
     instagram: '',
     facebook: '',
-    tema: 'dark',
-    anuncio: '',
+    theme: 'dark',
+    announcement: '',
   });
 
-  const [notifAgendamentos, setNotifAgendamentos] = useState(0);
+  const [notifAppointments, setNotifAppointments] = useState(0);
 
-  const [showEditProfissional, setShowEditProfissional]       = useState(false);
-  const [editingProfissionalId, setEditingProfissionalId]     = useState(null);
-  const [formProfissional, setFormProfissional] = useState({ nome: '', oficio: '', anos_experiencia: '', horarios: DEFAULT_PROFISSIONAL_HORARIOS });
+  const [showEditProfessional, setShowEditProfessional]       = useState(false);
+  const [editingProfessionalId, setEditingProfessionalId]     = useState(null);
+  const [formProfessional, setFormProfessional] = useState({ name: '', occupation: '', years_experience: '', availability: DEFAULT_PROFESSIONAL_AVAILABILITY });
 
   useEffect(() => {
-    if (!negocio) return;
+    if (!business) return;
     setFormInfo({
-      nome: negocio.nome || '',
-      sobre: negocio.sobre || '',
-      meta_title: negocio.meta_title || '',
-      meta_description: negocio.meta_description || '',
-      telefone: formatPhoneForDisplay(negocio.telefone) || '',
-      cep: negocio.cep || '',
-      rua: negocio.rua || '',
-      numero: negocio.numero || '',
-      complemento: negocio.complemento || '',
-      bairro: negocio.bairro || '',
-      cidade: negocio.cidade || '',
-      estado: negocio.estado || '',
-      instagram: negocio.instagram || '',
-      facebook: negocio.facebook || '',
-      tema: negocio.tema || 'dark',
-      anuncio: negocio.anuncio || '',
+      name: business.name || '',
+      about: business.about || '',
+      meta_title: business.meta_title || '',
+      meta_description: business.meta_description || '',
+      phone: formatPhoneForDisplay(business.phone) || '',
+      zip_code: business.zip_code || '',
+      street: business.street || '',
+      number: business.number || '',
+      complement: business.complement || '',
+      neighborhood: business.neighborhood || '',
+      city: business.city || '',
+      state: business.state || '',
+      instagram: business.instagram || '',
+      facebook: business.facebook || '',
+      theme: business.theme || 'dark',
+      announcement: business.announcement || '',
     });
-  }, [negocio]);
+  }, [business]);
 
   const { group: businessGroup, status: businessGroupStatus, retry: retryBusinessGroup } =
-    useBusinessGroup(negocio?.tipo_negocio, null, negocio?.id);
+    useBusinessGroup(business?.business_type, null, business?.id);
 
-  const tabEntregasLabel = useMemo(() => getBizLabel(businessGroup, 'tab_title').toUpperCase(), [businessGroup]);
+  const tabServicesLabel = useMemo(() => getBizLabel(businessGroup, 'tab_title').toUpperCase(), [businessGroup]);
   const sectionTitle     = useMemo(() => getBizLabel(businessGroup, 'tab_title'), [businessGroup]);
   const btnAddLabel      = useMemo(() => getBizLabel(businessGroup, 'button_add'), [businessGroup]);
   const modalNewLabel    = useMemo(() => getBizLabel(businessGroup, 'modal_new'), [businessGroup]);
@@ -209,162 +220,162 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const counterSingular  = useMemo(() => getBizLabel(businessGroup, 'counter_singular'), [businessGroup]);
   const counterPlural    = useMemo(() => getBizLabel(businessGroup, 'counter_plural'), [businessGroup]);
   const emptyListMsg     = useMemo(() => getBizLabel(businessGroup, 'empty_list'), [businessGroup]);
-  const entregaLoadMoreErrorKey = useMemo(() => `dashboard.business.${businessGroup}.load_more_error`, [businessGroup]);
-  const handleEntregasPageError = useCallback(() => {
-    uiAlert(entregaLoadMoreErrorKey, 'warning');
-  }, [entregaLoadMoreErrorKey, uiAlert]);
+  const serviceLoadMoreErrorKey = useMemo(() => `dashboard.business.${businessGroup}.load_more_error`, [businessGroup]);
+  const handleServicesPageError = useCallback(() => {
+    uiAlert(serviceLoadMoreErrorKey, 'warning');
+  }, [serviceLoadMoreErrorKey, uiAlert]);
 
-  const adminJaEhProfissional = useMemo(() =>
-    profissionais.some(p => p.user_id === user?.id),
-  [profissionais, user?.id]);
+  const adminJaEhProfessional = useMemo(() =>
+    professionals.some(p => p.user_id === user?.id),
+  [professionals, user?.id]);
 
   const { subscribeRealtime } = useDashboardRealtime({
     activeTab,
-    faturamentoData,
-    faturamentoMes,
-    hoje,
-    negocio,
-    parceiroProfissionalId,
-    agendamentos,
-    profissionais,
-    reloadAgendamentos,
+    revenueByDate,
+    revenueByMonth,
+    today,
+    business,
+    partnerProfessionalId,
+    appointments,
+    professionals,
+    reloadAppointments,
     loadOverview,
-    setNotifAgendamentos,
+    setNotifAppointments,
   });
   const {
-    historicoAgendamentos,
-    historicoHasMore,
-    historicoLoadingMore,
-    historicoError,
-    historicoData,
-    setHistoricoData,
-    loadMoreHistorico,
-  } = useDashboardHistorico({
-    negocioId: negocio?.id,
-    hoje,
-    parceiroProfissionalId,
+    appointmentsHistory,
+    historyHasMore,
+    historyLoadingMore,
+    historyError,
+    historyData,
+    setHistoryData,
+    loadMoreHistory,
+  } = useDashboardHistory({
+    businessId: business?.id,
+    today,
+    partnerProfessionalId,
   });
   const {
-    clientes,
-    clientesLoading,
-    clientesError,
-    clientesHasMore,
-    clientesLoadingMore,
-    loadMoreClientes,
-  } = useDashboardClientes({
-    negocioId: negocio?.id,
+    clients,
+    clientsLoading,
+    clientsError,
+    clientsHasMore,
+    clientsLoadingMore,
+    loadMoreClients,
+  } = useDashboardClients({
+    businessId: business?.id,
   });
 
   const {
     logoUploading,
     infoSaving,
-    temaSaving,
+    themeSaving,
     galleryUploading,
-    submittingEntrega,
-    submittingProfissional,
+    submittingService,
+    submittingProfessional,
     submittingAdminProf,
     deletingBusiness,
-    cadastrarAdminComoProfissional,
-    uploadLogoNegocio,
-    salvarInfoNegocio,
-    salvarTema,
-    excluirNegocio,
-    uploadGaleria,
-    excluirImagemGaleria,
-    createEntrega,
-    updateEntrega,
-    deleteEntrega,
-    toggleStatusEntrega,
-    toggleStatusProfissional,
-    excluirProfissional,
-    updateProfissional,
-    aprovarParceiro,
-    confirmarAtendimento,
-    cancelarAgendamento,
+    registerOwnerAsProfessional,
+    uploadLogoBusiness,
+    saveBusinessInfo,
+    saveTheme,
+    deleteBusiness,
+    uploadGallery,
+    deleteGalleryImage,
+    createService,
+    updateService,
+    deleteService,
+    toggleStatusService,
+    toggleStatusProfessional,
+    deleteProfessional,
+    updateProfessional,
+    aprovarPartner,
+    confirmAppointment,
+    cancelAppointment,
   } = useDashboardMutations({
     userId: user?.id,
-    negocio,
+    business,
     businessGroup,
-    parceiroProfissional,
-    reloadNegocio,
-    reloadProfissionais,
-    reloadEntregas,
-    reloadAgendamentos,
-    reloadGaleria,
+    partnerProfessional,
+    reloadBusiness,
+    reloadProfessionals,
+    reloadServices,
+    reloadAppointments,
+    reloadGallery,
     loadOverview,
     navigate,
-    verificarAcessoAoProfissional,
+    checkProfessionalAccess,
     uiAlert,
     uiConfirm,
-    setNegocio,
-    setGaleriaItems,
+    setBusiness,
+    setGalleryItems,
     formInfo,
     setFormInfo,
-    formEntrega,
-    setFormEntrega,
-    entregas,
-    editingEntregaId,
-    setEditingEntregaId,
-    setShowNovaEntrega,
-    formProfissional,
-    editingProfissionalId,
-    setEditingProfissionalId,
-    setShowEditProfissional,
+    formService,
+    setFormService,
+    services,
+    editingServiceId,
+    setEditingServiceId,
+    setShowNewService,
+    formProfessional,
+    editingProfessionalId,
+    setEditingProfessionalId,
+    setShowEditProfessional,
   });
 
   useEffect(() => {
-    setFaturamentoData(prev => prev ? prev : hoje);
-    setFaturamentoMes(prev => prev ? prev : String(hoje || '').slice(0, 7));
-  }, [hoje]);
+    setRevenueByDate(prev => prev ? prev : today);
+    setRevenueByMonth(prev => prev ? prev : String(today || '').slice(0, 7));
+  }, [today]);
 
   useEffect(() => subscribeRealtime(), [subscribeRealtime]);
 
-  const agendamentosAgrupadosPorProfissional = useMemo(() => {
-    const fonte = parceiroProfissionalId
-      ? agendamentos.filter(a => a.profissional_id === parceiroProfissionalId)
-      : agendamentos;
+  const appointmentsByProfessional = useMemo(() => {
+    const fonte = partnerProfessionalId
+      ? appointments.filter(a => a.professional_id === partnerProfessionalId)
+      : appointments;
     const map = new Map();
-    for (const a of fonte) { const pid = a.profissional_id || a.profissionais?.id || 'sem-prof'; const nome = a.profissionais?.nome || 'PROFISSIONAL'; if (!map.has(pid)) map.set(pid, { pid, nome, itens: [] }); map.get(pid).itens.push(a); }
-    const grupos = Array.from(map.values()).map(gr => ({ ...gr, itens: gr.itens.slice().sort(compareAgendamentoDateTimeDesc) }));
-    const ordem = new Map((profissionais || []).map((p, idx) => [p.id, idx]));
-    grupos.sort((a, b) => (ordem.get(a.pid) ?? 9999) - (ordem.get(b.pid) ?? 9999));
-    return grupos;
-  }, [agendamentos, profissionais, parceiroProfissionalId]);
+    for (const a of fonte) { const pid = a.professional_id || a.professionals?.id || 'sem-prof'; const name = a.professionals?.name || 'PROFISSIONAL'; if (!map.has(pid)) map.set(pid, { pid, name, items: [] }); map.get(pid).items.push(a); }
+    const groups = Array.from(map.values()).map(gr => ({ ...gr, items: gr.items.slice().sort(compareAppointmentDateTimeDesc) }));
+    const sort_order = new Map((professionals || []).map((p, idx) => [p.id, idx]));
+    groups.sort((a, b) => (sort_order.get(a.pid) ?? 9999) - (sort_order.get(b.pid) ?? 9999));
+    return groups;
+  }, [appointments, professionals, partnerProfessionalId]);
 
-  const entregasPorProf = useMemo(() => {
-    const map = new Map(); for (const p of profissionais) map.set(p.id, []); for (const s of entregas) { if (!map.has(s.profissional_id)) map.set(s.profissional_id, []); map.get(s.profissional_id).push(s); } return map;
-  }, [profissionais, entregas]);
+  const servicesByProfessional = useMemo(() => {
+    const map = new Map(); for (const p of professionals) map.set(p.id, []); for (const s of services) { if (!map.has(s.professional_id)) map.set(s.professional_id, []); map.get(s.professional_id).push(s); } return map;
+  }, [professionals, services]);
 
-  const entregasCountByProf = useMemo(() => {
+  const servicesCountByProfessional = useMemo(() => {
     const map = new Map();
-    for (const p of profissionais) {
-      const total = entregaPagesByProf?.[p.id]?.totalCount;
-      map.set(p.id, Number.isFinite(Number(total)) ? Number(total) : (entregasPorProf.get(p.id) || []).length);
+    for (const p of professionals) {
+      const total = servicePagesByProfessional?.[p.id]?.totalCount;
+      map.set(p.id, Number.isFinite(Number(total)) ? Number(total) : (servicesByProfessional.get(p.id) || []).length);
     }
     return map;
-  }, [entregaPagesByProf, entregasPorProf, profissionais]);
+  }, [servicePagesByProfessional, servicesByProfessional, professionals]);
 
-  const faturamentoPorProfissionalHoje   = useMemo(() => { const arr = metricsHoje?.today?.por_profissional || []; if (!Array.isArray(arr)) return []; return arr.map(x => { if (!x) return null; const nome = String(x.nome ?? '').trim(); const valor = Number(x.faturamento ?? x.valor ?? 0); if (!nome) return null; return [nome, Number.isFinite(valor) ? valor : 0]; }).filter(Boolean).sort((a, b) => Number(b[1]) - Number(a[1])); }, [metricsHoje]);
-  const faturamentoPorProfissionalFiltro = useMemo(() => { const arr = metricsDia?.selected_day?.por_profissional || []; if (!Array.isArray(arr)) return []; return arr.map(x => { if (!x) return null; const nome = String(x.nome ?? '').trim(); const valor = Number(x.faturamento ?? x.valor ?? 0); if (!nome) return null; return [nome, Number.isFinite(valor) ? valor : 0]; }).filter(Boolean).sort((a, b) => Number(b[1]) - Number(a[1])); }, [metricsDia]);
-  const faturamentoPorProfissionalPeriodo = useMemo(() => { const arr = metricsPeriodoData?.period?.por_profissional || []; if (!Array.isArray(arr)) return []; return arr.map(x => { if (!x) return null; const nome = String(x.nome ?? '').trim(); const valor = Number(x.faturamento ?? x.valor ?? 0); const comparativoPercentual = x.comparativo_percentual === null || x.comparativo_percentual === undefined ? null : Number(x.comparativo_percentual); if (!nome) return null; return [nome, Number.isFinite(valor) ? valor : 0, Number(x.concluidos || 0), Number.isFinite(comparativoPercentual) ? comparativoPercentual : null]; }).filter(Boolean).sort((a, b) => Number(b[1]) - Number(a[1])); }, [metricsPeriodoData]);
-  const topFaturamento = metricsTopCards?.faturamento_hoje || {};
-  const topAgendamentos = metricsTopCards?.agendamentos_hoje || {};
-  const topProfissionais = metricsTopCards?.profissionais || {};
-  const topEntregas = metricsTopCards?.entregas || {};
+  const todayProfessionalRevenue   = useMemo(() => { const arr = todayMetrics?.today?.by_professional || []; if (!Array.isArray(arr)) return []; return arr.map(x => { if (!x) return null; const name = String(x.name ?? '').trim(); const amount = Number(x.revenue ?? x.amount ?? 0); if (!name) return null; return [name, Number.isFinite(amount) ? amount : 0]; }).filter(Boolean).sort((a, b) => Number(b[1]) - Number(a[1])); }, [todayMetrics]);
+  const filteredProfessionalRevenue = useMemo(() => { const arr = metricsDay?.selected_day?.by_professional || []; if (!Array.isArray(arr)) return []; return arr.map(x => { if (!x) return null; const name = String(x.name ?? '').trim(); const amount = Number(x.revenue ?? x.amount ?? 0); if (!name) return null; return [name, Number.isFinite(amount) ? amount : 0]; }).filter(Boolean).sort((a, b) => Number(b[1]) - Number(a[1])); }, [metricsDay]);
+  const periodProfessionalRevenue = useMemo(() => { const arr = metricsPeriodoData?.period?.by_professional || []; if (!Array.isArray(arr)) return []; return arr.map(x => { if (!x) return null; const name = String(x.name ?? '').trim(); const amount = Number(x.revenue ?? x.amount ?? 0); const percentageChange = x.delta_percent === null || x.delta_percent === undefined ? null : Number(x.delta_percent); if (!name) return null; return [name, Number.isFinite(amount) ? amount : 0, Number(x.completed || 0), Number.isFinite(percentageChange) ? percentageChange : null]; }).filter(Boolean).sort((a, b) => Number(b[1]) - Number(a[1])); }, [metricsPeriodoData]);
+  const topRevenue = metricsTopCards?.revenue_today || {};
+  const topAppointments = metricsTopCards?.appointments_today || {};
+  const topProfessionals = metricsTopCards?.professionals || {};
+  const topServices = metricsTopCards?.services || {};
   const topCardsReady = !!metricsTopCards;
 
   const tabs = useMemo(() => (
-    parceiroProfissional
-      ? ['geral', 'agendamentos', 'historico', 'clientes', 'entregas', 'profissionais']
-      : souDono
-        ? ['geral', 'agendamentos', 'historico', 'clientes', 'entregas', 'profissionais', 'info-negocio', 'planos']
-        : ['geral', 'agendamentos', 'historico', 'clientes', 'entregas', 'profissionais']
-  ), [parceiroProfissional, souDono]);
+    partnerProfessional
+      ? ['overview', 'appointments', 'history', 'clients', 'services', 'professionals']
+      : isOwner
+        ? ['overview', 'appointments', 'history', 'clients', 'services', 'professionals', 'business-info', 'plans']
+        : ['overview', 'appointments', 'history', 'clients', 'services', 'professionals']
+  ), [partnerProfessional, isOwner]);
 
-  const TAB_LABELS = { 'geral': 'GERAL', 'agendamentos': 'AGENDAMENTOS', 'historico': 'HISTÓRICO', 'clientes': 'CLIENTES', 'entregas': tabEntregasLabel, 'profissionais': 'PROFISSIONAIS', 'dados': 'DADOS', 'info-negocio': 'INFO DO NEGÓCIO', 'planos': 'PLANOS' };
+  const TAB_LABELS = { 'overview': 'GERAL', 'appointments': 'AGENDAMENTOS', 'history': 'HISTÓRICO', 'clients': 'CLIENTES', 'services': tabServicesLabel, 'professionals': 'PROFISSIONAIS', 'account': 'DADOS', 'business-info': 'INFO DO NEGÓCIO', 'plans': 'PLANOS' };
   useEffect(() => {
     const searchParams = new URLSearchParams(location?.search || '');
-    const queryTab = searchParams.get('tab');
+    const queryTab = DASHBOARD_TAB_BY_QUERY[searchParams.get('tab')];
     const requestedTab = location?.state?.activeTab || queryTab;
     if (requestedTab && tabs.includes(requestedTab)) setActiveTab(requestedTab);
 
@@ -387,22 +398,22 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     );
   }, [feedback, location.pathname, location?.search, location.state, location?.state?.activeTab, navigate, tabs]);
 
-  const agendarCliente = useCallback((cliente) => {
-    if (!negocio?.slug || !cliente?.cliente_id) return;
-    navigate(`/v/${negocio.slug}`, {
+  const bookForClient = useCallback((client) => {
+    if (!business?.slug || !client?.client_id) return;
+    navigate(`/v/${business.slug}`, {
       state: {
         assistedBooking: {
-          clienteId: cliente.cliente_id,
-          clienteNome: cliente.cliente_nome || '',
-          negocioId: negocio.id,
+          clientId: client.client_id,
+          clientName: client.client_name || '',
+          businessId: business.id,
           returnTo: '/dashboard',
         },
       },
     });
-  }, [navigate, negocio?.id, negocio?.slug]);
+  }, [navigate, business?.id, business?.slug]);
   const handleDashboardLogout = useCallback(() => {
-    onLogout(parceiroProfissional || professionalRole === 'partner' ? '/login/parceiro' : '/login');
-  }, [onLogout, parceiroProfissional, professionalRole]);
+    onLogout(partnerProfessional || professionalRole === 'partner' ? '/login/parceiro' : '/login');
+  }, [onLogout, partnerProfessional, professionalRole]);
   const dashboardError = typeof error === 'string'
     ? { title: 'Erro ao carregar', body: error, primaryLabel: 'TENTAR NOVAMENTE', primaryAction: 'retry' }
     : error;
@@ -435,7 +446,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     </div>
   );
 
-  if (bootstrapState !== 'ready' || !negocio) return (
+  if (bootstrapState !== 'ready' || !business) return (
     <div className="min-h-screen bg-black flex items-center justify-center">
       <div className="text-center">
         <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
@@ -445,7 +456,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   );
 
   const announcements = getDashboardAnnouncements({
-    souDono,
+    isOwner,
     billingStatusLoadError,
     billingLoading,
     billingStatus,
@@ -467,13 +478,13 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
             <div className="flex justify-between items-center h-20">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-full overflow-hidden border border-gray-800 bg-dark-200 flex items-center justify-center shrink-0">
-                  {negocio.logo_path
-                    ? <img src={getPublicUrl('logos', negocio.logo_path)} alt="Logo" className="w-full h-full object-cover" />
+                  {business.logo_path
+                    ? <img src={getPublicUrl('logos', business.logo_path)} alt="Logo" className="w-full h-full object-cover" />
                     : <div className="w-12 h-12 bg-gradient-to-br from-primary to-yellow-600 rounded-full flex items-center justify-center"><ProfessionalIcon className="w-7 h-7 text-black" /></div>}
                 </div>
                 <div>
-                  <h1 className="text-xl font-normal">{negocio.nome}</h1>
-                  {souDono
+                  <h1 className="text-xl font-normal">{business.name}</h1>
+                  {isOwner
                     ? ownerBusinessCount > 1
                       ? <button type="button" onClick={() => navigate('/selecionar-negocio')} className="text-xs text-primary hover:text-primary transition-colors -mt-0.5 block">SELECIONAR NEGÓCIO</button>
                       : <span className="text-xs text-gray-500 -mt-0.5 block">DASHBOARD</span>
@@ -481,12 +492,12 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                 </div>
               </div>
               <div className="flex items-center gap-2 sm:gap-3">
-                <Link to={`/v/${negocio.slug}`} target="_blank" className="hidden sm:flex items-center gap-2 px-4 py-2 md:py-0 md:h-9 bg-dark-200 border border-gray-800 hover:border-primary rounded-button text-sm font-normal uppercase">
+                <Link to={`/v/${business.slug}`} target="_blank" className="hidden sm:flex items-center gap-2 px-4 py-2 md:py-0 md:h-9 bg-dark-200 border border-gray-800 hover:border-primary rounded-button text-sm font-normal uppercase">
                   <Eye className="w-4 h-4" />VER VITRINE
                 </Link>
-                {souDono && (
+                {isOwner && (
                   <label className="inline-block">
-                    <input type="file" accept="image/*" className="hidden" onChange={(e) => uploadLogoNegocio(e.target.files?.[0])} disabled={logoUploading} />
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => uploadLogoBusiness(e.target.files?.[0])} disabled={logoUploading} />
                     <span className={`inline-flex items-center justify-center text-center rounded-button font-normal border transition-all uppercase focus:outline-none ${logoUploading ? 'bg-gray-900 border-gray-800 text-gray-600 cursor-not-allowed' : 'bg-primary/10 hover:bg-primary/20 border-primary/30 text-primary cursor-pointer'}  px-4 py-1.5 text-[11px] sm:px-4 sm:py-2 sm:text-sm md:py-0 md:h-9`}>
                       <span className="sm:hidden">{logoUploading ? 'ENVIANDO...' : 'LOGO'}</span>
                       <span className="hidden sm:inline">{logoUploading ? 'ENVIANDO...' : 'ALTERAR LOGO'}</span>
@@ -508,40 +519,40 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
             highlight
             icon={<span className="font-condensed text-green-400 font-normal text-3xl leading-none">$</span>}
             label="FATURAMENTO"
-            value={metricsTopCardsLoading ? '...' : topCardsReady ? formatCurrency(topFaturamento.valor) : '--'}
+            value={metricsTopCardsLoading ? '...' : topCardsReady ? formatCurrency(topRevenue.amount) : '--'}
           >
             {topCardsReady ? (
-              <RevenueTrendBadge data={topFaturamento} />
+              <RevenueTrendBadge data={topRevenue} />
             ) : null}
           </DashboardTopCard>
 
           <DashboardTopCard
             icon={<CalendarIcon className="w-8 h-8 text-blue-400" />}
             label="AGENDAMENTOS"
-            value={metricsTopCardsLoading ? '...' : topCardsReady ? Number(topAgendamentos.total || 0) : '--'}
+            value={metricsTopCardsLoading ? '...' : topCardsReady ? Number(topAppointments.total || 0) : '--'}
           >
             {topCardsReady ? (
-              <TrendBadge data={topAgendamentos} />
+              <TrendBadge data={topAppointments} />
             ) : null}
           </DashboardTopCard>
 
           <DashboardTopCard
             icon={<UsersIcon className="w-8 h-8 text-purple-400" />}
             label="PROFISSIONAIS"
-            value={metricsTopCardsLoading ? '...' : topCardsReady ? Number(topProfissionais.total || 0) : '--'}
+            value={metricsTopCardsLoading ? '...' : topCardsReady ? Number(topProfessionals.total || 0) : '--'}
           >
             {topCardsReady ? (
-              <InfoPill label="Ativos" value={Number(topProfissionais.ativos || 0)} />
+              <InfoPill label="Ativos" value={Number(topProfessionals.active || 0)} />
             ) : null}
           </DashboardTopCard>
 
           <DashboardTopCard
             icon={<TrendingUpIcon className="w-8 h-8 text-primary" />}
-            label={tabEntregasLabel || 'ATENDIMENTOS'}
-            value={metricsTopCardsLoading ? '...' : topCardsReady ? Number(topEntregas.total || 0) : '--'}
+            label={tabServicesLabel || 'ATENDIMENTOS'}
+            value={metricsTopCardsLoading ? '...' : topCardsReady ? Number(topServices.total || 0) : '--'}
           >
             {topCardsReady ? (
-              <InfoPill label="Média" value={formatCurrency(topEntregas.valor_medio)} />
+              <InfoPill label="Média" value={formatCurrency(topServices.average_price)} />
             ) : null}
           </DashboardTopCard>
         </div>
@@ -554,7 +565,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                   <div key={index} className="flex items-center">
                     <span className="text-black font-bold text-sm uppercase mx-4">CLIQUE PARA IR</span>
                     <span className="text-black mx-4">●</span>
-                    <Link to={`/v/${negocio.slug}`} target="_blank" className="text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4">VER VITRINE</Link>
+                    <Link to={`/v/${business.slug}`} target="_blank" className="text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4">VER VITRINE</Link>
                     <span className="text-black mx-4">●</span>
                     <a href={SUPORTE_HREF} target="_blank" rel="noreferrer" className="text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4">SUPORTE</a>
                     <span className="text-black mx-4">●</span>
@@ -568,10 +579,10 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
         <div className="bg-dark-100 border border-gray-800 rounded-custom overflow-visible">
           <div className="flex overflow-x-auto border-b border-gray-800">
             {tabs.map(tab => {
-              const notif = tab === 'agendamentos' ? notifAgendamentos : 0;
+              const notif = tab === 'appointments' ? notifAppointments : 0;
               return (
                 <button key={tab}
-                  onClick={() => { setActiveTab(tab); if (tab === 'agendamentos') setNotifAgendamentos(0); }}
+                  onClick={() => { setActiveTab(tab); if (tab === 'appointments') setNotifAppointments(0); }}
                   className={`relative flex-shrink-0 px-6 py-4 text-sm transition-all uppercase font-normal ${activeTab === tab ? 'bg-primary/20 text-primary border-b-2 border-primary' : 'text-gray-400 hover:text-white'}`}>
                   {TAB_LABELS[tab] || 'ATENDIMENTOS'}
                   {notif > 0 && (<span className="absolute top-2 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-black text-[10px] font-bold flex items-center justify-center leading-none">{notif > 99 ? '99+' : notif}</span>)}
@@ -582,147 +593,147 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
 
           <div className="p-6">
 
-            {!businessGroup && ['geral', 'historico', 'clientes', 'entregas', 'profissionais'].includes(activeTab) && (
+            {!businessGroup && ['overview', 'history', 'clients', 'services', 'professionals'].includes(activeTab) && (
               <BusinessGroupNotice status={businessGroupStatus} onRetry={retryBusinessGroup} />
             )}
 
-            {businessGroup && activeTab === 'geral' && (
-              <GeralSection
-                metricsHoje={metricsHoje}
-                proximoAgendamento={proximoAgendamento}
-                souDono={souDono}
-                faturamentoPorProfissionalHoje={faturamentoPorProfissionalHoje}
-                faturamentoData={faturamentoData}
-                setFaturamentoData={setFaturamentoData}
-                hoje={hoje}
-                metricsDiaLoading={metricsDiaLoading}
-                metricsDia={metricsDia}
-                faturamentoPorProfissionalFiltro={faturamentoPorProfissionalFiltro}
-                faturamentoMes={faturamentoMes}
-                setFaturamentoMes={setFaturamentoMes}
+            {businessGroup && activeTab === 'overview' && (
+              <OverviewSection
+                todayMetrics={todayMetrics}
+                nextAppointment={nextAppointment}
+                isOwner={isOwner}
+                todayProfessionalRevenue={todayProfessionalRevenue}
+                revenueByDate={revenueByDate}
+                setRevenueByDate={setRevenueByDate}
+                today={today}
+                dailyMetricsLoading={dailyMetricsLoading}
+                metricsDay={metricsDay}
+                filteredProfessionalRevenue={filteredProfessionalRevenue}
+                revenueByMonth={revenueByMonth}
+                setRevenueByMonth={setRevenueByMonth}
                 metricsPeriodoData={metricsPeriodoData}
                 metricsPeriodoLoading={metricsPeriodoLoading}
-                faturamentoPorProfissionalPeriodo={faturamentoPorProfissionalPeriodo}
-                metricsAgendaDiaSeguinte={metricsAgendaDiaSeguinte}
-                metricsAgendaDiaSeguinteLoading={metricsAgendaDiaSeguinteLoading}
+                periodProfessionalRevenue={periodProfessionalRevenue}
+                nextDayScheduleMetrics={nextDayScheduleMetrics}
+                nextDayScheduleMetricsLoading={nextDayScheduleMetricsLoading}
                 metricsFutureBookings={metricsFutureBookings}
                 metricsFutureBookingsLoading={metricsFutureBookingsLoading}
                 counterSingular={counterSingular}
               />
             )}
 
-            {activeTab === 'agendamentos' && (
-              <AgendamentosSection
-                agendamentosAgrupadosPorProfissional={agendamentosAgrupadosPorProfissional}
-                hoje={hoje}
+            {activeTab === 'appointments' && (
+              <AppointmentsSection
+                appointmentsByProfessional={appointmentsByProfessional}
+                today={today}
                 nowMinutes={serverNow?.minutes}
-                canSendReminder={souDono && !clockUnavailable}
-                negocioNome={negocio?.nome || ''}
-                confirmarAtendimento={confirmarAtendimento}
-                cancelarAgendamento={cancelarAgendamento}
-                hasMore={agendamentosHasMore}
-                loadingMore={agendamentosLoadingMore}
-                onLoadMore={loadMoreAgendamentos}
+                canSendReminder={isOwner && !clockUnavailable}
+                businessName={business?.name || ''}
+                confirmAppointment={confirmAppointment}
+                cancelAppointment={cancelAppointment}
+                hasMore={appointmentsHasMore}
+                loadingMore={appointmentsLoadingMore}
+                onLoadMore={loadMoreAppointments}
               />
             )}
 
-            {businessGroup && activeTab === 'historico' && (
-              <HistoricoSection
-                negocioNome={negocio?.nome || ''}
+            {businessGroup && activeTab === 'history' && (
+              <HistorySection
+                businessName={business?.name || ''}
                 businessGroup={businessGroup}
-                historicoData={historicoData}
-                setHistoricoData={setHistoricoData}
-                hoje={hoje}
-                historicoAgendamentos={historicoAgendamentos}
-                historicoHasMore={historicoHasMore}
-                loadMoreHistorico={loadMoreHistorico}
-                historicoLoadingMore={historicoLoadingMore}
-                historicoError={historicoError}
+                historyData={historyData}
+                setHistoryData={setHistoryData}
+                today={today}
+                appointmentsHistory={appointmentsHistory}
+                historyHasMore={historyHasMore}
+                loadMoreHistory={loadMoreHistory}
+                historyLoadingMore={historyLoadingMore}
+                historyError={historyError}
               />
             )}
 
-            {businessGroup && activeTab === 'clientes' && (
-              <ClientesSection
-                clientes={clientes}
-                clientesLoading={clientesLoading}
-                clientesError={clientesError}
-                clientesHasMore={clientesHasMore}
-                clientesLoadingMore={clientesLoadingMore}
-                loadMoreClientes={loadMoreClientes}
-                onAgendarCliente={agendarCliente}
+            {businessGroup && activeTab === 'clients' && (
+              <ClientsSection
+                clients={clients}
+                clientsLoading={clientsLoading}
+                clientsError={clientsError}
+                clientsHasMore={clientsHasMore}
+                clientsLoadingMore={clientsLoadingMore}
+                loadMoreClients={loadMoreClients}
+                onAgendarClient={bookForClient}
                 itemLabel={counterSingular}
               />
             )}
 
-            {businessGroup && activeTab === 'entregas' && (
-              <EntregasSection
+            {businessGroup && activeTab === 'services' && (
+              <ServicesSection
                 sectionTitle={sectionTitle}
-                parceiroProfissional={parceiroProfissional}
-                setShowNovaEntrega={setShowNovaEntrega}
-                setEditingEntregaId={setEditingEntregaId}
-                setFormEntrega={setFormEntrega}
+                partnerProfessional={partnerProfessional}
+                setShowNewService={setShowNewService}
+                setEditingServiceId={setEditingServiceId}
+                setFormService={setFormService}
                 btnAddLabel={btnAddLabel}
-                profissionais={profissionais}
-                entregasPorProf={entregasPorProf}
-                entregaPagesByProf={entregaPagesByProf}
-                loadEntregasPage={loadEntregasPage}
-                onLoadPageError={handleEntregasPageError}
+                professionals={professionals}
+                servicesByProfessional={servicesByProfessional}
+                servicePagesByProfessional={servicePagesByProfessional}
+                loadServicesPage={loadServicesPage}
+                onLoadPageError={handleServicesPageError}
                 counterSingular={counterSingular}
                 counterPlural={counterPlural}
                 emptyListMsg={emptyListMsg}
-                verificarAcessoAoProfissional={verificarAcessoAoProfissional}
-                deleteEntrega={deleteEntrega}
-                toggleStatusEntrega={toggleStatusEntrega}
+                checkProfessionalAccess={checkProfessionalAccess}
+                deleteService={deleteService}
+                toggleStatusService={toggleStatusService}
               />
             )}
 
-            {businessGroup && activeTab === 'profissionais' && (
-              <ProfissionaisSection
-                souDono={souDono}
-                adminJaEhProfissional={adminJaEhProfissional}
-                cadastrarAdminComoProfissional={cadastrarAdminComoProfissional}
+            {businessGroup && activeTab === 'professionals' && (
+              <ProfessionalsSection
+                isOwner={isOwner}
+                adminJaEhProfessional={adminJaEhProfessional}
+                registerOwnerAsProfessional={registerOwnerAsProfessional}
                 submittingAdminProf={submittingAdminProf}
-              profissionais={souDono ? profissionais : profissionaisEquipe}
+              professionals={isOwner ? professionals : teamProfessionals}
               todayDow={clockUnavailable || !serverNow?.date ? null : serverNow.dow}
-              parceiroProfissional={parceiroProfissional}
-              entregas={entregas}
-              entregasCountByProf={entregasCountByProf}
+              partnerProfessional={partnerProfessional}
+              services={services}
+              servicesCountByProfessional={servicesCountByProfessional}
                 counterPlural={counterPlural}
-                aprovarParceiro={aprovarParceiro}
-                excluirProfissional={excluirProfissional}
-                toggleStatusProfissional={toggleStatusProfissional}
-                setEditingProfissionalId={setEditingProfissionalId}
-                setFormProfissional={setFormProfissional}
-                setShowEditProfissional={setShowEditProfissional}
+                aprovarPartner={aprovarPartner}
+                deleteProfessional={deleteProfessional}
+                toggleStatusProfessional={toggleStatusProfessional}
+                setEditingProfessionalId={setEditingProfessionalId}
+                setFormProfessional={setFormProfessional}
+                setShowEditProfessional={setShowEditProfessional}
               />
             )}
 
-            {activeTab === 'info-negocio' && souDono && (
-              <InfoNegocioSection
-                salvarInfoNegocio={salvarInfoNegocio}
+            {activeTab === 'business-info' && isOwner && (
+              <BusinessInfoSection
+                saveBusinessInfo={saveBusinessInfo}
                 infoSaving={infoSaving}
                 formInfo={formInfo}
                 setFormInfo={setFormInfo}
-                salvarTema={salvarTema}
-                temaSaving={temaSaving}
+                saveTheme={saveTheme}
+                themeSaving={themeSaving}
                 galleryUploading={galleryUploading}
-                uploadGaleria={uploadGaleria}
-                galeriaItems={galeriaItems}
-                galeriaHasMore={galeriaHasMore}
-                galeriaLoadingMore={galeriaLoadingMore}
-                loadMoreGaleria={loadMoreGaleria}
+                uploadGallery={uploadGallery}
+                galleryItems={galleryItems}
+                galleryHasMore={galleryHasMore}
+                galleryLoadingMore={galleryLoadingMore}
+                loadMoreGallery={loadMoreGallery}
                 getPublicUrl={getPublicUrl}
-                excluirImagemGaleria={excluirImagemGaleria}
+                deleteGalleryImage={deleteGalleryImage}
                   deletingBusiness={deletingBusiness}
-                  excluirNegocio={excluirNegocio}
+                  deleteBusiness={deleteBusiness}
                   navigate={navigate}
                 />
             )}
 
-            {activeTab === 'planos' && souDono && (
-              <PlanosSection
-                negocioId={negocio.id}
-                profissionais={profissionais}
+            {activeTab === 'plans' && isOwner && (
+              <PlansSection
+                businessId={business.id}
+                professionals={professionals}
                 billingStatus={billingStatus}
                 billingLoading={billingLoading}
                 onBillingStatusChange={setBillingStatus}
@@ -734,35 +745,35 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
         </div>
       </div>
 
-      <EntregaModal
-        show={showNovaEntrega && !!businessGroup}
-        editingEntregaId={editingEntregaId}
+      <ServiceModal
+        show={showNewService && !!businessGroup}
+        editingServiceId={editingServiceId}
         modalNewLabel={modalNewLabel}
         modalEditLabel={modalEditLabel}
-        formEntrega={formEntrega}
-        setFormEntrega={setFormEntrega}
-        parceiroProfissional={parceiroProfissional}
-        profissionais={profissionais}
-        submittingEntrega={submittingEntrega}
+        formService={formService}
+        setFormService={setFormService}
+        partnerProfessional={partnerProfessional}
+        professionals={professionals}
+        submittingService={submittingService}
         onClose={() => {
-          setShowNovaEntrega(false);
-          setEditingEntregaId(null);
-          setFormEntrega({ nome: '', tempo_minutos: '', valor: '', valor_oferta: '', profissional_id: '' });
+          setShowNewService(false);
+          setEditingServiceId(null);
+          setFormService({ name: '', duration_minutes: '', amount: '', offer_price: '', professional_id: '' });
         }}
-        onSubmit={editingEntregaId ? updateEntrega : createEntrega}
+        onSubmit={editingServiceId ? updateService : createService}
       />
 
-      <ProfissionalModal
-        show={showEditProfissional}
-        formProfissional={formProfissional}
-        setFormProfissional={setFormProfissional}
+      <ProfessionalModal
+        show={showEditProfessional}
+        formProfessional={formProfessional}
+        setFormProfessional={setFormProfessional}
         weekdays={WEEKDAYS}
-        submittingProfissional={submittingProfissional}
+        submittingProfessional={submittingProfessional}
         onClose={() => {
-          setShowEditProfissional(false);
-          setEditingProfissionalId(null);
+          setShowEditProfessional(false);
+          setEditingProfessionalId(null);
         }}
-        onSubmit={updateProfissional}
+        onSubmit={updateProfessional}
       />
 
       <AppFooter userType={userType} professionalRole={professionalRole} onLogout={handleDashboardLogout} />

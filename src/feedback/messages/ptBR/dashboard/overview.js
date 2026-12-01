@@ -76,7 +76,7 @@ export const geral = {
     buttonText: 'OK',
   },
 
-  parceiro_acesso_restrito: {
+  partner_access_restricted: {
     title: 'Acesso restrito',
     body: 'Gerencie apenas itens referentes a você.',
     variant: 'warning',

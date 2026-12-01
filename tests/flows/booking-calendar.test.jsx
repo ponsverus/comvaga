@@ -12,15 +12,15 @@ vi.mock('../../src/utils/protectedAction.js', () => ({ invokeProtectedAction: vi
 vi.mock('../../src/feedback/feedbackStore.js', () => ({ getFeedbackState: () => ({ open: false }) }));
 
 const base = {
-  profissional: { id: 'p1', nome: 'Ana', horarios: [{ dia_semana: 1, ativo: true }] },
-  entrega: { id: 'e1', nome: 'Corte', tempo_minutos: 30, valor: 100 },
-  todayISO: '2026-11-16', negocioId: 'n1', actorUserId: 'cliente1',
+  professional: { id: 'p1', name: 'Ana', availability: [{ day_of_week: 1, is_active: true }] },
+  service: { id: 'e1', name: 'Corte', duration_minutes: 30, price: 100 },
+  todayISO: '2026-11-16', businessId: 'n1', actorUserId: 'cliente1',
   onClose: vi.fn(), onConfirm: vi.fn(), onAlert: vi.fn(),
 };
 
-const slots = (hora = '09:00') => ({
-  label: hora, is_heat: false, is_lightning: false,
-  start_time: hora, end_time: '09:30',
+const slots = (time = '09:00') => ({
+  label: time, is_heat: false, is_lightning: false,
+  start_time: time, end_time: '09:30',
 });
 
 function deferred() {
@@ -115,7 +115,7 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     await waitFor(() => expect(invokeProtectedAction).toHaveBeenCalledWith('create_booking', {
       p_business_id: 'n1', p_professional_id: 'p1', p_service_id: 'e1', p_date: '2026-11-16', p_start_time: '09:00',
     }));
-    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith({ inicio: '09:00', fim: '09:30', label: '09:00', dataISO: '2026-11-16' }));
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith({ start: '09:00', end: '09:30', label: '09:00', dateISO: '2026-11-16' }));
   });
 
   it('sinaliza falha de checagem na abertura da Vitrine sem declarar sucesso.', async () => {
@@ -127,7 +127,7 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     fireEvent.click(await screen.findByRole('button', { name: /09:00/ }));
     fireEvent.click(screen.getByRole('button', { name: /confirmar agendamento/i }));
     await waitFor(() => expect(onAlert).toHaveBeenCalledWith({
-      title: 'Agendamento', body: ptBR.vitrine.schedule_errors.unexpected,
+      title: 'Agendamento', body: ptBR.showcase.schedule_errors.unexpected,
       variant: 'danger', buttonText: 'OK',
     }));
     expect(onConfirm).not.toHaveBeenCalled();
@@ -136,10 +136,10 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
   it('avisa falta de horários sem aplicar tema escuro.', async () => {
     const onAlert = vi.fn();
     supabase.rpc.mockResolvedValue({ data: [], error: null });
-    render(<BookingCalendar {...base} onAlert={onAlert} temaAtivo="light" />);
+    render(<BookingCalendar {...base} onAlert={onAlert} activeTheme="light" />);
     fireEvent.click(screen.getByRole('button', { name: /16 de novembro de 2026/i }));
     await waitFor(() => expect(onAlert).toHaveBeenCalledWith({
-      title: 'Horários', body: ptBR.vitrine.schedule_errors.no_slots,
+      title: 'Horários', body: ptBR.showcase.schedule_errors.no_slots,
       variant: 'warning', buttonText: 'OK',
     }));
     expect(onAlert.mock.calls[0][0]).not.toHaveProperty('screen');
@@ -148,10 +148,10 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
   it('avisa falta de carregamento sem aplicar tema escuro.', async () => {
     const onAlert = vi.fn();
     supabase.rpc.mockRejectedValue(new Error('falha de rede simulada'));
-    render(<BookingCalendar {...base} onAlert={onAlert} temaAtivo="light" />);
+    render(<BookingCalendar {...base} onAlert={onAlert} activeTheme="light" />);
     fireEvent.click(screen.getByRole('button', { name: /16 de novembro de 2026/i }));
     await waitFor(() => expect(onAlert).toHaveBeenCalledWith({
-      title: 'Horários', body: ptBR.vitrine.schedule_errors.slots_load_error,
+      title: 'Horários', body: ptBR.showcase.schedule_errors.slots_load_error,
       variant: 'danger', buttonText: 'OK',
     }));
     expect(onAlert.mock.calls[0][0]).not.toHaveProperty('screen');
@@ -202,8 +202,8 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     });
     render(<BookingCalendar
       {...base}
-      entrega={{ ...base.entrega, entrega_ids: ['e1', 'e2'], tempo_minutos: 60 }}
-      assistedBooking assistedClienteId="cliente-assistido" onConfirm={onConfirm}
+      service={{ ...base.service, service_ids: ['e1', 'e2'], duration_minutes: 60 }}
+      assistedBooking assistedClientId="cliente-assistido" onConfirm={onConfirm}
     />);
     fireEvent.click(screen.getByRole('button', { name: /16 de novembro de 2026/i }));
     fireEvent.click(await screen.findByRole('button', { name: /09:00/ }));
@@ -213,7 +213,7 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
       p_service_ids: ['e1', 'e2'], p_date: '2026-11-16', p_start_time: '09:00',
     }));
     await waitFor(() => expect(onConfirm).toHaveBeenCalledWith({
-      inicio: '09:00', fim: '10:00', label: '09:00', dataISO: '2026-11-16',
+      start: '09:00', end: '10:00', label: '09:00', dateISO: '2026-11-16',
     }));
   });
 
@@ -257,7 +257,7 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     fireEvent.click(screen.getByRole('button', { name: /confirmar agendamento/i }));
     await waitFor(() => expect(supabase.rpc).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(onAlert).toHaveBeenCalledWith({
-      title: 'Agendamento', body: ptBR.vitrine.schedule_errors.slot_expired,
+      title: 'Agendamento', body: ptBR.showcase.schedule_errors.slot_expired,
       variant: 'warning', buttonText: 'OK',
     }));
   });

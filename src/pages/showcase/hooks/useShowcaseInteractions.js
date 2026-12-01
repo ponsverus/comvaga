@@ -2,111 +2,111 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   addBusinessFavorite,
   createBusinessReview,
-  fetchCurrentClienteId,
+  fetchCurrentClientId,
   fetchBusinessFavorite,
   removeBusinessFavorite,
 } from '../api/showcaseApi';
 
-export function useVitrineInteractions({
+export function useShowcaseInteractions({
   user,
   userType,
-  negocioId,
-  depoimentoNota,
-  depoimentoTexto,
-  refreshDepoimentos,
+  businessId,
+  reviewRating,
+  reviewText,
+  refreshReviews,
 }) {
-  const [isFavorito, setIsFavorito] = useState(false);
-  const [favoritoLoading, setFavoritoLoading] = useState(false);
-  const [depoimentoLoading, setDepoimentoLoading] = useState(false);
-  const [clienteId, setClienteId] = useState(null);
-  const favoritoLockRef = useRef(false);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [clientId, setClientId] = useState(null);
+  const favoriteLockRef = useRef(false);
 
   useEffect(() => {
-    if (!user || userType !== 'client' || !negocioId) {
-      setIsFavorito(false);
-      setClienteId(null);
+    if (!user || userType !== 'client' || !businessId) {
+      setIsFavorite(false);
+      setClientId(null);
     }
-  }, [negocioId, user, userType]);
+  }, [businessId, user, userType]);
 
-  const ensureClienteId = useCallback(async () => {
+  const ensureClientId = useCallback(async () => {
     if (!user || userType !== 'client') return null;
-    if (clienteId) return clienteId;
-    const currentClienteId = await fetchCurrentClienteId();
-    setClienteId(currentClienteId);
-    return currentClienteId;
-  }, [clienteId, user, userType]);
+    if (clientId) return clientId;
+    const currentClientId = await fetchCurrentClientId();
+    setClientId(currentClientId);
+    return currentClientId;
+  }, [clientId, user, userType]);
 
-  const checkFavorito = useCallback(async () => {
-    if (!user || userType !== 'client' || !negocioId) {
-      setIsFavorito(false);
+  const checkFavorite = useCallback(async () => {
+    if (!user || userType !== 'client' || !businessId) {
+      setIsFavorite(false);
       return false;
     }
     try {
-      const currentClienteId = await ensureClienteId();
-      if (!currentClienteId) return false;
-      const favorito = await fetchBusinessFavorite({ clientId: currentClienteId, businessId: negocioId });
-      setIsFavorito(favorito);
-      return favorito;
+      const currentClientId = await ensureClientId();
+      if (!currentClientId) return false;
+      const favorite = await fetchBusinessFavorite({ clientId: currentClientId, businessId: businessId });
+      setIsFavorite(favorite);
+      return favorite;
     } catch {
-      setIsFavorito(false);
+      setIsFavorite(false);
       return false;
     }
-  }, [ensureClienteId, negocioId, user, userType]);
+  }, [ensureClientId, businessId, user, userType]);
 
-  const toggleFavorito = useCallback(async () => {
-    if (favoritoLockRef.current) return isFavorito;
-    if (!user || userType !== 'client' || !negocioId) return false;
-    favoritoLockRef.current = true;
-    setFavoritoLoading(true);
+  const toggleFavorite = useCallback(async () => {
+    if (favoriteLockRef.current) return isFavorite;
+    if (!user || userType !== 'client' || !businessId) return false;
+    favoriteLockRef.current = true;
+    setFavoriteLoading(true);
     try {
-      const currentClienteId = await ensureClienteId();
-      if (!currentClienteId) return false;
-      if (isFavorito) {
-        await removeBusinessFavorite({ clientId: currentClienteId, businessId: negocioId });
-        setIsFavorito(false);
+      const currentClientId = await ensureClientId();
+      if (!currentClientId) return false;
+      if (isFavorite) {
+        await removeBusinessFavorite({ clientId: currentClientId, businessId: businessId });
+        setIsFavorite(false);
         return false;
       }
-      await addBusinessFavorite({ clientId: currentClienteId, businessId: negocioId });
-      setIsFavorito(true);
+      await addBusinessFavorite({ clientId: currentClientId, businessId: businessId });
+      setIsFavorite(true);
       return true;
     } finally {
-      favoritoLockRef.current = false;
-      setFavoritoLoading(false);
+      favoriteLockRef.current = false;
+      setFavoriteLoading(false);
     }
-  }, [ensureClienteId, isFavorito, negocioId, user, userType]);
+  }, [ensureClientId, isFavorite, businessId, user, userType]);
 
-  const enviarDepoimento = useCallback(async () => {
-    if (!user || userType !== 'client' || !negocioId) return false;
-    const currentClienteId = await ensureClienteId();
-    if (!currentClienteId) return false;
-    setDepoimentoLoading(true);
+  const submitReview = useCallback(async () => {
+    if (!user || userType !== 'client' || !businessId) return false;
+    const currentClientId = await ensureClientId();
+    if (!currentClientId) return false;
+    setReviewLoading(true);
     try {
       await createBusinessReview({
-        businessId: negocioId,
-        rating: depoimentoNota,
-        comment: depoimentoTexto || null,
+        businessId: businessId,
+        rating: reviewRating,
+        comment: reviewText || null,
       });
-      await refreshDepoimentos(negocioId);
+      await refreshReviews(businessId);
       return true;
     } finally {
-      setDepoimentoLoading(false);
+      setReviewLoading(false);
     }
   }, [
-    depoimentoNota,
-    depoimentoTexto,
-    negocioId,
-    ensureClienteId,
-    refreshDepoimentos,
+    reviewRating,
+    reviewText,
+    businessId,
+    ensureClientId,
+    refreshReviews,
     user,
     userType,
   ]);
 
   return {
-    isFavorito,
-    favoritoLoading,
-    depoimentoLoading,
-    checkFavorito,
-    toggleFavorito,
-    enviarDepoimento,
+    isFavorite,
+    favoriteLoading,
+    reviewLoading,
+    checkFavorite,
+    toggleFavorite,
+    submitReview,
   };
 }

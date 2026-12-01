@@ -1,34 +1,34 @@
 import { createElement as h } from 'react';
 import { DEFAULT_SEO_IMAGE } from '../utils/seoMetadata.js';
 import { ptBR } from '../feedback/messages/ptBR.js';
-import VitrineTopSection from '../pages/showcase/sections/ShowcaseTopSection.js';
-import VitrineProfessionalsSection from '../pages/showcase/sections/ShowcaseProfessionalsSection.js';
+import ShowcaseTopSection from '../pages/showcase/sections/ShowcaseTopSection.js';
+import ShowcaseProfessionalsSection from '../pages/showcase/sections/ShowcaseProfessionalsSection.js';
 import {
-  buildVitrineProfessionalCard, getVitrineTopStyles, resolveInstagram, resolveFacebook,
+  buildShowcaseProfessionalCard, getShowcaseTopStyles, resolveInstagram, resolveFacebook,
 } from '../pages/showcase/hooks/useShowcasePresentation.js';
 
 export default function PublicBusinessPreview({ business }) {
-  const isLight = business.tema === 'light';
-  const styles = getVitrineTopStyles({ isLight });
-  const cards = (business.preview_professionals || []).map((prof) => buildVitrineProfessionalCard(prof, {
+  const isLight = business.theme === 'light';
+  const styles = getShowcaseTopStyles({ isLight });
+  const cards = (business.preview_professionals || []).map((prof) => buildShowcaseProfessionalCard(prof, {
     todayDow: business.preview_today_dow,
     avatarUrl: prof.avatar_url,
-    totalEntregas: prof.total_entregas,
-    depInfo: prof.rating == null ? null : { media: Number(prof.rating).toFixed(1) },
+    totalServices: prof.total_services,
+    reviewSummary: prof.rating == null ? null : { average: Number(prof.rating).toFixed(1) },
   }));
   return h('div', {
     className: `min-h-screen bg-vbg text-vtext${isLight ? ' vitrine-light' : ''}`,
     'data-public-business-preview': business.slug,
   },
-  h(VitrineTopSection, {
+  h(ShowcaseTopSection, {
     header: {
-      backClass: styles.headerVoltar, depoimentoBtn: styles.depoimentoBtn, favoritoBtn: styles.favoritoBtn,
+      backClass: styles.headerBack, reviewButton: styles.reviewButton, favoriteButton: styles.favoriteButton,
       heroBg: styles.heroBg, loading: true,
     },
     business: {
-      negocio: business,
+      business: business,
       logoUrl: business.seo_image !== DEFAULT_SEO_IMAGE ? business.seo_image : null,
-      mediaDepoimentos: Number(business.preview_rating || 0).toFixed(1),
+      averageRating: Number(business.preview_rating || 0).toFixed(1),
       mediaColor: styles.mediaColor, addrClass: styles.addrClass, telClass: styles.telClass,
       socialIconCl: styles.socialIconCl,
       instagramUrl: resolveInstagram(business.instagram), facebookUrl: resolveFacebook(business.facebook),
@@ -38,9 +38,9 @@ export default function PublicBusinessPreview({ business }) {
       sanitizeTel: (phone) => String(phone || '').replace(/[^\d+]/g, ''),
     },
   }),
-  h(VitrineProfessionalsSection, {
+  h(ShowcaseProfessionalsSection, {
     cards,
-    counterSingular: ptBR.vitrine.business.counter_singular[business.business_group] || '',
-    counterPlural: ptBR.vitrine.business.counter_plural[business.business_group] || '',
+    counterSingular: ptBR.showcase.business.counter_singular[business.business_group] || '',
+    counterPlural: ptBR.showcase.business.counter_plural[business.business_group] || '',
   }));
 }

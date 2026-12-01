@@ -13,7 +13,7 @@ import {
   formatDateBRFromISO,
   getStatusColor,
   getStatusText,
-  getValorAgendamento,
+  getAppointmentPrice,
 } from '../utils';
 
 function BookingGroup({
@@ -53,19 +53,19 @@ function BookingGroup({
       </div>
       <div className="space-y-4">
         {items.map((booking) => {
-          const nomeProfissionalDepoimento = String(booking.profissionais?.nome || '').trim();
+          const reviewedProfessionalName = String(booking.professionals?.name || '').trim();
           const podeMarcarNovamente =
             ['completed', 'canceled_by_client', 'canceled_by_professional'].includes(String(booking.status || '')) &&
-            !!booking.negocio_slug &&
-            !!booking.profissional_id &&
-            !!booking.entrega_id;
-          const podeEnviarDepoimento =
+            !!booking.business_slug &&
+            !!booking.professional_id &&
+            !!booking.service_id;
+          const canSubmitReview =
             String(booking.status || '') === 'completed' &&
             !reviewsByBooking[booking.id];
-          const depoimentoAberto = podeEnviarDepoimento && reviewTarget?.id === booking.id;
+          const reviewOpen = canSubmitReview && reviewTarget?.id === booking.id;
           const commentOpen = commentOpenFor === booking.id;
           const podeCompartilhar = booking.status === 'completed' || String(booking.status || '').includes('canceled');
-          const actionCount = Number(podeEnviarDepoimento) + Number(podeCompartilhar) + Number(podeMarcarNovamente) + Number(booking.status === 'scheduled');
+          const actionCount = Number(canSubmitReview) + Number(podeCompartilhar) + Number(podeMarcarNovamente) + Number(booking.status === 'scheduled');
           const actionColumns = actionCount === 3 ? 'grid-cols-2 sm:grid-cols-3' : actionCount === 2 ? 'grid-cols-2' : 'grid-cols-1';
 
           return (
@@ -73,9 +73,9 @@ function BookingGroup({
               <div className="p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-4 mb-4">
                   <div className="flex-1 min-w-0">
-            <h3 className="text-lg font-normal text-white mb-1">{booking.profissionais?.negocios?.nome || '—'}</h3>
-            <p className="text-sm text-gray-400 mb-2 uppercase">PROF: {booking.profissionais?.nome || '—'}</p>
-            <p className="text-sm text-primary">{booking.entregas?.nome || '—'}</p>
+            <h3 className="text-lg font-normal text-white mb-1">{booking.professionals?.businesses?.name || '—'}</h3>
+            <p className="text-sm text-gray-400 mb-2 uppercase">PROF: {booking.professionals?.name || '—'}</p>
+            <p className="text-sm text-primary">{booking.services?.name || '—'}</p>
                   </div>
                   <div className={`shrink-0 inline-flex px-3 py-1 rounded-button text-xs border ${getStatusColor(booking.status)}`}>
                     {getStatusText(booking.status)}
@@ -84,19 +84,19 @@ function BookingGroup({
                 <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-4">
                   <div>
                     <div className="text-xs text-gray-500 mb-1">DATA</div>
-                    <div className="text-sm text-white">{formatDateBRFromISO(booking.data)}</div>
+                    <div className="text-sm text-white">{formatDateBRFromISO(booking.date)}</div>
                   </div>
                   <div>
               <div className="text-xs text-gray-500 mb-1">{'HORÁRIO'}</div>
-              <div className="text-sm text-white">{booking.hora_inicio || '—'}</div>
+              <div className="text-sm text-white">{booking.start_time_label || '—'}</div>
                   </div>
                   <div>
                     <div className="text-xs text-gray-500 mb-1">VALOR</div>
-                    <div className="text-sm text-white">R$ {formatMoneyBR(getValorAgendamento(booking))}</div>
+                    <div className="text-sm text-white">R$ {formatMoneyBR(getAppointmentPrice(booking))}</div>
                   </div>
                 </div>
                 <div className={`grid items-stretch gap-2 ${actionColumns}`}>
-                  {podeEnviarDepoimento && (
+                  {canSubmitReview && (
                     <button
                       type="button"
                       onClick={() => {
@@ -137,7 +137,7 @@ function BookingGroup({
                   )}
                 </div>
               </div>
-              {depoimentoAberto && (
+              {reviewOpen && (
                 <div className="border-t border-gray-800 px-3 py-3 sm:px-5">
                   <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
                     <div className="flex shrink-0 items-center gap-0.5">
@@ -173,7 +173,7 @@ function BookingGroup({
                       >
                         {reviewLoading
                           ? 'ENVIANDO...'
-                          : `ENVIAR${nomeProfissionalDepoimento ? ` PARA ${nomeProfissionalDepoimento}` : ''}`}
+                          : `ENVIAR${reviewedProfessionalName ? ` PARA ${reviewedProfessionalName}` : ''}`}
                       </button>
                     </div>
                     {commentOpen && (
@@ -205,7 +205,7 @@ function BookingGroup({
 }
 
 export default function BookingsSection({
-  clienteNome = '',
+  clientName = '',
   groups,
   hasMore,
   loadingMore,
@@ -230,8 +230,8 @@ export default function BookingsSection({
   const shareLock = useRef(false);
   const preparationAlertShownRef = useRef(false);
   const typeRequests = useRef(new Map());
-  const typesKey = JSON.stringify([...new Set([...groups.concluidos, ...groups.cancelados]
-    .map((booking) => booking.profissionais?.negocios?.tipo_negocio)
+  const typesKey = JSON.stringify([...new Set([...groups.completed, ...groups.canceled]
+    .map((booking) => booking.professionals?.businesses?.business_type)
     .filter((type) => typeof type === 'string' && type.trim()))].sort());
 
   const reportPreparationFailure = useCallback((context, error) => {
@@ -293,18 +293,18 @@ export default function BookingsSection({
     shareLock.current = true;
     setSharingId(booking.id);
     try {
-      const negocio = booking.profissionais?.negocios;
-      const group = groupsByType[negocio?.tipo_negocio] || 'servs';
+      const business = booking.professionals?.businesses;
+      const group = groupsByType[business?.business_type] || 'servs';
       const file = createHistoryPdfFile(renderer, {
         filename: `agendamento-${booking.id}.pdf`,
         fields: [
-        ['NEGÓCIO', negocio?.nome],
-          ['CLIENTE', clienteNome],
-          ['PROFISSIONAL', booking.profissionais?.nome],
-          [ptBR.dashboard.business.item_singular[group].toUpperCase(), booking.entregas?.nome],
-          ['DATA', formatDateBRFromISO(booking.data)],
-        ['HORÁRIO', booking.hora_inicio],
-          ['VALOR', `R$ ${formatMoneyBR(getValorAgendamento(booking))}`],
+        ['NEGÓCIO', business?.name],
+          ['CLIENTE', clientName],
+          ['PROFISSIONAL', booking.professionals?.name],
+          [ptBR.dashboard.business.item_singular[group].toUpperCase(), booking.services?.name],
+          ['DATA', formatDateBRFromISO(booking.date)],
+        ['HORÁRIO', booking.start_time_label],
+          ['VALOR', `R$ ${formatMoneyBR(getAppointmentPrice(booking))}`],
           ['STATUS', getStatusText(booking.status)],
         ],
       });
@@ -323,7 +323,7 @@ export default function BookingsSection({
       setSharingId(null);
     }
   };
-  const hasBookings = groups.abertos.length || groups.cancelados.length || groups.concluidos.length;
+  const hasBookings = groups.open.length || groups.canceled.length || groups.completed.length;
 
   return (
     <div>
@@ -333,7 +333,7 @@ export default function BookingsSection({
             title="EM ABERTO"
             shareState={shareState}
             onShare={onShare}
-            items={groups.abertos}
+            items={groups.open}
             reviewsByBooking={reviewsByBooking}
             reviewTarget={reviewTarget}
             reviewRating={reviewRating}
@@ -350,7 +350,7 @@ export default function BookingsSection({
           title={'CONCLUÍDOS'}
             shareState={shareState}
             onShare={onShare}
-            items={groups.concluidos}
+            items={groups.completed}
             reviewsByBooking={reviewsByBooking}
             reviewTarget={reviewTarget}
             reviewRating={reviewRating}
@@ -367,7 +367,7 @@ export default function BookingsSection({
             title="CANCELADOS"
             shareState={shareState}
             onShare={onShare}
-            items={groups.cancelados}
+            items={groups.canceled}
             reviewsByBooking={reviewsByBooking}
             reviewTarget={reviewTarget}
             reviewRating={reviewRating}

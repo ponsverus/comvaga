@@ -42,7 +42,7 @@ function compareMonth(a, b) {
   return String(a || '').localeCompare(String(b || ''));
 }
 
-export default function MesSelect({ value, onChange, todayISO }) {
+export default function MonthSelect({ value, onChange, todayISO }) {
   const todayParsed = parseMonth(todayISO);
   const fallbackDate = new Date();
   const todayYear = todayParsed?.year ?? fallbackDate.getFullYear();

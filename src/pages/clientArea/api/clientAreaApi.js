@@ -2,7 +2,7 @@ import { supabase } from '../../../supabase';
 import { withAuthRetry } from '../../../utils/authSession';
 import { invokeProtectedAction } from '../../../utils/protectedAction';
 
-export async function fetchClientePerfil(userId) {
+export async function fetchClientProfile(userId) {
   const { data, error } = await withAuthRetry(
     () => supabase
       .from('clients')
@@ -16,13 +16,13 @@ export async function fetchClientePerfil(userId) {
 
   if (error) throw error;
   return {
-    nome: String(data?.name || '').trim(),
+    name: String(data?.name || '').trim(),
     avatarPath: data?.avatar_path || null,
-    telefone: String(data?.phone || '').trim(),
+    phone: String(data?.phone || '').trim(),
   };
 }
 
-export async function fetchCurrentClienteId() {
+export async function fetchCurrentClientId() {
   const { data, error } = await withAuthRetry(
     () => supabase.rpc('get_current_client_id'),
     6000,
@@ -33,13 +33,13 @@ export async function fetchCurrentClienteId() {
   return data || null;
 }
 
-export async function fetchAgendamentosCliente({ clienteId, limit, cursor = null }) {
+export async function fetchClientAppointments({ clientId, limit, cursor = null }) {
   const { data, error } = await withAuthRetry(
     () => supabase.rpc('get_client_bookings', {
-      p_client_id: clienteId,
+      p_client_id: clientId,
       p_limit: limit,
-      p_cursor_date: cursor?.data ?? null,
-      p_cursor_start_time: cursor?.horario_inicio ?? null,
+      p_cursor_date: cursor?.date ?? null,
+      p_cursor_start_time: cursor?.start_time ?? null,
       p_cursor_id: cursor?.id ?? null,
     }),
     7000,
@@ -49,24 +49,24 @@ export async function fetchAgendamentosCliente({ clienteId, limit, cursor = null
   if (error) throw error;
   return (data || []).map((row) => ({
     id: row.id,
-    negocio_id: row.business_id,
-    profissional_id: row.professional_id,
-    entrega_id: row.service_id,
-    cliente_id: row.client_id,
-    data: row.date,
-    horario_inicio: row.start_time,
-    horario_fim: row.end_time,
+    business_id: row.business_id,
+    professional_id: row.professional_id,
+    service_id: row.service_id,
+    client_id: row.client_id,
+    date: row.date,
+    start_time: row.start_time,
+    end_time: row.end_time,
     status: row.status,
-    valor_final: row.final_price,
+    final_price: row.final_price,
     created_at: row.created_at,
-    entrega_nome: row.service_name,
-    entrega_valor: row.service_price,
-    entrega_valor_oferta: row.service_offer_price,
-    profissional_nome: row.professional_name,
-    negocio_nome: row.business_name,
-    negocio_slug: row.business_slug,
-    negocio_logo_path: row.business_logo_path,
-    negocio_tipo: row.business_type,
+    service_name: row.service_name,
+    service_price: row.service_price,
+    service_offer_price: row.service_offer_price,
+    professional_name: row.professional_name,
+    business_name: row.business_name,
+    business_slug: row.business_slug,
+    business_logo_path: row.business_logo_path,
+    business_type: row.business_type,
   }));
 }
 
@@ -118,9 +118,9 @@ export async function createBookingReview({ bookingId, rating, comment }) {
   return data;
 }
 
-export async function cancelarAgendamentoCliente(agendamentoId) {
+export async function cancelClientAppointment(appointmentId) {
   const { data, error } = await withAuthRetry(
-    () => invokeProtectedAction('cancel_client_booking', { p_appointment_id: agendamentoId }),
+    () => invokeProtectedAction('cancel_client_booking', { p_appointment_id: appointmentId }),
     6500,
     'cancelar-agendamento'
   );
@@ -129,7 +129,7 @@ export async function cancelarAgendamentoCliente(agendamentoId) {
   return data;
 }
 
-export async function excluirContaCliente() {
+export async function deleteClientAccount() {
   const { data, error } = await withAuthRetry(
     () => invokeProtectedAction('delete_client_account'),
     6500,
@@ -154,7 +154,7 @@ export async function removeClientFavorite({ favoriteId, clientId }) {
   if (error) throw error;
 }
 
-export async function salvarAvatarCliente({ userId, path, file }) {
+export async function saveClientAvatar({ userId, path, file }) {
   let uploadedPath = null;
   try {
     const { error: uploadError } = await withAuthRetry(
@@ -198,23 +198,23 @@ export async function salvarAvatarCliente({ userId, path, file }) {
   }
 }
 
-export async function salvarNomeCliente(userId, nome) {
+export async function saveClientName(userId, name) {
   const { error } = await withAuthRetry(
-    () => supabase.from('users').update({ name: nome }).eq('id', userId),
+    () => supabase.from('users').update({ name: name }).eq('id', userId),
     6000,
     'cliente-nome-update'
   );
   if (error) throw error;
 
   const { error: metadataError } = await withAuthRetry(
-    () => supabase.auth.updateUser({ data: { name: nome } }),
+    () => supabase.auth.updateUser({ data: { name: name } }),
     6000,
     'cliente-auth-nome-update'
   );
   if (metadataError) console.warn('Falha ao atualizar metadados do usuário.', metadataError);
 }
 
-export async function salvarEmailCliente(email) {
+export async function saveClientEmail(email) {
   const { error } = await withAuthRetry(
     () => supabase.auth.updateUser({ email }),
     6000,
@@ -223,10 +223,10 @@ export async function salvarEmailCliente(email) {
   if (error) throw error;
 }
 
-export async function salvarTelefoneCliente(userId, telefone) {
+export async function saveClientPhone(userId, phone) {
   const { error } = await withAuthRetry(
     () => supabase.from('clients')
-      .update({ phone: telefone || null })
+      .update({ phone: phone || null })
       .eq('user_id', userId)
       .eq('status', 'active'),
     6000,
@@ -235,7 +235,7 @@ export async function salvarTelefoneCliente(userId, telefone) {
   if (error) throw error;
 }
 
-export async function salvarSenhaCliente(password) {
+export async function saveClientPassword(password) {
   const { error } = await withAuthRetry(
     () => supabase.auth.updateUser({ password }),
     6000,

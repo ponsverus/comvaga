@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import DepoimentosPaginados from '../components/PaginatedReviews';
+import PaginatedReviews from '../components/PaginatedReviews';
 
 function ReviewStar({ active, onClick, label, disabled }) {
   return (
@@ -20,11 +20,11 @@ function ReviewStar({ active, onClick, label, disabled }) {
   );
 }
 
-export default function VitrineDepoimentosSection({
+export default function ShowcaseReviewsSection({
   isProfessional,
-  depoimentos,
+  reviews,
   rating,
-  nomeNegocioLabel,
+  businessNameLabel,
   isLight,
   reviewRef,
   reviewState,
@@ -32,7 +32,7 @@ export default function VitrineDepoimentosSection({
   pagination,
   title,
 }) {
-  const [commentOpen, setCommentOpen] = useState(() => Boolean(reviewState?.texto));
+  const [commentOpen, setCommentOpen] = useState(() => Boolean(reviewState?.text));
   const commentInputRef = useRef(null);
   const commentInputId = useId();
 
@@ -53,8 +53,8 @@ export default function VitrineDepoimentosSection({
   const disabled = !!isProfessional || !!reviewState?.loading;
   const selectedNote = Number(reviewState?.nota);
   const sendDisabled = disabled || !Number.isInteger(selectedNote) || selectedNote < 1 || selectedNote > 5;
-  const nomeDestino = String(nomeNegocioLabel || '').trim();
-  const sendLabel = `ENVIAR${nomeDestino ? ` PARA ${nomeDestino}` : ''}`;
+  const destinationName = String(businessNameLabel || '').trim();
+  const sendLabel = `ENVIAR${destinationName ? ` PARA ${destinationName}` : ''}`;
 
   return (
     <section className="py-12 px-4 sm:px-6 lg:px-8 bg-vcard2">
@@ -99,7 +99,7 @@ export default function VitrineDepoimentosSection({
               </button>
               <button
                 type="button"
-                onClick={reviewActions?.onEnviar}
+                onClick={reviewActions?.onSubmit}
                 disabled={sendDisabled}
                 className={`min-w-0 flex-1 rounded-button border px-4 py-2 text-sm font-normal uppercase transition-colors disabled:opacity-60 sm:flex-none ${isLight ? '' : 'sm:bg-transparent'} ${buttonClass}`}
               >
@@ -115,8 +115,8 @@ export default function VitrineDepoimentosSection({
                   id={commentInputId}
                   ref={commentInputRef}
                   type="text"
-                  value={reviewState?.texto || ''}
-                  onChange={(event) => reviewActions?.setTexto?.(event.target.value)}
+                  value={reviewState?.text || ''}
+                  onChange={(event) => reviewActions?.setText?.(event.target.value)}
                   disabled={disabled}
                   className={`min-w-0 flex-1 bg-transparent px-0 py-2 text-sm outline-none disabled:cursor-not-allowed disabled:opacity-60 ${inputClass}`}
                   placeholder="ESCREVA AQUI"
@@ -126,9 +126,9 @@ export default function VitrineDepoimentosSection({
           </div>
         </div>
 
-        <DepoimentosPaginados
-          depoimentos={depoimentos}
-          nomeNegocioLabel={nomeNegocioLabel}
+        <PaginatedReviews
+          reviews={reviews}
+          businessNameLabel={businessNameLabel}
           isLight={isLight}
           hasMore={!!pagination?.hasMore}
           loadingMore={!!pagination?.loadingMore}

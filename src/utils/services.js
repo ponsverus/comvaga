@@ -1,19 +1,19 @@
 export function mapShowcaseServiceRow(row, { includeTotalCount = true } = {}) {
   return {
     id: row.id,
-    negocio_id: row.business_id,
-    profissional_id: row.professional_id,
-    nome: row.name,
-    tempo_minutos: row.duration_minutes,
-    valor: row.price,
-    valor_oferta: row.offer_price,
-    valor_final: row.effective_price,
-    ativo: row.is_active,
+    business_id: row.business_id,
+    professional_id: row.professional_id,
+    name: row.name,
+    duration_minutes: row.duration_minutes,
+    price: row.price,
+    offer_price: row.offer_price,
+    effective_price: row.effective_price,
+    is_active: row.is_active,
     ...(includeTotalCount && row.total_count !== undefined ? { total_count: row.total_count } : {}),
   };
 }
 
-export function flattenEntregaPages(pagesByProf) {
+export function flattenServicePages(pagesByProf) {
   const seen = new Set();
   const rows = [];
 
@@ -33,20 +33,20 @@ export function flattenEntregaPages(pagesByProf) {
   return rows;
 }
 
-export function buildEntregaPagesByProf(rows, profissionalIds, current = {}) {
+export function buildServicePagesByProfessional(rows, professionalIds, current = {}) {
   const next = {};
   const grouped = new Map();
 
   for (const row of rows || []) {
-    if (!row?.profissional_id) continue;
-    if (!grouped.has(row.profissional_id)) grouped.set(row.profissional_id, []);
-    grouped.get(row.profissional_id).push(row);
+    if (!row?.professional_id) continue;
+    if (!grouped.has(row.professional_id)) grouped.set(row.professional_id, []);
+    grouped.get(row.professional_id).push(row);
   }
 
-  for (const profissionalId of profissionalIds || []) {
-    const previous = current[profissionalId] || { pages: {}, totalCount: 0, version: 0 };
-    const pageRows = grouped.get(profissionalId) || [];
-    next[profissionalId] = {
+  for (const professionalId of professionalIds || []) {
+    const previous = current[professionalId] || { pages: {}, totalCount: 0, version: 0 };
+    const pageRows = grouped.get(professionalId) || [];
+    next[professionalId] = {
       pages: {
         0: pageRows.map((row) => {
           const normalized = { ...row };
