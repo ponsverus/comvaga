@@ -47,17 +47,19 @@ test('grupo: resolve com callback sem grupo informado', async () => {
   assert.equal(result.group, 'services');
   assert.equal(result.status, 'ready');
 });
-test('grupo: converte os códigos anteriores vindos do banco e do HTML da vitrine', async () => {
-  for (const [type, previous, current] of [
-    ['barbearia', 'servs', 'services'],
-    ['psicologia', 'consultas', 'consultations'],
-    ['personal', 'aulas', 'classes'],
-  ]) {
-    const context = businessGroupContext(type, null, 'n1');
-    assert.equal((await resolveBusinessGroup(context, async () => previous)).group, current);
+test('grupo: recusa os códigos anteriores do banco e do HTML da vitrine', async () => {
+  const context = businessGroupContext('Personal', null, 'n1');
+  for (const previous of ['servs', 'consultas', 'aulas']) {
+    await assert.rejects(resolveBusinessGroup(context, async () => previous), /desconhecido/);
     const profile = { slug: 'teste', business_group: previous };
-    assert.equal(mapPublicBusinessProfile(profile).business_group, current);
-    assert.equal(publicBusinessSnapshot(profile).business_group, current);
+    const document = {
+      getElementById: () => ({
+        getAttribute: () => 'application/json',
+        textContent: JSON.stringify(profile),
+      }),
+    };
+    assert.equal(mapPublicBusinessProfile(profile).business_group, null);
+    assert.equal(readPublicBusinessSnapshot(document, '/v/teste'), null);
   }
 });
 test('grupo: recusa grupo externo desconhecido', async () => {
@@ -75,6 +77,7 @@ test('Vitrine pública: os dados iniciais e os dados da consulta usam as mesmas 
   const result = mapPublicBusinessProfile({
     slug: 'teste',
     name: 'Teste',
+    business_group: 'classes',
     formatted_address: 'Rua A, 10 - Centro, Campinas, SP',
     about: 'Atendimento personalizado.',
     street: 'Rua A',
@@ -98,6 +101,7 @@ test('Vitrine pública: os dados iniciais e os dados da consulta usam as mesmas 
   };
 
   assert.deepEqual(readPublicBusinessSnapshot(document, '/v/teste'), snapshot);
+  assert.equal(snapshot.business_group, 'classes');
   assert.equal(snapshot.name, result.name);
   assert.equal(snapshot.formatted_address, result.formatted_address);
   assert.equal(snapshot.preview_professionals[0].availability[0].start_time, '09:00');
