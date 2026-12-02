@@ -58,7 +58,7 @@ export default function HistorySection({
     if (historyError) feedback.showMessage(historyError);
   }, [feedback, historyError]);
 
-  const compartilharAppointment = async (appointment) => {
+  const shareAppointment = async (appointment) => {
     if (shareLock.current || !pdfRenderer || !getBizLabel(businessGroup, 'item_singular')) return;
     shareLock.current = true;
     setSharingId(appointment.id);
@@ -131,7 +131,7 @@ export default function HistorySection({
                 </div>
                 <button
                   type="button"
-                  onClick={() => compartilharAppointment(a)}
+                  onClick={() => shareAppointment(a)}
                   disabled={sharingId !== null || !pdfRenderer || !getBizLabel(businessGroup, 'item_singular')}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-primary/50 bg-primary/20 py-3 px-4 text-sm font-normal uppercase text-primary hover:bg-primary/30 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
