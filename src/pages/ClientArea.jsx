@@ -126,7 +126,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     if (!user?.id) return;
     setLoading(true);
     try {
-      const [perfil, currentClientId] = await Promise.all([
+      const [profile, currentClientId] = await Promise.all([
         loadProfile(),
         fetchClientId(),
       ]);
@@ -135,7 +135,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
         fetchAppointments({ clientId: currentClientId, limit: PAGE_SIZE + 1 }),
         fetchFavorites({ clientId: currentClientId, limit: PAGE_SIZE + 1 }),
       ]);
-      applyProfile(perfil);
+      applyProfile(profile);
       await applyInitialRows(appointmentsRows, favoriteRows);
     } catch (error) {
       const requestKey = getRequestErrorKey(error);

@@ -8,6 +8,7 @@ import { formatMoneyBR } from '../utils/money';
 import { NOW_RPC_SEQUENCE } from '../utils/officialDate';
 import { useFeedback } from '../feedback/useFeedback';
 import { useBusinessGroup } from '../businessTerms';
+import { getSupportHref } from '../support';
 import BusinessGroupNotice from '../components/BusinessGroupNotice';
 import ServiceModal from './dashboard/components/ServiceModal';
 import ProfessionalModal from './dashboard/components/ProfessionalModal';
@@ -25,7 +26,6 @@ import PlansSection from './dashboard/sections/PlansSection';
 import {
   DEFAULT_PROFESSIONAL_AVAILABILITY,
   EMPTY_SERVICE_FORM,
-  SUPORTE_HREF,
   WEEKDAYS,
   compareAppointmentDateTimeDesc,
   getBizLabel,
@@ -38,6 +38,8 @@ import { useDashboardHistory } from './dashboard/hooks/useDashboardHistory';
 import { useDashboardMetrics } from './dashboard/hooks/useDashboardMetrics';
 import { useDashboardMutations } from './dashboard/hooks/useDashboardMutations';
 import { useDashboardRealtime } from './dashboard/hooks/useDashboardRealtime';
+
+const PROFESSIONAL_SUPPORT_HREF = getSupportHref('professional');
 
 function formatCurrency(value) {
   return `R$ ${formatMoneyBR(value)}`;
@@ -215,7 +217,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     uiAlert(serviceLoadMoreErrorKey, 'warning');
   }, [serviceLoadMoreErrorKey, uiAlert]);
 
-  const adminJaEhProfessional = useMemo(() =>
+  const ownerIsRegisteredAsProfessional = useMemo(() =>
     professionals.some(p => p.user_id === user?.id),
   [professionals, user?.id]);
 
@@ -226,7 +228,6 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     today,
     business,
     partnerProfessionalId,
-    appointments,
     professionals,
     reloadAppointments,
     loadOverview,
@@ -556,7 +557,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                     <span className="text-black mx-4">●</span>
                     <Link to={`/v/${business.slug}`} target="_blank" className="text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4">VER VITRINE</Link>
                     <span className="text-black mx-4">●</span>
-                    <a href={SUPORTE_HREF} target="_blank" rel="noreferrer" className="text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4">SUPORTE</a>
+                    <a href={PROFESSIONAL_SUPPORT_HREF} target="_blank" rel="noreferrer" className="text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4">SUPORTE</a>
                     <span className="text-black mx-4">●</span>
                   </div>
                 ))}
@@ -679,7 +680,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
             {businessGroup && activeTab === 'professionals' && (
               <ProfessionalsSection
                 isOwner={isOwner}
-                adminJaEhProfessional={adminJaEhProfessional}
+                ownerIsRegisteredAsProfessional={ownerIsRegisteredAsProfessional}
                 registerOwnerAsProfessional={registerOwnerAsProfessional}
                 submittingAdminProf={submittingAdminProf}
               professionals={isOwner ? professionals : teamProfessionals}

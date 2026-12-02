@@ -1,4 +1,4 @@
-export const geral = {
+export const overview = {
   inline_errors: {
     session_expired: 'Login expirado. Entre novamente na sua conta.',
     session_invalid: 'Acesso inválido. Entre novamente.',
