@@ -64,8 +64,8 @@ function BookingGroup({
             !reviewsByBooking[booking.id];
           const reviewOpen = canSubmitReview && reviewTarget?.id === booking.id;
           const commentOpen = commentOpenFor === booking.id;
-          const podeCompartilhar = booking.status === 'completed' || String(booking.status || '').includes('canceled');
-          const actionCount = Number(canSubmitReview) + Number(podeCompartilhar) + Number(canRebookAppointment) + Number(booking.status === 'scheduled');
+          const canShareBooking = booking.status === 'completed' || String(booking.status || '').includes('canceled');
+          const actionCount = Number(canSubmitReview) + Number(canShareBooking) + Number(canRebookAppointment) + Number(booking.status === 'scheduled');
           const actionColumns = actionCount === 3 ? 'grid-cols-2 sm:grid-cols-3' : actionCount === 2 ? 'grid-cols-2' : 'grid-cols-1';
 
           return (
@@ -108,7 +108,7 @@ function BookingGroup({
                       DEPOIMENTO
                     </button>
                   )}
-                  {podeCompartilhar && (
+                  {canShareBooking && (
                       <button
                         type="button"
                         onClick={() => onShare(booking)}

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { supabase } from '../../../supabase';
-import { normalizeStatus } from '../utils';
 
 export function useDashboardRealtime({
   activeTab,
@@ -9,7 +8,6 @@ export function useDashboardRealtime({
   today,
   business,
   partnerProfessionalId,
-  appointments,
   professionals,
   reloadAppointments,
   loadOverview,
@@ -40,15 +38,6 @@ export function useDashboardRealtime({
       partnerProfessionalId,
     };
   }, [activeTab, revenueByDate, revenueByMonth, today, business?.id, partnerProfessionalId]);
-
-  const appointmentsStatusRef = useRef(new Map());
-  useEffect(() => {
-    appointmentsStatusRef.current = new Map(
-      appointments
-        .filter((ag) => ag?.id)
-        .map((ag) => [ag.id, normalizeStatus(ag.status)])
-    );
-  }, [appointments]);
 
   const appointmentProfIdsKey = useMemo(() => professionals.map(p => p.id).sort().join(','), [professionals]);
 
@@ -85,14 +74,8 @@ export function useDashboardRealtime({
       : `business_id=eq.${business.id}`;
     const channel = supabase.channel(channelName)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments', filter: channelFilter }, (payload) => {
-        const ev = payload?.eventType;
-        const novo = payload?.new;
-        if (ev === 'INSERT') {
-          if (novo?.id) appointmentsStatusRef.current.set(novo.id, normalizeStatus(novo.status));
+        if (payload?.eventType === 'INSERT') {
           setNotifAppointments(prev => prev + 1);
-        }
-        if (ev === 'UPDATE') {
-          if (novo?.id) appointmentsStatusRef.current.set(novo.id, normalizeStatus(novo.status));
         }
         scheduleDashboardRefresh();
       }).subscribe();

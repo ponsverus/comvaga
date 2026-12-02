@@ -24,10 +24,10 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
 
   useEffect(() => { setNewEmail(user?.email || ''); }, [user?.email]);
 
-  const applyProfile = useCallback((perfil) => {
-    setProfileName(perfil.name);
-    setAvatarPath(perfil.avatarPath);
-    setClientPhone(formatPhoneForDisplay(perfil.phone) || '');
+  const applyProfile = useCallback((profile) => {
+    setProfileName(profile.name);
+    setAvatarPath(profile.avatarPath);
+    setClientPhone(formatPhoneForDisplay(profile.phone) || '');
   }, []);
 
   const openFilePicker = () => fileInputRef.current?.click();
