@@ -1,6 +1,7 @@
 const PLAN_CODES = ['essential', 'professional', 'premium'];
 export const DEFAULT_PLAN_CODE = 'professional';
 const SELECTED_PLAN_STORAGE_KEY = 'comvaga:selected-plan';
+const PLAN_QUERY_PARAM = 'plan';
 
 export function normalizePlanCode(value) {
   const code = String(value || '').trim().toLowerCase();
@@ -8,11 +9,14 @@ export function normalizePlanCode(value) {
 }
 
 export function getPlanFromSearch(searchParams) {
-  if (!searchParams) return null;
-  const value = typeof searchParams.get === 'function'
-    ? searchParams.get('plano') || searchParams.get('plan')
-    : null;
-  return normalizePlanCode(value);
+  if (typeof searchParams?.get !== 'function') return null;
+  return normalizePlanCode(searchParams.get(PLAN_QUERY_PARAM))
+    ?? normalizePlanCode(searchParams.get('plano'));
+}
+
+export function planSignupPath(planCode) {
+  const searchParams = new URLSearchParams({ [PLAN_QUERY_PARAM]: planCode });
+  return `/cadastro/profissional?${searchParams}`;
 }
 
 export function saveSelectedPlanIntent(planCode) {
