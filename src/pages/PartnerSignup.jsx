@@ -45,7 +45,7 @@ export default function PartnerSignup({ onLogin, beginAuthFlow, endAuthFlow }) {
     feedback.showCustom({
       title: 'Cadastro parceiro',
       body: msg.body,
-      variant: msg.variant === 'sucesso' ? 'success' : msg.variant === 'aviso' ? 'warning' : 'danger',
+      variant: msg.variant,
       screen: 'dark',
       buttonText: 'OK',
     });
