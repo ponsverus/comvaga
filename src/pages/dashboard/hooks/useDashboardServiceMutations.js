@@ -141,7 +141,7 @@ export function useDashboardServiceMutations({
 
   const deleteService = async (service) => {
     if (!businessGroup) return;
-    const lockKey = `entrega-delete:${service?.id || 'item'}`;
+    const lockKey = `service-delete:${service?.id || 'item'}`;
     if (!lockAction(lockKey)) return;
     if (!await checkProfessionalAccess(service.professional_id)) {
       unlockAction(lockKey);
@@ -169,7 +169,7 @@ export function useDashboardServiceMutations({
 
   const toggleStatusService = async (service) => {
     if (!businessGroup) return;
-    const lockKey = `entrega-status:${service?.id || 'item'}`;
+    const lockKey = `service-status:${service?.id || 'item'}`;
     if (!lockAction(lockKey)) return;
     if (!await checkProfessionalAccess(service.professional_id)) {
       unlockAction(lockKey);

@@ -573,7 +573,7 @@ export async function activateService(serviceId) {
   return data;
 }
 
-export async function aprovarPartnerProfessional(professionalId, businessId) {
+export async function approvePartnerProfessional(professionalId, businessId) {
   const { data, error } = await withAuthRetry(
     () => invokeProtectedAction('approve_partner_professional', {
       p_professional_id: professionalId,
@@ -770,7 +770,7 @@ export async function fetchDashboardOverview({
     todayMetrics: { today: mapDashboardDayMetrics(data?.today) },
     metricsTopCards: mapDashboardTopCards(data?.top_cards),
     metricsDay: { selected_day: mapDashboardDayMetrics(data?.selected_day) },
-    metricsPeriodoData: { period: mapDashboardPeriodMetrics(data?.period) },
+    periodMetrics: { period: mapDashboardPeriodMetrics(data?.period) },
     nextDayScheduleMetrics: { next_day_schedule: mapDashboardNextDaySchedule(data?.next_day_schedule) },
     metricsFutureBookings: { future_bookings: mapDashboardFutureBookings(data?.future_bookings) },
     nextAppointment: data?.next_appointment ? mapAppointmentRow(data.next_appointment) : null,

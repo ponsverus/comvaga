@@ -312,7 +312,7 @@ export function useDashboardBusinessMutations({
   };
 
   const deleteGalleryImage = async (item) => {
-    const lockKey = `galeria-excluir:${item?.id || item?.path || 'item'}`;
+    const lockKey = `gallery-delete:${item?.id || item?.path || 'item'}`;
     if (!lockAction(lockKey)) return;
     if (!(await ensureOwnerAction())) {
       unlockAction(lockKey);

@@ -19,14 +19,14 @@ export function useDashboardMetrics({
   const [todayMetrics, setTodayMetrics] = useState(null);
   const [metricsTopCards, setMetricsTopCards] = useState(null);
   const [metricsDay, setMetricsDay] = useState(null);
-  const [metricsPeriodoData, setMetricsPeriodoData] = useState(null);
+  const [periodMetrics, setPeriodMetrics] = useState(null);
   const [nextDayScheduleMetrics, setNextDayScheduleMetrics] = useState(null);
   const [metricsFutureBookings, setMetricsFutureBookings] = useState(null);
   const [nextAppointment, setNextAppointment] = useState(null);
   const [todayMetricsLoading, setTodayMetricsLoading] = useState(false);
   const [metricsTopCardsLoading, setMetricsTopCardsLoading] = useState(false);
   const [dailyMetricsLoading, setDailyMetricsLoading] = useState(false);
-  const [metricsPeriodoLoading, setMetricsPeriodoLoading] = useState(false);
+  const [periodMetricsLoading, setPeriodMetricsLoading] = useState(false);
   const [nextDayScheduleMetricsLoading, setNextDayScheduleMetricsLoading] = useState(false);
   const [metricsFutureBookingsLoading, setMetricsFutureBookingsLoading] = useState(false);
   const [nextAppointmentLoading, setNextAppointmentLoading] = useState(false);
@@ -35,7 +35,7 @@ export function useDashboardMetrics({
     setTodayMetricsLoading(loading);
     setMetricsTopCardsLoading(loading);
     setDailyMetricsLoading(loading);
-    setMetricsPeriodoLoading(loading);
+    setPeriodMetricsLoading(loading);
     setNextDayScheduleMetricsLoading(loading);
     setMetricsFutureBookingsLoading(loading);
     setNextAppointmentLoading(loading);
@@ -45,7 +45,7 @@ export function useDashboardMetrics({
     setTodayMetrics(null);
     setMetricsTopCards(null);
     setMetricsDay(null);
-    setMetricsPeriodoData(null);
+    setPeriodMetrics(null);
     setNextDayScheduleMetrics(null);
     setMetricsFutureBookings(null);
     setNextAppointment(null);
@@ -74,7 +74,7 @@ export function useDashboardMetrics({
       setTodayMetrics(overview.todayMetrics);
       setMetricsTopCards(overview.metricsTopCards);
       setMetricsDay(overview.metricsDay);
-      setMetricsPeriodoData(overview.metricsPeriodoData);
+      setPeriodMetrics(overview.periodMetrics);
       setNextDayScheduleMetrics(overview.nextDayScheduleMetrics);
       setMetricsFutureBookings(overview.metricsFutureBookings);
       setNextAppointment(overview.nextAppointment);
@@ -116,14 +116,14 @@ export function useDashboardMetrics({
     todayMetrics,
     metricsTopCards,
     metricsDay,
-    metricsPeriodoData,
+    periodMetrics,
     nextDayScheduleMetrics,
     metricsFutureBookings,
     nextAppointment,
     todayMetricsLoading,
     metricsTopCardsLoading,
     dailyMetricsLoading,
-    metricsPeriodoLoading,
+    periodMetricsLoading,
     nextDayScheduleMetricsLoading,
     metricsFutureBookingsLoading,
     nextAppointmentLoading,

@@ -118,7 +118,7 @@ export function useDashboardMutations({
     toggleStatusProfessional,
     deleteProfessional,
     updateProfessional,
-    aprovarPartner,
+    approvePartner,
   } = useDashboardProfessionalMutations({
     userId,
     business,
@@ -138,7 +138,7 @@ export function useDashboardMutations({
   });
 
   const confirmAppointment = async (a) => {
-    const lockKey = `agendamento-confirmar:${a?.id || 'item'}`;
+    const lockKey = `appointment-confirm:${a?.id || 'item'}`;
     if (!lockAction(lockKey)) return;
     if (!await checkProfessionalAccess(a.professional_id)) {
       unlockAction(lockKey);
@@ -159,7 +159,7 @@ export function useDashboardMutations({
   };
 
   const cancelAppointment = async (a) => {
-    const lockKey = `agendamento-cancelar:${a?.id || 'item'}`;
+    const lockKey = `appointment-cancel:${a?.id || 'item'}`;
     if (!lockAction(lockKey)) return;
     if (!await checkProfessionalAccess(a.professional_id)) {
       unlockAction(lockKey);
@@ -207,7 +207,7 @@ export function useDashboardMutations({
     toggleStatusProfessional,
     deleteProfessional,
     updateProfessional,
-    aprovarPartner,
+    approvePartner,
     confirmAppointment,
     cancelAppointment,
   };

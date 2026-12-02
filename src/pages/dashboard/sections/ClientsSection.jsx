@@ -6,7 +6,7 @@ import { formatDateBRFromISO } from '../utils';
 import { getPublicUrl } from '../api/dashboardApi';
 import { formatMoneyBR } from '../../../utils/money';
 
-const CLIENTES_PER_PAGE = 6;
+const CLIENTS_PER_PAGE = 6;
 
 function ClientCard({ client, itemLabelText, onBookForClient }) {
   const avatarUrl = getPublicUrl('avatars', client.client_avatar_path);
@@ -76,7 +76,7 @@ export default function ClientsSection({
     feedback.showCustom({ title: 'Clientes', body: clientsError, variant: 'danger', screen: 'dark', buttonText: 'OK' });
   }, [clientsError, feedback]);
 
-  const pageCount = Math.max(1, Math.ceil(clients.length / CLIENTES_PER_PAGE));
+  const pageCount = Math.max(1, Math.ceil(clients.length / CLIENTS_PER_PAGE));
   const currentPage = Math.min(page, pageCount - 1);
   const canGoNext = currentPage < pageCount - 1 || clientsHasMore;
 
@@ -85,8 +85,8 @@ export default function ClientsSection({
   }, [pageCount]);
 
   const visibleClients = useMemo(() => {
-    const start = currentPage * CLIENTES_PER_PAGE;
-    return clients.slice(start, start + CLIENTES_PER_PAGE);
+    const start = currentPage * CLIENTS_PER_PAGE;
+    return clients.slice(start, start + CLIENTS_PER_PAGE);
   }, [clients, currentPage]);
 
   const goPrev = () => setPage((prev) => Math.max(prev - 1, 0));

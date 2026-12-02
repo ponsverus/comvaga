@@ -191,7 +191,7 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
     }
   };
 
-  const marcarNovamente = (appointment) => {
+  const rebookAppointment = (appointment) => {
     const slug = String(appointment?.business_slug || '').trim();
     const professionalId = appointment?.professional_id || null;
     const serviceId = appointment?.service_id || null;
@@ -341,7 +341,7 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
     clearActivity,
     subscribeRealtime,
     cancelAppointment,
-    marcarNovamente,
+    rebookAppointment,
     openReview,
     submitAppointmentReview,
     removeFavorite,

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { getWorkingDaysFromAvailability, timeToMinutes, toUpperClean } from '../utils';
 import {
-  aprovarPartnerProfessional,
+  approvePartnerProfessional,
   deletePartnerProfessional,
   fetchUserName,
   insertProfessional,
@@ -54,7 +54,7 @@ export function useDashboardProfessionalMutations({
   };
 
   const toggleStatusProfessional = async (p) => {
-    const lockKey = `profissional-status:${p?.id || 'item'}`;
+    const lockKey = `professional-status:${p?.id || 'item'}`;
     if (!lockAction(lockKey)) return;
     if (!await checkProfessionalAccess(p.id)) {
       unlockAction(lockKey);
@@ -86,7 +86,7 @@ export function useDashboardProfessionalMutations({
   };
 
   const deleteProfessional = async (p) => {
-    const lockKey = `profissional-delete:${p?.id || 'item'}`;
+    const lockKey = `professional-delete:${p?.id || 'item'}`;
     if (!lockAction(lockKey)) return;
     if (!await checkProfessionalAccess(p.id)) {
       unlockAction(lockKey);
@@ -168,8 +168,8 @@ export function useDashboardProfessionalMutations({
     }
   };
 
-  const aprovarPartner = async (prof) => {
-    const lockKey = `parceiro-aprovar:${prof?.id || 'item'}`;
+  const approvePartner = async (prof) => {
+    const lockKey = `partner-approve:${prof?.id || 'item'}`;
     if (!lockAction(lockKey)) return;
     if (partnerProfessional) {
       await uiAlert('dashboard.partner_access_restricted', 'warning');
@@ -177,7 +177,7 @@ export function useDashboardProfessionalMutations({
       return;
     }
     try {
-      await aprovarPartnerProfessional(prof.id, business.id);
+      await approvePartnerProfessional(prof.id, business.id);
       await uiAlert('dashboard.professional_approved', 'success');
       await reloadProfessionals();
     } catch (err) {
@@ -198,6 +198,6 @@ export function useDashboardProfessionalMutations({
     toggleStatusProfessional,
     deleteProfessional,
     updateProfessional,
-    aprovarPartner,
+    approvePartner,
   };
 }

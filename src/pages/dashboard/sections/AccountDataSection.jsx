@@ -35,14 +35,14 @@ export default function AccountDataSection({
   setConfirmPassword,
   savePassword,
 }) {
-  const [emailVisivel, setEmailVisivel] = useState(false);
+  const [isEmailVisible, setIsEmailVisible] = useState(false);
   const [editingFields, setEditingFields] = useState({});
   const [fieldBaselines, setFieldBaselines] = useState({});
 
   const getFieldValue = (field) => {
     if (field === 'name') return normalizedFieldValue(profileName);
     if (field === 'email') return normalizedFieldValue(newEmail);
-    if (field === 'senha') return JSON.stringify([newPassword || '', confirmPassword || '']);
+    if (field === 'password') return JSON.stringify([newPassword || '', confirmPassword || '']);
     return '';
   };
 
@@ -50,13 +50,13 @@ export default function AccountDataSection({
   const fieldChanged = (field) => isEditing(field) && fieldBaselines[field] !== getFieldValue(field);
 
   const startEditing = (field) => {
-    if (field === 'email') setEmailVisivel(true);
+    if (field === 'email') setIsEmailVisible(true);
     setFieldBaselines((current) => ({ ...current, [field]: getFieldValue(field) }));
     setEditingFields((current) => ({ ...current, [field]: true }));
   };
 
   const stopEditing = (field) => {
-    if (field === 'email') setEmailVisivel(false);
+    if (field === 'email') setIsEmailVisible(false);
     setEditingFields((current) => ({ ...current, [field]: false }));
     setFieldBaselines((current) => {
       const next = { ...current };
@@ -100,8 +100,8 @@ export default function AccountDataSection({
 
       <DataRow label="E-MAIL" action={editAction('email', saveEmail, savingAccountField)}>
         <input
-          type={emailVisivel ? 'email' : 'text'}
-          value={emailVisivel ? newEmail : maskedPrivateValue}
+          type={isEmailVisible ? 'email' : 'text'}
+          value={isEmailVisible ? newEmail : maskedPrivateValue}
           onChange={(e) => setNewEmail(e.target.value)}
           readOnly={!isEditing('email')}
           className={`${inputClass} uppercase ${inputStateClass(isEditing('email'))}`}
@@ -112,7 +112,7 @@ export default function AccountDataSection({
       <div className="px-4 py-3 sm:px-6">
         <div className="mb-3 flex items-center justify-between gap-3">
           <span className="text-[14px] leading-5 text-gray-500">SENHA</span>
-          {editAction('senha', savePassword, savingAccountField)}
+          {editAction('password', savePassword, savingAccountField)}
         </div>
 
         <div className="grid grid-cols-2 gap-2">
@@ -120,16 +120,16 @@ export default function AccountDataSection({
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            readOnly={!isEditing('senha')}
-            className={`${pillInputClass} ${inputStateClass(isEditing('senha'))}`}
+            readOnly={!isEditing('password')}
+            className={`${pillInputClass} ${inputStateClass(isEditing('password'))}`}
             placeholder="NOVA SENHA"
           />
           <input
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            readOnly={!isEditing('senha')}
-            className={`${pillInputClass} ${inputStateClass(isEditing('senha'))}`}
+            readOnly={!isEditing('password')}
+            className={`${pillInputClass} ${inputStateClass(isEditing('password'))}`}
             placeholder="CONFIRMAR"
           />
         </div>
