@@ -45,7 +45,6 @@ function mapShowcaseProfessionalRow(row) {
     availability: Array.isArray(row.availability) ? row.availability.map(mapShowcaseAvailabilityRow) : [],
     avatar_path: row.avatar_path,
     status: row.status,
-    status_label: row.status_label,
     status_key: row.status_key,
     created_at: row.created_at,
   };

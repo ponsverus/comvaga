@@ -3,11 +3,9 @@ import { Clock, Plus } from 'lucide-react';
 import {
   getAvailabilityForDay,
   getWeekSummary,
-  normalizeKey,
   normalizeProfessionalAvailability,
-  STATUS_COLOR_CLASS,
 } from '../utils';
-import { resolveProfessionalStatusKey } from '../../../utils/professionalStatus';
+import { getProfessionalStatusDisplay } from '../../../utils/professionalStatus';
 
 function buildProfessionalForm(p) {
   return {
@@ -57,9 +55,7 @@ export default function ProfessionalsSection({
           const isPendente = p.status === 'pending';
           const isInactive = p.status === 'inactive';
           const isActive = p.status === 'active';
-          const label = resolveProfessionalStatusKey(p) || normalizeKey(p.status_label);
-          const dotClass = STATUS_COLOR_CLASS[label] || 'bg-gray-500';
-          const statusLabelView = p.status_label;
+          const { label: statusLabel, color: statusColor } = getProfessionalStatusDisplay(p.status_key);
           const isSelf = partnerProfessional?.id === p.id;
           const servicesCount = servicesCountByProfessional?.get?.(p.id) ?? p.total_services ?? services.filter((s) => s.professional_id === p.id).length;
           const availability = normalizeProfessionalAvailability(p);
@@ -89,8 +85,8 @@ export default function ProfessionalsSection({
                   <h3 className="font-normal pr-24 uppercase">{p.name}</h3>
                   {!isInactive && (
                     <div className="flex items-center gap-2 mt-1">
-                      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isPendente ? 'bg-yellow-400' : dotClass}`} />
-                      <span className={`text-xs ${isPendente ? 'text-yellow-400' : 'text-gray-400'}`}>{isPendente ? 'PENDENTE' : (statusLabelView || '-')}</span>
+                      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${statusColor}`} />
+                      <span className={`text-xs ${isPendente ? 'text-yellow-400' : 'text-gray-400'}`}>{statusLabel}</span>
                     </div>
                   )}
                   {p.occupation && <p className="text-xs text-gray-500 mt-1">{p.occupation}</p>}
