@@ -35,7 +35,7 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow, conf
     feedback.showCustom({
       title: 'Login parceiro',
       body: msg.body,
-      variant: msg.variant === 'sucesso' ? 'success' : msg.variant === 'aviso' ? 'warning' : 'danger',
+      variant: msg.variant,
       screen: 'dark',
       buttonText: 'OK',
     });
