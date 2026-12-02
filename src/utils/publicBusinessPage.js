@@ -113,8 +113,10 @@ function previewProfessionals(value, supabaseUrl) {
 
 export function publicBusinessSnapshot(value, image = DEFAULT_SEO_IMAGE, supabaseUrl = null) {
   if (!value || typeof value !== 'object' || !VALID_BUSINESS_SLUG.test(value.slug || '')) return null;
+  const group = normalizeBusinessGroup(value.business_group);
+  if (value.business_group != null && !group) return null;
   const business = Object.fromEntries(TEXT_FIELDS.map((key) => [key, typeof value[key] === 'string' ? value[key] : null]));
-  business.business_group = normalizeBusinessGroup(value.business_group) || 'services';
+  business.business_group = group ?? 'services';
   business.seo_image = typeof image === 'string' && /^https:\/\//.test(image) ? image : DEFAULT_SEO_IMAGE;
   business.seo_services = [...new Set((Array.isArray(value.seo_services) ? value.seo_services : [])
     .filter((item) => item?.is_active === true)

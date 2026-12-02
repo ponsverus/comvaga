@@ -1,15 +1,7 @@
-const GROUPS = new Map([
-  ['services', 'services'],
-  ['consultations', 'consultations'],
-  ['classes', 'classes'],
-  // Older public page snapshots and the previous database version use these codes.
-  ['servs', 'services'],
-  ['consultas', 'consultations'],
-  ['aulas', 'classes'],
-]);
+const GROUPS = new Set(['services', 'consultations', 'classes']);
 
 export function normalizeBusinessGroup(group) {
-  return GROUPS.get(group) ?? null;
+  return GROUPS.has(group) ? group : null;
 }
 
 export function businessGroupContext(businessType, publicGroup, businessId) {
