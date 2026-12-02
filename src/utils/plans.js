@@ -10,8 +10,7 @@ export function normalizePlanCode(value) {
 
 export function getPlanFromSearch(searchParams) {
   if (typeof searchParams?.get !== 'function') return null;
-  return normalizePlanCode(searchParams.get(PLAN_QUERY_PARAM))
-    ?? normalizePlanCode(searchParams.get('plano'));
+  return normalizePlanCode(searchParams.get(PLAN_QUERY_PARAM));
 }
 
 export function planSignupPath(planCode) {

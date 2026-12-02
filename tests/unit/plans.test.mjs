@@ -11,9 +11,15 @@ import {
 test('planos: plano inicial profissional', () => assert.equal(DEFAULT_PLAN_CODE, 'professional'));
 test('planos: normaliza maiúsculas e brancos', () => assert.equal(normalizePlanCode(' PREMIUM '), 'premium'));
 test('planos: rejeita plano desconhecido', () => assert.equal(normalizePlanCode('corporativo'), null));
-test('planos: aceita o parâmetro legado plano', () => assert.equal(getPlanFromSearch(new URLSearchParams('plano=essential')), 'essential'));
-test('planos: dá prioridade ao parâmetro plan', () => assert.equal(getPlanFromSearch(new URLSearchParams('plan=premium&plano=essential')), 'premium'));
-test('planos: mantém a escolha legada quando plan é inválido', () => assert.equal(getPlanFromSearch(new URLSearchParams('plan=unknown&plano=essential')), 'essential'));
+test('planos: ignora o parâmetro antigo plano', () => {
+  assert.equal(getPlanFromSearch(new URLSearchParams('plano=essential')), null);
+  assert.equal(getPlanFromSearch(new URLSearchParams('plan=unknown&plano=essential')), null);
+});
+test('planos: seleciona os três planos pelo parâmetro plan', () => {
+  for (const { code } of HOME_PLANS) {
+    assert.equal(getPlanFromSearch(new URLSearchParams({ plan: code })), code);
+  }
+});
 test('planos: gera links de cadastro e ofertas da Home com plan', () => {
   const paths = HOME_PLANS.map(({ code }) => `/cadastro/profissional?plan=${code}`);
   assert.deepEqual(HOME_PLANS.map(({ code }) => planSignupPath(code)), paths);
