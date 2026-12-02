@@ -192,21 +192,21 @@ export const business = {
 
   service_offer_price_invalid: {
     title: 'Oferta inválida',
-    body: 'O valor da oferta precisa ser menor que o valor original.',
+    body: 'A oferta precisa ser maior que R$ 0,00 e menor que o valor original. Caso contrário, deixe o campo em branco.',
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',
   },
   service_price_invalid: {
     title: 'Valor inválido',
-    body: 'Informe um valor válido para continuar.',
+    body: 'Informe um valor de R$ 0,00 ou mais.',
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',
   },
   service_duration_invalid: {
     title: 'Tempo inválido',
-    body: 'Informe o tempo em minutos.',
+    body: 'Informe o tempo em minutos, apenas números inteiros.',
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',

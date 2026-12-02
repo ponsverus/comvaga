@@ -88,6 +88,7 @@ export default function ServiceModal({
             <ServiceSplitField label="TEMPO" divider>
               <input
                 type="number"
+                step="any"
                 value={formService.duration_minutes}
                 onChange={(e) => setFormService({ ...formService, duration_minutes: e.target.value })}
                 className={serviceInputClass}

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, renderHook } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
+import ServiceModal from '../../src/pages/dashboard/components/ServiceModal.jsx';
 import { useDashboardServiceMutations } from '../../src/pages/dashboard/hooks/useDashboardServiceMutations.js';
 import { insertService, updateServiceById } from '../../src/pages/dashboard/api/dashboardApi.js';
 
@@ -35,9 +36,16 @@ beforeEach(() => vi.clearAllMocks());
 
 describe.each(['createService', 'updateService'])('%s', (action) => {
   it.each([
-    ['preço obrigatório', { price: '' }, 'dashboard.service_price_invalid'],
+    ['valor obrigatório', { price: '' }, 'dashboard.service_price_invalid'],
+    ['valor negativo', { price: '-1' }, 'dashboard.service_price_invalid'],
+    ['oferta de zero', { offer_price: '0' }, 'dashboard.service_offer_price_invalid'],
+    ['oferta negativa', { offer_price: '-1' }, 'dashboard.service_offer_price_invalid'],
     ['oferta igual ao preço', { offer_price: '50.00' }, 'dashboard.service_offer_price_invalid'],
     ['duração obrigatória', { duration_minutes: '' }, 'dashboard.service_duration_invalid'],
+    ['duração de zero', { duration_minutes: '0' }, 'dashboard.service_duration_invalid'],
+    ['duração negativa', { duration_minutes: '-1' }, 'dashboard.service_duration_invalid'],
+    ['duração fracionária', { duration_minutes: '1.5' }, 'dashboard.service_duration_invalid'],
+    ['duração acima de 600 minutos', { duration_minutes: '601' }, 'dashboard.service_duration_invalid'],
     ['profissional obrigatório', { professional_id: '' }, 'dashboard.business.services.service_professional_required'],
   ])('mostra o aviso de %s diretamente e impede o salvamento', async (_case, fields, messageKey) => {
     const config = props();
@@ -51,6 +59,27 @@ describe.each(['createService', 'updateService'])('%s', (action) => {
     expect(insertService).not.toHaveBeenCalled();
     expect(updateServiceById).not.toHaveBeenCalled();
     expect(result.current.submittingService).toBe(false);
+  });
+
+  it.each(['1', '600'])('aceita %s minuto(s) com valor zero e oferta em branco', async (duration) => {
+    const config = props();
+    Object.assign(config.formService, { duration_minutes: duration, price: '0' });
+    const isCreate = action === 'createService';
+    const save = isCreate ? insertService : updateServiceById;
+    const { result } = renderHook(() => useDashboardServiceMutations(config));
+
+    await act(async () => result.current[action]({ preventDefault: vi.fn() }));
+
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0][isCreate ? 0 : 2]).toMatchObject({
+      duration_minutes: Number(duration),
+      price: 0,
+      offer_price: null,
+    });
+    expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith(
+      isCreate ? 'dashboard.business.services.service_created' : 'dashboard.business.services.service_updated',
+      'success',
+    );
   });
 
   it('usa o alerta genérico quando uma falha de gravação menciona a oferta', async () => {
@@ -69,6 +98,34 @@ describe.each(['createService', 'updateService'])('%s', (action) => {
       'error',
     );
   });
+});
+
+it('aciona o aviso de tempo pelo formulário ao tentar salvar minutos com fração', async () => {
+  const config = props();
+  Object.assign(config.formService, { duration_minutes: '1.5', price: '50.00' });
+
+  function ServiceForm() {
+    const { createService, submittingService } = useDashboardServiceMutations(config);
+    return (
+      <ServiceModal
+        show
+        formService={config.formService}
+        setFormService={config.setFormService}
+        professionals={[{ id: 'p1', name: 'Profissional', status: 'active' }]}
+        submittingService={submittingService}
+        onSubmit={createService}
+      />
+    );
+  }
+
+  render(<ServiceForm />);
+  fireEvent.click(screen.getByRole('button', { name: 'SALVAR' }));
+
+  await waitFor(() => expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith(
+    'dashboard.service_duration_invalid',
+    'error',
+  ));
+  expect(insertService).not.toHaveBeenCalled();
 });
 
 it('envia ao banco o preço e a duração nos campos esperados', async () => {
