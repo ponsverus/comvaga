@@ -138,13 +138,13 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     todayMetrics,
     metricsTopCards,
     metricsDay,
-    metricsPeriodoData,
+    periodMetrics,
     nextDayScheduleMetrics,
     metricsFutureBookings,
     nextAppointment,
     metricsTopCardsLoading,
     dailyMetricsLoading,
-    metricsPeriodoLoading,
+    periodMetricsLoading,
     nextDayScheduleMetricsLoading,
     metricsFutureBookingsLoading,
     loadOverview,
@@ -289,7 +289,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     toggleStatusProfessional,
     deleteProfessional,
     updateProfessional,
-    aprovarPartner,
+    approvePartner,
     confirmAppointment,
     cancelAppointment,
   } = useDashboardMutations({
@@ -357,7 +357,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
 
   const todayProfessionalRevenue   = useMemo(() => { const arr = todayMetrics?.today?.by_professional || []; if (!Array.isArray(arr)) return []; return arr.map(x => { if (!x) return null; const name = String(x.name ?? '').trim(); const amount = Number(x.revenue ?? x.amount ?? 0); if (!name) return null; return [name, Number.isFinite(amount) ? amount : 0]; }).filter(Boolean).sort((a, b) => Number(b[1]) - Number(a[1])); }, [todayMetrics]);
   const filteredProfessionalRevenue = useMemo(() => { const arr = metricsDay?.selected_day?.by_professional || []; if (!Array.isArray(arr)) return []; return arr.map(x => { if (!x) return null; const name = String(x.name ?? '').trim(); const amount = Number(x.revenue ?? x.amount ?? 0); if (!name) return null; return [name, Number.isFinite(amount) ? amount : 0]; }).filter(Boolean).sort((a, b) => Number(b[1]) - Number(a[1])); }, [metricsDay]);
-  const periodProfessionalRevenue = useMemo(() => { const arr = metricsPeriodoData?.period?.by_professional || []; if (!Array.isArray(arr)) return []; return arr.map(x => { if (!x) return null; const name = String(x.name ?? '').trim(); const amount = Number(x.revenue ?? x.amount ?? 0); const percentageChange = x.delta_percent === null || x.delta_percent === undefined ? null : Number(x.delta_percent); if (!name) return null; return [name, Number.isFinite(amount) ? amount : 0, Number(x.completed || 0), Number.isFinite(percentageChange) ? percentageChange : null]; }).filter(Boolean).sort((a, b) => Number(b[1]) - Number(a[1])); }, [metricsPeriodoData]);
+  const periodProfessionalRevenue = useMemo(() => { const arr = periodMetrics?.period?.by_professional || []; if (!Array.isArray(arr)) return []; return arr.map(x => { if (!x) return null; const name = String(x.name ?? '').trim(); const amount = Number(x.revenue ?? x.amount ?? 0); const percentageChange = x.delta_percent === null || x.delta_percent === undefined ? null : Number(x.delta_percent); if (!name) return null; return [name, Number.isFinite(amount) ? amount : 0, Number(x.completed || 0), Number.isFinite(percentageChange) ? percentageChange : null]; }).filter(Boolean).sort((a, b) => Number(b[1]) - Number(a[1])); }, [periodMetrics]);
   const topRevenue = metricsTopCards?.revenue_today || {};
   const topAppointments = metricsTopCards?.appointments_today || {};
   const topProfessionals = metricsTopCards?.professionals || {};
@@ -611,8 +611,8 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                 filteredProfessionalRevenue={filteredProfessionalRevenue}
                 revenueByMonth={revenueByMonth}
                 setRevenueByMonth={setRevenueByMonth}
-                metricsPeriodoData={metricsPeriodoData}
-                metricsPeriodoLoading={metricsPeriodoLoading}
+                periodMetrics={periodMetrics}
+                periodMetricsLoading={periodMetricsLoading}
                 periodProfessionalRevenue={periodProfessionalRevenue}
                 nextDayScheduleMetrics={nextDayScheduleMetrics}
                 nextDayScheduleMetricsLoading={nextDayScheduleMetricsLoading}
@@ -699,7 +699,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
               services={services}
               servicesCountByProfessional={servicesCountByProfessional}
                 counterPlural={counterPlural}
-                aprovarPartner={aprovarPartner}
+                approvePartner={approvePartner}
                 deleteProfessional={deleteProfessional}
                 toggleStatusProfessional={toggleStatusProfessional}
                 setEditingProfessionalId={setEditingProfessionalId}

@@ -18,7 +18,7 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
   const [confirmPassword, setConfirmPassword] = useState('');
   const [savingAccountField,    setSavingAccountField]    = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
-  const [emailVisivel,   setEmailVisivel]   = useState(false);
+  const [isEmailVisible,   setIsEmailVisible]   = useState(false);
   const [editingAccount, setEditingAccount] = useState({});
   const [accountFieldBaselines, setAccountFieldBaselines] = useState({});
 
@@ -129,7 +129,7 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
     if (field === 'name') return String(profileName ?? '');
     if (field === 'email') return String(newEmail ?? '');
     if (field === 'phone') return String(clientPhone ?? '');
-    if (field === 'senha') return JSON.stringify([newPassword || '', confirmPassword || '']);
+    if (field === 'password') return JSON.stringify([newPassword || '', confirmPassword || '']);
     return '';
   };
 
@@ -138,13 +138,13 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
   const accountInputStateClass = (editing) => editing ? '' : 'cursor-default text-gray-300 focus:text-gray-300';
 
   const startAccountEditing = (field) => {
-    if (field === 'email') setEmailVisivel(true);
+    if (field === 'email') setIsEmailVisible(true);
     setAccountFieldBaselines((current) => ({ ...current, [field]: getAccountFieldValue(field) }));
     setEditingAccount((current) => ({ ...current, [field]: true }));
   };
 
   const stopAccountEditing = (field) => {
-    if (field === 'email') setEmailVisivel(false);
+    if (field === 'email') setIsEmailVisible(false);
     setEditingAccount((current) => ({ ...current, [field]: false }));
     setAccountFieldBaselines((current) => {
       const next = { ...current };
@@ -200,7 +200,7 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
     setConfirmPassword,
     savingAccountField,
     deletingAccount,
-    emailVisivel,
+    isEmailVisible,
     isAccountFieldEditing,
     accountFieldChanged,
     accountInputStateClass,

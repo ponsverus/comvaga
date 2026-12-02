@@ -29,7 +29,7 @@ export default function ProfessionalsSection({
   servicesCountByProfessional,
   counterPlural,
   todayDow,
-  aprovarPartner,
+  approvePartner,
   deleteProfessional,
   toggleStatusProfessional,
   setEditingProfessionalId,
@@ -134,7 +134,7 @@ export default function ProfessionalsSection({
 
               {isPendente && isOwner && (
                 <div className="flex gap-2 mt-4">
-                  <button onClick={() => aprovarPartner(p)} className="flex-1 py-2 bg-green-500/20 hover:bg-green-500/30 border border-green-500/50 text-green-400 rounded-button text-sm font-normal uppercase">APROVAR</button>
+                  <button onClick={() => approvePartner(p)} className="flex-1 py-2 bg-green-500/20 hover:bg-green-500/30 border border-green-500/50 text-green-400 rounded-button text-sm font-normal uppercase">APROVAR</button>
                   <button onClick={() => deleteProfessional(p)} className="flex-1 py-2 bg-red-500/10 border border-red-500/30 text-red-300 rounded-button text-sm font-normal uppercase">EXCLUIR</button>
                 </div>
               )}

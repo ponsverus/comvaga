@@ -67,8 +67,8 @@ export default function OverviewSection({
   filteredProfessionalRevenue,
   revenueByMonth,
   setRevenueByMonth,
-  metricsPeriodoData,
-  metricsPeriodoLoading,
+  periodMetrics,
+  periodMetricsLoading,
   periodProfessionalRevenue,
   nextDayScheduleMetrics,
   nextDayScheduleMetricsLoading,
@@ -129,9 +129,9 @@ export default function OverviewSection({
         <div className="mt-2 bg-dark-100 border border-gray-800 rounded-custom p-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3"><div className="text-sm text-white-500 uppercase tracking-wide">FATURAMENTO MÊS</div><MonthSelect value={revenueByMonth} onChange={setRevenueByMonth} todayISO={today} /></div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start">
-            <div className="bg-dark-200 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">CONCLUÍDOS</div><div className="text-xl font-normal text-green-400">{Number(metricsPeriodoData?.period?.completed || 0)}</div></div>
-            <div className="relative bg-dark-200 border border-gray-800 rounded-custom p-4"><PeriodRevenueBadge value={monthlyPartnerPercentageChange} /><div className="text-xs text-gray-500 mb-1 pr-20">FATURAMENTO</div><div className="text-xl font-normal text-primary">{metricsPeriodoLoading ? '...' : `R$ ${formatMoneyBR(metricsPeriodoData?.period?.revenue)}`}</div></div>
-            <div className="bg-dark-200 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">MÉDIA POR {counterSingular.toUpperCase()}</div><div className="text-xl font-normal text-white">{metricsPeriodoLoading ? '...' : `R$ ${formatMoneyBR(metricsPeriodoData?.period?.average_per_appointment)}`}</div></div>
+            <div className="bg-dark-200 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">CONCLUÍDOS</div><div className="text-xl font-normal text-green-400">{Number(periodMetrics?.period?.completed || 0)}</div></div>
+            <div className="relative bg-dark-200 border border-gray-800 rounded-custom p-4"><PeriodRevenueBadge value={monthlyPartnerPercentageChange} /><div className="text-xs text-gray-500 mb-1 pr-20">FATURAMENTO</div><div className="text-xl font-normal text-primary">{periodMetricsLoading ? '...' : `R$ ${formatMoneyBR(periodMetrics?.period?.revenue)}`}</div></div>
+            <div className="bg-dark-200 border border-gray-800 rounded-custom p-4"><div className="text-xs text-gray-500 mb-1">MÉDIA POR {counterSingular.toUpperCase()}</div><div className="text-xl font-normal text-white">{periodMetricsLoading ? '...' : `R$ ${formatMoneyBR(periodMetrics?.period?.average_per_appointment)}`}</div></div>
           </div>
           {isOwner && periodProfessionalRevenue.length > 0 && <PeriodProfessionalsScroller items={periodProfessionalRevenue} />}
         </div>

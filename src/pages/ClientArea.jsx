@@ -67,7 +67,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     setConfirmPassword,
     savingAccountField,
     deletingAccount,
-    emailVisivel,
+    isEmailVisible,
     isAccountFieldEditing,
     accountFieldChanged,
     accountInputStateClass,
@@ -106,7 +106,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     clearActivity,
     subscribeRealtime,
     cancelAppointment,
-    marcarNovamente,
+    rebookAppointment,
     openReview,
     submitAppointmentReview,
     removeFavorite,
@@ -350,7 +350,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                 loadingMore={appointmentsLoadingMore}
                 onLoadMore={loadMoreAppointments}
                 onCancel={cancelAppointment}
-                onRebook={marcarNovamente}
+                onRebook={rebookAppointment}
                 onOpenReview={openReview}
                 reviewsByBooking={reviewsByAppointment}
                 reviewTarget={reviewTarget}
@@ -395,7 +395,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                   <span className="w-[74px] shrink-0 py-2 text-[14px] leading-5 text-gray-500">E-MAIL</span>
                   <div className="min-w-0 flex-1">
                     <input
-                      type={emailVisivel || isAccountFieldEditing('email') ? 'email' : 'text'}
+                      type={isEmailVisible || isAccountFieldEditing('email') ? 'email' : 'text'}
                       value={isAccountFieldEditing('email') ? newEmail : maskedPrivateValue}
                       onChange={(e) => setNewEmail(e.target.value)}
                       readOnly={!isAccountFieldEditing('email')}
@@ -424,7 +424,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                 <div className="px-4 py-3 sm:px-6">
                   <div className="mb-3 flex items-center justify-between gap-3">
                     <span className="text-[14px] leading-5 text-gray-500">SENHA</span>
-                    {renderAccountAction('senha', savePassword, savingAccountField)}
+                    {renderAccountAction('password', savePassword, savingAccountField)}
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
@@ -432,16 +432,16 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                       type="password"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      readOnly={!isAccountFieldEditing('senha')}
-                      className={`${dataPillInputClass} ${accountInputStateClass(isAccountFieldEditing('senha'))}`}
+                      readOnly={!isAccountFieldEditing('password')}
+                      className={`${dataPillInputClass} ${accountInputStateClass(isAccountFieldEditing('password'))}`}
                       placeholder="NOVA SENHA"
                     />
                     <input
                       type="password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      readOnly={!isAccountFieldEditing('senha')}
-                      className={`${dataPillInputClass} ${accountInputStateClass(isAccountFieldEditing('senha'))}`}
+                      readOnly={!isAccountFieldEditing('password')}
+                      className={`${dataPillInputClass} ${accountInputStateClass(isAccountFieldEditing('password'))}`}
                       placeholder="CONFIRMAR"
                     />
                   </div>
