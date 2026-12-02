@@ -46,26 +46,20 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow, confirmatio
 
       const profile = await fetchUserAccessProfile();
 
+      let profileAlertKey;
       if (!profile) {
-        await supabase.auth.signOut();
-        throw new Error('Perfil inexistente. Conclua seu cadastro para acessar.');
+        profileAlertKey = 'login.profile_not_ready';
+      } else if (!userType) {
+        profileAlertKey = 'login.account_type_required';
+      } else if (profile.type !== userType) {
+        profileAlertKey = 'login.account_type_mismatch';
+      } else if (userType === 'professional' && profile.professionalRole !== 'owner') {
+        profileAlertKey = 'login.partner_use_partner_login';
       }
 
-      if (!userType) {
+      if (profileAlertKey) {
         await supabase.auth.signOut();
-        throw new Error('Selecione o tipo de conta para entrar.');
-      }
-
-      if (profile.type !== userType) {
-        await supabase.auth.signOut();
-        throw new Error(
-          `Esta conta é de ${profile.type === 'client' ? 'CLIENTE' : 'PROFISSIONAL'}. Selecione o tipo correto.`
-        );
-      }
-
-      if (userType === 'professional' && profile.professionalRole !== 'owner') {
-        await supabase.auth.signOut();
-        showMessage('login.partner_use_partner_login');
+        showMessage(profileAlertKey);
         return;
       }
 

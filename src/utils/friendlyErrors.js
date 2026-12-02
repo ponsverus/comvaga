@@ -31,15 +31,10 @@ function isProfileAccessError(error) {
 }
 
 export function getLoginAuthAlertKey(error) {
-  const raw = getErrorText(error);
-
   if (isRateLimitError(error)) return 'alerts.rate_limit_exceeded';
   if (isEmailNotConfirmedError(error)) return 'login.email_not_confirmed';
   if (isInvalidCredentialsError(error)) return 'login.credentials_invalid';
   if (isProfileAccessError(error)) return 'login.profile_access_unavailable';
-  if (raw.includes('perfil inexistente')) return 'login.profile_not_ready';
-  if (raw.includes('selecione o tipo de conta')) return 'login.account_type_required';
-  if (raw.includes('esta conta e de') || raw.includes('esta conta é de')) return 'login.account_type_mismatch';
 
   return 'login.auth_error';
 }
