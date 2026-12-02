@@ -1,10 +1,8 @@
 import { Link } from 'react-router-dom';
 import { CheckIcon, ZapIcon } from '../icons';
 import { getCustomPlanHref } from '../../support';
-import { saveSelectedPlanIntent } from '../../utils/plans';
+import { planSignupPath, saveSelectedPlanIntent } from '../../utils/plans';
 import { HOME_PLANS, formatHomePlanPrice } from '../../data/homePlans';
-
-const planSignupTo = (planCode) => `/cadastro/profissional?plano=${planCode}`;
 
 export default function HomePlansSection({ plansSectionRef }) {
   return (
@@ -139,7 +137,7 @@ export default function HomePlansSection({ plansSectionRef }) {
                 </div>
 
                 <Link
-                  to={planSignupTo(plan.code)}
+                  to={planSignupPath(plan.code)}
                   onClick={() => saveSelectedPlanIntent(plan.code)}
                   className={[
                     'shrink-0 flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-normal uppercase tracking-wider rounded-full transition-all',

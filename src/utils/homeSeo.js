@@ -1,6 +1,7 @@
 import { PUBLIC_ORIGIN } from './seoMetadata.js';
 import { HOME_PLANS } from '../data/homePlans.js';
 import { COMVAGA_ORGANIZATION } from './comvagaOrganization.js';
+import { planSignupPath } from './plans.js';
 
 export const HOME_SCHEMA_ID = 'comvaga-home-schema';
 const HOME_APPLICATION_NAME = 'Comvaga';
@@ -34,7 +35,7 @@ export function buildHomeStructuredData(rating = null) {
       name: `Plano ${plan.name} (mensal)`,
       price: (plan.priceCents / 100).toFixed(2),
       priceCurrency: 'BRL',
-      url: `${PUBLIC_ORIGIN}/cadastro/profissional?plano=${plan.code}`,
+      url: `${PUBLIC_ORIGIN}${planSignupPath(plan.code)}`,
     })),
     publisher: COMVAGA_ORGANIZATION,
     ...(aggregateRating ? { aggregateRating } : {}),
