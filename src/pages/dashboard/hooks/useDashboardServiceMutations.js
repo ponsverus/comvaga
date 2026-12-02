@@ -9,6 +9,29 @@ import {
 } from '../api/dashboardApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 
+const MAX_SERVICE_DURATION_MINUTES = 600;
+
+function validateServiceValues(formService) {
+  const durationMinutes = Number(formService.duration_minutes);
+  if (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > MAX_SERVICE_DURATION_MINUTES) {
+    return { errorKey: 'dashboard.service_duration_invalid' };
+  }
+
+  const priceInput = String(formService.price ?? '').trim();
+  const price = toNumberOrNull(priceInput);
+  if (price == null || Number(priceInput) < 0) {
+    return { errorKey: 'dashboard.service_price_invalid' };
+  }
+
+  const offerInput = String(formService.offer_price ?? '').trim();
+  const offerPrice = toNumberOrNull(offerInput);
+  if (offerInput && (offerPrice == null || offerPrice <= 0 || offerPrice >= price)) {
+    return { errorKey: 'dashboard.service_offer_price_invalid' };
+  }
+
+  return { values: { duration_minutes: durationMinutes, price, offer_price: offerPrice } };
+}
+
 export function useDashboardServiceMutations({
   business,
   businessGroup,
@@ -49,34 +72,24 @@ export function useDashboardServiceMutations({
       if (!business?.id) throw new Error('Erro ao carregar o negocio');
       const profId = formService.professional_id;
       if (!await checkProfessionalAccess(profId)) return;
-      const price = toNumberOrNull(formService.price);
-      const offerPrice = toNumberOrNull(formService.offer_price);
-      if (price == null) {
-        await uiAlert('dashboard.service_price_invalid', 'error');
-        return;
-      }
-      if (offerPrice != null && offerPrice >= price) {
-        await uiAlert('dashboard.service_offer_price_invalid', 'error');
-        return;
-      }
-      const payload = {
-        name: toUpperClean(formService.name),
-        professional_id: profId,
-        duration_minutes: toNumberOrNull(formService.duration_minutes),
-        price: price,
-        offer_price: offerPrice,
-        is_active: true,
-        business_id: business.id,
-      };
-      if (!payload.name) throw new Error('Nome da entrega e obrigatorio.');
-      if (!payload.professional_id) {
+      const name = toUpperClean(formService.name);
+      if (!name) throw new Error('Nome da entrega e obrigatorio.');
+      if (!profId) {
         await uiAlert(`dashboard.business.${businessGroup}.service_professional_required`, 'error');
         return;
       }
-      if (!payload.duration_minutes) {
-        await uiAlert('dashboard.service_duration_invalid', 'error');
+      const { values, errorKey } = validateServiceValues(formService);
+      if (errorKey) {
+        await uiAlert(errorKey, 'error');
         return;
       }
+      const payload = {
+        name,
+        professional_id: profId,
+        ...values,
+        is_active: true,
+        business_id: business.id,
+      };
       await insertService(payload);
       await uiAlert(`dashboard.business.${businessGroup}.service_created`, 'success');
       resetServiceForm();
@@ -98,32 +111,21 @@ export function useDashboardServiceMutations({
       setSubmittingService(true);
       const profId = formService.professional_id;
       if (!await checkProfessionalAccess(profId)) return;
-      const price = toNumberOrNull(formService.price);
-      const offerPrice = toNumberOrNull(formService.offer_price);
-      if (!toUpperClean(formService.name)) throw new Error('Nome da entrega e obrigatorio.');
+      const name = toUpperClean(formService.name);
+      if (!name) throw new Error('Nome da entrega e obrigatorio.');
       if (!profId) {
         await uiAlert(`dashboard.business.${businessGroup}.service_professional_required`, 'error');
         return;
       }
-      const durationMinutes = toNumberOrNull(formService.duration_minutes);
-      if (!durationMinutes) {
-        await uiAlert('dashboard.service_duration_invalid', 'error');
-        return;
-      }
-      if (price == null) {
-        await uiAlert('dashboard.service_price_invalid', 'error');
-        return;
-      }
-      if (offerPrice != null && offerPrice >= price) {
-        await uiAlert('dashboard.service_offer_price_invalid', 'error');
+      const { values, errorKey } = validateServiceValues(formService);
+      if (errorKey) {
+        await uiAlert(errorKey, 'error');
         return;
       }
       const payload = {
-        name: toUpperClean(formService.name),
-        duration_minutes: durationMinutes,
-        price: price,
-        offer_price: offerPrice,
+        name,
         professional_id: profId,
+        ...values,
       };
       const currentService = (services || []).find((item) => item.id === editingServiceId);
       const professionalChanged = currentService?.professional_id && currentService.professional_id !== profId;
