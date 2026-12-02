@@ -262,7 +262,7 @@ export function useDashboardBusinessMutations({
           const { error: upErr } = await withAuthRetry(
             () => supabase.storage.from('galleries').upload(filePath, convertedFile, { upsert: true, contentType: convertedFile.type }),
             10000,
-            'galeria-upload'
+            'gallery-upload'
           );
           if (upErr) throw upErr;
           uploaded = true;
@@ -275,7 +275,7 @@ export function useDashboardBusinessMutations({
             const { error: removeError } = await withAuthRetry(
               () => supabase.storage.from('galleries').remove([filePath]),
               6000,
-              'galeria-remove-orphan'
+              'gallery-remove-orphan'
             );
             if (removeError) throw removeError;
           } catch (removeError) {

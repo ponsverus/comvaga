@@ -11,7 +11,7 @@ export async function fetchAppReviews(cursor = null) {
       p_cursor_id: cursor?.id ?? null,
     }),
     7000,
-    'depoimentos-app'
+    'app-reviews'
   );
   if (error) throw error;
   return data || [];
@@ -21,7 +21,7 @@ export async function fetchAppReviewsHome() {
   const { data, error } = await withPublicAuthRetry(
     () => supabase.rpc('get_home_app_reviews'),
     7000,
-    'depoimentos-app-home'
+    'home-app-reviews'
   );
   if (error) throw error;
   if (!data || !Array.isArray(data.items)) throw new Error('Resposta inválida de depoimentos da Comvaga');
@@ -44,7 +44,7 @@ export async function createAppReview(rating, comment) {
       p_consent: true,
     }),
     7000,
-    'enviar-depoimento-app'
+    'create-app-review'
   );
 }
 

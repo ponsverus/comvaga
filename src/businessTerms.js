@@ -20,7 +20,7 @@ export function useBusinessGroup(businessType, publicGroup = null, businessId = 
       const { data, error } = await withPublicAuthRetry(
         () => supabase.rpc('business_type_group', { p_type: type }),
         6000,
-        'grupo-do-negocio'
+        'business-type-group'
       );
       if (error) throw error;
       return data;
