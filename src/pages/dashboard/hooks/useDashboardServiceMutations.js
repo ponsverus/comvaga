@@ -55,7 +55,10 @@ export function useDashboardServiceMutations({
         await uiAlert('dashboard.service_price_invalid', 'error');
         return;
       }
-      if (offerPrice != null && offerPrice >= price) throw new Error('Valor da oferta deve ser menor.');
+      if (offerPrice != null && offerPrice >= price) {
+        await uiAlert('dashboard.service_offer_price_invalid', 'error');
+        return;
+      }
       const payload = {
         name: toUpperClean(formService.name),
         professional_id: profId,
@@ -66,20 +69,22 @@ export function useDashboardServiceMutations({
         business_id: business.id,
       };
       if (!payload.name) throw new Error('Nome da entrega e obrigatorio.');
-      if (!payload.professional_id) throw new Error('Selecione um profissional.');
-      if (!payload.duration_minutes) throw new Error('Tempo inválido.');
+      if (!payload.professional_id) {
+        await uiAlert(`dashboard.business.${businessGroup}.service_professional_required`, 'error');
+        return;
+      }
+      if (!payload.duration_minutes) {
+        await uiAlert('dashboard.service_duration_invalid', 'error');
+        return;
+      }
       await insertService(payload);
       await uiAlert(`dashboard.business.${businessGroup}.service_created`, 'success');
       resetServiceForm();
       await reloadServices(business.id, [profId]);
     } catch (e2) {
       const billingKey = getBillingErrorKey(e2);
-      const msg = String(e2?.message || '');
       if (billingKey) await uiAlert(billingKey, 'warning');
       else if (isServiceDuplicateNameError(e2)) await uiAlert(`dashboard.business.${businessGroup}.service_duplicate_name`, 'warning');
-      else if (msg.includes('oferta')) await uiAlert('dashboard.service_offer_price_invalid', 'error');
-      else if (msg.includes('Tempo')) await uiAlert('dashboard.service_duration_invalid', 'error');
-      else if (msg.includes('Selecione')) await uiAlert(`dashboard.business.${businessGroup}.service_professional_required`, 'error');
       else await uiAlert(`dashboard.business.${businessGroup}.service_create_error`, 'error');
     } finally {
       setSubmittingService(false);
@@ -96,16 +101,26 @@ export function useDashboardServiceMutations({
       const price = toNumberOrNull(formService.price);
       const offerPrice = toNumberOrNull(formService.offer_price);
       if (!toUpperClean(formService.name)) throw new Error('Nome da entrega e obrigatorio.');
-      if (!profId) throw new Error('Selecione um profissional.');
-      if (!toNumberOrNull(formService.duration_minutes)) throw new Error('Tempo inválido.');
+      if (!profId) {
+        await uiAlert(`dashboard.business.${businessGroup}.service_professional_required`, 'error');
+        return;
+      }
+      const durationMinutes = toNumberOrNull(formService.duration_minutes);
+      if (!durationMinutes) {
+        await uiAlert('dashboard.service_duration_invalid', 'error');
+        return;
+      }
       if (price == null) {
         await uiAlert('dashboard.service_price_invalid', 'error');
         return;
       }
-      if (offerPrice != null && offerPrice >= price) throw new Error('Valor da oferta deve ser menor.');
+      if (offerPrice != null && offerPrice >= price) {
+        await uiAlert('dashboard.service_offer_price_invalid', 'error');
+        return;
+      }
       const payload = {
         name: toUpperClean(formService.name),
-        duration_minutes: toNumberOrNull(formService.duration_minutes),
+        duration_minutes: durationMinutes,
         price: price,
         offer_price: offerPrice,
         professional_id: profId,
@@ -127,12 +142,8 @@ export function useDashboardServiceMutations({
       );
     } catch (e2) {
       const billingKey = getBillingErrorKey(e2);
-      const msg = String(e2?.message || '');
       if (billingKey) await uiAlert(billingKey, 'warning');
       else if (isServiceDuplicateNameError(e2)) await uiAlert(`dashboard.business.${businessGroup}.service_duplicate_name`, 'warning');
-      else if (msg.includes('oferta')) await uiAlert('dashboard.service_offer_price_invalid', 'error');
-      else if (msg.includes('Tempo')) await uiAlert('dashboard.service_duration_invalid', 'error');
-      else if (msg.includes('Selecione')) await uiAlert(`dashboard.business.${businessGroup}.service_professional_required`, 'error');
       else await uiAlert(`dashboard.business.${businessGroup}.service_update_error`, 'error');
     } finally {
       setSubmittingService(false);
