@@ -192,7 +192,7 @@ export const business = {
 
   service_offer_price_invalid: {
     title: 'Oferta inválida',
-    body: 'A oferta precisa ser maior que R$ 0,00 e menor que o valor original. Caso contrário, deixe o campo em branco.',
+    body: 'A oferta precisa ser maior que R$ 0,00 e menor que o valor original. Se não houver oferta, deixe o campo em branco.',
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',
