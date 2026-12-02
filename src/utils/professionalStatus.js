@@ -1,39 +1,15 @@
-export const PROFISSIONAL_STATUS_DOT_CLASS = {
-  OPEN: 'bg-green-500',
-  CLOSED: 'bg-red-500',
-  BREAK: 'bg-yellow-400',
-  PENDING: 'bg-yellow-400',
-  INACTIVE: 'bg-gray-600',
+const PROFESSIONAL_STATUS_DISPLAY = {
+  OPEN: { label: 'ABERTO', color: 'bg-green-500' },
+  CLOSED: { label: 'FECHADO', color: 'bg-red-500' },
+  BREAK: { label: 'PAUSA', color: 'bg-yellow-400' },
+  PENDING: { label: 'PENDENTE', color: 'bg-yellow-400' },
+  INACTIVE: { label: 'INATIVO', color: 'bg-gray-600' },
 };
 
-const PROFISSIONAL_STATUS_LABEL_PT = {
-  OPEN: 'ABERTO',
-  CLOSED: 'FECHADO',
-  BREAK: 'PAUSA',
-  PENDING: 'PENDENTE',
-  INACTIVE: 'INATIVO',
-};
+const UNKNOWN_PROFESSIONAL_STATUS = { label: '-', color: 'bg-gray-500' };
 
-function normalizeProfessionalStatusKey(value) {
-  return String(value || '')
-    .trim()
-    .toUpperCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-}
-
-export function resolveProfessionalStatusKey(professional) {
-  return normalizeProfessionalStatusKey(
-    professional?.status_key || professional?.status_label || professional?.status
-  );
-}
-
-export function getProfessionalStatusLabel(value, fallback = 'FECHADO') {
-  const key = normalizeProfessionalStatusKey(value);
-  return PROFISSIONAL_STATUS_LABEL_PT[key] || fallback;
-}
-
-export function getProfessionalStatusDotClass(value) {
-  const key = normalizeProfessionalStatusKey(value);
-  return PROFISSIONAL_STATUS_DOT_CLASS[key] || 'bg-gray-500';
+export function getProfessionalStatusDisplay(statusKey) {
+  return Object.hasOwn(PROFESSIONAL_STATUS_DISPLAY, statusKey)
+    ? PROFESSIONAL_STATUS_DISPLAY[statusKey]
+    : UNKNOWN_PROFESSIONAL_STATUS;
 }

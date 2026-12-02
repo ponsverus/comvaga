@@ -495,7 +495,6 @@ export async function fetchProfessionalsWithStatus(businessId) {
       inactive_reason: row.inactive_reason,
       created_at: row.created_at,
       user_id: row.user_id,
-      status_label: row.status_label,
       status_key: row.status_key,
     }))
     .filter((row) => !isAdminExcludedProfessional(row));
@@ -517,7 +516,6 @@ export async function fetchTeamProfessionals(businessId) {
     availability: Array.isArray(row.availability) ? row.availability.map(mapDashboardAvailabilityRow) : [],
     status: row.status,
     created_at: row.created_at,
-    status_label: row.status_label,
     status_key: row.status_key,
     total_services: row.total_services,
   }));

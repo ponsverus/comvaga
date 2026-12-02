@@ -1,9 +1,5 @@
 import { useMemo } from 'react';
-import {
-  getProfessionalStatusDotClass,
-  getProfessionalStatusLabel,
-  resolveProfessionalStatusKey,
-} from '../../../utils/professionalStatus.js';
+import { getProfessionalStatusDisplay } from '../../../utils/professionalStatus.js';
 
 
 export function buildShowcaseProfessionalCard(prof, { todayDow, avatarUrl, totalServices, reviewSummary }) {
@@ -11,11 +7,10 @@ export function buildShowcaseProfessionalCard(prof, { todayDow, avatarUrl, total
   const todayAvailability = todayDow == null ? null : availability.find((h) => Number(h?.day_of_week) === Number(todayDow));
   const selectedAvailability = todayAvailability?.is_active !== false && todayAvailability?.start_time && todayAvailability?.end_time
     ? todayAvailability : availability.find((h) => h?.is_active !== false) || {};
-  const statusKey = resolveProfessionalStatusKey(prof);
   return {
     ...prof,
     avatarUrl,
-    status: { label: getProfessionalStatusLabel(statusKey), color: getProfessionalStatusDotClass(statusKey) },
+    status: getProfessionalStatusDisplay(prof?.status_key),
     reviewSummary,
     occupationLabel: String(prof?.occupation ?? '').trim(),
     breakPeriod: { start: selectedAvailability.break_start_time || null, end: selectedAvailability.break_end_time || null },

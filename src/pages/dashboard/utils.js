@@ -1,8 +1,5 @@
 import { ptBR } from '../../feedback/messages/ptBR.js';
-import { PROFISSIONAL_STATUS_DOT_CLASS } from '../../utils/professionalStatus.js';
 import { SUPPORT_PHONE_E164, getSupportHref } from '../../support.js';
-
-export const STATUS_COLOR_CLASS = PROFISSIONAL_STATUS_DOT_CLASS;
 
 export const SUPORTE_PHONE_E164 = SUPPORT_PHONE_E164;
 export const SUPORTE_MSG = 'Olá, sou cadastrado como Profissional e gostaria de uma ajuda especializada para o meu perfil. Pode me orientar?';
@@ -187,7 +184,5 @@ export function getImageExt(file) {
 }
 
 export const toUpperClean = (s) => String(s || '').trim().replace(/\s+/g, ' ').toUpperCase();
-export const normalizeKey = (s) => String(s || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-
 export const getBizLabel = (group, key) =>
   ptBR?.dashboard?.business?.[key]?.[group] ?? '';
