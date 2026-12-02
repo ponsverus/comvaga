@@ -43,16 +43,6 @@ function formatCurrency(value) {
   return `R$ ${formatMoneyBR(value)}`;
 }
 
-const DASHBOARD_TAB_BY_QUERY = {
-  geral: 'overview',
-  agendamentos: 'appointments',
-  historico: 'history',
-  clientes: 'clients',
-  entregas: 'services',
-  profissionais: 'professionals',
-  'info-negocio': 'business-info',
-};
-
 const BILLING_CHECKOUT_MESSAGE_KEYS = {
   success: 'dashboard.billing_checkout_success',
   cancel: 'dashboard.billing_checkout_cancel',
@@ -375,8 +365,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const TAB_LABELS = { 'overview': 'GERAL', 'appointments': 'AGENDAMENTOS', 'history': 'HISTÓRICO', 'clients': 'CLIENTES', 'services': tabServicesLabel, 'professionals': 'PROFISSIONAIS', 'account': 'DADOS', 'business-info': 'INFO DO NEGÓCIO', 'plans': 'PLANOS' };
   useEffect(() => {
     const searchParams = new URLSearchParams(location?.search || '');
-    const queryTab = searchParams.get('tab');
-    const requestedTab = location?.state?.activeTab || DASHBOARD_TAB_BY_QUERY[queryTab] || queryTab;
+    const requestedTab = location?.state?.activeTab || searchParams.get('tab');
     if (requestedTab && tabs.includes(requestedTab)) setActiveTab(requestedTab);
 
     const billingResult = String(searchParams.get('billing') || '').toLowerCase();
