@@ -33,17 +33,41 @@ function props() {
 
 beforeEach(() => vi.clearAllMocks());
 
-describe('Validar o valor da entrega', () => {
-  it.each(['createService', 'updateService'])('%s mostra o aviso de valor inválido sem gravar', async (action) => {
+describe.each(['createService', 'updateService'])('%s', (action) => {
+  it.each([
+    ['preço obrigatório', { price: '' }, 'dashboard.service_price_invalid'],
+    ['oferta igual ao preço', { offer_price: '50.00' }, 'dashboard.service_offer_price_invalid'],
+    ['duração obrigatória', { duration_minutes: '' }, 'dashboard.service_duration_invalid'],
+    ['profissional obrigatório', { professional_id: '' }, 'dashboard.business.services.service_professional_required'],
+  ])('mostra o aviso de %s diretamente e impede o salvamento', async (_case, fields, messageKey) => {
     const config = props();
+    Object.assign(config.formService, { price: '50.00' }, fields);
     const { result } = renderHook(() => useDashboardServiceMutations(config));
 
     await act(async () => result.current[action]({ preventDefault: vi.fn() }));
 
-    expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.service_price_invalid', 'error');
+    expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith(messageKey, 'error');
+    expect(config.getBillingErrorKey).not.toHaveBeenCalled();
     expect(insertService).not.toHaveBeenCalled();
     expect(updateServiceById).not.toHaveBeenCalled();
     expect(result.current.submittingService).toBe(false);
+  });
+
+  it('usa o alerta genérico quando uma falha de gravação menciona a oferta', async () => {
+    const config = props();
+    config.formService.price = '50.00';
+    const isCreate = action === 'createService';
+    const save = isCreate ? insertService : updateServiceById;
+    save.mockRejectedValueOnce(new Error('Falha na gravação da oferta.'));
+    const { result } = renderHook(() => useDashboardServiceMutations(config));
+
+    await act(async () => result.current[action]({ preventDefault: vi.fn() }));
+
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith(
+      isCreate ? 'dashboard.business.services.service_create_error' : 'dashboard.business.services.service_update_error',
+      'error',
+    );
   });
 });
 
