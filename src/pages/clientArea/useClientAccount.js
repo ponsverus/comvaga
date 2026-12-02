@@ -159,7 +159,7 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
     if (saved !== false) stopAccountEditing(field);
   };
 
-  const handleDeleteContaClient = async () => {
+  const handleDeleteClientAccount = async () => {
     if (deletingAccount) return;
     const ok = await uiConfirm('clientArea.account_delete_confirm', 'danger');
     if (!ok) return;
@@ -212,7 +212,7 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
     saveEmail,
     savePhone,
     savePassword,
-    handleDeleteContaClient,
+    handleDeleteClientAccount,
     applyProfile,
   };
 }

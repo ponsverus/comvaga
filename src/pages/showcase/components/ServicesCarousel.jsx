@@ -55,7 +55,7 @@ function ServiceButtons({
         }}
         disabled={bookingDisabled}
         aria-label={`Agendar ${service.name}`}
-        className={`flex-1 py-2.5 rounded-button text-sm font-normal uppercase transition-all flex items-center justify-center gap-1.5 ${bookingClass} ${animateOffer ? 'oferta-booking-cta' : ''}`}
+        className={`flex-1 py-2.5 rounded-button text-sm font-normal uppercase transition-all flex items-center justify-center gap-1.5 ${bookingClass} ${animateOffer ? 'offer-booking-cta' : ''}`}
       >
         <CalendarIcon
           className={[
@@ -64,9 +64,9 @@ function ServiceButtons({
           ].join(' ')}
         />
         {animateOffer ? (
-          <span className="oferta-booking-label" aria-hidden="true">
-            <span className="oferta-booking-standard">Agendar</span>
-            <span className="oferta-booking-drop">Baixou</span>
+          <span className="offer-booking-label" aria-hidden="true">
+            <span className="offer-booking-standard">Agendar</span>
+            <span className="offer-booking-drop">Baixou</span>
           </span>
         ) : 'Agendar'}
       </button>
@@ -110,19 +110,19 @@ function ServiceCard({
   offerHighlightEnded,
 }) {
   const cardRef = useRef(null);
-  const [visivel, setVisivel] = useState(false);
+  const [isCardVisible, setIsCardVisible] = useState(false);
   const selected = Array.isArray(selectedServices) ? selectedServices : [];
   const price = Number(service.price ?? 0);
   const effectivePrice = getEffectiveServicePrice(service);
   const hasDiscount = effectivePrice < price;
-  const animateOffer = hasDiscount && visivel && !offerHighlightEnded && !isProfessional && selected.length === 0;
+  const animateOffer = hasDiscount && isCardVisible && !offerHighlightEnded && !isProfessional && selected.length === 0;
 
   useEffect(() => {
     const node = cardRef.current;
     if (!hasDiscount || offerHighlightEnded || !node || typeof IntersectionObserver === 'undefined') return undefined;
 
     const observer = new IntersectionObserver(([entry]) => {
-      setVisivel(entry.intersectionRatio >= 0.6);
+      setIsCardVisible(entry.intersectionRatio >= 0.6);
     }, { threshold: 0.6 });
     observer.observe(node);
     return () => observer.disconnect();

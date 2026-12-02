@@ -79,7 +79,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     saveEmail,
     savePhone,
     savePassword,
-    handleDeleteContaClient,
+    handleDeleteClientAccount,
     applyProfile,
   } = useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm });
 
@@ -450,7 +450,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                 <div className="border-t border-gray-800 px-4 py-4 sm:px-6">
                   <button
                     type="button"
-                    onClick={handleDeleteContaClient}
+                    onClick={handleDeleteClientAccount}
                     disabled={deletingAccount}
                     className="w-full rounded-full border border-red-500/30 py-3 text-center text-[12px] font-normal uppercase text-red-400 transition-colors hover:border-red-400/60 hover:text-red-300 disabled:opacity-50"
                   >

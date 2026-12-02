@@ -126,27 +126,27 @@ body {
 .home-tag-problem { animation: home-tag-problem 1.2s ease-out 3; }
 .home-tag-solved  { animation: home-tag-solved 1.2s ease-out 3; }
 
-@keyframes oferta-booking-wiggle {
+@keyframes offer-booking-wiggle {
   0%, 25%, 100% { transform: translateX(0) rotate(0); }
   5%, 15% { transform: translateX(-2px) rotate(-1deg); }
   10%, 20% { transform: translateX(2px) rotate(1deg); }
 }
 
-@keyframes oferta-booking-standard {
+@keyframes offer-booking-standard {
   0%, 65% { opacity: 0; }
   100% { opacity: 1; }
 }
 
-@keyframes oferta-booking-drop {
+@keyframes offer-booking-drop {
   0%, 65% { opacity: 1; }
   100% { opacity: 0; }
 }
 
-.oferta-booking-cta { animation: oferta-booking-wiggle 3.2s ease-in-out infinite; }
-.oferta-booking-label { display: inline-grid; }
-.oferta-booking-label span { grid-area: 1 / 1; }
-.oferta-booking-standard { animation: oferta-booking-standard 1.4s ease-in-out both; }
-.oferta-booking-drop { animation: oferta-booking-drop 1.4s ease-in-out both; }
+.offer-booking-cta { animation: offer-booking-wiggle 3.2s ease-in-out infinite; }
+.offer-booking-label { display: inline-grid; }
+.offer-booking-label span { grid-area: 1 / 1; }
+.offer-booking-standard { animation: offer-booking-standard 1.4s ease-in-out both; }
+.offer-booking-drop { animation: offer-booking-drop 1.4s ease-in-out both; }
 
 ::-webkit-scrollbar       { width: 8px; }
 ::-webkit-scrollbar-track { background: #111; }
@@ -201,14 +201,14 @@ body {
   .search-empty-face,
   .home-tag-problem,
   .home-tag-solved,
-  .oferta-booking-cta,
-  .oferta-booking-standard,
-  .oferta-booking-drop {
+  .offer-booking-cta,
+  .offer-booking-standard,
+  .offer-booking-drop {
     animation: none;
   }
 
-  .oferta-booking-standard { opacity: 1; }
-  .oferta-booking-drop { display: none; }
+  .offer-booking-standard { opacity: 1; }
+  .offer-booking-drop { display: none; }
 }
 
 .showcase-selection-bar {
