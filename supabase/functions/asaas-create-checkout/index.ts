@@ -45,8 +45,14 @@ function asDate(value: unknown) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function publicSiteUrl() {
-  return requiredEnv('PUBLIC_SITE_URL').replace(/\/+$/, '');
+function checkoutCallbacks() {
+  const siteUrl = requiredEnv('PUBLIC_SITE_URL').replace(/\/+$/, '');
+  const dashboardUrl = `${siteUrl}/dashboard?tab=plans`;
+  return {
+    successUrl: `${dashboardUrl}&billing=success`,
+    cancelUrl: `${dashboardUrl}&billing=cancel`,
+    expiredUrl: `${dashboardUrl}&billing=expired`,
+  };
 }
 
 function centsToReais(cents: number) {
@@ -547,18 +553,13 @@ Deno.serve(async (req) => {
         let providerCheckoutUrl: string | null = null;
         let checkoutPayload: Record<string, unknown> = {};
         try {
-          const siteUrl = publicSiteUrl();
           checkoutPayload = {
             billingTypes: ['CREDIT_CARD'],
             chargeTypes: ['DETACHED'],
             minutesToExpire: Number(Deno.env.get('ASAAS_CHECKOUT_EXPIRES_MINUTES') || 1440),
             externalReference,
             customer: existingCustomerId,
-            callback: {
-              successUrl: `${siteUrl}/dashboard?tab=planos&billing=success`,
-              cancelUrl: `${siteUrl}/dashboard?tab=planos&billing=cancel`,
-              expiredUrl: `${siteUrl}/dashboard?tab=planos&billing=expired`,
-            },
+            callback: checkoutCallbacks(),
             items: [{
               name: `Upgrade para ${selectedPlan.name}`,
               description: `O valor proporcional do plano ${typedCurrentPlan.name} para ${selectedPlan.name}`,
@@ -719,7 +720,6 @@ Deno.serve(async (req) => {
     let providerCheckoutUrlSub: string | null = null;
     let checkoutPayload: Record<string, unknown> = {};
     try {
-      const siteUrl = publicSiteUrl();
       const scheduledAccessEnd = (statusData?.cancellation_scheduled
         || String(statusData?.provider_status || '').toUpperCase() === 'EXPIRED')
         ? asDate(statusData?.access_ends_at || statusData?.current_period_end)
@@ -735,11 +735,7 @@ Deno.serve(async (req) => {
         minutesToExpire: Number(Deno.env.get('ASAAS_CHECKOUT_EXPIRES_MINUTES') || 1440),
         externalReference: externalReferenceSub,
         ...(existingCustomerId ? { customer: existingCustomerId } : {}),
-        callback: {
-          successUrl: `${siteUrl}/dashboard?tab=planos&billing=success`,
-          cancelUrl: `${siteUrl}/dashboard?tab=planos&billing=cancel`,
-          expiredUrl: `${siteUrl}/dashboard?tab=planos&billing=expired`,
-        },
+        callback: checkoutCallbacks(),
         items: [{
           name: `Plano ${selectedPlan.name}`,
           description: `Assinatura mensal do plano ${selectedPlan.name}`,

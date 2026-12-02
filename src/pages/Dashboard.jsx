@@ -51,7 +51,6 @@ const DASHBOARD_TAB_BY_QUERY = {
   entregas: 'services',
   profissionais: 'professionals',
   'info-negocio': 'business-info',
-  planos: 'plans',
 };
 
 const BILLING_CHECKOUT_MESSAGE_KEYS = {
@@ -376,8 +375,8 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const TAB_LABELS = { 'overview': 'GERAL', 'appointments': 'AGENDAMENTOS', 'history': 'HISTÓRICO', 'clients': 'CLIENTES', 'services': tabServicesLabel, 'professionals': 'PROFISSIONAIS', 'account': 'DADOS', 'business-info': 'INFO DO NEGÓCIO', 'plans': 'PLANOS' };
   useEffect(() => {
     const searchParams = new URLSearchParams(location?.search || '');
-    const queryTab = DASHBOARD_TAB_BY_QUERY[searchParams.get('tab')];
-    const requestedTab = location?.state?.activeTab || queryTab;
+    const queryTab = searchParams.get('tab');
+    const requestedTab = location?.state?.activeTab || DASHBOARD_TAB_BY_QUERY[queryTab] || queryTab;
     if (requestedTab && tabs.includes(requestedTab)) setActiveTab(requestedTab);
 
     const billingResult = String(searchParams.get('billing') || '').toLowerCase();
