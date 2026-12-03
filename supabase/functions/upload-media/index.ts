@@ -1,11 +1,43 @@
 import { createAdminClient, createUserClient } from '../_shared/supabase.ts';
-import { createMediaHandler } from './handler.ts';
+import { createMediaHandler, GalleryUploadRejected } from './handler.ts';
 import { loadWebpCodec, sanitizeWebp } from './webp.ts';
 
 await loadWebpCodec();
 
 const admin = createAdminClient();
-const buckets = { avatar: 'avatars', logo: 'logos', gallery: 'galleries' } as const;
+async function storeGalleryImage(businessId: string, actorId: string, bytes: Uint8Array) {
+  const uploadId = crypto.randomUUID();
+  const path = `${businessId}/${uploadId}.webp`;
+  const reservation = { p_actor: actorId, p_business: businessId, p_upload: uploadId };
+
+  const { data: reserved, error: reserveError } = await admin.rpc('reserve_gallery_upload', reservation);
+  if (reserveError) throw reserveError;
+  if (reserved === 'gallery_daily_limit_reached' || reserved === 'gallery_upload_pending') {
+    throw new GalleryUploadRejected(reserved);
+  }
+  if (reserved !== 'reserved') throw new Error('gallery_reservation_failed');
+
+  try {
+    const upload = await admin.storage.from('galleries').upload(path, bytes, { contentType: 'image/webp' });
+    if (upload.error) throw upload.error;
+
+    const { data: published, error: publishError } = await admin.rpc('publish_gallery_upload', reservation);
+    if (publishError) throw publishError;
+    if (
+      published === 'gallery_daily_limit_reached' ||
+      published === 'gallery_upload_pending' ||
+      published === 'gallery_upload_expired'
+    ) {
+      throw new GalleryUploadRejected(published);
+    }
+    if (published !== 'published') throw new Error('gallery_publication_failed');
+    return path;
+  } catch (error) {
+    const cleanup = await admin.rpc('release_gallery_upload', { p_business: businessId, p_upload: uploadId });
+    if (cleanup.error) console.error('Could not release gallery upload.', cleanup.error);
+    throw error;
+  }
+}
 
 Deno.serve(createMediaHandler({
   forUser: (authorization) => {
@@ -29,8 +61,14 @@ Deno.serve(createMediaHandler({
         return result.data ? { kind, id: result.data.id, actorId: userId } : null;
       },
 
-      store: async ({ kind, id }, { path, bytes }) => {
-        const bucket = buckets[kind];
+      store: async ({ kind, id, actorId }, bytes) => {
+        if (kind === 'gallery') return storeGalleryImage(id, actorId, bytes);
+
+        const bucket = kind === 'avatar' ? 'avatars' : 'logos';
+        const name = kind === 'avatar'
+          ? `avatar-${Date.now()}${crypto.getRandomValues(new Uint32Array(1))[0]}.webp`
+          : 'logo.webp';
+        const path = `${id}/${name}`;
         const upload = await admin.storage.from(bucket).upload(path, bytes, {
           contentType: 'image/webp',
           upsert: kind === 'logo',
@@ -38,12 +76,6 @@ Deno.serve(createMediaHandler({
         if (upload.error) throw upload.error;
 
         try {
-          if (kind === 'gallery') {
-            const result = await client.from('galleries').insert({ business_id: id, path });
-            if (result.error) throw result.error;
-            return;
-          }
-
           const result = kind === 'avatar'
             ? await client.from('clients').update({ avatar_path: path })
               .eq('user_id', id).eq('status', 'active').select('id').maybeSingle()
@@ -51,10 +83,9 @@ Deno.serve(createMediaHandler({
               .eq('id', id).select('id').maybeSingle();
           if (result.error) throw result.error;
           if (!result.data) throw new Error('media_target_missing');
+          return path;
         } catch (error) {
-          const cleanup = kind === 'gallery'
-            ? await client.rpc('enqueue_gallery_orphan_storage_delete', { p_business_id: id, p_path: path })
-            : await client.rpc('enqueue_owned_orphan_storage_delete', { p_bucket: bucket, p_path: path });
+          const cleanup = await client.rpc('enqueue_owned_orphan_storage_delete', { p_bucket: bucket, p_path: path });
           if (cleanup.error) console.error('Could not queue unlinked media for deletion.', cleanup.error);
           throw error;
         }

@@ -212,11 +212,16 @@ export function useDashboardBusinessMutations({
         } catch (error) {
           const code = error?.code || 'gallery_upload_error';
           failures.push(code);
-          if (code === 'rate_limit_exceeded') break;
+          if (code === 'rate_limit_exceeded' || code === 'gallery_daily_limit_reached') break;
         }
       }
 
       if (addedCount > 0) await reloadGallery();
+
+      if (failures.includes('gallery_daily_limit_reached')) {
+        await uiAlert('dashboard.gallery_daily_limit_reached', 'warning');
+        return;
+      }
 
       if (addedCount > 0) {
         const alertKey = failures.length > 0 ? 'dashboard.gallery_partial_upload' : 'dashboard.gallery_updated';
