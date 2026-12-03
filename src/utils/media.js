@@ -1,5 +1,16 @@
-export function isImageFile(file) {
-  return !!file && String(file.type || '').toLowerCase().startsWith('image/');
+import { imageSize } from 'image-size';
+
+export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';
+
+const inputTypes = new Set(['jpg', 'png', 'webp']);
+const maxInputDimension = 8192;
+const maxInputPixels = 32_000_000;
+
+export class ImageInputError extends Error {
+  constructor(code) {
+    super(code);
+    this.code = code;
+  }
 }
 
 export const MEDIA_LIMITS = Object.freeze({
@@ -31,8 +42,21 @@ function loadImageFromFile(file) {
 }
 
 export async function convertImageToWebp(file, { quality = 0.9, maxDimension = null } = {}) {
-  if (!isImageFile(file)) {
-    throw new Error('Arquivo de imagem invalido.');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let size;
+  try {
+    size = imageSize(bytes);
+  } catch {
+    throw new ImageInputError('invalid_image');
+  }
+  if (!inputTypes.has(size.type) || size.width < 1 || size.height < 1) {
+    throw new ImageInputError('invalid_image');
+  }
+  if (
+    size.width > maxInputDimension || size.height > maxInputDimension
+    || size.width * size.height > maxInputPixels
+  ) {
+    throw new ImageInputError('image_dimensions_too_large');
   }
 
   const image = await loadImageFromFile(file);
@@ -55,7 +79,7 @@ export async function convertImageToWebp(file, { quality = 0.9, maxDimension = n
 
   const blob = await new Promise((resolve, reject) => {
     canvas.toBlob((result) => {
-      if (result) resolve(result);
+      if (result?.type === 'image/webp') resolve(result);
       else reject(new Error('Falha ao gerar arquivo WebP.'));
     }, 'image/webp', quality);
   });

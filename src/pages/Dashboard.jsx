@@ -1,3 +1,4 @@
+import { IMAGE_ACCEPT } from '../utils/media';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { CalendarIcon, ProfessionalIcon, TrendingUpIcon, UsersIcon } from '../components/icons';
@@ -486,7 +487,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                 </Link>
                 {isOwner && (
                   <label className="inline-block">
-                    <input type="file" accept="image/*" className="hidden" onChange={(e) => uploadLogoBusiness(e.target.files?.[0])} disabled={logoUploading} />
+                    <input type="file" accept={IMAGE_ACCEPT} className="hidden" onChange={(e) => uploadLogoBusiness(e.target.files?.[0])} disabled={logoUploading} />
                     <span className={`inline-flex items-center justify-center text-center rounded-button font-normal border transition-all uppercase focus:outline-none ${logoUploading ? 'bg-gray-900 border-gray-800 text-gray-600 cursor-not-allowed' : 'bg-primary/10 hover:bg-primary/20 border-primary/30 text-primary cursor-pointer'}  px-4 py-1.5 text-[11px] sm:px-4 sm:py-2 sm:text-sm md:py-0 md:h-9`}>
                       <span className="sm:hidden">{logoUploading ? 'ENVIANDO...' : 'LOGO'}</span>
                       <span className="hidden sm:inline">{logoUploading ? 'ENVIANDO...' : 'ALTERAR LOGO'}</span>

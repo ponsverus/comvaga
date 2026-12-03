@@ -793,16 +793,6 @@ export async function insertProfessional(payload) {
   return insertWithStableId('professionals', payload, 6000, 'professional-insert');
 }
 
-export async function updateBusinessLogo(businessId, ownerId, logoPatch) {
-  const { data, error } = await withAuthRetry(
-    () => supabase.from('businesses').update(logoPatch).eq('id', businessId).eq('owner_id', ownerId).select('id').maybeSingle(),
-    6000,
-    'business-logo-update'
-  );
-  if (error) throw error;
-  if (!data?.id) throw new Error('logo_path_update_missing_business');
-}
-
 export async function updateBusinessInfo(businessId, ownerId, payload) {
   const { error } = await withAuthRetry(
     () => supabase.from('businesses').update(payload).eq('id', businessId).eq('owner_id', ownerId),
@@ -820,22 +810,6 @@ export async function updateBusinessTheme(businessId, ownerId, theme) {
   );
   if (error) throw error;
   return data.theme;
-}
-
-export async function insertGalleryItem(businessId, path) {
-  return insertWithStableId('galleries', { business_id: businessId, path }, 6000, 'gallery-insert');
-}
-
-export async function enqueueGalleryOrphanDelete(businessId, path) {
-  const { error } = await withAuthRetry(
-    () => supabase.rpc('enqueue_gallery_orphan_storage_delete', {
-      p_business_id: businessId,
-      p_path: path,
-    }),
-    6000,
-    'gallery-enqueue-orphan-delete'
-  );
-  if (error) throw error;
 }
 
 export async function deleteGalleryItem(itemId) {

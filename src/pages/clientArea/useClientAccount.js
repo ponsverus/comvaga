@@ -1,8 +1,9 @@
+import { uploadMedia } from '../../utils/uploadMedia';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { convertImageToWebp, isImageFile, MEDIA_LIMITS } from '../../utils/media';
+import { convertImageToWebp, MEDIA_LIMITS } from '../../utils/media';
 import { formatPhoneForDisplay, normalizeBrazilPhone } from '../../utils/phone';
 import { getRequestErrorKey } from '../../utils/requestError';
-import { deleteClientAccount, saveClientAvatar, saveClientEmail, saveClientName, saveClientPassword, saveClientPhone } from './api/clientAreaApi';
+import { deleteClientAccount, saveClientEmail, saveClientName, saveClientPassword, saveClientPhone } from './api/clientAreaApi';
 
 export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm }) {
   const [avatarPath,      setAvatarPath]      = useState(null);
@@ -36,18 +37,21 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = '';
-    const maxMb   = MEDIA_LIMITS.avatarInputBytes / (1024 * 1024);
-    if (!isImageFile(file)) { uiAlert('clientArea.avatar_invalid_format', 'error'); return; }
-    if (file.size > MEDIA_LIMITS.avatarInputBytes) { uiAlert('clientArea.avatar_too_large', 'error', { maxMb }); return; }
+    if (file.size > MEDIA_LIMITS.avatarInputBytes) { uiAlert('clientArea.avatar_too_large', 'error'); return; }
     try {
       setUploadingAvatar(true);
       const convertedFile = await convertImageToWebp(file, { maxDimension: MEDIA_LIMITS.avatarMaxDimension });
-      const path = `${user.id}/avatar-${Date.now()}.webp`;
-      await saveClientAvatar({ userId: user.id, path, file: convertedFile });
+      const path = await uploadMedia('avatar', convertedFile);
       setAvatarPath(path);
       uiAlert('clientArea.avatar_updated', 'success');
-    } catch {
-      uiAlert('clientArea.avatar_update_error', 'error');
+    } catch (error) {
+      const alertKey = {
+        invalid_image: 'clientArea.avatar_invalid_format',
+        image_too_large: 'clientArea.avatar_too_large',
+        image_dimensions_too_large: 'alerts.image_dimensions_too_large',
+        rate_limit_exceeded: 'alerts.rate_limit_exceeded',
+      }[error?.code] || 'clientArea.avatar_update_error';
+      uiAlert(alertKey, 'error');
     } finally {
       setUploadingAvatar(false);
     }

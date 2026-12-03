@@ -83,6 +83,7 @@ export const dashboard = {
   billing_cancel_error: plans.billing_cancel_error,
   logo_updated: business.logo_updated,
   logo_update_error: business.logo_update_error,
+  logo_invalid_format: business.logo_invalid_format,
   logo_too_large: business.logo_too_large,
   business_info_updated: business.business_info_updated,
   business_info_update_error: business.business_info_update_error,
