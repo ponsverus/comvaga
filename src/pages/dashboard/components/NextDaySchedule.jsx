@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 function formatDurationFromMinutes(value) {
   const totalMinutes = Math.max(Number(value || 0), 0);
@@ -69,10 +69,7 @@ export default function NextDaySchedule({
   nextDayScheduleMetricsLoading,
 }) {
   const data = nextDayScheduleMetrics?.next_day_schedule || {};
-  const porProfessional = useMemo(
-    () => (Array.isArray(data?.by_professional) ? data.by_professional : []),
-    [data?.by_professional]
-  );
+  const porProfessional = Array.isArray(data?.by_professional) ? data.by_professional : [];
   const scrollerRef = useRef(null);
   const [activePage, setActivePage] = useState(0);
   const desktopPageCount = Math.max(1, Math.ceil(porProfessional.length / 3));

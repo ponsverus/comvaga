@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowRight, LogOut, RefreshCw, Send } from 'lucide-react';
 import { ProfessionalIcon, SearchIcon, UserIcon } from '../components/icons';
@@ -76,16 +76,26 @@ function BusinessInfo({ business }) {
 export default function SelectPartnerBusiness({ user, onLogout }) {
   const navigate = useNavigate();
   const feedback = useFeedback();
-  const [links, setLinks] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const userId = user?.id;
+  const centerRequest = useMemo(() => ({ userId }), [userId]);
+  const [centerResult, setCenterResult] = useState(null);
+  const currentCenter = centerResult?.request === centerRequest ? centerResult : null;
+  const links = currentCenter?.rows || [];
+  const loading = !currentCenter;
+  const centerRunRef = useRef(0);
   const [refreshing, setRefreshing] = useState(false);
   const [term, setTerm] = useState('');
-  const [searchRows, setSearchRows] = useState([]);
-  const [searching, setSearching] = useState(false);
-  const [searchFailed, setSearchFailed] = useState(false);
   const [searchRefreshKey, setSearchRefreshKey] = useState(0);
+  const [searchResult, setSearchResult] = useState(null);
+  const searchRequest = useMemo(() => ({ query: term.trim(), revision: searchRefreshKey }), [term, searchRefreshKey]);
+  const currentSearch = searchResult?.request === searchRequest ? searchResult : null;
+  const searchRows = currentSearch?.rows || [];
+  const searchFailed = currentSearch?.failed ?? false;
+  const searching = searchRequest.query.length >= 3 && !currentSearch;
   const [requestingId, setRequestingId] = useState(null);
-  const [requesterName, setRequesterName] = useState('');
+  const [requester, setRequester] = useState(null);
+  const requesterName = requester?.userId === userId ? requester?.name : '';
+  const profileName = String(user?.user_metadata?.name || '').trim();
   const [searchOpen, setSearchOpen] = useState(false);
   const desktopSearchRef = useRef(null);
   const desktopSearchInputRef = useRef(null);
@@ -95,47 +105,50 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
     feedback.showCustom({ title: 'Acesso solicitado', body: message, variant, screen: 'dark', buttonText: 'OK' });
   };
 
-  const loadProfileName = useCallback(async () => {
-    const fallback = String(user?.user_metadata?.name || '').trim();
-    if (fallback) {
-      setRequesterName(fallback);
-      return;
-    }
-
-    if (!user?.id) return;
-    const { data } = await withAuthRetry(() => supabase
+  useEffect(() => {
+    if (profileName || !userId) return;
+    let active = true;
+    withAuthRetry(() => supabase
       .from('users')
       .select('name')
-      .eq('id', user.id)
-      .maybeSingle(), 6000, 'partner-profile-name');
+      .eq('id', userId)
+      .maybeSingle(), 6000, 'partner-profile-name')
+      .then(({ data }) => {
+        const name = String(data?.name || '').trim();
+        if (active && name && name.toLowerCase() !== 'sem nome') setRequester({ userId, name });
+      })
+      .catch((error) => {
+        if (active) console.error('Partner profile name load error:', error);
+      });
+    return () => { active = false; };
+  }, [profileName, userId]);
 
-    const name = String(data?.name || '').trim();
-    if (name && name.toLowerCase() !== 'sem nome') setRequesterName(name);
-  }, [user?.id, user?.user_metadata?.name]);
-
-  const loadCenter = useCallback(async ({ silent = false } = {}) => {
-    if (!silent) setLoading(true);
-    try {
-      const { data, error } = await withAuthRetry(
-        () => supabase.rpc('get_partner_business_center'),
-        7000,
-        'partner-business-center'
-      );
-      if (error) throw error;
-      setLinks(data || []);
-    } catch (error) {
-      console.error('Partner business center load error:', error);
-      feedback.showCustom({ title: 'Central de negócios', body: msgs.load_error, variant: 'danger', screen: 'dark', buttonText: 'OK' });
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [feedback]);
+  const loadCenter = useCallback(() => {
+    const run = ++centerRunRef.current;
+    const isCurrent = () => centerRunRef.current === run;
+    return withAuthRetry(() => supabase.rpc('get_partner_business_center'), 7000, 'partner-business-center')
+      .then(({ data, error }) => {
+        if (!isCurrent()) return;
+        if (error) throw error;
+        setCenterResult({ request: centerRequest, rows: data || [] });
+      })
+      .catch((error) => {
+        if (!isCurrent()) return;
+        setCenterResult((previous) => previous?.request === centerRequest
+          ? previous
+          : { request: centerRequest, rows: [] });
+        console.error('Partner business center load error:', error);
+        feedback.showCustom({ title: 'Central de negócios', body: msgs.load_error, variant: 'danger', screen: 'dark', buttonText: 'OK' });
+      })
+      .finally(() => {
+        if (isCurrent()) setRefreshing(false);
+      });
+  }, [centerRequest, feedback]);
 
   useEffect(() => {
-    loadProfileName();
-    loadCenter();
-  }, [loadCenter, loadProfileName]);
+    void loadCenter();
+    return () => { centerRunRef.current += 1; };
+  }, [loadCenter]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -150,7 +163,6 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
       if (searchResultsRef.current?.contains(event.target)) return;
       setSearchOpen(false);
       setTerm('');
-      setSearchRows([]);
     };
 
     document.addEventListener('pointerdown', handlePointerDown);
@@ -162,21 +174,15 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
     try {
       window.localStorage?.setItem(`comvaga:last-partner-business:${user.id}`, row.business_id);
     } catch {
+      // The dashboard can still open using the business ID in the navigation state.
     }
     navigate('/dashboard', { state: { businessId: row.business_id } });
   };
 
   useEffect(() => {
-    const clean = term.trim();
+    const { query: clean } = searchRequest;
+    if (clean.length < 3) return;
     let cancelled = false;
-    setSearchRows([]);
-    setSearchFailed(false);
-    if (clean.length < 3) {
-      setSearching(false);
-      return undefined;
-    }
-
-    setSearching(true);
     const timeout = window.setTimeout(() => {
       const search = async () => {
         try {
@@ -190,14 +196,12 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
           );
           if (cancelled) return;
           if (error) throw error;
-          setSearchRows(data || []);
+          setSearchResult({ request: searchRequest, rows: data || [], failed: false });
         } catch (error) {
           if (cancelled) return;
           console.error('Partner business search error:', error);
-          setSearchFailed(true);
+          setSearchResult({ request: searchRequest, rows: [], failed: true });
           feedback.showCustom({ title: 'Erro na busca', body: msgs.search_error, variant: 'danger', screen: 'dark', buttonText: 'OK' });
-        } finally {
-          if (!cancelled) setSearching(false);
         }
       };
       search();
@@ -207,12 +211,12 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
       cancelled = true;
       window.clearTimeout(timeout);
     };
-  }, [feedback, searchRefreshKey, term]);
+  }, [feedback, searchRequest]);
 
   const requestAccess = async (row) => {
     const name = (
-      requesterName
-      || user?.user_metadata?.name
+      profileName
+      || requesterName
       || String(user?.email || '').split('@')[0]
       || 'Profissional'
     ).trim().replace(/\s+/g, ' ');
@@ -236,7 +240,7 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
         showRequestAlert(msgs.request_active, 'success');
       }
 
-      await loadCenter({ silent: true });
+      await loadCenter();
       setSearchRefreshKey((key) => key + 1);
     } catch (error) {
       const raw = String(error?.message || '').toLowerCase();
@@ -261,16 +265,10 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
 
   const refresh = () => {
     setRefreshing(true);
-    loadCenter({ silent: true });
+    void loadCenter();
   };
 
-  const handleSearchChange = (event) => {
-    const value = event.target.value;
-    setTerm(value);
-    setSearchRows([]);
-    setSearchFailed(false);
-    setSearching(value.trim().length >= 3);
-  };
+  const handleSearchChange = (event) => setTerm(event.target.value);
 
   const renderBusinessRow = (row, { searchResult = false } = {}) => {
     const canOpen = !searchResult && row?.can_open_dashboard;
@@ -356,13 +354,8 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
                 <button
                   type="button"
                   onClick={() => {
-                    setSearchOpen((open) => {
-                      if (open) {
-                        setTerm('');
-                        setSearchRows([]);
-                      }
-                      return !open;
-                    });
+                    if (searchOpen) setTerm('');
+                    setSearchOpen(!searchOpen);
                   }}
                   className="flex h-11 w-11 shrink-0 items-center justify-center text-gray-300 transition-colors hover:text-primary"
                   aria-label="Pesquisar negócio"

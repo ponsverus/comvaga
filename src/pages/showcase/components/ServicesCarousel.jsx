@@ -181,7 +181,7 @@ export default function ServicesCarousel({
   const [loadingTargetPage, setLoadingTargetPage] = useState(null);
   const [offersWithEndedHighlights, setOffersWithEndedHighlights] = useState(() => new Set());
   const touchStartX = useRef(null);
-  const animationTimeoutRef = useRef(null);
+  const [previousSource, setPreviousSource] = useState({ professionalId: professional.id, version });
   const safeServiceItems = Array.isArray(serviceItems) ? serviceItems : [];
   const selected = Array.isArray(selectedServices) ? selectedServices : [];
   const endOfferHighlight = (id) => {
@@ -202,34 +202,30 @@ export default function ServicesCarousel({
     );
   };
 
-  useEffect(() => {
-    if (animationTimeoutRef.current) {
-      clearTimeout(animationTimeoutRef.current);
-      animationTimeoutRef.current = null;
-    }
+  const lastPage = Math.max(0, totalPages - 1);
+  if (previousSource.professionalId !== professional.id || previousSource.version !== version) {
+    setPreviousSource({ professionalId: professional.id, version });
     setPage(0);
     setDisplayedPage(0);
     setAnimDir(null);
     setIsAnimating(false);
     setLoadingTargetPage(null);
-  }, [professional.id, version]);
-
-  useEffect(() => {
-    const lastPage = Math.max(totalPages - 1, 0);
-    if (page <= lastPage && displayedPage <= lastPage) return;
-    if (animationTimeoutRef.current) {
-      clearTimeout(animationTimeoutRef.current);
-      animationTimeoutRef.current = null;
-    }
-    setPage((prev) => Math.min(prev, lastPage));
-    setDisplayedPage((prev) => Math.min(prev, lastPage));
+  } else if (page > lastPage || displayedPage > lastPage) {
+    setPage(Math.min(page, lastPage));
+    setDisplayedPage(Math.min(displayedPage, lastPage));
     setAnimDir(null);
     setIsAnimating(false);
-  }, [displayedPage, page, totalPages]);
+  }
 
-  useEffect(() => () => {
-    if (animationTimeoutRef.current) clearTimeout(animationTimeoutRef.current);
-  }, []);
+  useEffect(() => {
+    if (!isAnimating) return;
+    const timeout = setTimeout(() => {
+      setDisplayedPage(page);
+      setAnimDir(null);
+      setIsAnimating(false);
+    }, 320);
+    return () => clearTimeout(timeout);
+  }, [isAnimating, page]);
 
   const ensurePage = async (idx) => {
     if (!pages || Object.prototype.hasOwnProperty.call(pages, idx) || typeof onLoadPage !== 'function') return true;
@@ -254,13 +250,7 @@ export default function ServicesCarousel({
     setAnimDir(dir);
     setIsAnimating(true);
     setPage(nextPage);
-    if (animationTimeoutRef.current) clearTimeout(animationTimeoutRef.current);
-    animationTimeoutRef.current = setTimeout(() => {
-      setDisplayedPage(nextPage);
-      setAnimDir(null);
-      setIsAnimating(false);
-      animationTimeoutRef.current = null;
-    }, 320);
+
   };
 
   const onTouchStart = (e) => {

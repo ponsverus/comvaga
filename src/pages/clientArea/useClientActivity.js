@@ -79,7 +79,7 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
     }));
   }, [clientId]);
 
-  const syncCompletedAppointmentReviews = useCallback(async (appointmentsRows) => {
+  const syncCompletedAppointmentReviews = useCallback(async (appointmentsRows, isCurrent = () => true) => {
     const completedIds = (appointmentsRows || [])
       .filter((item) => String(item?.status || '') === 'completed')
       .map((item) => item?.id)
@@ -91,6 +91,7 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
     }
 
     const reviews = await fetchReviewedBookings(completedIds);
+    if (!isCurrent()) return;
     const nextMap = {};
     for (const review of reviews) {
       if (!review?.booking_id) continue;
@@ -99,12 +100,13 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
     setReviewsByAppointment(nextMap);
   }, []);
 
-  const applyInitialRows = useCallback(async (appointmentsRows, favoriteRows) => {
+  const applyInitialRows = useCallback(async (appointmentsRows, favoriteRows, isCurrent) => {
     const visibleAppointments = getVisiblePageRows(appointmentsRows);
     const visibleFavorites = getVisiblePageRows(favoriteRows);
     setAppointments(visibleAppointments);
     setFavorites(visibleFavorites);
-    await syncCompletedAppointmentReviews(visibleAppointments);
+    await syncCompletedAppointmentReviews(visibleAppointments, isCurrent);
+    if (!isCurrent()) return;
     setAppointmentsPage(0);
     setFavoritesPage(0);
     setAppointmentsHasMore(getHasMoreRows(appointmentsRows));

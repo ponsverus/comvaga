@@ -13,6 +13,7 @@ export function useDashboardRealtime({
   loadOverview,
   setNotifAppointments,
 }) {
+  const businessId = business?.id;
   const reloadAppointmentsRef = useRef(reloadAppointments);
   useEffect(() => { reloadAppointmentsRef.current = reloadAppointments; }, [reloadAppointments]);
 
@@ -25,7 +26,7 @@ export function useDashboardRealtime({
     revenueByDate,
     revenueByMonth,
     today,
-    businessId: business?.id || null,
+    businessId: businessId || null,
     partnerProfessionalId,
   });
   useEffect(() => {
@@ -34,15 +35,15 @@ export function useDashboardRealtime({
       revenueByDate,
       revenueByMonth,
       today,
-      businessId: business?.id || null,
+      businessId: businessId || null,
       partnerProfessionalId,
     };
-  }, [activeTab, revenueByDate, revenueByMonth, today, business?.id, partnerProfessionalId]);
+  }, [activeTab, revenueByDate, revenueByMonth, today, businessId, partnerProfessionalId]);
 
   const appointmentProfIdsKey = useMemo(() => professionals.map(p => p.id).sort().join(','), [professionals]);
 
   const subscribeRealtime = useCallback(() => {
-    if (!business?.id || !appointmentProfIdsKey || !today) return;
+    if (!businessId || !appointmentProfIdsKey || !today) return;
     const scheduleDashboardRefresh = () => {
       if (realtimeRefreshTimerRef.current) {
         window.clearTimeout(realtimeRefreshTimerRef.current);
@@ -67,11 +68,11 @@ export function useDashboardRealtime({
     };
 
     const channelName = partnerProfessionalId
-      ? `appointments:${business.id}:${partnerProfessionalId}`
-      : `appointments:${business.id}`;
+      ? `appointments:${businessId}:${partnerProfessionalId}`
+      : `appointments:${businessId}`;
     const channelFilter = partnerProfessionalId
       ? `professional_id=eq.${partnerProfessionalId}`
-      : `business_id=eq.${business.id}`;
+      : `business_id=eq.${businessId}`;
     const channel = supabase.channel(channelName)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments', filter: channelFilter }, (payload) => {
         if (payload?.eventType === 'INSERT') {
@@ -86,7 +87,7 @@ export function useDashboardRealtime({
       }
       supabase.removeChannel(channel);
     };
-  }, [business?.id, appointmentProfIdsKey, today, partnerProfessionalId, setNotifAppointments]);
+  }, [businessId, appointmentProfIdsKey, today, partnerProfessionalId, setNotifAppointments]);
 
   return { subscribeRealtime };
 }

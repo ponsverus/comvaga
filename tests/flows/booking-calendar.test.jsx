@@ -103,6 +103,47 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     expect(screen.getByText('Agendamento')).toBeInTheDocument();
   });
 
+  it('volta ao mês oficial quando o horário chega e mantém a navegação por mês', () => {
+    const { rerender } = render(<BookingCalendar {...base} todayISO={null} officialTimeUnavailable />);
+
+    rerender(<BookingCalendar {...base} />);
+    expect(screen.getByText('Novembro 2026')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /16 de novembro de 2026/i })).toHaveAttribute('aria-current', 'date');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }));
+    expect(screen.getByText('Dezembro 2026')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }));
+    expect(screen.getByText('Janeiro 2027')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Mês anterior' }));
+    expect(screen.getByText('Dezembro 2026')).toBeInTheDocument();
+
+    rerender(<BookingCalendar {...base} todayISO="2026-11-17" />);
+    expect(screen.getByText('Novembro 2026')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /17 de novembro de 2026/i })).toHaveAttribute('aria-current', 'date');
+  });
+
+  it('consulta com o profissional e a duração atuais depois que o serviço muda', async () => {
+    const oldRequest = deferred();
+    supabase.rpc.mockReturnValueOnce(oldRequest.promise)
+      .mockResolvedValueOnce({ data: [slots('10:00')], error: null });
+    const { rerender } = render(<BookingCalendar {...base} />);
+    fireEvent.click(screen.getByRole('button', { name: /16 de novembro de 2026/i }));
+
+    rerender(<BookingCalendar
+      {...base}
+      professional={{ ...base.professional, id: 'p2' }}
+      service={{ ...base.service, id: 'e2', duration_minutes: 60 }}
+    />);
+    fireEvent.click(screen.getByRole('button', { name: /23 de novembro de 2026/i }));
+    expect(supabase.rpc).toHaveBeenLastCalledWith('get_booking_slots', {
+      p_professional_id: 'p2', p_date: '2026-11-23', p_service_minutes: 60, p_margin_minutes: 5, p_mode: 'all',
+    });
+    expect(await screen.findByRole('button', { name: /10:00/ })).toBeInTheDocument();
+
+    await act(async () => { oldRequest.resolve({ data: [slots()], error: null }); });
+    expect(screen.queryByRole('button', { name: /09:00/ })).not.toBeInTheDocument();
+  });
+
   it('consulta horários simulados após escolher uma data', async () => {
     render(<BookingCalendar {...base} />);
     fireEvent.click(screen.getByRole('button', { name: /16 de novembro de 2026/i }));

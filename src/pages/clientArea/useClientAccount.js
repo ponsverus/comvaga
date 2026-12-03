@@ -1,5 +1,5 @@
 import { uploadMedia } from '../../utils/uploadMedia';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { convertImageToWebp, MEDIA_LIMITS } from '../../utils/media';
 import { formatPhoneForDisplay, normalizeBrazilPhone } from '../../utils/phone';
 import { getRequestErrorKey } from '../../utils/requestError';
@@ -13,7 +13,13 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
   const [profileName,   setProfileName]   = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
 
-  const [newEmail,      setNewEmail]      = useState(user?.email || '');
+  const accountEmail = user?.email || '';
+  const [previousEmail, setPreviousEmail] = useState(accountEmail);
+  const [newEmail, setNewEmail] = useState(accountEmail);
+  if (previousEmail !== accountEmail) {
+    setPreviousEmail(accountEmail);
+    setNewEmail(accountEmail);
+  }
   const [clientPhone, setClientPhone] = useState('');
   const [newPassword,      setNewPassword]      = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -22,8 +28,6 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
   const [isEmailVisible,   setIsEmailVisible]   = useState(false);
   const [editingAccount, setEditingAccount] = useState({});
   const [accountFieldBaselines, setAccountFieldBaselines] = useState({});
-
-  useEffect(() => { setNewEmail(user?.email || ''); }, [user?.email]);
 
   const applyProfile = useCallback((profile) => {
     setProfileName(profile.name);

@@ -55,8 +55,23 @@ export default function BookingCalendar({
 }) {
   const isLight = activeTheme === 'light';
   const today = parseISO(todayISO);
-  const [viewYear,  setViewYear]  = useState(today?.year  ?? new Date().getFullYear());
-  const [viewMonth, setViewMonth] = useState(today?.month ?? new Date().getMonth() + 1);
+  const [calendarView, setCalendarView] = useState(() => {
+    const localTime = new Date();
+    return {
+      todayISO,
+      year: today?.year ?? localTime.getFullYear(),
+      month: today?.month ?? localTime.getMonth() + 1,
+    };
+  });
+  if (calendarView.todayISO !== todayISO) {
+    // A change in the official day returns the calendar to the current month.
+    setCalendarView({
+      todayISO,
+      year: today?.year ?? calendarView.year,
+      month: today?.month ?? calendarView.month,
+    });
+  }
+  const { year: viewYear, month: viewMonth } = calendarView;
   const {
     selectedDay, selectedSlot, hotSlots, allAvailability, showAll, setShowAll,
     slotsLoading, slotsError, slotsRef, resumeRef, fetchSlots,
@@ -86,26 +101,24 @@ export default function BookingCalendar({
     return () => document.removeEventListener('mousedown', handle);
   }, [handleDismiss]);
 
-  useEffect(() => {
-    const parsedToday = parseISO(todayISO);
-    if (!parsedToday) return;
-    setViewYear(parsedToday.year);
-    setViewMonth(parsedToday.month);
-  }, [todayISO]);
-
   const handleRetryOfficialTime = async () => {
     if (!onRetryOfficialTime || retryingOfficialTime) return;
     setRetryingOfficialTime(true);
     try {
       await onRetryOfficialTime();
     } catch {
+      // The parent keeps the official-clock error visible so the user can retry.
     } finally {
       setRetryingOfficialTime(false);
     }
   };
 
-  function prevMonth() { if (viewMonth === 1) { setViewYear(y => y - 1); setViewMonth(12); } else setViewMonth(m => m - 1); }
-  function nextMonth() { if (viewMonth === 12) { setViewYear(y => y + 1); setViewMonth(1); } else setViewMonth(m => m + 1); }
+  function moveMonth(offset) {
+    setCalendarView((view) => {
+      const next = new Date(view.year, view.month - 1 + offset, 1);
+      return { ...view, year: next.getFullYear(), month: next.getMonth() + 1 };
+    });
+  }
 
   const canGoPrev    = !(viewYear === today?.year && viewMonth === today?.month);
   const workingDays = getWorkingDays(professional);
@@ -193,7 +206,7 @@ export default function BookingCalendar({
             <div className="flex items-center justify-between mb-4">
               <button
                 type="button"
-                onClick={prevMonth}
+                onClick={() => moveMonth(-1)}
                 disabled={!canGoPrev}
                 aria-label="Mês anterior"
                 className={`p-1.5 rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${navBtn}`}
@@ -205,7 +218,7 @@ export default function BookingCalendar({
               </span>
               <button
                 type="button"
-                onClick={nextMonth}
+                onClick={() => moveMonth(1)}
                 aria-label="Próximo mês"
                 className={`p-1.5 rounded transition-colors ${navBtn}`}
               >

@@ -80,9 +80,7 @@ export default function ClientsSection({
   const currentPage = Math.min(page, pageCount - 1);
   const canGoNext = currentPage < pageCount - 1 || clientsHasMore;
 
-  useEffect(() => {
-    setPage((prev) => Math.min(prev, pageCount - 1));
-  }, [pageCount]);
+  if (page !== currentPage) setPage(currentPage);
 
   const visibleClients = useMemo(() => {
     const start = currentPage * CLIENTS_PER_PAGE;

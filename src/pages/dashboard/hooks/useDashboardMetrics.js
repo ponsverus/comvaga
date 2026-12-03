@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchDashboardOverview } from '../api/dashboardApi';
 
 function normalizeMonth(value, todayISO) {
@@ -23,23 +23,14 @@ export function useDashboardMetrics({
   const [nextDayScheduleMetrics, setNextDayScheduleMetrics] = useState(null);
   const [metricsFutureBookings, setMetricsFutureBookings] = useState(null);
   const [nextAppointment, setNextAppointment] = useState(null);
-  const [todayMetricsLoading, setTodayMetricsLoading] = useState(false);
-  const [metricsTopCardsLoading, setMetricsTopCardsLoading] = useState(false);
-  const [dailyMetricsLoading, setDailyMetricsLoading] = useState(false);
-  const [periodMetricsLoading, setPeriodMetricsLoading] = useState(false);
-  const [nextDayScheduleMetricsLoading, setNextDayScheduleMetricsLoading] = useState(false);
-  const [metricsFutureBookingsLoading, setMetricsFutureBookingsLoading] = useState(false);
-  const [nextAppointmentLoading, setNextAppointmentLoading] = useState(false);
-
-  const setOverviewLoading = useCallback((loading) => {
-    setTodayMetricsLoading(loading);
-    setMetricsTopCardsLoading(loading);
-    setDailyMetricsLoading(loading);
-    setPeriodMetricsLoading(loading);
-    setNextDayScheduleMetricsLoading(loading);
-    setMetricsFutureBookingsLoading(loading);
-    setNextAppointmentLoading(loading);
-  }, []);
+  const [refreshingOverview, setRefreshingOverview] = useState(false);
+  const overviewRunRef = useRef(0);
+  const refreshRunRef = useRef(0);
+  const filters = useMemo(() => ({
+    businessId, today, revenueByDate, revenueByMonth, partnerProfessionalId,
+  }), [businessId, today, revenueByDate, revenueByMonth, partnerProfessionalId]);
+  const [settledFilters, setSettledFilters] = useState(null);
+  const loading = Boolean(businessId && today && revenueByDate && settledFilters !== filters) || refreshingOverview;
 
   const clearOverview = useCallback(() => {
     setTodayMetrics(null);
@@ -51,6 +42,35 @@ export function useDashboardMetrics({
     setNextAppointment(null);
   }, []);
 
+  const requestOverview = useCallback(({
+    id, refDateISO, selectedDateISO, month, profId, silent, isActive = () => true,
+  }) => {
+    const runId = ++overviewRunRef.current;
+    const isCurrent = () => overviewRunRef.current === runId && isActive();
+    return fetchDashboardOverview({
+      businessId: id,
+      refDateISO: String(refDateISO),
+      revenueDateISO: String(selectedDateISO),
+      period: normalizeMonth(month, refDateISO),
+      professionalId: profId,
+    })
+      .then((overview) => {
+        if (!isCurrent()) return;
+        setTodayMetrics(overview.todayMetrics);
+        setMetricsTopCards(overview.metricsTopCards);
+        setMetricsDay(overview.metricsDay);
+        setPeriodMetrics(overview.periodMetrics);
+        setNextDayScheduleMetrics(overview.nextDayScheduleMetrics);
+        setMetricsFutureBookings(overview.metricsFutureBookings);
+        setNextAppointment(overview.nextAppointment);
+      })
+      .catch((error) => {
+        if (!isCurrent()) return;
+        clearOverview();
+        if (!silent && typeof onLoadError === 'function') onLoadError(error);
+      });
+  }, [clearOverview, onLoadError]);
+
   const loadOverview = useCallback(async (
     id = businessId,
     refDateISO = today,
@@ -61,39 +81,16 @@ export function useDashboardMetrics({
   ) => {
     if (!id || !refDateISO || !selectedDateISO) return;
     const silent = !!options?.silent;
-
+    const refreshId = silent ? null : ++refreshRunRef.current;
+    if (!silent) setRefreshingOverview(true);
     try {
-      if (!silent) setOverviewLoading(true);
-      const overview = await fetchDashboardOverview({
-        businessId: id,
-        refDateISO: String(refDateISO),
-        revenueDateISO: String(selectedDateISO),
-        period: normalizeMonth(month, refDateISO || today),
-        professionalId: profId,
+      await requestOverview({
+        id, refDateISO, selectedDateISO, month, profId, silent,
       });
-      setTodayMetrics(overview.todayMetrics);
-      setMetricsTopCards(overview.metricsTopCards);
-      setMetricsDay(overview.metricsDay);
-      setPeriodMetrics(overview.periodMetrics);
-      setNextDayScheduleMetrics(overview.nextDayScheduleMetrics);
-      setMetricsFutureBookings(overview.metricsFutureBookings);
-      setNextAppointment(overview.nextAppointment);
-    } catch (error) {
-      clearOverview();
-      if (!silent && typeof onLoadError === 'function') onLoadError(error);
     } finally {
-      if (!silent) setOverviewLoading(false);
+      if (!silent && refreshRunRef.current === refreshId) setRefreshingOverview(false);
     }
-  }, [
-    clearOverview,
-    revenueByDate,
-    revenueByMonth,
-    today,
-    businessId,
-    onLoadError,
-    partnerProfessionalId,
-    setOverviewLoading,
-  ]);
+  }, [businessId, partnerProfessionalId, requestOverview, revenueByDate, revenueByMonth, today]);
 
   const loadToday = useCallback((id = businessId, profId = partnerProfessionalId, options = {}) => (
     loadOverview(id, today, revenueByDate || today, revenueByMonth, profId, options)
@@ -108,9 +105,21 @@ export function useDashboardMetrics({
   ), [revenueByDate, revenueByMonth, today, loadOverview, businessId, partnerProfessionalId]);
 
   useEffect(() => {
-    if (!businessId || !today || !revenueByDate) return;
-    loadOverview(businessId, today, revenueByDate, revenueByMonth, partnerProfessionalId);
-  }, [businessId, today, revenueByDate, revenueByMonth, partnerProfessionalId, loadOverview]);
+    if (!filters.businessId || !filters.today || !filters.revenueByDate) return;
+    let active = true;
+    requestOverview({
+      id: filters.businessId,
+      refDateISO: filters.today,
+      selectedDateISO: filters.revenueByDate,
+      month: filters.revenueByMonth,
+      profId: filters.partnerProfessionalId,
+      silent: false,
+      isActive: () => active,
+    }).finally(() => {
+      if (active) setSettledFilters(filters);
+    });
+    return () => { active = false; };
+  }, [filters, requestOverview]);
 
   return {
     todayMetrics,
@@ -120,13 +129,13 @@ export function useDashboardMetrics({
     nextDayScheduleMetrics,
     metricsFutureBookings,
     nextAppointment,
-    todayMetricsLoading,
-    metricsTopCardsLoading,
-    dailyMetricsLoading,
-    periodMetricsLoading,
-    nextDayScheduleMetricsLoading,
-    metricsFutureBookingsLoading,
-    nextAppointmentLoading,
+    todayMetricsLoading: loading,
+    metricsTopCardsLoading: loading,
+    dailyMetricsLoading: loading,
+    periodMetricsLoading: loading,
+    nextDayScheduleMetricsLoading: loading,
+    metricsFutureBookingsLoading: loading,
+    nextAppointmentLoading: loading,
     loadOverview,
     loadToday,
     loadDay,

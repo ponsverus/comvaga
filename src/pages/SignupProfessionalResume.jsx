@@ -123,9 +123,9 @@ export default function SignupProfessionalResume({ user, onLogin }) {
     return () => { active = false; };
   }, [showMessage, user?.id, user?.user_metadata?.name]);
 
-  useEffect(() => {
-    if (!selectedBusinessId) return;
-    const selectedContext = resumeContexts.find((item) => item.business.id === selectedBusinessId);
+  const selectBusiness = (businessId) => {
+    setSelectedBusinessId(businessId);
+    const selectedContext = resumeContexts.find((item) => item.business.id === businessId);
     if (!selectedContext) return;
     const formatted_address = businessLocationFields(selectedContext.business);
     setFormData({
@@ -141,7 +141,7 @@ export default function SignupProfessionalResume({ user, onLogin }) {
       city: formatted_address.city,
       state: formatted_address.state,
     });
-  }, [selectedBusinessId, resumeContexts]);
+  };
 
   const generateSlug = (text) => {
     return String(text || '')
@@ -314,7 +314,7 @@ export default function SignupProfessionalResume({ user, onLogin }) {
               <label className={labelClass}>QUAL NEGÓCIO DESEJA RETOMAR?</label>
               <select
                 value={selectedBusinessId}
-                onChange={(e) => setSelectedBusinessId(e.target.value)}
+                onChange={(e) => selectBusiness(e.target.value)}
                 className={selectClass}
                 required
               >

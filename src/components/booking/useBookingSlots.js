@@ -41,8 +41,10 @@ export function useBookingSlots({ professional, service, todayISO, todayValid, o
     setSlotsLoading(false);
   }, [todayISO, todayValid]);
 
+  const professionalId = professional?.id;
+  const serviceDuration = service?.duration_minutes;
   const fetchSlots = useCallback(async (dayISO) => {
-    if (!professional?.id || !service?.duration_minutes || !dayISO) return;
+    if (!professionalId || !serviceDuration || !dayISO) return;
 
     const requestId = slotsRequestRef.current + 1;
     slotsRequestRef.current = requestId;
@@ -56,10 +58,10 @@ export function useBookingSlots({ professional, service, todayISO, todayValid, o
     setSelectedSlot(null);
 
     try {
-      const durationMinutes = Number(service.duration_minutes);
+      const durationMinutes = Number(serviceDuration);
       const { data, error } = await withAuthRetry(
         () => supabase.rpc('get_booking_slots', {
-          p_professional_id: professional.id,
+          p_professional_id: professionalId,
           p_date: dayISO,
           p_service_minutes: durationMinutes,
           p_margin_minutes: 5,
@@ -105,7 +107,7 @@ export function useBookingSlots({ professional, service, todayISO, todayValid, o
     } finally {
       if (canApply()) setSlotsLoading(false);
     }
-  }, [onAlert, professional?.id, service?.duration_minutes]);
+  }, [onAlert, professionalId, serviceDuration]);
 
   const handleSelectDay = (iso) => {
     selectedDayRef.current = iso;

@@ -27,6 +27,8 @@ import {
   SUSPENDED_SUBSCRIPTION_STATUSES,
 } from './planRules';
 
+const EMPTY_PLANS = [];
+
 export function usePlansController({
   businessId,
   professionals = [],
@@ -36,9 +38,12 @@ export function usePlansController({
   reloadBillingStatus,
 }) {
   const feedback = useFeedback();
-  const [plans, setPlans] = useState([]);
-  const [plansLoading, setPlansLoading] = useState(true);
-  const [plansLoadFailed, setPlansLoadFailed] = useState(false);
+  const planRequest = useMemo(() => ({ businessId }), [businessId]);
+  const [planLoad, setPlanLoad] = useState(null);
+  const planResult = planLoad?.request === planRequest ? planLoad : null;
+  const plans = planResult?.plans ?? EMPTY_PLANS;
+  const plansLoading = Boolean(businessId && !planResult);
+  const plansLoadFailed = planResult?.failed ?? false;
   const [savingPlan, setSavingPlan] = useState('');
   const [cancelingPlan, setCancelingPlan] = useState('');
   const [cancelingDowngrade, setCancelingDowngrade] = useState(false);
@@ -47,36 +52,29 @@ export function usePlansController({
     feedback.showCustom({ title: 'Planos', body, variant, screen: 'dark', buttonText: 'OK' });
   }, [feedback]);
 
-  const loadPlans = useCallback(async () => {
-    if (!businessId) {
-      setPlans([]);
-      setPlansLoading(false);
-      return;
-    }
-    setPlansLoading(true);
-    setPlansLoadFailed(false);
-    try {
-      const plansData = await fetchBillingPlans();
-      setPlans(plansData);
-    } catch (err) {
-      console.error('PlansSection load error:', err);
-      const requestKey = getRequestErrorKey(err);
-      if (requestKey === 'alerts.request_timeout') {
-        showPlanAlert(messageBody('alerts.request_timeout'));
-      } else if (requestKey === 'alerts.rate_limit_exceeded') {
-        showPlanAlert(messageBody('alerts.rate_limit_exceeded'));
-      } else {
-        showPlanAlert(messageBody('dashboard.billing_plans_load_error'));
-      }
-      setPlansLoadFailed(true);
-    } finally {
-      setPlansLoading(false);
-    }
-  }, [businessId, showPlanAlert]);
-
   useEffect(() => {
-    loadPlans();
-  }, [loadPlans]);
+    if (!planRequest.businessId) return;
+    let active = true;
+    fetchBillingPlans()
+      .then((plansData) => {
+        if (!active) return;
+        setPlanLoad({ request: planRequest, plans: plansData, failed: false });
+      })
+      .catch((error) => {
+        if (!active) return;
+        console.error('PlansSection load error:', error);
+        const requestKey = getRequestErrorKey(error);
+        if (requestKey === 'alerts.request_timeout') {
+          showPlanAlert(messageBody('alerts.request_timeout'));
+        } else if (requestKey === 'alerts.rate_limit_exceeded') {
+          showPlanAlert(messageBody('alerts.rate_limit_exceeded'));
+        } else {
+          showPlanAlert(messageBody('dashboard.billing_plans_load_error'));
+        }
+        setPlanLoad({ request: planRequest, plans: EMPTY_PLANS, failed: true });
+      });
+    return () => { active = false; };
+  }, [planRequest, showPlanAlert]);
 
   const loading = plansLoading || billingLoading;
   const currentPlanCode = billingStatus?.plan_code || '';

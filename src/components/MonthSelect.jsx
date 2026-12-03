@@ -57,10 +57,11 @@ export default function MonthSelect({ value, onChange, todayISO }) {
   const buttonRef = useRef(null);
   const popoverRef = useRef(null);
 
-  useEffect(() => {
-    const nextSelected = parseMonth(value);
-    setViewYear(nextSelected?.year ?? todayYear);
-  }, [todayYear, value]);
+  const [previousSelection, setPreviousSelection] = useState({ value, todayYear });
+  if (previousSelection.value !== value || previousSelection.todayYear !== todayYear) {
+    setPreviousSelection({ value, todayYear });
+    setViewYear(selected.year);
+  }
 
 
   useEffect(() => {

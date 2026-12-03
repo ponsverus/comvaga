@@ -169,26 +169,30 @@ export function LogoutRedirectResetter({ redirectPath, onClear }) {
 }
 
 export function SelectBusinessRouteGuard({ user, onLogout, onSessionExpired, professionalRole }) {
-  const [businessLoad, setBusinessLoad] = useState({ status: 'loading', businesses: [] });
+  const [loadedBusinesses, setLoadedBusinesses] = useState(null);
   const [retryKey, setRetryKey] = useState(0);
+
+  const ownerId = professionalRole === 'partner' ? null : user?.id;
+  const businessLoad = ownerId && loadedBusinesses?.ownerId === ownerId && loadedBusinesses.retryKey === retryKey
+    ? loadedBusinesses
+    : { status: 'loading', businesses: [] };
 
   useEffect(() => {
     let active = true;
 
     if (professionalRole === 'partner') return () => { active = false; };
-    if (!user?.id) {
+    if (!ownerId) {
       void onSessionExpired?.('/login');
       return () => { active = false; };
     }
 
-    setBusinessLoad({ status: 'loading', businesses: [] });
     (async () => {
       try {
         const { data, error } = await withAuthRetry(
           () => supabase
             .from('businesses')
             .select('id, name, slug, logo_path, business_type, zip_code, street, number, complement, neighborhood, city, state')
-            .eq('owner_id', user.id)
+            .eq('owner_id', ownerId)
             .order('created_at', { ascending: true }),
           7000,
           'owner-business-list'
@@ -197,21 +201,21 @@ export function SelectBusinessRouteGuard({ user, onLogout, onSessionExpired, pro
         if (!active) return;
         if (error) throw error;
         if (!Array.isArray(data)) throw new Error('business_list_invalid_response');
-        setBusinessLoad({ status: 'ready', businesses: data });
+        setLoadedBusinesses({ ownerId, retryKey, status: 'ready', businesses: data });
       } catch (error) {
         if (!active) return;
         if (isAuthSessionError(error)) {
           await onSessionExpired?.('/login');
           return;
         }
-        setBusinessLoad({ status: 'error', businesses: [] });
+        setLoadedBusinesses({ ownerId, retryKey, status: 'error', businesses: [] });
       }
     })();
 
     return () => {
       active = false;
     };
-  }, [onSessionExpired, professionalRole, retryKey, user?.id]);
+  }, [onSessionExpired, professionalRole, retryKey, ownerId]);
 
   if (professionalRole === 'partner') return <Navigate to="/selecionar-negocio-parceiro" replace />;
   if (businessLoad.status === 'loading') return <FullScreenLoading text="CARREGANDO..." />;

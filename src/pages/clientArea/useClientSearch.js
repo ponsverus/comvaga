@@ -25,6 +25,7 @@ export function useClientSearch(feedback) {
       setSearchTerm('');
       setSearchRows([]);
       setSearchError('');
+      setSearching(false);
     };
 
     document.addEventListener('pointerdown', handlePointerDown);
@@ -33,16 +34,8 @@ export function useClientSearch(feedback) {
 
   useEffect(() => {
     const clean = String(searchTerm || '').trim();
+    if (clean.length < 3) return;
     let cancelled = false;
-    setSearchRows([]);
-    setSearchError('');
-
-    if (clean.length < 3) {
-      setSearching(false);
-      return undefined;
-    }
-
-    setSearching(true);
     const timeout = window.setTimeout(() => {
       const search = async () => {
         try {
@@ -72,6 +65,7 @@ export function useClientSearch(feedback) {
     setSearchTerm('');
     setSearchRows([]);
     setSearchError('');
+    setSearching(false);
   }, []);
 
   const handleSearchChange = (event) => {

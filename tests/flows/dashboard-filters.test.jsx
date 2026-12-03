@@ -1,0 +1,82 @@
+import { act, renderHook } from '@testing-library/react';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { fetchAppointmentsBusiness, fetchClientsDashboard, fetchDashboardOverview } from '../../src/pages/dashboard/api/dashboardApi';
+import { useDashboardClients } from '../../src/pages/dashboard/hooks/useDashboardClients';
+import { useDashboardHistory } from '../../src/pages/dashboard/hooks/useDashboardHistory';
+import { useDashboardMetrics } from '../../src/pages/dashboard/hooks/useDashboardMetrics';
+import { HISTORY_PAGE_SIZE } from '../../src/pages/dashboard/utils';
+
+vi.mock('../../src/pages/dashboard/api/dashboardApi', () => ({
+  fetchAppointmentsBusiness: vi.fn(),
+  fetchClientsDashboard: vi.fn(),
+  fetchDashboardOverview: vi.fn(),
+}));
+vi.mock('../../src/feedback/useFeedback', () => ({ useFeedback: () => ({}) }));
+
+beforeEach(() => {
+  vi.resetAllMocks();
+});
+
+it('ignora um carregamento de clientes anterior ao trocar de negócio', async () => {
+  const prior = Promise.withResolvers();
+  const current = Promise.withResolvers();
+  fetchClientsDashboard.mockReturnValueOnce(prior.promise).mockReturnValueOnce(current.promise);
+  const { result, rerender } = renderHook(({ businessId }) => useDashboardClients({ businessId }), {
+    initialProps: { businessId: 'first' },
+  });
+  expect(result.current.clientsLoading).toBe(true);
+
+  rerender({ businessId: 'second' });
+  await act(async () => current.resolve([{ client_id: 'current' }]));
+  await act(async () => prior.resolve([{ client_id: 'prior' }]));
+
+  expect(result.current.clientsLoading).toBe(false);
+  expect(result.current.clients).toEqual([{ client_id: 'current' }]);
+});
+
+it('ignora uma página atrasada do histórico depois de mudar o dia', async () => {
+  const previousPage = Promise.withResolvers();
+  const firstPage = Array.from({ length: HISTORY_PAGE_SIZE + 1 }, (_, index) => ({ id: `prior-${index}` }));
+  fetchAppointmentsBusiness
+    .mockResolvedValueOnce(firstPage)
+    .mockReturnValueOnce(previousPage.promise)
+    .mockResolvedValueOnce([{ id: 'current' }]);
+  const { result } = renderHook(() => useDashboardHistory({
+    businessId: 'business', today: '2026-11-16', partnerProfessionalId: 'professional',
+  }));
+  await act(async () => {});
+  expect(result.current.historyHasMore).toBe(true);
+  act(() => { void result.current.loadMoreHistory(); });
+  expect(result.current.historyLoadingMore).toBe(true);
+
+  await act(async () => result.current.setHistoryData('2026-11-17'));
+  await act(async () => previousPage.resolve([{ id: 'old-page' }]));
+
+  expect(fetchAppointmentsBusiness).toHaveBeenLastCalledWith(expect.objectContaining({
+    businessId: 'business', startDate: '2026-11-17', endDate: '2026-11-17',
+    professionalIds: ['professional'], cursor: null,
+  }));
+  expect(result.current.appointmentsHistory).toEqual([{ id: 'current' }]);
+  expect(result.current.historyLoadingMore).toBe(false);
+});
+
+it('mantém as métricas do filtro mais recente quando uma consulta anterior responde depois', async () => {
+  const prior = Promise.withResolvers();
+  const current = Promise.withResolvers();
+  fetchDashboardOverview.mockReturnValueOnce(prior.promise).mockReturnValueOnce(current.promise);
+  const { result, rerender } = renderHook(({ date }) => useDashboardMetrics({
+    businessId: 'business', today: '2026-11-16', revenueByDate: date, revenueByMonth: date.slice(0, 7),
+  }), { initialProps: { date: '2026-11-16' } });
+  expect(result.current.dailyMetricsLoading).toBe(true);
+
+  rerender({ date: '2026-10-15' });
+  expect(result.current.dailyMetricsLoading).toBe(true);
+  expect(fetchDashboardOverview).toHaveBeenLastCalledWith(expect.objectContaining({
+    revenueDateISO: '2026-10-15', period: '2026-10',
+  }));
+  await act(async () => current.resolve({ metricsDay: { revenue: 200 } }));
+  await act(async () => prior.resolve({ metricsDay: { revenue: 100 } }));
+
+  expect(result.current.dailyMetricsLoading).toBe(false);
+  expect(result.current.metricsDay).toEqual({ revenue: 200 });
+});

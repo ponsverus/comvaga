@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HISTORY_PAGE_SIZE, compareAppointmentDateTimeDesc } from '../utils';
 import { fetchAppointmentsBusiness } from '../api/dashboardApi';
-import { getRequestErrorKey } from '../../../utils/requestError';
 import { useFeedback } from '../../../feedback/useFeedback';
 
 export function useDashboardHistory({
@@ -14,19 +13,28 @@ export function useDashboardHistory({
   const [historyCursor, setHistoryCursor] = useState(null);
   const [historyHasMore, setHistoryHasMore] = useState(false);
   const [historyLoadingMore, setHistoryLoadingMore] = useState(false);
-  const [historyData, setHistoryData] = useState('');
+  const [historyData, setHistoryData] = useState(today || '');
   const [historyError, setHistoryError] = useState('');
+  const [previousFilter, setPreviousFilter] = useState({ businessId, historyData, partnerProfessionalId });
+  const requestScope = useRef(null);
 
-  useEffect(() => {
-    setHistoryData((prev) => (prev ? prev : today));
-  }, [today]);
+  if (today && !historyData) setHistoryData(today);
+  if (previousFilter.businessId !== businessId || previousFilter.historyData !== historyData
+    || previousFilter.partnerProfessionalId !== partnerProfessionalId) {
+    setPreviousFilter({ businessId, historyData, partnerProfessionalId });
+    setHistoryCursor(null);
+    setHistoryHasMore(false);
+    setAppointmentsHistory([]);
+    setHistoryError('');
+    setHistoryLoadingMore(false);
+  }
 
   const historyProfessionalIds = useMemo(
     () => (partnerProfessionalId ? [partnerProfessionalId] : []),
     [partnerProfessionalId]
   );
 
-  const fetchHistoryPage = useCallback(async ({ profIds, date, cursor, append }) => {
+  const fetchHistoryPage = useCallback(async ({ profIds, date, cursor, append, isCurrent }) => {
     const rows = await fetchAppointmentsBusiness({
       businessId,
       professionalIds: profIds,
@@ -35,6 +43,7 @@ export function useDashboardHistory({
       limit: HISTORY_PAGE_SIZE + 1,
       cursor,
     });
+    if (!isCurrent()) return;
     const visibleRows = rows.slice(0, HISTORY_PAGE_SIZE);
 
     setAppointmentsHistory((prev) => {
@@ -51,33 +60,30 @@ export function useDashboardHistory({
 
   useEffect(() => {
     if (!historyData || !businessId) return;
-    setHistoryCursor(null);
-    setHistoryHasMore(false);
-    setAppointmentsHistory([]);
-    setHistoryError('');
-    fetchHistoryPage({ profIds: historyProfessionalIds, date: historyData, cursor: null, append: false })
-      .catch((error) => {
-        const requestKey = getRequestErrorKey(error);
-        setAppointmentsHistory([]);
-        setHistoryHasMore(false);
-        if (requestKey === 'alerts.request_timeout' || requestKey === 'alerts.rate_limit_exceeded') {
-          setHistoryError('dashboard.history_load_error');
-          return;
-        }
-        setHistoryError('dashboard.history_load_error');
+    const scope = {};
+    requestScope.current = scope;
+    const isCurrent = () => requestScope.current === scope;
+    fetchHistoryPage({ profIds: historyProfessionalIds, date: historyData, cursor: null, append: false, isCurrent })
+      .catch(() => {
+        if (isCurrent()) setHistoryError('dashboard.history_load_error');
       });
+    return () => { requestScope.current = null; };
   }, [fetchHistoryPage, historyData, historyProfessionalIds, businessId]);
 
   const loadMoreHistory = useCallback(async () => {
     if (historyLoadingMore || !historyHasMore || !businessId) return;
+    const scope = requestScope.current;
+    if (!scope) return;
+    const isCurrent = () => requestScope.current === scope;
     try {
       setHistoryLoadingMore(true);
-      await fetchHistoryPage({ profIds: historyProfessionalIds, date: historyData, cursor: historyCursor, append: true });
+      await fetchHistoryPage({ profIds: historyProfessionalIds, date: historyData, cursor: historyCursor, append: true, isCurrent });
     } catch (error) {
+      if (!isCurrent()) return;
       console.warn('Falha ao carregar mais histórico.', error);
       feedback.showMessage('dashboard.history_load_error');
     } finally {
-      setHistoryLoadingMore(false);
+      if (isCurrent()) setHistoryLoadingMore(false);
     }
   }, [
     fetchHistoryPage,
