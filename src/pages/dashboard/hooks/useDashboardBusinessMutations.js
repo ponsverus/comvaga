@@ -223,6 +223,15 @@ export function useDashboardBusinessMutations({
         return;
       }
 
+      if (failures.includes('rate_limit_exceeded')) {
+        if (addedCount > 0) {
+          await uiAlert('dashboard.gallery_partial_rate_limit', 'warning');
+        } else {
+          await uiAlert('alerts.rate_limit_exceeded', 'error');
+        }
+        return;
+      }
+
       if (addedCount > 0) {
         const alertKey = failures.length > 0 ? 'dashboard.gallery_partial_upload' : 'dashboard.gallery_updated';
         await uiAlert(alertKey, failures.length > 0 ? 'warning' : 'success');
@@ -235,11 +244,9 @@ export function useDashboardBusinessMutations({
           gallery_upload_error: 'dashboard.gallery_upload_error',
         }[firstFailure] || 'dashboard.gallery_upload_error';
         await uiAlert(
-          failures.includes('rate_limit_exceeded')
-            ? 'alerts.rate_limit_exceeded'
-            : failures.every((failure) => failure === firstFailure)
-              ? alertKey
-              : 'dashboard.gallery_no_images_added',
+          failures.every((failure) => failure === firstFailure)
+            ? alertKey
+            : 'dashboard.gallery_no_images_added',
           'error',
         );
       }
