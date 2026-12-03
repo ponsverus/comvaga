@@ -23,6 +23,7 @@ type Services = {
     store: (target: Target, bytes: Uint8Array) => Promise<string>;
   };
   reserve: (actorId: string) => Promise<boolean>;
+  getGalleryDailyLimit: () => Promise<number | null>;
   sanitize: (bytes: Uint8Array, maxDimension: number) => Promise<Uint8Array>;
 };
 
@@ -99,7 +100,12 @@ export function createMediaHandler(services: Services) {
     } catch (error) {
       if (error instanceof InvalidWebpError) return respond({ error: 'invalid_image' }, 415);
       if (error instanceof GalleryUploadRejected) {
-        return respond({ error: error.code }, error.code === 'gallery_daily_limit_reached' ? 429 : 409);
+        if (error.code !== 'gallery_daily_limit_reached') return respond({ error: error.code }, 409);
+        const limit = await services.getGalleryDailyLimit().catch((lookupError) => {
+          console.error('Could not read the gallery daily limit.', lookupError);
+          return null;
+        });
+        return respond({ error: error.code, daily_limit: limit }, 429);
       }
       console.error('Media upload failed.', error);
       return respond({ error: 'media_upload_failed' }, 500);

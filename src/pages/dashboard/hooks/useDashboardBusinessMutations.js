@@ -197,6 +197,7 @@ export function useDashboardBusinessMutations({
       setGalleryUploading(true);
       const selectedFiles = Array.from(files);
       let addedCount = 0;
+      let dailyLimit = null;
       const failures = [];
 
       for (const file of selectedFiles) {
@@ -212,14 +213,22 @@ export function useDashboardBusinessMutations({
         } catch (error) {
           const code = error?.code || 'gallery_upload_error';
           failures.push(code);
-          if (code === 'rate_limit_exceeded' || code === 'gallery_daily_limit_reached') break;
+          if (code === 'gallery_daily_limit_reached') {
+            dailyLimit = error.dailyLimit;
+            break;
+          }
+          if (code === 'rate_limit_exceeded') break;
         }
       }
 
       if (addedCount > 0) await reloadGallery();
 
       if (failures.includes('gallery_daily_limit_reached')) {
-        await uiAlert('dashboard.gallery_daily_limit_reached', 'warning');
+        if (Number.isInteger(dailyLimit) && dailyLimit > 0) {
+          await uiAlert('dashboard.gallery_daily_limit_reached_with_count', 'warning', { dailyLimit });
+        } else {
+          await uiAlert('dashboard.gallery_daily_limit_reached', 'warning');
+        }
         return;
       }
 

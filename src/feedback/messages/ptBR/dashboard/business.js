@@ -1,3 +1,11 @@
+const galleryDailyLimitMessage = {
+  title: 'Limite diário da galeria atingido',
+  body: 'As fotos já publicadas ficam na galeria. Você pode enviar novas fotos a partir da meia-noite, no horário de Brasília.',
+  variant: 'warning',
+  screen: 'dark',
+  buttonText: 'ENTENDI',
+};
+
 export const business = {
   business_delete_confirm: {
     title: 'Excluir negócio?',
@@ -156,12 +164,10 @@ export const business = {
     screen: 'dark',
     buttonText: 'ENTENDI',
   },
-  gallery_daily_limit_reached: {
-    title: 'Limite diário da galeria atingido',
-    body: 'Cada negócio pode publicar até 60 fotos por dia. As fotos já publicadas ficam na galeria. Você pode enviar novas fotos a partir da meia-noite, no horário de Brasília.',
-    variant: 'warning',
-    screen: 'dark',
-    buttonText: 'ENTENDI',
+  gallery_daily_limit_reached: galleryDailyLimitMessage,
+  gallery_daily_limit_reached_with_count: {
+    ...galleryDailyLimitMessage,
+    body: `Cada negócio pode publicar até {dailyLimit} fotos por dia. ${galleryDailyLimitMessage.body}`,
   },
   gallery_no_images_added: {
     title: 'Nenhuma imagem adicionada',
