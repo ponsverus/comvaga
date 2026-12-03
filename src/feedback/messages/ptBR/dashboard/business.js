@@ -149,6 +149,13 @@ export const business = {
     screen: 'dark',
     buttonText: 'OK',
   },
+  gallery_daily_limit_reached: {
+    title: 'Limite diário da galeria atingido',
+    body: 'Cada negócio pode publicar até 60 fotos por dia. As fotos já publicadas ficam na galeria. Você pode enviar novas fotos a partir da meia-noite, no horário de Brasília.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'ENTENDI',
+  },
   gallery_no_images_added: {
     title: 'Nenhuma imagem adicionada',
     body: 'Nenhuma imagem foi adicionada à galeria. Verifique os arquivos e tente novamente.',

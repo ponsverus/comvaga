@@ -11,12 +11,16 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 type Kind = keyof typeof limits;
 type Target = { kind: Kind; id: string; actorId: string };
-type Media = { path: string; bytes: Uint8Array };
+export class GalleryUploadRejected extends Error {
+  constructor(readonly code: 'gallery_daily_limit_reached' | 'gallery_upload_pending' | 'gallery_upload_expired') {
+    super(code);
+  }
+}
 
 type Services = {
   forUser: (authorization: string) => {
     identify: (kind: Kind, businessId: string) => Promise<Target | null | undefined>;
-    store: (target: Target, media: Media) => Promise<void>;
+    store: (target: Target, bytes: Uint8Array) => Promise<string>;
   };
   reserve: (actorId: string) => Promise<boolean>;
   sanitize: (bytes: Uint8Array, maxDimension: number) => Promise<Uint8Array>;
@@ -90,20 +94,13 @@ export function createMediaHandler(services: Services) {
       const bytes = await services.sanitize(input, dimension);
       if (bytes.byteLength > maxBytes) return respond({ error: 'image_too_large' }, 413);
 
-      let name: string;
-      if (kind === 'logo') {
-        name = 'logo.webp';
-      } else if (kind === 'avatar') {
-        const suffix = crypto.getRandomValues(new Uint32Array(1))[0];
-        name = `avatar-${Date.now()}${suffix}.webp`;
-      } else {
-        name = `${crypto.randomUUID()}.webp`;
-      }
-      const path = `${target.id}/${name}`;
-      await user.store(target, { path, bytes });
+      const path = await user.store(target, bytes);
       return respond({ path }, 200);
     } catch (error) {
       if (error instanceof InvalidWebpError) return respond({ error: 'invalid_image' }, 415);
+      if (error instanceof GalleryUploadRejected) {
+        return respond({ error: error.code }, error.code === 'gallery_daily_limit_reached' ? 429 : 409);
+      }
       console.error('Media upload failed.', error);
       return respond({ error: 'media_upload_failed' }, 500);
     }

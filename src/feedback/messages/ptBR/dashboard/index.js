@@ -96,6 +96,7 @@ export const dashboard = {
   gallery_upload_error: business.gallery_upload_error,
   gallery_updated: business.gallery_updated,
   gallery_partial_upload: business.gallery_partial_upload,
+  gallery_daily_limit_reached: business.gallery_daily_limit_reached,
   gallery_no_images_added: business.gallery_no_images_added,
   gallery_update_error: business.gallery_update_error,
   gallery_load_warning: business.gallery_load_warning,
