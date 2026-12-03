@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import AppFooter from '../components/AppFooter';
 import { BLOG_POSTS } from '../data/blogPosts/index.js';
 import { useStaticSeo } from '../hooks/useStaticSeo.js';

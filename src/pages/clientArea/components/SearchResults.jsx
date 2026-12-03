@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ProfessionalIcon } from '../../../components/icons';
 import SearchEmptyState from '../../../components/SearchEmptyState';
 

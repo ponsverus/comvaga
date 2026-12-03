@@ -1,5 +1,5 @@
 import { Component, useEffect, useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router';
 import { supabase } from '../supabase';
 import { isPasswordRecoveryUrl } from '../utils/auth';
 import { isAuthSessionError, withAuthRetry } from '../utils/authSession';

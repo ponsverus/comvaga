@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import NotFound from './NotFound';
 import BookingCalendar from '../components/BookingCalendar';
 import AppFooter from '../components/AppFooter';

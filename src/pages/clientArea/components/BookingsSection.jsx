@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Share2 } from 'lucide-react';
 import { supabase } from '../../../supabase';
 import { withAuthRetry } from '../../../utils/authSession';

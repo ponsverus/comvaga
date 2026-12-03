@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ProfessionalIcon, UserIcon } from '../components/icons';
 import { LogOut, Plus } from 'lucide-react';
 import { getPublicUrl } from '../utils/storage';

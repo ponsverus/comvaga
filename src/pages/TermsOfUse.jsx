@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import AppFooter from '../components/AppFooter';
 import { useStaticSeo } from '../hooks/useStaticSeo.js';
 

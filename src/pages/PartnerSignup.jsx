@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router';
 import { Eye, EyeOff } from 'lucide-react';
 import { supabase } from '../supabase';
 import { withPublicAuthRetry } from '../utils/authSession';
