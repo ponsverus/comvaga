@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useFeedback } from '../feedback/useFeedback';
 import { SearchIcon, ProfessionalIcon } from '../components/icons';
 import SearchEmptyState from '../components/SearchEmptyState';
-import { getSupportHref } from '../support';
 import { searchHome } from '../utils/searchHome';
 import { useStaticSeo } from '../hooks/useStaticSeo.js';
 import HomePublicContent from '../components/HomePublicContent.jsx';
@@ -187,7 +186,6 @@ export default function Home({ user, userType, professionalRole = null, onLogout
   const loggedAreaLabel = userType === 'professional'
     ? isPartner ? 'SELECIONAR NEGÓCIO' : 'DASHBOARD'
     : 'MINHA ÁREA';
-  const supportHref = getSupportHref(userType);
 
   const applyAppReviewsHome = useCallback(({ items, rating }) => {
     setAppReviewItems(items.slice(0, APP_REVIEWS_PAGE_SIZE).map(toAppReviewItem));
@@ -333,7 +331,6 @@ export default function Home({ user, userType, professionalRole = null, onLogout
       loggedAreaLink={loggedAreaLink}
       loggedAreaLabel={loggedAreaLabel}
       showProfessionalAccountLink={showProfessionalAccountLink}
-      supportHref={supportHref}
       handleLogoutClick={handleLogoutClick}
       appReviews={{
         items: appReviewItems,

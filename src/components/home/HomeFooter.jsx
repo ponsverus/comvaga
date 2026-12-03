@@ -1,13 +1,15 @@
 import { Link } from 'react-router-dom';
+import { useSupportHref } from '../../supportContext';
 
 export default function HomeFooter({
   isLogged,
   loggedAreaLink,
   loggedAreaLabel,
   showProfessionalAccountLink,
-  supportHref,
   handleLogoutClick,
 }) {
+  const supportHref = useSupportHref();
+
   return (
     <footer className="bg-black py-12 px-4">
       <div className="max-w-7xl mx-auto">

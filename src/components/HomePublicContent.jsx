@@ -1,4 +1,3 @@
-import { getSupportHref } from '../support';
 import ShowcaseReviewsSection from '../pages/showcase/sections/ShowcaseReviewsSection.jsx';
 import HomeHeader from './home/HomeHeader.jsx';
 import HomeHeroSection from './home/HomeHeroSection.jsx';
@@ -24,7 +23,6 @@ export default function HomePublicContent({
   loggedAreaLink,
   loggedAreaLabel,
   showProfessionalAccountLink,
-  supportHref = getSupportHref(),
   handleLogoutClick,
   appReviews,
 }) {
@@ -63,7 +61,6 @@ export default function HomePublicContent({
         loggedAreaLink={loggedAreaLink}
         loggedAreaLabel={loggedAreaLabel}
         showProfessionalAccountLink={showProfessionalAccountLink}
-        supportHref={supportHref}
         handleLogoutClick={handleLogoutClick}
       />
     </div>

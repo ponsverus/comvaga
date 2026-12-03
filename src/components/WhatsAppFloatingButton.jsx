@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import MessageIcon from './icons/MessageIcon';
-import { getSupportHref } from '../support';
+import { useSupportHref } from '../supportContext';
 
 const PRIVATE_PATH_PREFIXES = [
   '/dashboard',
@@ -20,14 +20,13 @@ function isPrivatePath(pathname) {
 
 export default function WhatsAppFloatingButton() {
   const { pathname } = useLocation();
+  const supportHref = useSupportHref();
 
   if (isPrivatePath(pathname)) return null;
 
-  const href = getSupportHref('public');
-
   return (
     <a
-      href={href}
+      href={supportHref}
       target="_blank"
       rel="noreferrer"
       aria-label="Fale conosco pelo WhatsApp"

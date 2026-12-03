@@ -4,7 +4,7 @@ import { supabase } from '../supabase';
 import { isPasswordRecoveryUrl } from '../utils/auth';
 import { isAuthSessionError, withAuthRetry } from '../utils/authSession';
 import { ptBR } from '../feedback/messages/ptBR.js';
-import { getSupportHref } from '../support';
+import { useSupportHref } from '../supportContext';
 import PublicBusinessPreview from '../components/PublicBusinessPreview.js';
 import { SelectBusiness } from './lazyPages';
 
@@ -34,6 +34,7 @@ function needsProfileSupport(error) {
 }
 
 export function ProfileConfirmationNotice({ error, onRetry }) {
+  const supportHref = useSupportHref();
   if (!error) return null;
 
   const title = error.kind === 'session_unavailable'
@@ -54,7 +55,7 @@ export function ProfileConfirmationNotice({ error, onRetry }) {
         </button>
       )}
       {needsProfileSupport(error) && (
-        <a href={getSupportHref('public')} target="_blank" rel="noreferrer" className="mt-4 inline-block text-primary underline underline-offset-4">
+        <a href={supportHref} target="_blank" rel="noreferrer" className="mt-4 inline-block text-primary underline underline-offset-4">
           FALAR COM SUPORTE
         </a>
       )}
@@ -85,12 +86,13 @@ function FullScreenError({ message, onRetry, supportHref }) {
 
 export function ProfileRouteGate({ fatalError, inRecovery, isLoggedIn, userType, onRetry, children }) {
   const { pathname } = useLocation();
+  const supportHref = useSupportHref();
   if (PRIVATE_PROFILE_PATHS.has(pathname)) {
     if (fatalError && !inRecovery) return (
       <FullScreenError
         message={fatalError.message}
         onRetry={canRetryProfileConfirmation(fatalError) ? onRetry : null}
-        supportHref={needsProfileSupport(fatalError) ? getSupportHref('public') : null}
+        supportHref={needsProfileSupport(fatalError) ? supportHref : null}
       />
     );
     if (isLoggedIn && !userType && !inRecovery) return <FullScreenLoading text="CARREGANDO PERFIL..." />;
