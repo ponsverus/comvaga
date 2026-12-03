@@ -42,6 +42,7 @@ export default function DatePicker({ value, onChange, todayISO }) {
   const initYear  = selected?.year  ?? today?.year  ?? new Date().getFullYear();
   const initMonth = selected?.month ?? today?.month ?? (new Date().getMonth() + 1);
 
+  const [previousValue, setPreviousValue] = useState(value);
   const [viewYear, setViewYear] = useState(initYear);
   const [viewMonth, setViewMonth] = useState(initMonth);
   const [open, setOpen] = useState(false);
@@ -69,13 +70,13 @@ export default function DatePicker({ value, onChange, todayISO }) {
 
   }, [open]);
 
-  useEffect(() => {
-    const currentSelected = parseISO(value);
-    if (currentSelected) {
-      setViewYear(currentSelected.year);
-      setViewMonth(currentSelected.month);
+  if (previousValue !== value) {
+    setPreviousValue(value);
+    if (selected) {
+      setViewYear(selected.year);
+      setViewMonth(selected.month);
     }
-  }, [value]);
+  }
 
   function prevMonth() {
     if (viewMonth === 1) {

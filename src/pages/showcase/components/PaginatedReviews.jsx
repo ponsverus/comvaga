@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const REVIEWS_PER_PAGE = 12;
@@ -40,10 +40,8 @@ export default function PaginatedReviews({
   const comentCl = isLight ? 'text-vsub' : 'text-vsub';
   const touchStartRef = useRef(null);
 
-  useEffect(() => {
-    const lastValidPage = Math.max(0, loadedPages - 1);
-    setPage((prev) => Math.min(prev, lastValidPage));
-  }, [loadedPages]);
+  const lastValidPage = Math.max(0, loadedPages - 1);
+  if (page > lastValidPage) setPage(lastValidPage);
 
   const goPrev = () => setPage((p) => Math.max(0, p - 1));
   const goToPage = async (targetPage) => {

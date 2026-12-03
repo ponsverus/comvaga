@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { getAvailabilityForDay, getWeekSummary, normalizeProfessionalAvailability } from "../../dashboard/utils.js";
 const PROFESSIONALS_PER_PAGE = 3;
@@ -15,10 +15,8 @@ export default function ShowcaseProfessionalsDashboardSection({ cards, counterSi
 	const start = page * PROFESSIONALS_PER_PAGE;
 	const items = cards.slice(start, start + PROFESSIONALS_PER_PAGE);
 	const touchStartRef = useRef(null);
-	useEffect(() => {
-		const lastValidPage = Math.max(0, totalPages - 1);
-		setPage((prev) => Math.min(prev, lastValidPage));
-	}, [totalPages]);
+	const lastValidPage = Math.max(0, totalPages - 1);
+	if (page > lastValidPage) setPage(lastValidPage);
 	const goPrev = () => setPage((p) => Math.max(0, p - 1));
 	const goNext = () => setPage((p) => Math.min(totalPages - 1, p + 1));
 	const handleTouchStart = (event) => {

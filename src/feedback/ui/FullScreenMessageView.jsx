@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Info } from 'lucide-react';
 import { AlertIcon } from '../../components/icons';
 import ModalDialog from '../../components/ModalDialog';
@@ -55,14 +55,15 @@ export default function FullScreenMessageView({
   onNext,
   onPrevious,
 }) {
-  const [promptValue, setPromptValue] = useState('');
+  const promptSource = open ? payload : null;
+  const [previousPromptSource, setPreviousPromptSource] = useState(promptSource);
+  const [promptValue, setPromptValue] = useState(() => String(promptSource?.initialValue ?? ''));
+  if (previousPromptSource !== promptSource) {
+    setPreviousPromptSource(promptSource);
+    setPromptValue(String(promptSource?.initialValue ?? ''));
+  }
   const titleId = useId();
   const initialFocusRef = useRef(null);
-
-  useEffect(() => {
-    if (!open) return;
-    setPromptValue(String(payload?.initialValue ?? ''));
-  }, [open, payload]);
 
   if (!open || !payload) return null;
 

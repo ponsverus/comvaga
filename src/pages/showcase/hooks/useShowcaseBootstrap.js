@@ -212,22 +212,22 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
     }
   }, [applyReviewsPage, reviews, reviewsHasMore, reviewsLoadingMore, business?.id]);
 
-  const loadShowcase = useCallback(async () => {
+  const fetchShowcase = useCallback(() => {
     const runId = loadRunRef.current + 1;
     loadRunRef.current = runId;
-    setLoading(true);
-    setError(null);
-
     const watchdog = setTimeout(() => {
       if (loadRunRef.current !== runId) return;
       setLoading(false);
       setError(getMsg('load_timeout', 'Demorou demais para carregar. Tente novamente.'));
     }, 12000);
 
-    try {
-      const initial = initialBusinessRef.current;
-      initialBusinessRef.current = null;
-      const businessData = initial?.slug === slug ? initial : await fetchShowcaseBusinessBySlug(slug);
+    const initial = initialBusinessRef.current;
+    initialBusinessRef.current = null;
+    const businessRequest = initial?.slug === slug
+      ? Promise.resolve(initial)
+      : fetchShowcaseBusinessBySlug(slug);
+
+    return businessRequest.then(async (businessData) => {
       if (loadRunRef.current !== runId) return;
       if (!businessData) {
         setBusiness(null);
@@ -282,7 +282,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
       applyServiceFirstPages(serviceRows, professionalIds);
       applyGalleryPage(galleryData);
       applyReviewsPage(deps);
-    } catch (e) {
+    }).catch((e) => {
       if (loadRunRef.current !== runId) return;
       const requestKey = getRequestErrorKey(e);
       if (requestKey === 'alerts.request_timeout') {
@@ -301,17 +301,31 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
       setGalleryHasMore(false);
       setGalleryLoadingMore(false);
       setBillingStatus(null);
-    } finally {
+    }).finally(() => {
       clearTimeout(watchdog);
       if (loadRunRef.current === runId) {
         setLoading(false);
       }
-    }
+    });
   }, [applyReviewsPage, applyServiceFirstPages, applyGalleryPage, authUserId, getMsg, slug]);
 
+  const [previousSource, setPreviousSource] = useState({ slug, authUserId });
+  if (previousSource.slug !== slug || previousSource.authUserId !== authUserId) {
+    setPreviousSource({ slug, authUserId });
+    setLoading(true);
+    setError(null);
+  }
+
   useEffect(() => {
-    loadShowcase();
-  }, [loadShowcase]);
+    void fetchShowcase();
+    return () => { loadRunRef.current += 1; };
+  }, [fetchShowcase]);
+
+  const loadShowcase = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    return fetchShowcase();
+  }, [fetchShowcase]);
 
   useEffect(() => {
     fetchNowFromDb().catch(() => {});

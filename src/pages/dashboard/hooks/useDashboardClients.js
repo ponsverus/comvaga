@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchClientsDashboard } from '../api/dashboardApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { ptBR } from '../../../feedback/messages/ptBR';
@@ -10,17 +10,28 @@ export function useDashboardClients({ businessId }) {
   const feedback = useFeedback();
   const [clients, setClients] = useState([]);
   const [clientsHasMore, setClientsHasMore] = useState(false);
-  const [clientsLoading, setClientsLoading] = useState(false);
+  const [clientsLoading, setClientsLoading] = useState(Boolean(businessId));
   const [clientsLoadingMore, setClientsLoadingMore] = useState(false);
   const [clientsError, setClientsError] = useState('');
+  const [previousBusinessId, setPreviousBusinessId] = useState(businessId);
+  const requestScope = useRef(null);
+  if (previousBusinessId !== businessId) {
+    setPreviousBusinessId(businessId);
+    setClients([]);
+    setClientsHasMore(false);
+    setClientsError('');
+    setClientsLoading(Boolean(businessId));
+    setClientsLoadingMore(false);
+  }
 
-  const loadClients = useCallback(async ({ cursor = null, append = false } = {}) => {
+  const loadClients = useCallback(async ({ cursor = null, append = false, isCurrent }) => {
     if (!businessId) return;
     const rows = await fetchClientsDashboard({
       businessId,
       limit: CLIENTS_PAGE_SIZE + 1,
       cursor,
     });
+    if (!isCurrent()) return;
     const visibleRows = rows.slice(0, CLIENTS_PAGE_SIZE);
 
     setClients((prev) => {
@@ -36,20 +47,14 @@ export function useDashboardClients({ businessId }) {
   }, [businessId]);
 
   useEffect(() => {
-    if (!businessId) {
-      setClients([]);
-      setClientsHasMore(false);
-      return;
-    }
+    if (!businessId) return;
+    const scope = {};
+    requestScope.current = scope;
+    const isCurrent = () => requestScope.current === scope;
 
-    let active = true;
-    setClientsLoading(true);
-    setClientsError('');
-    setClientsHasMore(false);
-
-      loadClients({ cursor: null, append: false })
+    loadClients({ cursor: null, append: false, isCurrent })
       .catch((error) => {
-        if (!active) return;
+        if (!isCurrent()) return;
         setClients([]);
         const requestKey = getRequestErrorKey(error);
         if (requestKey === 'alerts.request_timeout') {
@@ -62,21 +67,25 @@ export function useDashboardClients({ businessId }) {
         }
       })
       .finally(() => {
-        if (active) setClientsLoading(false);
+        if (isCurrent()) setClientsLoading(false);
       });
 
     return () => {
-      active = false;
+      requestScope.current = null;
     };
   }, [loadClients, businessId]);
 
   const loadMoreClients = useCallback(async () => {
     if (clientsLoadingMore || !clientsHasMore || !businessId) return;
+    const scope = requestScope.current;
+    if (!scope) return;
+    const isCurrent = () => requestScope.current === scope;
     try {
       setClientsLoadingMore(true);
       const cursor = clients.length ? clients[clients.length - 1] : null;
-      await loadClients({ cursor, append: true });
+      await loadClients({ cursor, append: true, isCurrent });
     } catch (error) {
+      if (!isCurrent()) return;
       const requestKey = getRequestErrorKey(error);
       let message;
       if (requestKey === 'alerts.request_timeout') {
@@ -89,7 +98,7 @@ export function useDashboardClients({ businessId }) {
       }
       feedback.showCustom({ title: 'Clientes', body: message, variant: 'danger', screen: 'dark', buttonText: 'OK' });
     } finally {
-      setClientsLoadingMore(false);
+      if (isCurrent()) setClientsLoadingMore(false);
     }
   }, [clients, clientsHasMore, clientsLoadingMore, feedback, loadClients, businessId]);
 

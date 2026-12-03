@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { formatMoneyBR, getEffectiveServicePrice } from '../../../utils/money';
 import { SERVICES_PAGE_SIZE } from '../../../utils/services';
@@ -26,13 +26,16 @@ function ProfessionalServicesBlock({
   const currentPage = Math.min(page, pageCount - 1);
   const loadingPage = pageState?.loadingPage ?? null;
 
-  useEffect(() => {
-    setPage((prev) => Math.min(prev, pageCount - 1));
-  }, [pageCount]);
-
-  useEffect(() => {
+  const [previousSource, setPreviousSource] = useState({
+    professionalId: professional.id,
+    version: pageState?.version,
+  });
+  if (previousSource.professionalId !== professional.id || previousSource.version !== pageState?.version) {
+    setPreviousSource({ professionalId: professional.id, version: pageState?.version });
     setPage(0);
-  }, [professional.id, pageState?.version]);
+  } else if (page !== currentPage) {
+    setPage(currentPage);
+  }
 
   const visibleServices = useMemo(() => {
     const pages = pageState?.pages || {};

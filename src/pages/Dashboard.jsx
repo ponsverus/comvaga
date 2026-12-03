@@ -61,7 +61,6 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   }, [feedback]);
   const uiConfirm = useCallback(async (key, variant = 'warning') => { if (feedback?.confirm) return !!(await feedback.confirm(key, { variant })); return false; }, [feedback]);
 
-  const [activeTab, setActiveTab] = useState('appointments');
   const {
     partnerProfessional,
     business,
@@ -101,6 +100,21 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     uiAlert,
   });
   const isOwner = business?.owner_id === user?.id;
+  const tabs = useMemo(() => (
+    partnerProfessional
+      ? ['overview', 'appointments', 'history', 'clients', 'services', 'professionals']
+      : isOwner
+        ? ['overview', 'appointments', 'history', 'clients', 'services', 'professionals', 'business-info', 'plans']
+        : ['overview', 'appointments', 'history', 'clients', 'services', 'professionals']
+  ), [partnerProfessional, isOwner]);
+  const requestedTab = location.state?.activeTab || new URLSearchParams(location.search).get('tab');
+  const routeTab = tabs.includes(requestedTab) ? requestedTab : null;
+  const [tabLocation, setTabLocation] = useState({ locationKey: location.key, routeTab });
+  const [activeTab, setActiveTab] = useState(routeTab || 'appointments');
+  if (tabLocation.locationKey !== location.key || tabLocation.routeTab !== routeTab) {
+    setTabLocation({ locationKey: location.key, routeTab });
+    if (routeTab) setActiveTab(routeTab);
+  }
   const partnerProfessionalId = partnerProfessional?.id ?? null;
   const dashboardAccessGranted = isOwner || !!partnerProfessional;
 
@@ -123,8 +137,10 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     return false;
   }, [dashboardAccessGranted, partnerProfessional, uiAlert]);
 
-  const [revenueByDate, setRevenueByDate]             = useState('');
-  const [revenueByMonth, setRevenueByMonth]             = useState('');
+  const [revenueByDate, setRevenueByDate] = useState('');
+  const [revenueByMonth, setRevenueByMonth] = useState('');
+  if (today && !revenueByDate) setRevenueByDate(today);
+  if (today && !revenueByMonth) setRevenueByMonth(today.slice(0, 7));
   const handleMetricsLoadError = useCallback(() => {
     uiAlert('dashboard.metrics_load_error', 'warning');
   }, [uiAlert]);
@@ -181,27 +197,30 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const [editingProfessionalId, setEditingProfessionalId]     = useState(null);
   const [formProfessional, setFormProfessional] = useState({ name: '', occupation: '', years_experience: '', availability: DEFAULT_PROFESSIONAL_AVAILABILITY });
 
-  useEffect(() => {
-    if (!business) return;
-    setFormInfo({
-      name: business.name || '',
-      about: business.about || '',
-      meta_title: business.meta_title || '',
-      meta_description: business.meta_description || '',
-      phone: formatPhoneForDisplay(business.phone) || '',
-      zip_code: business.zip_code || '',
-      street: business.street || '',
-      number: business.number || '',
-      complement: business.complement || '',
-      neighborhood: business.neighborhood || '',
-      city: business.city || '',
-      state: business.state || '',
-      instagram: business.instagram || '',
-      facebook: business.facebook || '',
-      theme: business.theme || 'dark',
-      announcement: business.announcement || '',
-    });
-  }, [business]);
+  const [previousBusiness, setPreviousBusiness] = useState(null);
+  if (business !== previousBusiness) {
+    setPreviousBusiness(business);
+    if (business) {
+      setFormInfo({
+        name: business.name || '',
+        about: business.about || '',
+        meta_title: business.meta_title || '',
+        meta_description: business.meta_description || '',
+        phone: formatPhoneForDisplay(business.phone) || '',
+        zip_code: business.zip_code || '',
+        street: business.street || '',
+        number: business.number || '',
+        complement: business.complement || '',
+        neighborhood: business.neighborhood || '',
+        city: business.city || '',
+        state: business.state || '',
+        instagram: business.instagram || '',
+        facebook: business.facebook || '',
+        theme: business.theme || 'dark',
+        announcement: business.announcement || '',
+      });
+    }
+  }
 
   const { group: businessGroup, status: businessGroupStatus, retry: retryBusinessGroup } =
     useBusinessGroup(business?.business_type, null, business?.id);
@@ -316,11 +335,6 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     setShowEditProfessional,
   });
 
-  useEffect(() => {
-    setRevenueByDate(prev => prev ? prev : today);
-    setRevenueByMonth(prev => prev ? prev : String(today || '').slice(0, 7));
-  }, [today]);
-
   useEffect(() => subscribeRealtime(), [subscribeRealtime]);
 
   const appointmentsByProfessional = useMemo(() => {
@@ -357,20 +371,10 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const topServices = metricsTopCards?.services || {};
   const topCardsReady = !!metricsTopCards;
 
-  const tabs = useMemo(() => (
-    partnerProfessional
-      ? ['overview', 'appointments', 'history', 'clients', 'services', 'professionals']
-      : isOwner
-        ? ['overview', 'appointments', 'history', 'clients', 'services', 'professionals', 'business-info', 'plans']
-        : ['overview', 'appointments', 'history', 'clients', 'services', 'professionals']
-  ), [partnerProfessional, isOwner]);
 
   const TAB_LABELS = { 'overview': 'GERAL', 'appointments': 'AGENDAMENTOS', 'history': 'HISTÓRICO', 'clients': 'CLIENTES', 'services': tabServicesLabel, 'professionals': 'PROFISSIONAIS', 'account': 'DADOS', 'business-info': 'INFO DO NEGÓCIO', 'plans': 'PLANOS' };
   useEffect(() => {
     const searchParams = new URLSearchParams(location?.search || '');
-    const requestedTab = location?.state?.activeTab || searchParams.get('tab');
-    if (requestedTab && tabs.includes(requestedTab)) setActiveTab(requestedTab);
-
     const billingResult = String(searchParams.get('billing') || '').toLowerCase();
     const messageKey = BILLING_CHECKOUT_MESSAGE_KEYS[billingResult];
     if (!messageKey) return;
@@ -388,21 +392,23 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
         state: location.state,
       }
     );
-  }, [feedback, location.pathname, location?.search, location.state, location?.state?.activeTab, navigate, tabs]);
+  }, [feedback, location.pathname, location?.search, location.state, navigate]);
 
+  const businessId = business?.id;
+  const businessSlug = business?.slug;
   const bookForClient = useCallback((client) => {
-    if (!business?.slug || !client?.client_id) return;
-    navigate(`/v/${business.slug}`, {
+    if (!businessSlug || !client?.client_id) return;
+    navigate(`/v/${businessSlug}`, {
       state: {
         assistedBooking: {
           clientId: client.client_id,
           clientName: client.client_name || '',
-          businessId: business.id,
+          businessId,
           returnTo: '/dashboard',
         },
       },
     });
-  }, [navigate, business?.id, business?.slug]);
+  }, [navigate, businessId, businessSlug]);
   const handleDashboardLogout = useCallback(() => {
     onLogout(partnerProfessional || professionalRole === 'partner' ? '/login/parceiro' : '/login');
   }, [onLogout, partnerProfessional, professionalRole]);

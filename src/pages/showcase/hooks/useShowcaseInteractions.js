@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   addBusinessFavorite,
   createBusinessReview,
@@ -21,12 +21,13 @@ export function useShowcaseInteractions({
   const [clientId, setClientId] = useState(null);
   const favoriteLockRef = useRef(false);
 
-  useEffect(() => {
-    if (!user || userType !== 'client' || !businessId) {
-      setIsFavorite(false);
-      setClientId(null);
-    }
-  }, [businessId, user, userType]);
+  const clientUserId = userType === 'client' ? user?.id ?? null : null;
+  const [previousClientUserId, setPreviousClientUserId] = useState(clientUserId);
+  if (previousClientUserId !== clientUserId || (!businessId && (isFavorite || clientId !== null))) {
+    setPreviousClientUserId(clientUserId);
+    setIsFavorite(false);
+    setClientId(null);
+  }
 
   const ensureClientId = useCallback(async () => {
     if (!user || userType !== 'client') return null;

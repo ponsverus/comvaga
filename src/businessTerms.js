@@ -8,6 +8,11 @@ export function useBusinessGroup(businessType, publicGroup = null, businessId = 
     [businessType, publicGroup, businessId]);
   const [resolution, setResolution] = useState(() => pendingBusinessGroup(context));
   const [attempt, setAttempt] = useState(0);
+  const [previousContext, setPreviousContext] = useState(context);
+  if (previousContext !== context) {
+    setPreviousContext(context);
+    setResolution((previous) => pendingBusinessGroup(context, previous));
+  }
   const retry = useCallback(() => {
     setResolution((previous) => pendingBusinessGroup(context, previous));
     setAttempt((value) => value + 1);
@@ -15,7 +20,6 @@ export function useBusinessGroup(businessType, publicGroup = null, businessId = 
 
   useEffect(() => {
     let active = true;
-    setResolution((previous) => pendingBusinessGroup(context, previous));
     resolveBusinessGroup(context, async (type) => {
       const { data, error } = await withPublicAuthRetry(
         () => supabase.rpc('business_type_group', { p_type: type }),

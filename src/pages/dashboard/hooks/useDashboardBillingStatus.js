@@ -3,21 +3,24 @@ import { fetchBusinessBillingStatus } from '../api/dashboardApi';
 import { isScheduledDowngradeSync } from '../utils';
 
 export function useDashboardBillingStatus({ business, isOwner }) {
+  const businessId = business?.id;
+  const billingBusinessId = isOwner ? businessId || null : null;
+  const [previousBillingBusinessId, setPreviousBillingBusinessId] = useState(billingBusinessId);
   const [billingStatus, setBillingStatus] = useState(null);
-  const [billingLoading, setBillingLoading] = useState(false);
+  const [billingLoading, setBillingLoading] = useState(Boolean(billingBusinessId));
   const [billingStatusLoadError, setBillingStatusLoadError] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    if (!business?.id || !isOwner) {
-      setBillingStatus(null);
-      setBillingStatusLoadError(false);
-      setBillingLoading(false);
-      return () => { active = false; };
-    }
+  if (previousBillingBusinessId !== billingBusinessId) {
+    setPreviousBillingBusinessId(billingBusinessId);
+    setBillingStatus(null);
     setBillingStatusLoadError(false);
-    setBillingLoading(true);
-    fetchBusinessBillingStatus(business.id)
+    setBillingLoading(Boolean(billingBusinessId));
+  }
+
+  useEffect(() => {
+    if (!billingBusinessId) return;
+    let active = true;
+    fetchBusinessBillingStatus(billingBusinessId)
       .then((status) => {
         if (active) {
           setBillingStatus(status);
@@ -34,10 +37,10 @@ export function useDashboardBillingStatus({ business, isOwner }) {
         if (active) setBillingLoading(false);
       });
     return () => { active = false; };
-  }, [business?.id, isOwner]);
+  }, [billingBusinessId]);
 
   const reloadBillingStatus = useCallback(async () => {
-    if (!business?.id || !isOwner) {
+    if (!billingBusinessId) {
       setBillingStatus(null);
       setBillingStatusLoadError(false);
       setBillingLoading(false);
@@ -47,7 +50,7 @@ export function useDashboardBillingStatus({ business, isOwner }) {
     setBillingStatusLoadError(false);
     setBillingLoading(true);
     try {
-      const status = await fetchBusinessBillingStatus(business.id);
+      const status = await fetchBusinessBillingStatus(billingBusinessId);
       setBillingStatus(status);
       setBillingStatusLoadError(false);
       return status;
@@ -58,7 +61,7 @@ export function useDashboardBillingStatus({ business, isOwner }) {
     } finally {
       setBillingLoading(false);
     }
-  }, [business?.id, isOwner]);
+  }, [billingBusinessId]);
 
   useEffect(() => {
     if (!isOwner) return undefined;
@@ -77,7 +80,7 @@ export function useDashboardBillingStatus({ business, isOwner }) {
 
   useEffect(() => {
     const checkoutStatus = String(billingStatus?.active_checkout_status || '').toLowerCase();
-    if (!isOwner || !business?.id || !billingStatus?.has_active_checkout
+    if (!isOwner || !businessId || !billingStatus?.has_active_checkout
       || (checkoutStatus === 'active' && billingStatus?.active_checkout_url)
       || !['creating', 'unknown', 'active'].includes(checkoutStatus)) return undefined;
 
@@ -93,7 +96,7 @@ export function useDashboardBillingStatus({ business, isOwner }) {
 
       attempts += 1;
       try {
-        const nextStatus = await fetchBusinessBillingStatus(business.id);
+        const nextStatus = await fetchBusinessBillingStatus(businessId);
         if (stopped) return;
         setBillingStatus(nextStatus);
         setBillingStatusLoadError(false);
@@ -112,7 +115,7 @@ export function useDashboardBillingStatus({ business, isOwner }) {
       window.clearTimeout(timer);
     };
   }, [billingStatus?.has_active_checkout, billingStatus?.active_checkout_status,
-    billingStatus?.active_checkout_url, business?.id, isOwner]);
+    billingStatus?.active_checkout_url, businessId, isOwner]);
 
   useEffect(() => {
     const status = String(billingStatus?.status || '').toLowerCase();
@@ -120,7 +123,7 @@ export function useDashboardBillingStatus({ business, isOwner }) {
     const paymentStatus = String(billingStatus?.payment_method_status || '').toLowerCase();
     const awaitingConfirmation = status === 'payment_grace'
       || (['blocked', 'past_due'].includes(status) && (remaining >= 1 || paymentStatus === 'valid'));
-    if (!isOwner || !business?.id || !awaitingConfirmation) return undefined;
+    if (!isOwner || !businessId || !awaitingConfirmation) return undefined;
 
     let stopped = false;
     let attempts = 0;
@@ -129,7 +132,7 @@ export function useDashboardBillingStatus({ business, isOwner }) {
       if (stopped || document.visibilityState !== 'visible') return;
       attempts += 1;
       try {
-        const nextStatus = await fetchBusinessBillingStatus(business.id);
+        const nextStatus = await fetchBusinessBillingStatus(businessId);
         if (stopped) return;
         setBillingStatus(nextStatus);
         setBillingStatusLoadError(false);
@@ -145,7 +148,7 @@ export function useDashboardBillingStatus({ business, isOwner }) {
       stopped = true;
       window.clearTimeout(timer);
     };
-  }, [billingStatus?.status, billingStatus?.due_charge_count, billingStatus?.payment_method_status, business?.id, isOwner]);
+  }, [billingStatus?.status, billingStatus?.due_charge_count, billingStatus?.payment_method_status, businessId, isOwner]);
 
   useEffect(() => {
     const syncStatus = String(billingStatus?.provider_sync_status || '').toLowerCase();
@@ -165,7 +168,7 @@ export function useDashboardBillingStatus({ business, isOwner }) {
     const pollBillingStatus = async () => {
       if (document.visibilityState !== 'visible') return;
       try {
-        const status = await fetchBusinessBillingStatus(business.id);
+        const status = await fetchBusinessBillingStatus(businessId);
         if (stopped) return;
         setBillingStatus(status);
         setBillingStatusLoadError(false);
@@ -179,7 +182,7 @@ export function useDashboardBillingStatus({ business, isOwner }) {
       stopped = true;
       window.clearTimeout(timer);
     };
-  }, [billingStatus, business?.id, isOwner]);
+  }, [billingStatus, businessId, isOwner]);
 
   return {
     billingStatus,

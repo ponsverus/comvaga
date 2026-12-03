@@ -14,12 +14,23 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
   const feedback = useFeedback();
   const [profileName, setProfileName] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
-  const [newEmail, setNewEmail] = useState(user?.email || '');
+  const accountEmail = user?.email || '';
+  const [previousEmail, setPreviousEmail] = useState(accountEmail);
+  const [newEmail, setNewEmail] = useState(accountEmail);
+  if (previousEmail !== accountEmail) {
+    setPreviousEmail(accountEmail);
+    setNewEmail(accountEmail);
+  }
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [savingAccountField, setSavingAccountField] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
-  const [ownedBusinessStatus, setOwnedBusinessStatus] = useState('loading');
+  const userId = user?.id;
+  const ownerId = professionalRole === 'owner' ? userId : null;
+  const [ownership, setOwnership] = useState(null);
+  const ownedBusinessStatus = ownerId && ownership?.ownerId === ownerId
+    ? ownership.status
+    : 'loading';
 
   const uiAlert = useCallback(async (key, variant = 'info') => {
     if (feedback?.showMessage) return feedback.showMessage(key, { variant });
@@ -31,18 +42,18 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
     return false;
   }, [feedback]);
 
-  useEffect(() => { setNewEmail(user?.email || ''); }, [user?.email]);
-
   useEffect(() => {
+    if (!ownerId) return;
     let active = true;
-    setOwnedBusinessStatus('loading');
-    if (professionalRole === 'owner' && user?.id) {
-      fetchOwnerBusinessCount(user.id)
-        .then((count) => { if (active) setOwnedBusinessStatus(count > 0 ? 'has' : 'none'); })
-        .catch(() => { if (active) setOwnedBusinessStatus('unknown'); });
-    }
+    fetchOwnerBusinessCount(ownerId)
+      .then((count) => {
+        if (active) setOwnership({ ownerId, status: count > 0 ? 'has' : 'none' });
+      })
+      .catch(() => {
+        if (active) setOwnership({ ownerId, status: 'unknown' });
+      });
     return () => { active = false; };
-  }, [professionalRole, user?.id]);
+  }, [ownerId]);
 
   useEffect(() => {
     let active = true;
@@ -79,7 +90,7 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
     try {
       setSavingProfile(true);
       const { error: updErr } = await withAuthRetry(
-        () => supabase.from('users').update({ name: name }).eq('id', user.id),
+        () => supabase.from('users').update({ name: name }).eq('id', userId),
         6000,
         'professional-account-name-update'
       );
@@ -99,7 +110,7 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
     } finally {
       setSavingProfile(false);
     }
-  }, [profileName, uiAlert, user?.id]);
+  }, [profileName, uiAlert, userId]);
 
   const saveEmail = async () => {
     const email = String(newEmail || '').trim();

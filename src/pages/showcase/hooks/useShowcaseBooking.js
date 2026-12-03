@@ -157,32 +157,39 @@ export function useShowcaseBooking({
     setSelectedServices([]);
   }, []);
 
+  const bookingServices = flow.selectedServices;
+  const bookingProfessionalId = flow.professional?.id;
+  const bookingProfessionalName = flow.professional?.name;
+  const bookingBusinessId = business?.id;
+  const bookingBusinessAddress = business?.formatted_address;
+  const previousIcsUrl = calendarExport.icsUrl;
+
   const combinedService = useMemo(() => {
-    if (!flow.selectedServices?.length) return null;
-    const firstService = flow.selectedServices[0];
-    const totalDurationMinutes = flow.selectedServices.reduce((sum, item) => sum + Number(item?.duration_minutes || 0), 0);
-    const valTotal = flow.selectedServices.reduce((sum, item) => sum + getEffectiveServicePrice(item), 0);
+    if (!bookingServices?.length) return null;
+    const firstService = bookingServices[0];
+    const totalDurationMinutes = bookingServices.reduce((sum, item) => sum + Number(item?.duration_minutes || 0), 0);
+    const valTotal = bookingServices.reduce((sum, item) => sum + getEffectiveServicePrice(item), 0);
     return {
       id: firstService.id,
-      name: flow.selectedServices.length === 1 ? firstService.name : `${flow.selectedServices.length} ${counterPlural}`,
+      name: bookingServices.length === 1 ? firstService.name : `${bookingServices.length} ${counterPlural}`,
       duration_minutes: totalDurationMinutes,
       price: valTotal,
       offer_price: null,
-      service_ids: flow.selectedServices.map((item) => item.id).filter(Boolean),
+      service_ids: bookingServices.map((item) => item.id).filter(Boolean),
     };
-  }, [counterPlural, flow.selectedServices]);
+  }, [counterPlural, bookingServices]);
 
   const handleBookingConfirm = useCallback((slot) => {
-    const firstService = flow.selectedServices?.[0];
-    const totalDurationMinutes = (flow.selectedServices || []).reduce((sum, item) => sum + Number(item?.duration_minutes || 0), 0);
-    const serviceNames = (flow.selectedServices || []).map((item) => item?.name).filter(Boolean);
+    const firstService = bookingServices?.[0];
+    const totalDurationMinutes = (bookingServices || []).reduce((sum, item) => sum + Number(item?.duration_minutes || 0), 0);
+    const serviceNames = (bookingServices || []).map((item) => item?.name).filter(Boolean);
     const title = firstService?.name || 'Agendamento';
     const eventDetails = [
       'Agendamento confirmado pelo Comvaga.',
-      flow.professional?.name ? `Profissional: ${flow.professional.name}` : '',
+      bookingProfessionalName ? `Profissional: ${bookingProfessionalName}` : '',
       serviceNames.length ? `Trabalhos: ${serviceNames.join(', ')}` : '',
     ].filter(Boolean).join('\n');
-    const formatted_address = business?.formatted_address || businessNameLabel || '';
+    const formatted_address = bookingBusinessAddress || businessNameLabel || '';
     const googleUrl = buildGoogleCalendarUrl({
       title,
       dateISO: slot.dateISO,
@@ -200,14 +207,14 @@ export function useShowcaseBooking({
       durationMinutes: totalDurationMinutes,
       eventDetails,
       formatted_address,
-      uidSeed: `${business?.id || 'negocio'}-${flow.professional?.id || 'profissional'}-${slot.dateISO}-${slot.start}`,
+      uidSeed: `${bookingBusinessId || 'negocio'}-${bookingProfessionalId || 'profissional'}-${slot.dateISO}-${slot.start}`,
     });
     const icsBlob = new Blob([icsFile.content], { type: 'text/calendar;charset=utf-8' });
-    if (calendarExport.icsUrl) URL.revokeObjectURL(calendarExport.icsUrl);
+    if (previousIcsUrl) URL.revokeObjectURL(previousIcsUrl);
     const icsUrl = URL.createObjectURL(icsBlob);
     setCalendarExport({ googleUrl, icsUrl, icsFilename: icsFile.filename });
     setFlow((prev) => ({ ...prev, step: 'confirmed', lastSlot: slot }));
-  }, [calendarExport.icsUrl, flow.professional?.id, flow.professional?.name, flow.selectedServices, buildIcsEvent, buildGoogleCalendarUrl, business?.formatted_address, business?.id, businessNameLabel]);
+  }, [previousIcsUrl, bookingProfessionalId, bookingProfessionalName, bookingServices, buildIcsEvent, buildGoogleCalendarUrl, bookingBusinessAddress, bookingBusinessId, businessNameLabel]);
 
   const openGoogleCalendar = useCallback(() => {
     if (!calendarExport.googleUrl) return;

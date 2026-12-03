@@ -1,5 +1,5 @@
 import { IMAGE_ACCEPT } from '../utils/media';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { LogOut } from 'lucide-react';
 import { SearchIcon, TimePastIcon, UserIcon } from '../components/icons';
@@ -37,7 +37,10 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
   };
 
   const [activeTab,       setActiveTab]       = useState('appointments');
-  const [loading,         setLoading]         = useState(true);
+  const userId = user?.id;
+  const account = useMemo(() => ({ userId }), [userId]);
+  const [loadedAccount, setLoadedAccount] = useState(null);
+  const loading = loadedAccount !== account;
   const {
     searchOpen,
     searchTerm,
@@ -119,44 +122,43 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     return fetchCurrentClientId();
   }, []);
 
-  const loadProfile = useCallback(async () => {
-    return fetchClientProfile(user.id);
-  }, [user.id]);
-
-  const loadData = useCallback(async () => {
-    if (!user?.id) return;
-    setLoading(true);
-    try {
-      const [profile, currentClientId] = await Promise.all([
-        loadProfile(),
-        fetchClientId(),
-      ]);
-      setClientId(currentClientId);
-      const [appointmentsRows, favoriteRows] = await Promise.all([
-        fetchAppointments({ clientId: currentClientId, limit: PAGE_SIZE + 1 }),
-        fetchFavorites({ clientId: currentClientId, limit: PAGE_SIZE + 1 }),
-      ]);
-      applyProfile(profile);
-      await applyInitialRows(appointmentsRows, favoriteRows);
-    } catch (error) {
-      const requestKey = getRequestErrorKey(error);
-      if (requestKey === 'alerts.request_timeout') {
-        uiAlert(requestKey, 'warning');
-      } else if (requestKey === 'alerts.rate_limit_exceeded') {
-        uiAlert(requestKey, 'warning');
-      } else {
-        console.error('Client area load error:', error);
-        uiAlert('clientArea.load_data_error', 'warning');
-      }
-      clearActivity();
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id, loadProfile, fetchClientId, fetchAppointments, fetchFavorites, applyProfile, applyInitialRows, clearActivity, uiAlert]);
-
   useEffect(() => {
-    if (user?.id) loadData();
-  }, [user?.id, loadData]);
+    if (!account.userId) return;
+    let active = true;
+    async function loadData() {
+      try {
+        const [profile, currentClientId] = await Promise.all([
+          fetchClientProfile(account.userId),
+          fetchClientId(),
+        ]);
+        if (!active) return;
+        setClientId(currentClientId);
+        const [appointmentsRows, favoriteRows] = await Promise.all([
+          fetchAppointments({ clientId: currentClientId, limit: PAGE_SIZE + 1 }),
+          fetchFavorites({ clientId: currentClientId, limit: PAGE_SIZE + 1 }),
+        ]);
+        if (!active) return;
+        applyProfile(profile);
+        await applyInitialRows(appointmentsRows, favoriteRows, () => active);
+      } catch (error) {
+        if (!active) return;
+        const requestKey = getRequestErrorKey(error);
+        if (requestKey === 'alerts.request_timeout') {
+          uiAlert(requestKey, 'warning');
+        } else if (requestKey === 'alerts.rate_limit_exceeded') {
+          uiAlert(requestKey, 'warning');
+        } else {
+          console.error('Client area load error:', error);
+          uiAlert('clientArea.load_data_error', 'warning');
+        }
+        clearActivity();
+      } finally {
+        if (active) setLoadedAccount(account);
+      }
+    }
+    void loadData();
+    return () => { active = false; };
+  }, [account, fetchClientId, fetchAppointments, fetchFavorites, applyProfile, applyInitialRows, clearActivity, uiAlert]);
 
   useEffect(() => subscribeRealtime(), [subscribeRealtime]);
 
