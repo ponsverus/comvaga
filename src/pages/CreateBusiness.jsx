@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useFeedback } from '../feedback/useFeedback';
 import { normalizeBrazilPhone } from '../utils/phone';

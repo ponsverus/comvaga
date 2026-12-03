@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { CheckIcon, ZapIcon } from '../icons';
 import { getCustomPlanHref } from '../../support';
 import { planSignupPath, saveSelectedPlanIntent } from '../../utils/plans';

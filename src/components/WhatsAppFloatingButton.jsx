@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import MessageIcon from './icons/MessageIcon';
 import { useSupportHref } from '../supportContext';
 

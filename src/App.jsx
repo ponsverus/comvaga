@@ -1,5 +1,5 @@
 import { Suspense, useCallback } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router';
 import { normalizeOnboardingStatus } from './utils/profileAccess';
 import WhatsAppFloatingButton from './components/WhatsAppFloatingButton';
 import PublicBusinessPreview from './components/PublicBusinessPreview.js';

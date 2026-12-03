@@ -1,5 +1,5 @@
 import { renderToString } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import HomePublicPreview from './components/HomePublicPreview.jsx';
 import BlogPublicPreview from './components/BlogPublicPreview.jsx';
 

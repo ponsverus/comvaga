@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import App from '../../src/App.jsx';
 import { useAppSession } from '../../src/app/useAppSession';
 import HomePublicPreview from '../../src/components/HomePublicPreview.jsx';

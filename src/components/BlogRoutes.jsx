@@ -1,4 +1,4 @@
-import { useRoutes } from 'react-router-dom';
+import { useRoutes } from 'react-router';
 import Blog from '../pages/Blog';
 import BlogPost from '../pages/BlogPost';
 

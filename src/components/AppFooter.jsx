@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import { useSupportHref } from '../supportContext';
 
 function FooterLink({ to, href, children, onClick }) {

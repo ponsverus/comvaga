@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { useSupportHref } from '../../supportContext';
 
 export default function HomeFooter({

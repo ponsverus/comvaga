@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useFeedback } from '../feedback/useFeedback';
 import { UserIcon, ProfessionalIcon } from '../components/icons';

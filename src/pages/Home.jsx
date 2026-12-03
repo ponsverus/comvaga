@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import { useFeedback } from '../feedback/useFeedback';
 import { SearchIcon, ProfessionalIcon } from '../components/icons';
 import SearchEmptyState from '../components/SearchEmptyState';
