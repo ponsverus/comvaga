@@ -12,7 +12,7 @@ export class InvalidWebpError extends Error {}
 
 let codec: Promise<void> | undefined;
 
-function loadCodec() {
+export function loadWebpCodec() {
   codec ??= (async () => {
     const wasm = new URL(import.meta.resolve('npm:@imagemagick/magick-wasm@0.0.46/magick.wasm'));
     await initializeImageMagick(await Deno.readFile(wasm));
@@ -46,7 +46,7 @@ export async function sanitizeWebp(bytes: Uint8Array, maxDimension: number) {
     throw new InvalidWebpError('invalid_image');
   }
 
-  await loadCodec();
+  await loadWebpCodec();
   try {
     return ImageMagick.read(bytes, MagickFormat.WebP, (image) => {
       if (image.width !== size.width || image.height !== size.height) {

@@ -1,6 +1,8 @@
 import { createAdminClient, createUserClient } from '../_shared/supabase.ts';
 import { createMediaHandler } from './handler.ts';
-import { sanitizeWebp } from './webp.ts';
+import { loadWebpCodec, sanitizeWebp } from './webp.ts';
+
+await loadWebpCodec();
 
 const admin = createAdminClient();
 const buckets = { avatar: 'avatars', logo: 'logos', gallery: 'galleries' } as const;
