@@ -56,7 +56,9 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const location = useLocation();
   const feedback = useFeedback();
 
-  const uiAlert   = useCallback(async (key, variant = 'info') => { if (feedback?.showMessage) return feedback.showMessage(key, { variant }); return Promise.resolve(); }, [feedback]);
+  const uiAlert = useCallback(async (key, variant = 'info', params = {}) => {
+    if (feedback?.showMessage) return feedback.showMessage(key, { variant, ...params });
+  }, [feedback]);
   const uiConfirm = useCallback(async (key, variant = 'warning') => { if (feedback?.confirm) return !!(await feedback.confirm(key, { variant })); return false; }, [feedback]);
 
   const [activeTab, setActiveTab] = useState('appointments');

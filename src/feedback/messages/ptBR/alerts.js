@@ -1,3 +1,7 @@
+import { MEDIA_LIMITS } from '../../../utils/mediaLimits.js';
+
+const formatNumber = new Intl.NumberFormat('pt-BR');
+
 export const alerts = {
   action_failed_support: {
     title: 'Algo fugiu do esperado',
@@ -25,7 +29,7 @@ export const alerts = {
   },
   image_dimensions_too_large: {
     title: 'Imagem com dimensões muito grandes',
-    body: 'Escolha uma imagem de até 8.192 pixels por lado e até 32 megapixels.',
+    body: `Escolha uma imagem de até ${formatNumber.format(MEDIA_LIMITS.inputMaxDimension)} pixels por lado e até ${formatNumber.format(MEDIA_LIMITS.inputMaxPixels / 1_000_000)} megapixels.`,
     variant: 'warning',
     screen: 'dark',
     buttonText: 'ENTENDI',

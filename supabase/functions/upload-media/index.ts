@@ -98,5 +98,10 @@ Deno.serve(createMediaHandler({
     if (error) throw error;
     return true;
   },
+  getGalleryDailyLimit: async () => {
+    const { data, error } = await admin.rpc('get_gallery_daily_upload_limit');
+    if (error) throw error;
+    return typeof data === 'number' && Number.isInteger(data) && data > 0 ? data : null;
+  },
   sanitize: sanitizeWebp,
 }));

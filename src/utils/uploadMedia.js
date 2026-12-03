@@ -14,6 +14,9 @@ export async function uploadMedia(kind, file, businessId) {
     if (response instanceof Response) {
       const payload = await response.clone().json().catch(() => null);
       if (payload?.error) error.code = payload.error;
+      if (Number.isInteger(payload?.daily_limit) && payload.daily_limit > 0) {
+        error.dailyLimit = payload.daily_limit;
+      }
     }
     throw error;
   }

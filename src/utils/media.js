@@ -1,10 +1,11 @@
 import { imageSize } from 'image-size';
+import { MEDIA_LIMITS } from './mediaLimits.js';
+
+export { MEDIA_LIMITS };
 
 export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';
 
 const inputTypes = new Set(['jpg', 'png', 'webp']);
-const maxInputDimension = 8192;
-const maxInputPixels = 32_000_000;
 
 export class ImageInputError extends Error {
   constructor(code) {
@@ -12,15 +13,6 @@ export class ImageInputError extends Error {
     this.code = code;
   }
 }
-
-export const MEDIA_LIMITS = Object.freeze({
-  galleryInputBytes: 15 * 1024 * 1024,
-  logoInputBytes: 5 * 1024 * 1024,
-  avatarInputBytes: 5 * 1024 * 1024,
-  galleryMaxDimension: 1600,
-  logoMaxDimension: 512,
-  avatarMaxDimension: 512,
-});
 
 function loadImageFromFile(file) {
   return new Promise((resolve, reject) => {
@@ -53,8 +45,8 @@ export async function convertImageToWebp(file, { quality = 0.9, maxDimension = n
     throw new ImageInputError('invalid_image');
   }
   if (
-    size.width > maxInputDimension || size.height > maxInputDimension
-    || size.width * size.height > maxInputPixels
+    size.width > MEDIA_LIMITS.inputMaxDimension || size.height > MEDIA_LIMITS.inputMaxDimension
+    || size.width * size.height > MEDIA_LIMITS.inputMaxPixels
   ) {
     throw new ImageInputError('image_dimensions_too_large');
   }
