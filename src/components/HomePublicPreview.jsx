@@ -1,5 +1,4 @@
 import { SearchIcon } from './icons';
-import { getSupportHref } from '../support';
 import HomePublicContent from './HomePublicContent.jsx';
 import { readPublicHomeReviewsSnapshot } from '../utils/publicHomeReviews.js';
 
@@ -40,7 +39,6 @@ export default function HomePublicPreview({ appReviews = readPublicHomeReviewsSn
         isLogged={false}
         loggedAreaLink="/login"
         loggedAreaLabel="LOGIN"
-        supportHref={getSupportHref()}
         handleLogoutClick={() => {}}
         appReviews={appReviews}
       />

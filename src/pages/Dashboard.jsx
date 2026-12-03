@@ -8,7 +8,7 @@ import { formatMoneyBR } from '../utils/money';
 import { NOW_RPC_SEQUENCE } from '../utils/officialDate';
 import { useFeedback } from '../feedback/useFeedback';
 import { useBusinessGroup } from '../businessTerms';
-import { getSupportHref } from '../support';
+import { useSupportHref } from '../supportContext';
 import BusinessGroupNotice from '../components/BusinessGroupNotice';
 import ServiceModal from './dashboard/components/ServiceModal';
 import ProfessionalModal from './dashboard/components/ProfessionalModal';
@@ -39,8 +39,6 @@ import { useDashboardMetrics } from './dashboard/hooks/useDashboardMetrics';
 import { useDashboardMutations } from './dashboard/hooks/useDashboardMutations';
 import { useDashboardRealtime } from './dashboard/hooks/useDashboardRealtime';
 
-const PROFESSIONAL_SUPPORT_HREF = getSupportHref('professional');
-
 function formatCurrency(value) {
   return `R$ ${formatMoneyBR(value)}`;
 }
@@ -53,6 +51,7 @@ const BILLING_CHECKOUT_MESSAGE_KEYS = {
 
 export default function Dashboard({ user, onLogout, userType = 'professional', professionalRole = null }) {
   const navigate = useNavigate();
+  const supportHref = useSupportHref();
   const location = useLocation();
   const feedback = useFeedback();
 
@@ -557,7 +556,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                     <span className="text-black mx-4">●</span>
                     <Link to={`/v/${business.slug}`} target="_blank" className="text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4">VER VITRINE</Link>
                     <span className="text-black mx-4">●</span>
-                    <a href={PROFESSIONAL_SUPPORT_HREF} target="_blank" rel="noreferrer" className="text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4">SUPORTE</a>
+                    <a href={supportHref} target="_blank" rel="noreferrer" className="text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4">SUPORTE</a>
                     <span className="text-black mx-4">●</span>
                   </div>
                 ))}

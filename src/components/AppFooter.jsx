@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { getSupportHref } from '../support';
+import { useSupportHref } from '../supportContext';
 
 function FooterLink({ to, href, children, onClick }) {
   const className = 'text-gray-500 hover:text-primary transition-colors text-sm uppercase';
@@ -39,7 +39,7 @@ export default function AppFooter({
   const professionalHomePath = isPartner ? '/selecionar-negocio-parceiro' : '/selecionar-negocio';
   const professionalHomeLabel = isPartner ? 'SELECIONAR PARCERIA' : 'SELECIONAR NEGÓCIO';
   const showClientAreaLink = isClient && pathname !== '/minha-area';
-  const supportHref = getSupportHref(userType);
+  const supportHref = useSupportHref();
 
   return (
     <footer className="bg-black py-12 px-4 border-t border-gray-900">

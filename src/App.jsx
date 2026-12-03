@@ -5,6 +5,8 @@ import WhatsAppFloatingButton from './components/WhatsAppFloatingButton';
 import PublicBusinessPreview from './components/PublicBusinessPreview.js';
 import HomePublicPreview from './components/HomePublicPreview.jsx';
 import FeedbackProvider from './feedback/FeedbackProvider';
+import { getSupportHref } from './support';
+import { SupportHrefContext } from './supportContext';
 
 import Home                   from './pages/Home';
 import Login                  from './pages/Login';
@@ -77,7 +79,7 @@ export default function App({ initialBusiness = null }) {
         : <FullScreenLoading />;
   if (booting) return <Router>{initialPreview}</Router>;
 
-  return (
+  return <SupportHrefContext.Provider value={getSupportHref(isLoggedIn ? userType : null)}>
     <Router>
       <ProfileRouteGate fatalError={fatalError} inRecovery={inRecovery} isLoggedIn={isLoggedIn} userType={userType} onRetry={handleRetry}>
       <FeedbackProvider>
@@ -238,5 +240,5 @@ export default function App({ initialBusiness = null }) {
       </FeedbackProvider>
       </ProfileRouteGate>
     </Router>
-  );
+  </SupportHrefContext.Provider>;
 }
