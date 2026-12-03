@@ -19,6 +19,7 @@
   "dependencies": {
     "@sentry/react": "^11.6.0",
     "@supabase/supabase-js": "^2.117.3",
+    "image-size": "2.3.0",
     "jspdf": "4.2.1",
     "lucide-react": "^1.54.0",
     "react": "^19.3.0",

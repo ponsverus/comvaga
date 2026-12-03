@@ -23,6 +23,13 @@ export const alerts = {
     screen: 'dark',
     buttonText: 'ENTENDI',
   },
+  image_dimensions_too_large: {
+    title: 'Imagem com dimensões muito grandes',
+    body: 'Escolha uma imagem de até 8.192 pixels por lado e até 32 megapixels.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'ENTENDI',
+  },
   business_not_loaded: {
     title: 'Falha ao ler os dados do negócio',
     body: 'Ocorreu um erro técnico durante o carregamento dos dados.\nRecarregue a página e tente novamente.',

@@ -1,3 +1,4 @@
+import { IMAGE_ACCEPT } from '../utils/media';
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
@@ -259,7 +260,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                   />
                 )}
               </div>
-              <input ref={fileInputRef} type="file" accept="image/*" onChange={onPickAvatar} className="hidden" />
+              <input ref={fileInputRef} type="file" accept={IMAGE_ACCEPT} onChange={onPickAvatar} className="hidden" />
               <button onClick={openFilePicker} disabled={uploadingAvatar} className="h-7 sm:h-9 px-5 bg-dark-200 border border-gray-800 hover:border-primary/50 rounded-button text-sm transition-all uppercase focus:outline-none">
                 {uploadingAvatar ? 'ENVIANDO...' : 'FOTO'}
               </button>

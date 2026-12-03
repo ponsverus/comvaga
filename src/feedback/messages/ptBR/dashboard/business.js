@@ -56,9 +56,16 @@ export const business = {
     screen: 'dark',
     buttonText: 'OK',
   },
+  logo_invalid_format: {
+    title: 'Formato inválido',
+    body: 'Envie uma imagem em PNG, JPG ou WebP.',
+    variant: 'danger',
+    screen: 'dark',
+    buttonText: 'OK',
+  },
   logo_too_large: {
     title: 'Logo muito grande',
-    body: 'A logo original pode ter no máximo 3 MB.',
+    body: 'A imagem excede o limite permitido. Escolha um arquivo menor e tente novamente.',
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',

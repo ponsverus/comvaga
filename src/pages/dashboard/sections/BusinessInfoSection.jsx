@@ -1,3 +1,4 @@
+import { IMAGE_ACCEPT } from '../../../utils/media';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Plus } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
@@ -334,7 +335,7 @@ export default function InfoBusinessSection({
         <div className="mb-4 flex items-center justify-between gap-4">
           <span className="text-[14px] text-gray-400">GALERIA</span>
           <label>
-            <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => uploadGallery(e.target.files)} disabled={galleryUploading} />
+            <input type="file" accept={IMAGE_ACCEPT} multiple className="hidden" onChange={(e) => uploadGallery(e.target.files)} disabled={galleryUploading} />
             <span className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-[12px] uppercase ${galleryUploading ? 'border-gray-800 text-gray-600' : 'border-primary/30 text-primary'}`}>
               <Plus className="h-3.5 w-3.5" />
               {galleryUploading ? 'ENVIANDO' : 'ADICIONAR'}
