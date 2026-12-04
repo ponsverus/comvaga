@@ -45,3 +45,33 @@ it.each([
   }
   expect(result.current.galleryUploading).toBe(false);
 });
+
+it.each([
+  [['gallery_upload_pending'], 'dashboard.gallery_upload_pending'],
+  [[null, 'gallery_upload_pending'], 'dashboard.gallery_upload_pending'],
+  [['gallery_upload_expired'], 'dashboard.gallery_upload_expired'],
+  [[null, 'gallery_upload_expired'], 'dashboard.gallery_upload_expired'],
+  [['gallery_upload_expired', 'gallery_upload_pending'], 'dashboard.gallery_upload_pending'],
+  [[null, 'gallery_upload_expired', 'invalid_image'], 'dashboard.gallery_partial_upload'],
+])('trata os resultados %j com %s', async (results, messageKey) => {
+  const business = { id: 'business-1' };
+  const reloadGallery = vi.fn();
+  const uiAlert = vi.fn();
+  const files = results.map((_, index) => new File(['image'], `foto-${index + 1}.webp`));
+  uploadMedia.mockReset();
+  for (const code of results) {
+    if (code) {
+      uploadMedia.mockRejectedValueOnce(Object.assign(new Error(code), { code }));
+    } else {
+      uploadMedia.mockResolvedValueOnce('gallery-1');
+    }
+  }
+  const { result } = renderHook(() => useDashboardBusinessMutations({ business, reloadGallery, uiAlert }));
+
+  await act(() => result.current.uploadGallery(files));
+
+  expect(uploadMedia).toHaveBeenCalledTimes(files.length);
+  expect(reloadGallery).toHaveBeenCalledTimes(results.includes(null) ? 1 : 0);
+  expect(uiAlert).toHaveBeenCalledExactlyOnceWith(messageKey, 'warning');
+  expect(result.current.galleryUploading).toBe(false);
+});

@@ -143,6 +143,20 @@ export const business = {
     screen: 'dark',
     buttonText: 'OK',
   },
+  gallery_upload_pending: {
+    title: 'Envio em andamento',
+    body: 'Há fotos sendo enviadas. Aguarde o término e tente novamente.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'OK',
+  },
+  gallery_upload_expired: {
+    title: 'Envio incompleto',
+    body: 'Verifique a galeria e reenvie somente as imagens ausentes.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'OK',
+  },
   gallery_updated: {
     title: 'Galeria atualizada',
     body: 'As imagens foram adicionadas.',
