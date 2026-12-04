@@ -103,12 +103,14 @@ export default function App({ initialBusiness = null }) {
             <Route path="/login" element={
               inRecovery ? <ResetPassword defaultRedirect="/login" />
               : isLoggedIn && userType ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
-              : <Login
-                  onLogin={handleLogin}
-                  beginAuthFlow={beginAuthFlow}
-                  endAuthFlow={endAuthFlow}
-                  confirmationNotice={<ProfileConfirmationNotice error={fatalError} onRetry={handleRetry} />}
-                />
+              : <>
+                  <Login
+                    onLogin={handleLogin}
+                    beginAuthFlow={beginAuthFlow}
+                    endAuthFlow={endAuthFlow}
+                  />
+                  {fatalError && <ProfileConfirmationNotice key={fatalError.kind} error={fatalError} onRetry={handleRetry} />}
+                </>
             } />
 
             <Route path="/cadastro/parceiro" element={
@@ -122,12 +124,14 @@ export default function App({ initialBusiness = null }) {
                 ? <ResetPassword defaultRedirect="/login/parceiro" />
                 : isLoggedIn && userType
                   ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
-                  : <PartnerLogin
-                      onLogin={handleLogin}
-                      beginAuthFlow={beginAuthFlow}
-                      endAuthFlow={endAuthFlow}
-                      confirmationNotice={<ProfileConfirmationNotice error={fatalError} onRetry={handleRetry} />}
-                    />
+                  : <>
+                      <PartnerLogin
+                        onLogin={handleLogin}
+                        beginAuthFlow={beginAuthFlow}
+                        endAuthFlow={endAuthFlow}
+                      />
+                      {fatalError && <ProfileConfirmationNotice key={fatalError.kind} error={fatalError} onRetry={handleRetry} />}
+                    </>
             } />
 
             <Route path="/cadastro" element={

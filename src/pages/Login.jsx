@@ -10,7 +10,7 @@ import {
 } from '../utils/friendlyErrors';
 import { ProfessionalIcon, UserIcon } from '../components/icons';
 
-export default function Login({ onLogin, beginAuthFlow, endAuthFlow, confirmationNotice }) {
+export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
   const [step, setStep] = useState(1);
   const [userType, setUserType] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -140,8 +140,6 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow, confirmatio
               <p className="text-gray-500 text-base font-normal">:)</p>
             )}
           </div>
-
-          {confirmationNotice}
 
           <>
               {step === 1 ? (

@@ -1,9 +1,11 @@
-import { Component, useEffect, useState } from 'react';
+import { Component, useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { supabase } from '../supabase';
 import { isPasswordRecoveryUrl } from '../utils/auth';
 import { isAuthSessionError, withAuthRetry } from '../utils/authSession';
 import { ptBR } from '../feedback/messages/ptBR.js';
+import FullScreenMessageView from '../feedback/ui/FullScreenMessageView';
+import { useFeedbackState } from '../feedback/useFeedback';
 import { useSupportHref } from '../supportContext';
 import PublicBusinessPreview from '../components/PublicBusinessPreview.js';
 import { SelectBusiness } from './lazyPages';
@@ -35,31 +37,40 @@ function needsProfileSupport(error) {
 
 export function ProfileConfirmationNotice({ error, onRetry }) {
   const supportHref = useSupportHref();
-  if (!error) return null;
+  const { open: feedbackOpen } = useFeedbackState();
+  const [dismissed, setDismissed] = useState(false);
+  const canRetry = canRetryProfileConfirmation(error);
+  const needsSupport = needsProfileSupport(error);
 
-  const title = error.kind === 'session_unavailable'
-    ? 'Acesso ainda por validar'
-    : error.kind === 'profile_rate_limited'
-      ? 'Aguarde para tentar novamente'
-      : error.kind === 'profile_missing'
-        ? 'Perfil indisponível'
-        : 'Perfil pendente';
+  const payload = useMemo(() => {
+    const title = error.kind === 'session_unavailable'
+      ? 'Acesso ainda por validar'
+      : error.kind === 'profile_rate_limited'
+        ? 'Aguarde para tentar novamente'
+        : error.kind === 'profile_missing'
+          ? 'Perfil indisponível'
+          : 'Perfil pendente';
+
+    return {
+      title,
+      body: error.message,
+      variant: 'warning',
+      type: canRetry || needsSupport ? 'confirm' : 'message',
+      buttonText: canRetry ? 'TENTAR CONFIRMAR NOVAMENTE' : needsSupport ? 'FALAR COM SUPORTE' : 'OK',
+      cancelText: 'FECHAR',
+    };
+  }, [error, canRetry, needsSupport]);
 
   return (
-    <div role="alert" className="mb-6 rounded-custom border border-primary/40 bg-primary/10 p-4 text-left text-sm">
-      <h2 className="mb-2 font-semibold text-white">{title}</h2>
-      <p className="text-gray-300">{error.message}</p>
-      {canRetryProfileConfirmation(error) && (
-        <button type="button" onClick={onRetry} className="mt-4 rounded-button border border-primary/50 bg-primary/20 px-4 py-2 text-primary transition-colors hover:bg-primary/30">
-          TENTAR CONFIRMAR NOVAMENTE
-        </button>
-      )}
-      {needsProfileSupport(error) && (
-        <a href={supportHref} target="_blank" rel="noreferrer" className="mt-4 inline-block text-primary underline underline-offset-4">
-          FALAR COM SUPORTE
-        </a>
-      )}
-    </div>
+    <FullScreenMessageView
+      open={!dismissed && !feedbackOpen}
+      payload={payload}
+      actionHref={needsSupport ? supportHref : undefined}
+      onClose={(confirmed) => {
+        setDismissed(true);
+        if (confirmed && canRetry) void onRetry();
+      }}
+    />
   );
 }
 

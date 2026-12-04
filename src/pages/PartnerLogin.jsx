@@ -21,7 +21,7 @@ function FieldRow({ label, children, last = false }) {
 
 const fieldInputClass = 'w-full bg-transparent px-0 py-2 text-sm text-white placeholder-gray-600 outline-none focus:text-white';
 
-export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow, confirmationNotice }) {
+export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
   const navigate = useNavigate();
   const feedback = useFeedback();
 
@@ -136,8 +136,6 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow, conf
           <h1 className="text-3xl font-normal text-white uppercase">LOGIN PARCEIRO</h1>
           <p className="text-gray-500 text-sm mt-2 font-normal">ACESSE SUA CENTRAL DE NEGÓCIOS</p>
         </div>
-
-        {confirmationNotice}
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="flex items-center justify-end">
