@@ -53,7 +53,7 @@ Deno.test('usa a mesma resposta durante a espera de um novo envio de e-mail', as
   assert.deepEqual(await response.json(), { accepted: true });
 });
 
-Deno.test('valida a requisição e respeita a cota sem consultar a conta', async () => {
+Deno.test('checa o pedido e respeita a cota sem consultar a conta', async () => {
   let reservations = 0;
   const handler = createSignupHandler({
     reserve: () => {
