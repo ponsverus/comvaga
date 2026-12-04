@@ -48,6 +48,7 @@ function BodyText({ text }) {
 export default function FullScreenMessageView({
   open,
   payload,
+  actionHref,
   hasNext = false,
   hasPrevious = false,
   isPaged = false,
@@ -100,6 +101,11 @@ export default function FullScreenMessageView({
     }
     onClose?.(isConfirm ? false : null);
   };
+
+  const PrimaryAction = actionHref ? 'a' : 'button';
+  const primaryActionProps = actionHref
+    ? { href: actionHref, target: '_blank', rel: 'noreferrer' }
+    : { type: 'button', onClick: closeWithPrimary };
 
   return (
     <ModalDialog
@@ -169,14 +175,13 @@ export default function FullScreenMessageView({
                 {payload.cancelText || 'CANCELAR'}
               </button>
             ) : null}
-            <button
+            <PrimaryAction
+              {...primaryActionProps}
               ref={!isConfirm && !isPrompt ? initialFocusRef : undefined}
-              type="button"
-              onClick={closeWithPrimary}
-              className={`h-11 rounded-button px-5 text-xs font-normal uppercase transition-colors ${isConfirm || isPrompt ? '' : 'w-full'} ${tone.buttonClass}`}
+              className={`h-11 rounded-button px-5 text-xs font-normal uppercase transition-colors ${actionHref ? 'inline-flex items-center justify-center' : ''} ${isConfirm || isPrompt ? '' : 'w-full'} ${tone.buttonClass}`}
             >
               {payload.confirmText || payload.buttonText || 'OK'}
-            </button>
+            </PrimaryAction>
           </div>
         )}
       </div>
