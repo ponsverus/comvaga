@@ -241,6 +241,16 @@ export function useDashboardBusinessMutations({
         return;
       }
 
+      if (failures.length > 0 && failures.every((code) =>
+        code === 'gallery_upload_pending' || code === 'gallery_upload_expired'
+      )) {
+        const alertKey = failures.includes('gallery_upload_pending')
+          ? 'dashboard.gallery_upload_pending'
+          : 'dashboard.gallery_upload_expired';
+        await uiAlert(alertKey, 'warning');
+        return;
+      }
+
       if (addedCount > 0) {
         const alertKey = failures.length > 0 ? 'dashboard.gallery_partial_upload' : 'dashboard.gallery_updated';
         await uiAlert(alertKey, failures.length > 0 ? 'warning' : 'success');

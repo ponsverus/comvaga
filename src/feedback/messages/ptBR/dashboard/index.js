@@ -94,6 +94,8 @@ export const dashboard = {
   gallery_invalid_format: business.gallery_invalid_format,
   gallery_too_large: business.gallery_too_large,
   gallery_upload_error: business.gallery_upload_error,
+  gallery_upload_pending: business.gallery_upload_pending,
+  gallery_upload_expired: business.gallery_upload_expired,
   gallery_updated: business.gallery_updated,
   gallery_partial_upload: business.gallery_partial_upload,
   gallery_partial_rate_limit: business.gallery_partial_rate_limit,
