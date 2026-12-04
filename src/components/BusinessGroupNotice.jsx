@@ -1,19 +1,52 @@
-import { RefreshCw } from 'lucide-react';
+import { useState } from 'react';
+import FullScreenMessageView from '../feedback/ui/FullScreenMessageView';
+import { useFeedbackState } from '../feedback/useFeedback';
+
+const loadError = {
+  type: 'confirm',
+  title: 'Erro ao carregar',
+  body: 'Falha ao carregar estes dados.',
+  variant: 'warning',
+  buttonText: 'Tentar novamente',
+  cancelText: 'Fechar',
+};
+
+function BusinessGroupLoadError({ onRetry }) {
+  const { open: feedbackOpen } = useFeedbackState();
+  const [dismissed, setDismissed] = useState(false);
+
+  if (dismissed) {
+    return (
+      <div className="py-8 text-center">
+        <button
+          type="button"
+          onClick={onRetry}
+          className="rounded-button border border-primary/50 bg-primary/20 px-5 py-3 text-sm uppercase text-primary hover:bg-primary/30"
+        >
+          {loadError.buttonText}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <FullScreenMessageView
+      open={!feedbackOpen}
+      payload={loadError}
+      onClose={(confirmed) => {
+        if (confirmed) onRetry();
+        else setDismissed(true);
+      }}
+    />
+  );
+}
 
 export default function BusinessGroupNotice({ status, onRetry }) {
-  const loading = status === 'loading';
+  if (status !== 'loading') return <BusinessGroupLoadError onRetry={onRetry} />;
+
   return (
-    <div className="py-8 text-center" role={loading ? 'status' : 'alert'}>
-      <p className="text-sm text-gray-400">
-        {loading ? 'Carregando dados...' : 'Falha ao carregar estes dados.'}
-      </p>
-      {!loading && (
-        <button type="button" onClick={onRetry}
-          className="mt-4 inline-flex items-center justify-center gap-2 rounded-button border border-primary/50 bg-primary/20 px-5 py-3 text-sm uppercase text-primary hover:bg-primary/30">
-          <RefreshCw className="h-4 w-4" aria-hidden="true" />
-          Tentar novamente
-        </button>
-      )}
+    <div className="py-8 text-center" role="status">
+      <p className="text-sm text-gray-400">Carregando dados...</p>
     </div>
   );
 }

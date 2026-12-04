@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import SearchEmptyState from '../../src/components/SearchEmptyState.jsx';
 import BusinessGroupNotice from '../../src/components/BusinessGroupNotice.jsx';
 import Heart from '../../src/pages/clientArea/components/Heart.jsx';
@@ -22,12 +22,30 @@ describe('BusinessGroupNotice', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Carregando dados');
     expect(screen.queryByRole('button', { name: /tentar novamente/i })).not.toBeInTheDocument();
   });
-  it('permite nova tentativa em caso de erro', () => {
+  it('permite nova tentativa pelo alerta de tela cheia', () => {
     const onRetry = vi.fn();
     render(<BusinessGroupNotice status="error" onRetry={onRetry} />);
-    expect(screen.getByRole('alert')).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: 'Erro ao carregar' });
+    expect(within(dialog).getByText('Falha ao carregar estes dados.')).toBeVisible();
+    fireEvent.click(within(dialog).getByRole('button', { name: /tentar novamente/i }));
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it('mantém a ação de tentar novamente após fechar e reabre o alerta se a falha voltar', () => {
+    const onRetry = vi.fn();
+    const { rerender } = render(<BusinessGroupNotice status="error" onRetry={onRetry} />);
+    const dialog = screen.getByRole('dialog', { name: 'Erro ao carregar' });
+    fireEvent.click(within(dialog).getByRole('button', { name: /fechar/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText('Falha ao carregar estes dados.')).not.toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: /tentar novamente/i }));
     expect(onRetry).toHaveBeenCalledOnce();
+
+    rerender(<BusinessGroupNotice status="loading" onRetry={onRetry} />);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    rerender(<BusinessGroupNotice status="error" onRetry={onRetry} />);
+    expect(screen.getByRole('dialog', { name: 'Erro ao carregar' })).toBeVisible();
   });
 });
 

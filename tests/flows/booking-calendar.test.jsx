@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import BookingCalendar from '../../src/components/BookingCalendar.jsx';
 import { supabase } from '../../src/supabase.js';
 import { invokeProtectedAction } from '../../src/utils/protectedAction.js';
@@ -9,7 +9,6 @@ import { ptBR } from '../../src/feedback/messages/ptBR.js';
 vi.mock('../../src/supabase.js', () => ({ supabase: { rpc: vi.fn() } }));
 vi.mock('../../src/utils/authSession.js', () => ({ withAuthRetry: vi.fn((request) => request()) }));
 vi.mock('../../src/utils/protectedAction.js', () => ({ invokeProtectedAction: vi.fn() }));
-vi.mock('../../src/feedback/feedbackStore.js', () => ({ getFeedbackState: () => ({ open: false }) }));
 
 const base = {
   professional: { id: 'p1', name: 'Ana', availability: [{ day_of_week: 1, is_active: true }] },
@@ -97,10 +96,36 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     expect(closeButton).toHaveAttribute('aria-disabled', 'false');
   });
 
-  it('mostra que horário oficial é necessário quando ausente', () => {
-    render(<BookingCalendar {...base} todayISO={null} officialTimeUnavailable />);
+  it('mostra o erro de horário oficial em tela cheia e permite fechar o calendário', () => {
+    const onClose = vi.fn();
+    render(<BookingCalendar {...base} todayISO={null} officialTimeUnavailable onClose={onClose} />);
+    const alert = screen.getByRole('dialog', { name: 'Horário oficial indisponível' });
+    expect(within(alert).getByText(ptBR.showcase.schedule_time_unavailable.body)).toBeVisible();
     expect(screen.queryByRole('button', { name: /16 de novembro de 2026/i })).not.toBeInTheDocument();
-    expect(screen.getByText('Agendamento')).toBeInTheDocument();
+    fireEvent.mouseDown(alert);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(within(alert).getByRole('button', { name: 'Fechar' }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('bloqueia tentativas simultâneas e permite tentar de novo se o horário continuar indisponível', async () => {
+    const pending = deferred();
+    const onRetryOfficialTime = vi.fn(() => pending.promise);
+    const { rerender } = render(
+      <BookingCalendar {...base} todayISO={null} officialTimeUnavailable onRetryOfficialTime={onRetryOfficialTime} />,
+    );
+    const alert = screen.getByRole('dialog', { name: 'Horário oficial indisponível' });
+    fireEvent.click(within(alert).getByRole('button', { name: 'TENTAR NOVAMENTE' }));
+    const retrying = within(alert).getByRole('button', { name: 'VERIFICANDO...' });
+    expect(retrying).toBeDisabled();
+    fireEvent.click(retrying);
+    expect(onRetryOfficialTime).toHaveBeenCalledOnce();
+
+    await act(async () => { pending.reject(new Error('Horário indisponível')); });
+    expect(within(alert).getByRole('button', { name: 'TENTAR NOVAMENTE' })).toBeEnabled();
+    rerender(<BookingCalendar {...base} onRetryOfficialTime={onRetryOfficialTime} />);
+    expect(screen.queryByRole('dialog', { name: 'Horário oficial indisponível' })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Agendamento Corte' })).toBeVisible();
   });
 
   it('volta ao mês oficial quando o horário chega e mantém a navegação por mês', () => {
