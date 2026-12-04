@@ -1,34 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
-import { supabase } from '../supabase';
-import { withPublicAuthRetry } from '../utils/authSession';
+import { getSignupRequestAlertKey, requestSignup } from '../utils/signupRequest';
 import { useFeedback } from '../feedback/useFeedback';
 import { UserIcon } from '../components/icons';
-import { fetchProfileTypeWithRetry } from '../utils/profileAccess';
 
 
-function isEmailAlreadyExistsError(err) {
-  const text = String(err?.message || err?.error_description || err?.details || '').toLowerCase();
-  return (
-    text.includes('already registered') ||
-    text.includes('already exists') ||
-    text.includes('email already exists') ||
-    text.includes('user already registered')
-  );
-}
-
-function getEmailAvailabilityMessageKey(checkResult) {
-  const reason = String(checkResult?.reason || '').trim();
-
-  if (reason === 'email_invalid') return 'signupClient.email_invalid';
-  if (reason === 'rate_limit_exceeded') return 'alerts.rate_limit_exceeded';
-  if (reason === 'email_already_registered') return 'signupClient.email_already_exists';
-
-  return 'alerts.action_failed_support';
-}
-
-export default function SignupClient({ onLogin, beginAuthFlow, endAuthFlow }) {
+export default function SignupClient() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -42,7 +20,6 @@ export default function SignupClient({ onLogin, beginAuthFlow, endAuthFlow }) {
     if (loading) return;
 
     setLoading(true);
-    let authFlowId;
 
     try {
       const name = String(formData.name || '').trim();
@@ -53,57 +30,12 @@ export default function SignupClient({ onLogin, beginAuthFlow, endAuthFlow }) {
       if (!email.includes('@')) { showMessage('signupClient.email_invalid'); return; }
       if (password.length < 7) { showMessage('signupClient.password_too_short'); return; }
 
-      const { data: emailStatus, error: emailStatusError } = await withPublicAuthRetry(
-        () => supabase.rpc('check_signup_email_availability', { p_email: email }),
-        7000,
-        'signup-email-availability'
-      );
-
-      if (emailStatusError) throw emailStatusError;
-      if (emailStatus?.available === false) {
-        showMessage(getEmailAvailabilityMessageKey(emailStatus));
-        return;
-      }
-
-      authFlowId = beginAuthFlow();
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { type: 'client', name: name },
-          emailRedirectTo: `${window.location.origin}/login`,
-        },
-      });
-
-      if (authError) {
-        if (isEmailAlreadyExistsError(authError)) {
-          showMessage('signupClient.email_already_exists');
-          return;
-        }
-        throw authError;
-      }
-      if (!authData?.user?.id) throw new Error('Inexistência de usuário no retorno do Supabase.');
-
-      if (!authData.session) {
-        showMessage('signupClient.created_confirm_email');
-        navigate('/login');
-        return;
-      }
-
-      const dbType = await fetchProfileTypeWithRetry(authData.user.id, [200, 300, 400, 500, 600, 600]);
-
-      if (!dbType) { showMessage('signupClient.profile_not_ready'); return; }
-
-      onLogin(authData.user, dbType);
-      navigate('/minha-area');
-    } catch (err) {
-      try { await supabase.auth.signOut(); } catch (signOutError) {
-        console.warn('Falha ao deslogar após erro de cadastro.', signOutError);
-      }
-      showMessage('alerts.action_failed_support');
-      console.error('SignupClient error:', err);
+      await requestSignup({ accountType: 'client', email, name, password });
+      showMessage('signupRequest.received');
+      navigate('/login');
+    } catch (error) {
+      showMessage(getSignupRequestAlertKey(error, 'signupClient'));
     } finally {
-      endAuthFlow(authFlowId);
       setLoading(false);
     }
   };
