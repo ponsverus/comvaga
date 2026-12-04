@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, Loader2 } from 'lucide-react';
 import { ptBR } from '../feedback/messages/ptBR.js';
 import { getFeedbackState } from '../feedback/feedbackStore';
+import FullScreenMessageView from '../feedback/ui/FullScreenMessageView';
+import { useFeedbackState } from '../feedback/useFeedback';
 import { CheckIcon } from './icons';
 import { ZapIcon } from '../components/icons';
 import { useBookingSlots } from './booking/useBookingSlots.js';
@@ -82,6 +84,23 @@ export default function BookingCalendar({
     assistedBooking, assistedClientId, onConfirm, fetchSlots, onAlert,
   });
   const [retryingOfficialTime, setRetryingOfficialTime] = useState(false);
+  const { open: feedbackOpen } = useFeedbackState();
+  const officialTimeAlertOpen = !todayISO && officialTimeUnavailable && !feedbackOpen;
+  const canRetryOfficialTime = typeof onRetryOfficialTime === 'function';
+  const officialTimeAlert = useMemo(() => {
+    const { title, body, retryButtonText, retryingButtonText } = ptBR.showcase.schedule_time_unavailable;
+    return {
+      type: canRetryOfficialTime ? 'confirm' : 'message',
+      title,
+      body,
+      variant: 'warning',
+      screen: isLight ? 'light' : 'dark',
+      buttonText: canRetryOfficialTime
+        ? (retryingOfficialTime ? retryingButtonText : retryButtonText)
+        : 'Fechar',
+      cancelText: 'Fechar',
+    };
+  }, [canRetryOfficialTime, isLight, retryingOfficialTime]);
 
   const containerRef = useRef(null);
   const closeButtonRef = useRef(null);
@@ -89,9 +108,9 @@ export default function BookingCalendar({
   const serviceNameId = useId();
 
   const handleDismiss = useCallback(() => {
-    if (confirming || getFeedbackState().open) return;
+    if (confirming || officialTimeAlertOpen || getFeedbackState().open) return;
     onClose?.();
-  }, [confirming, onClose]);
+  }, [confirming, officialTimeAlertOpen, onClose]);
 
   useEffect(() => {
     function handle(e) {
@@ -107,7 +126,7 @@ export default function BookingCalendar({
     try {
       await onRetryOfficialTime();
     } catch {
-      // The parent keeps the official-clock error visible so the user can retry.
+      // The failed clock check keeps the alert open for another attempt.
     } finally {
       setRetryingOfficialTime(false);
     }
@@ -142,13 +161,13 @@ export default function BookingCalendar({
   const dayNormal       = isLight ? 'text-gray-700 hover:bg-gray-100 hover:text-gray-900' : 'text-gray-300 hover:bg-dark-200 hover:text-white';
   const dayToday        = isLight ? 'text-gray-900 font-bold'            : 'text-primary';
   const loadingColor    = isLight ? 'text-gray-400'                      : 'text-gray-500';
-  const slotsErrorClass = isLight ? 'bg-amber-50 border-amber-300 text-amber-700' : 'bg-yellow-500/10 border-yellow-500/30 text-yellow-300';
+  const clockLoadingClass = isLight ? 'bg-amber-50 border-amber-300 text-amber-700' : 'bg-yellow-500/10 border-yellow-500/30 text-yellow-300';
   const showMoreBtn     = isLight ? 'border-gray-300 bg-gray-50 text-gray-600 hover:border-gray-400 hover:text-gray-800' : 'border-gray-700 bg-dark-200 text-gray-300 hover:border-gray-500 hover:text-white';
   const confirmBtnClass = isLight
     ? 'bg-gray-900 text-white hover:bg-gray-700'
     : 'bg-gradient-to-r from-primary to-yellow-600 text-black';
 
-  return (
+  const calendar = (
     <ModalDialog
       open
       onDismiss={handleDismiss}
@@ -183,22 +202,10 @@ export default function BookingCalendar({
         </div>
 
         <div className="px-6 py-5 space-y-6">
-          {!todayISO && (
-            <div className={`flex flex-col items-center justify-center gap-2 border rounded-button p-3 text-sm font-normal text-center ${slotsErrorClass}`}>
-              <span>{officialTimeUnavailable ? ptBR.showcase.schedule_time_unavailable.body : 'Sincronizando horário oficial...'}</span>
-              {officialTimeUnavailable && onRetryOfficialTime && (
-                <button
-                  type="button"
-                  onClick={handleRetryOfficialTime}
-                  disabled={retryingOfficialTime}
-                  className="font-normal uppercase text-primary hover:opacity-80 disabled:cursor-wait disabled:opacity-60"
-                >
-                  {retryingOfficialTime
-                    ? ptBR.showcase.schedule_time_unavailable.retryingButtonText
-                    : ptBR.showcase.schedule_time_unavailable.retryButtonText}
-                </button>
-              )}
-            </div>
+          {!todayISO && !officialTimeUnavailable && (
+            <p role="status" className={`rounded-button border p-3 text-center text-sm font-normal ${clockLoadingClass}`}>
+              Sincronizando horário oficial...
+            </p>
           )}
 
           {todayISO && (
@@ -340,6 +347,21 @@ export default function BookingCalendar({
         </div>
       </div>
     </ModalDialog>
+  );
+
+  return (
+    <>
+      {calendar}
+      <FullScreenMessageView
+        open={officialTimeAlertOpen}
+        payload={officialTimeAlert}
+        primaryDisabled={retryingOfficialTime}
+        onClose={(confirmed) => {
+          if (confirmed && canRetryOfficialTime) void handleRetryOfficialTime();
+          else onClose?.();
+        }}
+      />
+    </>
   );
 }
 

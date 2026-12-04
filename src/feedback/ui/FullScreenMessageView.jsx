@@ -49,6 +49,7 @@ export default function FullScreenMessageView({
   open,
   payload,
   actionHref,
+  primaryDisabled = false,
   hasNext = false,
   hasPrevious = false,
   isPaged = false,
@@ -105,7 +106,7 @@ export default function FullScreenMessageView({
   const PrimaryAction = actionHref ? 'a' : 'button';
   const primaryActionProps = actionHref
     ? { href: actionHref, target: '_blank', rel: 'noreferrer' }
-    : { type: 'button', onClick: closeWithPrimary };
+    : { type: 'button', disabled: primaryDisabled, onClick: closeWithPrimary };
 
   return (
     <ModalDialog
@@ -178,7 +179,7 @@ export default function FullScreenMessageView({
             <PrimaryAction
               {...primaryActionProps}
               ref={!isConfirm && !isPrompt ? initialFocusRef : undefined}
-              className={`h-11 rounded-button px-5 text-xs font-normal uppercase transition-colors ${actionHref ? 'inline-flex items-center justify-center' : ''} ${isConfirm || isPrompt ? '' : 'w-full'} ${tone.buttonClass}`}
+              className={`h-11 rounded-button px-5 text-xs font-normal uppercase transition-colors disabled:cursor-wait disabled:opacity-60 ${actionHref ? 'inline-flex items-center justify-center' : ''} ${isConfirm || isPrompt ? '' : 'w-full'} ${tone.buttonClass}`}
             >
               {payload.confirmText || payload.buttonText || 'OK'}
             </PrimaryAction>
