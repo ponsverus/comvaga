@@ -23,20 +23,37 @@ function visitorIp(req: Request) {
     || null;
 }
 
+async function readSignupBody(req: Request) {
+  const reader = req.body?.getReader();
+  if (!reader) return null;
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  let size = 0;
+  let text = '';
+
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return JSON.parse(text + decoder.decode());
+      size += value.byteLength;
+      if (size > 4096) {
+        await reader.cancel();
+        return null;
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+  } catch {
+    return null;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export function createSignupHandler(services: SignupServices) {
   return async (req: Request) => {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: getCorsHeaders(req) });
     if (req.method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, 405, req);
 
-    const raw = await req.text().catch(() => '');
-    if (raw.length > 4096) return jsonResponse({ error: 'invalid_signup_request' }, 400, req);
-
-    let body;
-    try {
-      body = JSON.parse(raw);
-    } catch {
-      return jsonResponse({ error: 'invalid_signup_request' }, 400, req);
-    }
+    const body = await readSignupBody(req);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return jsonResponse({ error: 'invalid_signup_request' }, 400, req);
     }

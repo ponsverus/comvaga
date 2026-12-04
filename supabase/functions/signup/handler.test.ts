@@ -66,6 +66,8 @@ Deno.test('valida a requisição e respeita a cota sem consultar a conta', async
 
   const invalid = await handler(request({ accountType: 'service_role' }));
   assert.equal(invalid.status, 400);
+  const oversized = await handler(request({ name: 'x'.repeat(4096) }));
+  assert.equal(oversized.status, 400);
   assert.equal(reservations, 0);
 
   const limited = await handler(request());
