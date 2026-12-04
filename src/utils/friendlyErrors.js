@@ -63,10 +63,3 @@ export function getPartnerLoginAlert(error, msgs) {
   if (isProfileAccessError(error)) return msgs.profile_access_unavailable || msgs.auth_error;
   return msgs.auth_error;
 }
-
-export function getPartnerSignupAlert(error, msgs) {
-  const raw = getErrorText(error);
-  if (isRateLimitError(error)) return msgs.email_check_rate_limit || msgs.unexpected_error;
-  if (raw.includes('already')) return msgs.access_unavailable || msgs.unexpected_error;
-  return msgs.unexpected_error;
-}

@@ -2,14 +2,7 @@ export const partnerSignup = {
   name_required:        { body: 'Informe seu nome para continuar.', variant: 'danger' },
   email_invalid:        { body: 'Informe um e-mail válido para continuar.', variant: 'danger' },
   password_too_short:      { body: 'A senha deve ter pelo menos 7 caracteres.', variant: 'danger' },
-  email_registered_unknown: { body: 'Este e-mail já está vinculado a uma conta existente. Acesse sua conta ou use outro e-mail.', variant: 'danger' },
-  email_check_rate_limit: { body: 'Muitas tentativas em pouco tempo. Aguarde um minuto e tente novamente.', variant: 'warning' },
-  access_unavailable:   { body: 'Erro ao solicitar acesso com este e-mail. Acesse sua conta de parceiro ou fale com o responsável pelo negócio.', variant: 'danger' },
-  account_create_error: { body: 'Erro ao criar sua conta agora. Tente novamente.', variant: 'danger' },
   owner_cannot_request_partner_access: { body: 'Esta conta já gerencia este negócio. Acesse pela área profissional.', variant: 'danger' },
-  unexpected_error:     { body: 'Ocorreu um erro inesperado. Tente novamente.', variant: 'danger' },
-  success_title:        'Confirme seu e-mail',
-  success_body:         'Enviamos um link para seu e-mail.\nClique no link para concluir o seu cadastro de parceria.',
 };
 
 export const partnerLogin = {

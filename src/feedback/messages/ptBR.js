@@ -4,7 +4,7 @@ import { professionalAccount } from './ptBR/professionalAccount.js';
 import { partnerSignup, partnerLogin, partnerBusinessCenter } from './ptBR/partners.js';
 import { clientArea } from './ptBR/clientArea.js';
 import { home } from './ptBR/home.js';
-import { login, signupChoice, signupClient, signupProfessional } from './ptBR/auth.js';
+import { login, signupChoice, signupClient, signupProfessional, signupRequest } from './ptBR/auth.js';
 import { showcase } from './ptBR/showcase.js';
 
 export const ptBR = {
@@ -20,5 +20,6 @@ export const ptBR = {
   signupChoice,
   signupClient,
   signupProfessional,
+  signupRequest,
   showcase,
 };

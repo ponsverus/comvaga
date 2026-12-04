@@ -160,6 +160,23 @@ export const signupChoice = {
   },
 };
 
+export const signupRequest = {
+  received: {
+    title: 'Confira seu e-mail',
+    body: 'Se este for seu primeiro acesso, confira a caixa de entrada e o spam para continuar. Se já tem conta, entre com seu e-mail ou recupere a senha.',
+    variant: 'info',
+    screen: 'light',
+    buttonText: 'ENTENDI',
+  },
+  password_too_long: {
+    title: 'Senha muito longa',
+    body: 'Escolha uma senha menor e tente novamente.',
+    variant: 'danger',
+    screen: 'dark',
+    buttonText: 'OK',
+  },
+};
+
 export const signupClient = {
   name_required: {
     title: 'Nome obrigatório',
@@ -175,41 +192,12 @@ export const signupClient = {
     screen: 'dark',
     buttonText: 'OK',
   },
-  email_already_exists: {
-    title: 'E-mail já cadastrado',
-    body:
-      'Este e-mail já possui uma conta.\n' +
-      'Use a tela de login para entrar ou recupere o acesso, se necessário.',
-    variant: 'warning',
-    screen: 'dark',
-    buttonText: 'ENTENDI',
-  },
   password_too_short: {
     title: 'Senha muito curta',
     body: 'A senha deve ter no mínimo 7 caracteres.',
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',
-  },
-  created_confirm_email: {
-    title: 'Conta criada :)',
-    body:
-      'Agora confirme seu e-mail para ativar o acesso.\n' +
-      'Verifique a caixa de entrada e o spam.\n' +
-      'Depois disso, realize o login normalmente.',
-    variant: 'success',
-    screen: 'light',
-    buttonText: 'ENTENDI',
-  },
-  profile_not_ready: {
-    title: 'Quase lá...',
-    body:
-      'Seu perfil está ausente no sistema.\n' +
-      'Aguarde alguns segundos e tente fazer login.\n' +
-      'Se persistir, acesse SUPORTE no rodapé da página.',
-    variant: 'warning',
-    screen: 'dark',
-    buttonText: 'ENTENDI',
   },
 };
 
@@ -241,15 +229,6 @@ export const signupProfessional = {
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',
-  },
-  email_already_exists: {
-    title: 'E-mail já cadastrado',
-    body:
-      'Este e-mail já possui uma conta.\n' +
-      'Use a tela de login para entrar ou recupere o acesso, se necessário.',
-    variant: 'warning',
-    screen: 'dark',
-    buttonText: 'ENTENDI',
   },
   password_too_short: {
     title: 'Senha muito curta',
@@ -328,16 +307,6 @@ export const signupProfessional = {
     screen: 'dark',
     buttonText: 'ENTENDI',
   },
-  confirm_email_needed: {
-    title: 'Confirme seu e-mail',
-    body:
-      'Sua conta foi criada. Confirme seu e-mail para ativar o acesso.\n' +
-      'Verifique a caixa de entrada e o spam.\n' +
-      'Depois disso, realize o login normalmente.',
-    variant: 'success',
-    screen: 'light',
-    buttonText: 'ENTENDI',
-  },
   profile_not_created: {
     title: 'Perfil ausente',
     body:
@@ -345,15 +314,6 @@ export const signupProfessional = {
       'Aguarde alguns segundos e tente fazer login.\n' +
       'Se persistir, acesse SUPORTE no rodapé da página.',
     variant: 'warning',
-    screen: 'dark',
-    buttonText: 'ENTENDI',
-  },
-  profile_wrong_type: {
-    title: 'Cadastro inconsistente',
-    body:
-      'Seu perfil foi criado com tipo incorreto.\n' +
-      'Acesse SUPORTE no rodapé da página para resolver.',
-    variant: 'danger',
     screen: 'dark',
     buttonText: 'ENTENDI',
   },

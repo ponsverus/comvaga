@@ -114,7 +114,7 @@ export default function App({ initialBusiness = null }) {
             <Route path="/cadastro/parceiro" element={
               isLoggedIn && userType
                 ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
-                : <PartnerSignup onLogin={handleLogin} beginAuthFlow={beginAuthFlow} endAuthFlow={endAuthFlow} />
+                : <PartnerSignup />
             } />
 
             <Route path="/login/parceiro" element={
@@ -138,12 +138,12 @@ export default function App({ initialBusiness = null }) {
 
             <Route path="/cadastro/cliente" element={
               isLoggedIn && userType ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
-              : <SignupClient onLogin={handleLogin} beginAuthFlow={beginAuthFlow} endAuthFlow={endAuthFlow} />
+              : <SignupClient />
             } />
 
             <Route path="/cadastro/profissional" element={
               isLoggedIn && userType ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
-              : <SignupProfessional onLogin={handleLogin} beginAuthFlow={beginAuthFlow} endAuthFlow={endAuthFlow} />
+              : <SignupProfessional />
             } />
 
             <Route path="/cadastro/profissional/retomada" element={

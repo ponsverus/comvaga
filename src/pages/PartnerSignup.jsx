@@ -1,12 +1,9 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { Eye, EyeOff } from 'lucide-react';
-import { supabase } from '../supabase';
-import { withPublicAuthRetry } from '../utils/authSession';
+import { getSignupRequestAlertKey, requestSignup } from '../utils/signupRequest';
 import { ptBR } from '../feedback/messages/ptBR';
 import { useFeedback } from '../feedback/useFeedback';
-import { getPartnerSignupAlert } from '../utils/friendlyErrors';
-import { fetchUserAccessProfile } from '../utils/profileAccess';
 
 const msgs = ptBR.partnerSignup;
 
@@ -21,16 +18,7 @@ function FieldRow({ label, children, last = false }) {
 
 const fieldInputClass = 'w-full bg-transparent px-0 py-2 text-sm text-white placeholder-gray-600 outline-none focus:text-white';
 
-function getEmailAvailabilityAlert(checkResult) {
-  const reason = String(checkResult?.reason || '').trim();
-
-  if (reason === 'email_invalid') return msgs.email_invalid;
-  if (reason === 'rate_limit_exceeded') return msgs.email_check_rate_limit;
-  if (reason !== 'email_already_registered') return msgs.access_unavailable;
-  return msgs.email_registered_unknown;
-}
-
-export default function PartnerSignup({ onLogin, beginAuthFlow, endAuthFlow }) {
+export default function PartnerSignup() {
   const navigate = useNavigate();
   const feedback = useFeedback();
 
@@ -62,59 +50,18 @@ export default function PartnerSignup({ onLogin, beginAuthFlow, endAuthFlow }) {
     if (password.length < 7) return showPartnerAlert(msgs.password_too_short);
 
     setLoading(true);
-    const authFlowId = beginAuthFlow();
 
     try {
-      const { data: emailStatus, error: emailStatusErr } = await withPublicAuthRetry(
-        () => supabase.rpc('check_signup_email_availability', { p_email: emailClean }),
-        7000,
-        'signup-email-availability'
-      );
-
-      if (emailStatusErr) throw emailStatusErr;
-      if (emailStatus?.available === false) {
-        return showPartnerAlert(getEmailAvailabilityAlert(emailStatus));
+      await requestSignup({ accountType: 'partner', email: emailClean, name: cleanedName, password });
+      setShowAlert(true);
+    } catch (error) {
+      const key = getSignupRequestAlertKey(error, 'partnerSignup');
+      if (key.startsWith('partnerSignup.')) {
+        showPartnerAlert(msgs[key.split('.')[1]]);
+      } else {
+        feedback.showMessage(key);
       }
-
-      const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
-        email: emailClean,
-        password: password,
-        options: {
-          data: {
-            type: 'professional',
-            partner_signup: true,
-            name: cleanedName,
-          },
-          emailRedirectTo: `${window.location.origin}/selecionar-negocio-parceiro`,
-        },
-      });
-
-      if (signUpErr) {
-        if (String(signUpErr.message || '').toLowerCase().includes('already')) {
-          return showPartnerAlert(msgs.access_unavailable);
-        }
-        throw signUpErr;
-      }
-
-      const uid = signUpData?.user?.id;
-      if (!uid) throw new Error(msgs.account_create_error.body);
-
-      if (!signUpData?.session) {
-        setShowAlert(true);
-        return;
-      }
-
-      const profile = await fetchUserAccessProfile(uid);
-      if (!profile) throw new Error(msgs.account_create_error.body);
-
-      onLogin?.(signUpData.user, profile.type, profile.onboardingStatus, profile.accessState, profile.professionalRole);
-      navigate('/selecionar-negocio-parceiro', { replace: true });
-    } catch (e) {
-      showPartnerAlert(getPartnerSignupAlert(e, msgs));
-      console.error('Partner signup error:', e);
-      await supabase.auth.signOut();
     } finally {
-      endAuthFlow(authFlowId);
       setLoading(false);
     }
   };
@@ -126,10 +73,10 @@ export default function PartnerSignup({ onLogin, beginAuthFlow, endAuthFlow }) {
           <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
             <span className="text-green-400 text-2xl font-normal">:)</span>
           </div>
-          <h1 className="text-3xl font-normal text-white uppercase mb-4">{msgs.success_title}</h1>
-          <p className="text-gray-400 font-normal mb-8">{msgs.success_body}</p>
+          <h1 className="text-3xl font-normal text-white uppercase mb-4">{ptBR.signupRequest.received.title}</h1>
+          <p className="text-gray-400 font-normal mb-8">{ptBR.signupRequest.received.body}</p>
           <button
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/login/parceiro')}
             className="w-full py-3 bg-gradient-to-r from-primary to-yellow-600 text-black rounded-button font-normal uppercase"
           >
             OK

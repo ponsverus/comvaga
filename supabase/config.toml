@@ -45,3 +45,6 @@ verify_jwt = false
 
 [functions.upload-media]
 verify_jwt = true
+
+[functions.signup]
+verify_jwt = true

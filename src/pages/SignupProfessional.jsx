@@ -1,33 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
-import { supabase } from '../supabase';
-import { withPublicAuthRetry } from '../utils/authSession';
+import { getSignupRequestAlertKey, requestSignup } from '../utils/signupRequest';
 import { useFeedback } from '../feedback/useFeedback';
 import { ProfessionalIcon } from '../components/icons';
 import { DEFAULT_PLAN_CODE, getPlanFromSearch, getSelectedPlanIntent, saveSelectedPlanIntent } from '../utils/plans';
-import { fetchProfileTypeWithRetry, fetchUserAccessProfile } from '../utils/profileAccess';
 
-
-function isEmailAlreadyExistsError(err) {
-  const text = String(err?.message || err?.error_description || err?.details || '').toLowerCase();
-  return (
-    text.includes('already registered') ||
-    text.includes('already exists') ||
-    text.includes('email already exists') ||
-    text.includes('user already registered')
-  );
-}
-
-function getEmailAvailabilityMessageKey(checkResult) {
-  const reason = String(checkResult?.reason || '').trim();
-
-  if (reason === 'email_invalid') return 'signupProfessional.email_invalid';
-  if (reason === 'rate_limit_exceeded') return 'alerts.rate_limit_exceeded';
-  if (reason === 'email_already_registered') return 'signupProfessional.email_already_exists';
-
-  return 'alerts.action_failed_support';
-}
 
 function onlyTrim(v) {
   return String(v || '').trim();
@@ -44,7 +22,7 @@ function SignupFieldRow({ label, children, last = false }) {
 
 const fieldInputClass = 'w-full bg-transparent px-0 py-2 text-sm text-white placeholder-gray-600 outline-none focus:text-white';
 
-export default function SignupProfessional({ onLogin, beginAuthFlow, endAuthFlow }) {
+export default function SignupProfessional() {
   const [searchParams] = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -70,7 +48,6 @@ export default function SignupProfessional({ onLogin, beginAuthFlow, endAuthFlow
     if (loading) return;
 
     setLoading(true);
-    let authFlowId;
 
     try {
       const name = onlyTrim(formData.name);
@@ -82,62 +59,12 @@ export default function SignupProfessional({ onLogin, beginAuthFlow, endAuthFlow
       if (!email || !email.includes('@')) { showMessage('signupProfessional.email_invalid'); return; }
       if (password.length < 7) { showMessage('signupProfessional.password_too_short'); return; }
 
-      const { data: emailStatus, error: emailStatusError } = await withPublicAuthRetry(
-        () => supabase.rpc('check_signup_email_availability', { p_email: email }),
-        7000,
-        'signup-email-availability'
-      );
-
-      if (emailStatusError) throw emailStatusError;
-      if (emailStatus?.available === false) {
-        showMessage(getEmailAvailabilityMessageKey(emailStatus));
-        return;
-      }
-
-      authFlowId = beginAuthFlow();
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { type: 'professional', name: name, selected_plan: selectedPlanCode },
-          emailRedirectTo: `${window.location.origin}/cadastro/profissional/retomada`,
-        },
-      });
-
-      if (authError) {
-        if (isEmailAlreadyExistsError(authError)) {
-          showMessage('signupProfessional.email_already_exists');
-          return;
-        }
-        throw authError;
-      }
-      if (!authData?.user?.id) throw new Error('Inexistência de usuário no retorno do Supabase.');
-
-      if (!authData.session) {
-        showMessage('signupProfessional.confirm_email_needed');
-        navigate('/login');
-        return;
-      }
-
-      const sessionUser = authData.user;
-      const dbType = await fetchProfileTypeWithRetry(sessionUser.id, [200, 300, 400, 500, 600, 600, 700, 800]);
-
-      if (!dbType) { showMessage('signupProfessional.profile_not_created'); return; }
-      if (dbType !== 'professional') { showMessage('signupProfessional.profile_wrong_type'); return; }
-
-      const profile = await fetchUserAccessProfile(sessionUser.id);
-      if (!profile) { showMessage('signupProfessional.profile_not_created'); return; }
-
-      onLogin(sessionUser, profile.type, profile.onboardingStatus, profile.accessState, profile.professionalRole);
-      navigate('/cadastro/profissional/retomada');
-    } catch (err) {
-      console.error('SignupProfessional error:', err);
-      showMessage('alerts.action_failed_support');
-      try { await supabase.auth.signOut(); } catch (signOutError) {
-        console.warn('Houve um problema no cadastro, mas seu acesso continua ativo. Por favor, atualize a página.', signOutError);
-      }
+      await requestSignup({ accountType: 'professional', email, name, password, selectedPlan: selectedPlanCode });
+      showMessage('signupRequest.received');
+      navigate('/login');
+    } catch (error) {
+      showMessage(getSignupRequestAlertKey(error, 'signupProfessional'));
     } finally {
-      endAuthFlow(authFlowId);
       setLoading(false);
     }
   };
