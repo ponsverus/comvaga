@@ -242,7 +242,7 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
       setReviewTarget(null);
       setReviewText('');
       setReviewRating(0);
-      feedback.showMessage('showcase.review_sent', { variant: 'success' });
+      feedback.showMessage('showcase.review_sent');
     } catch (e) {
       const requestKey = getRequestErrorKey(e);
       if (requestKey === 'alerts.rate_limit_exceeded' || isRateLimitError(e)) {
