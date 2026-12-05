@@ -184,7 +184,11 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     }
     try {
       await toggleFavoriteState();
-    } catch {
+    } catch (error) {
+      if (isRateLimitError(error)) {
+        openAlert(ptBR.alerts.rate_limit_exceeded);
+        return;
+      }
       alertKey('favorite_toggle_error', 'Erro', 'Erro ao favoritar. Tente novamente.', 'OK');
     }
   };

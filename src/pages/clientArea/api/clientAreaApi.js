@@ -141,19 +141,6 @@ export async function deleteClientAccount() {
   return data;
 }
 
-export async function removeClientFavorite({ favoriteId, clientId }) {
-  const { error } = await withAuthRetry(
-    () => supabase
-      .from('favorites')
-      .delete()
-      .eq('id', favoriteId)
-      .eq('client_id', clientId),
-    6000,
-    'remove-client-favorite'
-  );
-
-  if (error) throw error;
-}
 
 export async function saveClientName(userId, name) {
   const { error } = await withAuthRetry(

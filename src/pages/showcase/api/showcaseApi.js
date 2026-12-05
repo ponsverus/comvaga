@@ -203,31 +203,6 @@ export async function fetchCurrentClientId() {
   return data || null;
 }
 
-export async function addBusinessFavorite({ clientId, businessId }) {
-  const { error } = await withAuthRetry(
-    () => supabase
-      .from('favorites')
-      .insert({ client_id: clientId, favorite_type: 'business', business_id: businessId, professional_id: null }),
-    6000,
-    'business-favorite-insert'
-  );
-  if (error) throw error;
-}
-
-export async function removeBusinessFavorite({ clientId, businessId }) {
-  const { error } = await withAuthRetry(
-    () => supabase
-      .from('favorites')
-      .delete()
-      .eq('client_id', clientId)
-      .eq('favorite_type', 'business')
-      .eq('business_id', businessId),
-    6000,
-    'business-favorite-delete'
-  );
-  if (error) throw error;
-}
-
 export async function createBusinessReview({ businessId, rating, comment, consent }) {
   const { error } = await withAuthRetry(
     () => invokeProtectedAction('create_business_review', {
