@@ -59,7 +59,7 @@ it.each(flows)('pede aval em cada tentativa e publica uma única vez no fluxo de
   };
   const first = open();
   expect(first.firstElementChild).toHaveClass('backdrop-blur-sm');
-  expect(within(first).getByText(/serão exibidos publicamente na vitrine/)).toBeVisible();
+  expect(within(first).getByText(/ficam visíveis publicamente na vitrine/)).toBeVisible();
   expect(invokeProtectedAction).not.toHaveBeenCalled();
   await act(async () => fireEvent.click(within(first).getByRole('button', { name: 'CANCELAR' })));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -76,7 +76,7 @@ it.each(flows)('pede aval em cada tentativa e publica uma única vez no fluxo de
   });
 });
 
-it.each(flows)('retira a confirmação ao sair da tela de $name', async (flow) => {
+it.each(flows)('fecha a janela de aceite ao sair da tela de $name', async (flow) => {
   const { submit, unmount } = flow.render();
   act(() => { void submit(); });
   expect(screen.getByRole('dialog', { name: 'Publicar depoimento?' })).toBeVisible();
