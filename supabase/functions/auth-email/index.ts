@@ -1,4 +1,4 @@
-import { Webhook } from 'https://esm.sh/standardwebhooks@1.0.0';
+import { Webhook } from 'npm:standardwebhooks@1.0.0';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { getCorsHeaders, jsonResponse } from '../_shared/cors.ts';
 
