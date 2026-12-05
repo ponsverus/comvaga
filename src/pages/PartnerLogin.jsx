@@ -36,7 +36,7 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
       title: 'Login parceiro',
       body: msg.body,
       variant: msg.variant,
-      screen: 'dark',
+      screen: 'light',
       buttonText: 'OK',
     });
   };
