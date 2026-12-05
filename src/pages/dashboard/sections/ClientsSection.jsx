@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useFeedback } from '../../../feedback/useFeedback';
+import InitialAvatar from '../../../components/InitialAvatar';
 import { UsersIcon, CalendarIcon } from '../../../components/icons';
 import { formatDateBRFromISO } from '../utils';
 import { getPublicUrl } from '../api/dashboardApi';
@@ -11,18 +12,17 @@ const CLIENTS_PER_PAGE = 6;
 function ClientCard({ client, itemLabelText, onBookForClient }) {
   const avatarUrl = getPublicUrl('avatars', client.client_avatar_path);
   const name = String(client.client_name || 'Cliente').trim();
-  const inicial = name?.[0]?.toUpperCase() || '?';
 
   return (
     <div className="bg-dark-200 border border-gray-800 rounded-custom p-4 h-full flex flex-col">
       <div className="flex items-start gap-3 mb-4">
-        <div className="w-12 h-12 rounded-full overflow-hidden border border-gray-700 bg-dark-100 flex items-center justify-center shrink-0">
-          {avatarUrl ? (
+        {avatarUrl ? (
+          <div className="w-12 h-12 rounded-full overflow-hidden border border-gray-700 bg-dark-100 flex items-center justify-center shrink-0">
             <img src={avatarUrl} alt={name} className="w-full h-full object-cover" />
-          ) : (
-            <span className="text-primary text-lg font-normal">{inicial}</span>
-          )}
-        </div>
+          </div>
+        ) : (
+          <InitialAvatar name={name} className="size-12 text-lg" />
+        )}
         <div className="min-w-0 flex-1">
           <h3 className="text-base font-normal text-white truncate uppercase">{name}</h3>
         </div>
