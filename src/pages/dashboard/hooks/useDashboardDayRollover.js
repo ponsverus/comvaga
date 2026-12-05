@@ -4,10 +4,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function useDashboardDayRollover({ serverNow, enabled, refreshClock }) {
   useEffect(() => {
-    if (!enabled || serverNow.receivedAt == null || !serverNow.ts) return;
+    if (!enabled || serverNow.receivedAt == null || typeof serverNow.ts !== 'string') return;
     // The RPC returns São Paulo wall time without an offset. Use UTC arithmetic
     // on that value so the browser's time zone cannot change the day boundary.
-    const serverTime = Date.parse(`${serverNow.ts}Z`);
+    // Second precision is enough and avoids parsing PostgreSQL's fractional seconds.
+    const serverTime = Date.parse(`${serverNow.ts.slice(0, 19)}Z`);
     const midnight = Date.parse(`${serverNow.date}T00:00:00Z`) + DAY_MS;
     if (!Number.isFinite(serverTime) || !Number.isFinite(midnight)) return;
 

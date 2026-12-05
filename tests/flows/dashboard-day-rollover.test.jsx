@@ -13,7 +13,7 @@ function startClock({ hidden = false } = {}) {
   const visibility = vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden);
   const refreshClock = vi.fn().mockResolvedValue(undefined);
   const beforeMidnight = {
-    ts: '2026-12-31T23:59:58.000',
+    ts: '2026-12-31T23:59:58.286539',
     date: '2026-12-31',
     receivedAt: Date.now(),
   };
