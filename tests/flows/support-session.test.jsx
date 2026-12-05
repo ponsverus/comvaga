@@ -16,7 +16,7 @@ it.each([
   ['cliente', { id: 'client-id' }, 'client', 'client'],
   ['profissional', { id: 'professional-id' }, 'professional', 'professional'],
   ['visitante', null, null, 'public'],
-  ['sessão encerrada', null, 'professional', 'public'],
+  ['acesso encerrado', null, 'professional', 'public'],
 ])('usa a mensagem de %s no ícone flutuante e no rodapé de Sobre', (_case, user, userType, expectedType) => {
   window.history.replaceState(null, '', '/sobre');
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
