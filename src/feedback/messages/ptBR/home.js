@@ -7,13 +7,6 @@ export const home = {
     confirmText: 'IR PARA LOGIN',
     cancelText: 'MAIS TARDE',
   },
-  app_review_invalid_comment: {
-    title: 'Comentário muito longo',
-    body: 'Se escrever um comentário, use no máximo 1.000 caracteres.',
-    variant: 'warning',
-    screen: 'dark',
-    buttonText: 'ENTENDI',
-  },
   app_review_publish_confirm: {
     title: 'Publicar depoimento?',
     body: 'Ao prosseguir, você autoriza a Comvaga a exibir seu nome, sua foto de perfil (se houver), sua nota e seu comentário (se houver) publicamente no site, inclusive para leitura por buscadores.',

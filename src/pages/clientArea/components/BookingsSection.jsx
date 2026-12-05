@@ -8,6 +8,7 @@ import { ptBR } from '../../../feedback/messages/ptBR';
 import { useFeedback } from '../../../feedback/useFeedback';
 import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '../../../utils/appointmentPdf';
 import { formatMoneyBR, getAppointmentPrice } from '../../../utils/money';
+import { REVIEW_COMMENT_MAX_LENGTH } from '../../../utils/reviewLimits';
 import { CalendarIcon } from '../../../components/icons';
 import ReviewStar from './ReviewStar';
 import {
@@ -185,11 +186,11 @@ function BookingGroup({
                           id={commentInputId}
                           ref={commentInputRef}
                           type="text"
+                          maxLength={REVIEW_COMMENT_MAX_LENGTH}
                           value={reviewText}
                           onChange={(event) => setReviewText(event.target.value)}
                           disabled={reviewLoading}
-                          placeholder="DIGITE"
-                          className="min-w-0 flex-1 bg-transparent px-0 py-2 text-sm text-white placeholder-gray-600 outline-none focus:text-white disabled:opacity-60"
+                          className="min-w-0 flex-1 bg-transparent px-0 py-2 text-sm text-white outline-none disabled:opacity-60"
                         />
                       </div>
                     )}

@@ -237,10 +237,6 @@ export default function Home({ user, userType, professionalRole = null, onLogout
     }
     if (!Number.isInteger(appReviewNota) || appReviewNota < 1 || appReviewNota > 5) return;
     const comentario = appReviewText.trim();
-    if (comentario.length > 1000) {
-      showMessage('home.app_review_invalid_comment');
-      return;
-    }
     if (appReviewSendLock.current) return;
     appReviewSendLock.current = true;
     try {

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { REVIEW_COMMENT_MAX_LENGTH } from '../../../utils/reviewLimits';
 import PaginatedReviews from '../components/PaginatedReviews';
 
 function ReviewStar({ active, onClick, label, disabled }) {
@@ -41,9 +42,7 @@ export default function ShowcaseReviewsSection({
   }, [commentOpen]);
 
   const labelClass = isLight ? 'text-vmuted' : 'text-gray-500';
-  const inputClass = isLight
-    ? 'text-vtext placeholder:text-vmuted focus:text-vtext'
-    : 'text-white placeholder:text-gray-600 focus:text-white';
+  const inputClass = isLight ? 'text-vtext' : 'text-white';
   const buttonClass = isLight
     ? 'border-vprimary bg-vprimary text-vprimary-text hover:opacity-90'
     : 'border-primary/50 bg-primary/20 text-primary hover:bg-primary/30 hover:border-primary';
@@ -115,11 +114,11 @@ export default function ShowcaseReviewsSection({
                   id={commentInputId}
                   ref={commentInputRef}
                   type="text"
+                  maxLength={REVIEW_COMMENT_MAX_LENGTH}
                   value={reviewState?.text || ''}
                   onChange={(event) => reviewActions?.setText?.(event.target.value)}
                   disabled={disabled}
                   className={`min-w-0 flex-1 bg-transparent px-0 py-2 text-sm outline-none disabled:cursor-not-allowed disabled:opacity-60 ${inputClass}`}
-                  placeholder="ESCREVA AQUI"
                 />
               </div>
             )}
