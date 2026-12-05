@@ -16,8 +16,10 @@ import { getRequestErrorKey } from '../../../utils/requestError';
 import { isAuthSessionError, signOutLocalSession } from '../../../utils/authSession';
 import { buildServicePagesByProfessional, flattenServicePages, SERVICES_PAGE_SIZE } from '../../../utils/services';
 import { ptBR } from '../../../feedback/messages/ptBR';
+import { useDashboardDayRollover } from './useDashboardDayRollover';
 
 const APPOINTMENTS_PAGE_SIZE = 50;
+const EMPTY_APPOINTMENT_PAGE = { rows: [], hasMore: false, date: '', version: 0 };
 const GALLERY_PAGE_SIZE = 12;
 const PARTNER_DASHBOARD_ACCESS_ERROR = {
   type: 'partner_dashboard_access_inactive',
@@ -76,9 +78,8 @@ export function useDashboardBootstrap({
   const [teamProfessionals, setTeamProfessionals] = useState([]);
   const [servicePagesByProfessional, setServicePagesByProfessional] = useState({});
   const services = useMemo(() => flattenServicePages(servicePagesByProfessional), [servicePagesByProfessional]);
-  const [appointments, setAppointments] = useState([]);
-  const [appointmentsHasMore, setAppointmentsHasMore] = useState(false);
-  const [appointmentsLoadingMore, setAppointmentsLoadingMore] = useState(false);
+  const [appointmentPage, setAppointmentPage] = useState(EMPTY_APPOINTMENT_PAGE);
+  const [loadingAppointmentPage, setLoadingAppointmentPage] = useState(null);
   const [galleryItems, setGalleryItems] = useState([]);
   const [galleryHasMore, setGalleryHasMore] = useState(false);
   const [galleryLoadingMore, setGalleryLoadingMore] = useState(false);
@@ -90,7 +91,21 @@ export function useDashboardBootstrap({
   const [today, setToday] = useState('');
 
   const todayRef = useRef('');
+  const clockRequestRef = useRef(null);
   const loadDataRunRef = useRef(0);
+  const appointmentScopeRef = useRef(null);
+  const appointmentRequestRef = useRef(null);
+  const appointmentRequestVersion = useRef(0);
+  const appointmentPageVersion = useRef(0);
+  const businessId = business?.id;
+  const appointmentsHasMore = appointmentPage.date === today && appointmentPage.hasMore;
+  const appointmentsLoadingMore = loadingAppointmentPage?.businessId === businessId
+    && loadingAppointmentPage?.professionals === professionals && loadingAppointmentPage?.date === today;
+
+  useEffect(() => {
+    appointmentScopeRef.current = { businessId, professionals };
+    return () => { appointmentScopeRef.current = null; };
+  }, [businessId, professionals]);
 
   const handleAuthSessionLost = useCallback(async () => {
     await signOutLocalSession();
@@ -99,21 +114,38 @@ export function useDashboardBootstrap({
     navigate('/login', { replace: true });
   }, [navigate]);
 
-  const fetchNowFromDb = useCallback(async () => {
-    let payload;
-    try {
-      payload = await fetchOfficialDate(rpcSequence);
-    } catch (error) {
-      if (!isAuthSessionError(error)) setClockUnavailable(true);
-      throw error;
-    }
-    setClockUnavailable(false);
-    const date = String(payload.date || '');
-    todayRef.current = date;
-    setServerNow(payload);
-    setToday(date);
-    return date;
+  const fetchNowFromDb = useCallback(() => {
+    if (clockRequestRef.current) return clockRequestRef.current;
+
+    const request = fetchOfficialDate(rpcSequence)
+      .then((payload) => {
+        const date = String(payload.date || '');
+        todayRef.current = date;
+        setServerNow({ ...payload, receivedAt: Date.now() });
+        setToday(date);
+        setClockUnavailable(false);
+        return date;
+      })
+      .catch((error) => {
+        if (!isAuthSessionError(error)) setClockUnavailable(true);
+        throw error;
+      })
+      .finally(() => { clockRequestRef.current = null; });
+
+    clockRequestRef.current = request;
+    return request;
   }, [rpcSequence]);
+
+  const refreshClock = useCallback(async () => {
+    try {
+      await fetchNowFromDb();
+    } catch (error) {
+      if (!isAuthSessionError(error)) throw error;
+      await handleAuthSessionLost();
+    }
+  }, [fetchNowFromDb, handleAuthSessionLost]);
+
+  useDashboardDayRollover({ serverNow, enabled: bootstrapState === 'ready', refreshClock });
 
   const reloadBusiness = useCallback(async (businessId) => {
     const id = businessId || business?.id;
@@ -248,51 +280,84 @@ export function useDashboardBootstrap({
     });
   }, []);
 
-  const reloadAppointments = useCallback(async ({ isActive = () => true } = {}) => {
-    const id = business?.id;
-    const ids = professionals.map((item) => item.id);
-    const dataBase = todayRef.current;
-    if (!id || !ids.length || !dataBase) return false;
-    const rows = await fetchAppointmentsBusiness({
-      businessId: id,
-      professionalIds: ids,
-      startDate: dataBase,
+  const applyAppointmentsFirstPage = useCallback((rows, date, version) => {
+    if (version < appointmentPageVersion.current) return true;
+    appointmentPageVersion.current = version;
+    setAppointmentPage({
+      date,
+      version,
+      rows: rows.slice(0, APPOINTMENTS_PAGE_SIZE),
+      hasMore: rows.length > APPOINTMENTS_PAGE_SIZE,
+    });
+    return true;
+  }, []);
+
+  const reloadAppointments = useCallback(async ({ isActive = () => true, changedAt } = {}) => {
+    const scope = appointmentScopeRef.current;
+    const date = todayRef.current;
+    if (!isActive() || !businessId || !date || scope?.businessId !== businessId
+      || !scope.professionals.length) return false;
+
+    const previous = appointmentRequestRef.current;
+    // A read started after this write can also refresh the list for that action.
+    if (changedAt !== undefined && previous?.scope === scope && previous.date === date
+      && previous.startedAt > changedAt) {
+      const refreshed = await previous.promise.catch(() => false);
+      if (refreshed && isActive() && scope === appointmentScopeRef.current && date === todayRef.current) return true;
+      if (!isActive() || scope !== appointmentScopeRef.current || date !== todayRef.current) return false;
+    }
+
+    const request = { scope, date, startedAt: performance.now() };
+    const version = ++appointmentRequestVersion.current;
+    appointmentRequestRef.current = request;
+    request.promise = fetchAppointmentsBusiness({
+      businessId,
+      professionalIds: scope.professionals.map(({ id }) => id),
+      startDate: date,
       limit: APPOINTMENTS_PAGE_SIZE + 1,
       cursor: null,
+    }).then((rows) => {
+      if (appointmentScopeRef.current !== scope || todayRef.current !== date || !isActive()) return false;
+      return applyAppointmentsFirstPage(rows, date, version);
     });
-    if (!isActive()) return false;
-    const visibleRows = rows.slice(0, APPOINTMENTS_PAGE_SIZE);
-    setAppointments(visibleRows);
-    setAppointmentsHasMore(rows.length > APPOINTMENTS_PAGE_SIZE);
-    return visibleRows;
-  }, [business?.id, professionals]);
+    return request.promise;
+  }, [applyAppointmentsFirstPage, businessId]);
 
   const loadMoreAppointments = useCallback(async () => {
-    const id = business?.id;
-    const ids = professionals.map((item) => item.id);
-    const dataBase = todayRef.current;
-    if (appointmentsLoadingMore || !appointmentsHasMore || !id || !ids.length || !dataBase) return;
+    const scope = appointmentScopeRef.current;
+    const date = todayRef.current;
+    if (appointmentsLoadingMore || !appointmentPage.hasMore || !businessId
+      || !professionals.length || appointmentPage.date !== date
+      || appointmentPage.version !== appointmentPageVersion.current) return;
 
+    const pageVersion = appointmentPage.version;
+    const page = { businessId, professionals, date };
     try {
-      setAppointmentsLoadingMore(true);
-      const cursor = appointments.length ? appointments[appointments.length - 1] : null;
+      setLoadingAppointmentPage(page);
+      const cursor = getLastItem(appointmentPage.rows);
       const rows = await fetchAppointmentsBusiness({
-        businessId: id,
-        professionalIds: ids,
-        startDate: dataBase,
+        businessId,
+        professionalIds: professionals.map(({ id }) => id),
+        startDate: date,
         limit: APPOINTMENTS_PAGE_SIZE + 1,
         cursor,
       });
+      if (appointmentScopeRef.current !== scope || todayRef.current !== date
+        || appointmentPageVersion.current !== pageVersion) return;
+
       const visibleRows = rows.slice(0, APPOINTMENTS_PAGE_SIZE);
-      setAppointments((current) => {
-        const existingIds = new Set(current.map((item) => item.id));
-        return [...current, ...visibleRows.filter((item) => !existingIds.has(item.id))];
+      setAppointmentPage((current) => {
+        const existingIds = new Set(current.rows.map((item) => item.id));
+        return {
+          ...current,
+          rows: [...current.rows, ...visibleRows.filter((item) => !existingIds.has(item.id))],
+          hasMore: rows.length > APPOINTMENTS_PAGE_SIZE,
+        };
       });
-      setAppointmentsHasMore(rows.length > APPOINTMENTS_PAGE_SIZE);
     } finally {
-      setAppointmentsLoadingMore(false);
+      setLoadingAppointmentPage((current) => current === page ? null : current);
     }
-  }, [appointments, appointmentsHasMore, appointmentsLoadingMore, business?.id, professionals]);
+  }, [appointmentPage, appointmentsLoadingMore, businessId, professionals]);
 
   const applyGalleryPage = useCallback((rows, mode = 'replace') => {
     const safeRows = rows || [];
@@ -346,14 +411,15 @@ export function useDashboardBootstrap({
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
     setBootstrapState('loading');
+    appointmentRequestRef.current = null;
+    setLoadingAppointmentPage(null);
     setError(null);
     setPartnerProfessional(null);
     setBusiness(null);
     setProfessionals([]);
     setTeamProfessionals([]);
     setServicePagesByProfessional({});
-    setAppointments([]);
-    setAppointmentsHasMore(false);
+    setAppointmentPage(EMPTY_APPOINTMENT_PAGE);
     setGalleryItems([]);
     setGalleryHasMore(false);
     setGalleryLoadingMore(false);
@@ -427,8 +493,7 @@ export function useDashboardBootstrap({
         setProfessionals([]);
         setTeamProfessionals([]);
         setServicePagesByProfessional({});
-        setAppointments([]);
-        setAppointmentsHasMore(false);
+        setAppointmentPage(EMPTY_APPOINTMENT_PAGE);
         setGalleryItems([]);
         setGalleryHasMore(false);
         setGalleryLoadingMore(false);
@@ -452,14 +517,14 @@ export function useDashboardBootstrap({
 
       if (!scopedProfs.length) {
         setServicePagesByProfessional({});
-        setAppointments([]);
-        setAppointmentsHasMore(false);
+        setAppointmentPage(EMPTY_APPOINTMENT_PAGE);
         setBootstrapState('ready');
         return;
       }
 
       const ids = scopedProfs.map((item) => item.id);
       const todayDate = (typeof dataRef === 'string' && dataRef) ? dataRef : todayRef.current;
+      const appointmentVersion = ++appointmentRequestVersion.current;
       const [serviceRows, appointmentRows] = await Promise.all([
         fetchServicesFirstPages({
           businessId: businessData.id,
@@ -477,8 +542,7 @@ export function useDashboardBootstrap({
 
       if (!isCurrentRun()) return;
       applyServiceFirstPages(serviceRows, ids);
-      setAppointments(appointmentRows.slice(0, APPOINTMENTS_PAGE_SIZE));
-      setAppointmentsHasMore(appointmentRows.length > APPOINTMENTS_PAGE_SIZE);
+      if (todayDate === todayRef.current) applyAppointmentsFirstPage(appointmentRows, todayDate, appointmentVersion);
       setBootstrapState('ready');
     } catch (e) {
       if (!isCurrentRun()) return;
@@ -500,7 +564,7 @@ export function useDashboardBootstrap({
       }
       setBootstrapState('error');
     }
-  }, [applyServiceFirstPages, applyGalleryPage, handleAuthSessionLost, locationBusinessId, navigate, professionalRole, scopeProfessionals, uiAlert, userId]);
+  }, [applyAppointmentsFirstPage, applyServiceFirstPages, applyGalleryPage, handleAuthSessionLost, locationBusinessId, navigate, professionalRole, scopeProfessionals, uiAlert, userId]);
 
   const reloadFull = useCallback(async () => {
     try {
@@ -548,8 +612,7 @@ export function useDashboardBootstrap({
     setProfessionals,
     services,
     servicePagesByProfessional,
-    appointments,
-    setAppointments,
+    appointments: appointmentPage.rows,
     appointmentsHasMore,
     appointmentsLoadingMore,
     galleryItems,

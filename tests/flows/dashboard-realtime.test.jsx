@@ -130,3 +130,54 @@ it('descarta eventos e consultas da inscrição anterior ao trocar de negócio',
   expect(realtime.setNotifAppointments).toHaveBeenCalledTimes(1);
   expect(supabase.channel).toHaveBeenLastCalledWith('appointments:other-business');
 });
+
+it('atualiza os cartões na reconexão e deixa a agenda para quando for aberta', async () => {
+  const realtime = startRealtime('plans');
+  await act(async () => realtime.rerender({
+    activeTab: 'plans', businessId: 'business-id', partnerProfessionalId: 'partner',
+  }));
+  const oldStatus = realtime.channel.subscribe.mock.calls[0][0];
+  const onStatus = realtime.channel.subscribe.mock.lastCall[0];
+
+  expect(realtime.channel.on.mock.lastCall[1].filter).toBe('professional_id=eq.partner');
+  act(() => {
+    oldStatus('SUBSCRIBED');
+    oldStatus('SUBSCRIBED');
+    onStatus('SUBSCRIBED');
+  });
+  await realtime.advance();
+  expect(realtime.refreshOverview).not.toHaveBeenCalled();
+
+  act(() => {
+    onStatus('CHANNEL_ERROR');
+    onStatus('SUBSCRIBED');
+  });
+  await realtime.advance();
+  expect(realtime.refreshOverview).toHaveBeenCalledTimes(1);
+  expect(realtime.refreshAppointments).not.toHaveBeenCalled();
+  expect(realtime.setNotifAppointments).not.toHaveBeenCalled();
+
+  await act(async () => realtime.rerender({
+    activeTab: 'appointments', businessId: 'business-id', partnerProfessionalId: 'partner',
+  }));
+  expect(realtime.refreshAppointments).toHaveBeenCalledTimes(1);
+});
+
+it('mantém a inscrição na virada do dia e recarrega a agenda com a nova data', async () => {
+  const realtime = startRealtime();
+  const firstRefresh = Promise.withResolvers();
+  realtime.refreshAppointments.mockReturnValueOnce(firstRefresh.promise);
+  realtime.emit('UPDATE');
+  await realtime.advance();
+
+  await act(async () => realtime.rerender({
+    activeTab: 'appointments', businessId: 'business-id', today: '2026-06-11',
+  }));
+  await act(async () => firstRefresh.resolve(false));
+
+  expect(supabase.channel).toHaveBeenCalledTimes(1);
+  expect(realtime.refreshAppointments).toHaveBeenCalledTimes(2);
+  realtime.emit('INSERT', '2026-06-11');
+  await realtime.advance();
+  expect(realtime.refreshOverview).toHaveBeenCalledTimes(2);
+});

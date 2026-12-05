@@ -139,10 +139,10 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     return false;
   }, [dashboardAccessGranted, partnerProfessional, uiAlert]);
 
-  const [revenueByDate, setRevenueByDate] = useState('');
-  const [revenueByMonth, setRevenueByMonth] = useState('');
-  if (today && !revenueByDate) setRevenueByDate(today);
-  if (today && !revenueByMonth) setRevenueByMonth(today.slice(0, 7));
+  const [selectedRevenueDate, setRevenueByDate] = useState('');
+  const [selectedRevenueMonth, setRevenueByMonth] = useState('');
+  const revenueByDate = selectedRevenueDate || today;
+  const revenueByMonth = selectedRevenueMonth || today.slice(0, 7);
   const handleMetricsLoadError = useCallback(() => {
     uiAlert('dashboard.metrics_load_error', 'warning');
   }, [uiAlert]);
@@ -159,7 +159,6 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     periodMetricsLoading,
     nextDayScheduleMetricsLoading,
     metricsFutureBookingsLoading,
-    loadOverview,
     refreshOverview,
   } = useDashboardMetrics({
     businessId: business?.id,
@@ -267,6 +266,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     businessId: business?.id,
     today,
     partnerProfessionalId,
+    isVisible: activeTab === 'history',
   });
   const {
     clients,
@@ -315,7 +315,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     reloadServices,
     reloadAppointments,
     reloadGallery,
-    loadOverview,
+    refreshOverview,
     navigate,
     checkProfessionalAccess,
     uiAlert,
