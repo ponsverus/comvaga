@@ -14,7 +14,7 @@ function pngHeader(width, height) {
   return new File([header], 'foto.png', { type: 'image/png' });
 }
 
-test('foto de 50 megapixels passa pela validação de dimensões', async (t) => {
+test('foto de 50 megapixels passa na checagem de medidas)', async (t) => {
   const originalImage = Object.getOwnPropertyDescriptor(globalThis, 'Image');
   t.after(() => {
     if (originalImage) Object.defineProperty(globalThis, 'Image', originalImage);
@@ -33,7 +33,7 @@ test('foto de 50 megapixels passa pela validação de dimensões', async (t) => 
   assert.equal(decoderStarted, true);
 });
 
-test('foto acima da área total ou da dimensão por lado é recusada antes da decodificação', async () => {
+test('foto acima da area total ou do tamanho por lado e barrada antes da leitura', async () => {
   await assert.rejects(convertImageToWebp(pngHeader(8000, 6251)), { code: 'image_dimensions_too_large' });
   await assert.rejects(convertImageToWebp(pngHeader(8193, 1000)), { code: 'image_dimensions_too_large' });
   assert.match(alerts.image_dimensions_too_large.body, /8\.192 pixels por lado e até 50 megapixels/);

@@ -28,7 +28,7 @@ export const alerts = {
     buttonText: 'ENTENDI',
   },
   image_dimensions_too_large: {
-    title: 'Imagem com dimensões muito grandes',
+    title: 'Imagem com medidas muito grandes',
     body: `Escolha uma imagem de até ${formatNumber.format(MEDIA_LIMITS.inputMaxDimension)} pixels por lado e até ${formatNumber.format(MEDIA_LIMITS.inputMaxPixels / 1_000_000)} megapixels.`,
     variant: 'warning',
     screen: 'dark',

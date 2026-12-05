@@ -17,7 +17,7 @@ it.each([
   ['profissional', { id: 'professional-id' }, 'professional', 'professional'],
   ['visitante', null, null, 'public'],
   ['sessão encerrada', null, 'professional', 'public'],
-])('usa a mensagem de %s no botão flutuante e no rodapé de Sobre', (_case, user, userType, expectedType) => {
+])('usa a mensagem de %s no ícone flutuante e no rodapé de Sobre', (_case, user, userType, expectedType) => {
   window.history.replaceState(null, '', '/sobre');
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   useAppSession.mockReturnValue({ user, userType, booting: false, setRecoveryMode: vi.fn() });
@@ -29,7 +29,7 @@ it.each([
   expect(screen.getByRole('link', { name: 'Fale conosco pelo WhatsApp' })).toHaveAttribute('href', expectedHref);
 });
 
-it('usa a mensagem da sessão no rodapé e a mensagem fixa no plano personalizado', () => {
+it('usa a mensagem de acesso no rodapé e a mensagem fixa no plano personalizado', () => {
   const home = (
     <MemoryRouter>
       <HomePublicPreview />

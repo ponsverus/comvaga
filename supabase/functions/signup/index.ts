@@ -33,8 +33,6 @@ async function processSignup({ accountType, email, name, password, selectedPlan 
     return;
   }
 
-  // An empty password prevents generateLink from creating an account if the
-  // account created above disappeared between these calls.
   const { data, error } = await admin.auth.admin.generateLink({
     type: 'signup',
     email,

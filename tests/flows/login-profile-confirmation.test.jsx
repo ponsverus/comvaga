@@ -45,7 +45,7 @@ it.each(['/login', '/login/parceiro'])('mostra o perfil indisponível em tela ch
   expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
-it('permite tentar confirmar a sessão novamente pelo aviso', async () => {
+it('permite tentar confirmar o acesso novamente pelo aviso', async () => {
   window.history.replaceState(null, '', '/login');
   vi.spyOn(console, 'error').mockImplementation(() => {});
   supabase.auth.getSession.mockResolvedValueOnce({ data: null, error: new Error('Falha de rede') });

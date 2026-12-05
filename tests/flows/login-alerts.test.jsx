@@ -47,7 +47,7 @@ it.each([
   ['perfil ausente', /CLIENTE/, null, 'login.profile_not_ready'],
   ['tipo incorreto', /CLIENTE/, { type: 'professional' }, 'login.account_type_mismatch'],
   ['acesso de parceiro', /PROFISSIONAL/, { type: 'professional', professionalRole: 'partner' }, 'login.partner_use_partner_login'],
-])('encerra a sessão e mostra o aviso de %s', async (_case, button, profile, messageKey) => {
+])('desconecta o usuario e mostra o aviso de %s', async (_case, button, profile, messageKey) => {
   fetchUserAccessProfile.mockResolvedValue(profile);
   const { onLogin, endAuthFlow } = submitLogin(button);
 
@@ -58,7 +58,7 @@ it.each([
   expect(screen.getByRole('button', { name: 'ENTRAR' })).toBeEnabled();
 });
 
-it('mantém o aviso de credenciais incorretas quando a autenticação falha', async () => {
+it('mantém o aviso de credenciais incorretas quando o login falha', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   supabase.auth.signInWithPassword.mockResolvedValue({
     error: new Error('Invalid login credentials'),

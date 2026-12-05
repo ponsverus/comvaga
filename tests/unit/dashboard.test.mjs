@@ -7,7 +7,7 @@ import {
   isCancelStatus, isDoneStatus, isCancellationScheduled, isScheduledDowngradeSync,
 } from '../../src/pages/dashboard/utils.js';
 
-test('dashboard: o formulário de serviço começa com o preço vazio', () => {
+test('dashboard: o formulário de trabalho inicia com o valor vazio', () => {
   assert.deepEqual(EMPTY_SERVICE_FORM, {
     name: '',
     duration_minutes: '',
