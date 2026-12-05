@@ -80,3 +80,76 @@ it('mantém as métricas do filtro mais recente quando uma consulta anterior res
   expect(result.current.dailyMetricsLoading).toBe(false);
   expect(result.current.metricsDay).toEqual({ revenue: 200 });
 });
+
+it('mantém o resultado do novo filtro quando a atualização em segundo plano falha', async () => {
+  const filterLoad = Promise.withResolvers();
+  const backgroundLoad = Promise.withResolvers();
+  const showError = vi.fn();
+  fetchDashboardOverview
+    .mockResolvedValueOnce({ metricsDay: { revenue: 100 } })
+    .mockReturnValueOnce(filterLoad.promise)
+    .mockReturnValueOnce(backgroundLoad.promise);
+
+  const { result, rerender } = renderHook(({ date }) => useDashboardMetrics({
+    businessId: 'business',
+    today: '2026-11-16',
+    revenueByDate: date,
+    revenueByMonth: date.slice(0, 7),
+    onLoadError: showError,
+  }), { initialProps: { date: '2026-11-16' } });
+  await act(async () => {});
+
+  rerender({ date: '2026-10-15' });
+  act(() => { void result.current.refreshOverview(); });
+  expect(fetchDashboardOverview).toHaveBeenCalledTimes(2);
+
+  await act(async () => filterLoad.resolve({ metricsDay: { revenue: 200 } }));
+  expect(fetchDashboardOverview).toHaveBeenCalledTimes(3);
+  expect(fetchDashboardOverview).toHaveBeenLastCalledWith(expect.objectContaining({
+    revenueDateISO: '2026-10-15', period: '2026-10',
+  }));
+  expect(result.current.dailyMetricsLoading).toBe(false);
+  expect(result.current.metricsDay).toEqual({ revenue: 200 });
+
+  await act(async () => backgroundLoad.reject(new Error('Failed to load overview')));
+  expect(result.current.metricsDay).toEqual({ revenue: 200 });
+  expect(showError).not.toHaveBeenCalled();
+});
+
+it('descarta uma atualização silenciosa pendente ao trocar de negócio', async () => {
+  const prior = Promise.withResolvers();
+  fetchDashboardOverview
+    .mockReturnValueOnce(prior.promise)
+    .mockResolvedValueOnce({ metricsDay: { revenue: 200 } });
+  const { result, rerender } = renderHook(({ businessId }) => useDashboardMetrics({
+    businessId, today: '2026-11-16', revenueByDate: '2026-11-16', revenueByMonth: '2026-11',
+  }), { initialProps: { businessId: 'first' } });
+
+  act(() => { void result.current.refreshOverview(); });
+  rerender({ businessId: 'second' });
+  await act(async () => prior.resolve({ metricsDay: { revenue: 100 } }));
+
+  expect(fetchDashboardOverview).toHaveBeenCalledTimes(2);
+  expect(result.current.metricsDay).toEqual({ revenue: 200 });
+});
+
+it('atualiza o dia padrão do histórico ao abrir a aba e preserva uma data escolhida', async () => {
+  fetchAppointmentsBusiness.mockResolvedValue([]);
+  const { result, rerender } = renderHook(({ today, isVisible }) => useDashboardHistory({
+    businessId: 'business', partnerProfessionalId: 'professional', today, isVisible,
+  }), { initialProps: { today: '2026-12-31', isVisible: false } });
+  await act(async () => {});
+
+  rerender({ today: '2027-01-01', isVisible: false });
+  expect(fetchAppointmentsBusiness).toHaveBeenCalledTimes(1);
+  await act(async () => rerender({ today: '2027-01-01', isVisible: true }));
+  expect(result.current.historyData).toBe('2027-01-01');
+  expect(fetchAppointmentsBusiness).toHaveBeenLastCalledWith(expect.objectContaining({
+    startDate: '2027-01-01', endDate: '2027-01-01',
+  }));
+
+  await act(async () => result.current.setHistoryData('2026-11-16'));
+  rerender({ today: '2027-01-02', isVisible: true });
+  expect(result.current.historyData).toBe('2026-11-16');
+  expect(fetchAppointmentsBusiness).toHaveBeenCalledTimes(3);
+});

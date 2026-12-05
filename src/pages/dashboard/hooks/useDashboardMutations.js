@@ -18,7 +18,7 @@ export function useDashboardMutations({
   reloadServices,
   reloadAppointments,
   reloadGallery,
-  loadOverview,
+  refreshOverview,
   navigate,
   checkProfessionalAccess,
   uiAlert,
@@ -146,9 +146,10 @@ export function useDashboardMutations({
     }
     try {
       await completeAppointmentProfessional(a.id);
+      const changedAt = performance.now();
       await uiAlert('dashboard.booking_confirmed', 'success');
-      await reloadAppointments();
-      await loadOverview(business.id, undefined, undefined, undefined, partnerProfessional?.id ?? null, { silent: true });
+      await reloadAppointments({ changedAt });
+      await refreshOverview();
     } catch (error) {
       const requestKey = getRequestErrorKey(error);
       if (requestKey) await uiAlert(requestKey, 'warning');
@@ -172,9 +173,10 @@ export function useDashboardMutations({
     }
     try {
       await cancelProfessionalAppointment(a.id);
+      const changedAt = performance.now();
       await uiAlert('dashboard.booking_canceled', 'error');
-      await reloadAppointments();
-      await loadOverview(business.id, undefined, undefined, undefined, partnerProfessional?.id ?? null, { silent: true });
+      await reloadAppointments({ changedAt });
+      await refreshOverview();
     } catch (error) {
       const requestKey = getRequestErrorKey(error);
       if (requestKey) await uiAlert(requestKey, 'warning');

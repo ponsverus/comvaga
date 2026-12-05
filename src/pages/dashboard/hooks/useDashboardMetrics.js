@@ -23,14 +23,12 @@ export function useDashboardMetrics({
   const [nextDayScheduleMetrics, setNextDayScheduleMetrics] = useState(null);
   const [metricsFutureBookings, setMetricsFutureBookings] = useState(null);
   const [nextAppointment, setNextAppointment] = useState(null);
-  const [refreshingOverview, setRefreshingOverview] = useState(false);
-  const overviewRunRef = useRef(0);
-  const refreshRunRef = useRef(0);
+  const scopeRef = useRef(null);
   const filters = useMemo(() => ({
     businessId, today, revenueByDate, revenueByMonth, partnerProfessionalId,
   }), [businessId, today, revenueByDate, revenueByMonth, partnerProfessionalId]);
   const [settledFilters, setSettledFilters] = useState(null);
-  const loading = Boolean(businessId && today && revenueByDate && settledFilters !== filters) || refreshingOverview;
+  const loading = Boolean(businessId && today && revenueByDate && settledFilters !== filters);
 
   const clearOverview = useCallback(() => {
     setTodayMetrics(null);
@@ -42,96 +40,61 @@ export function useDashboardMetrics({
     setNextAppointment(null);
   }, []);
 
-  const requestOverview = useCallback(({
-    id, refDateISO, selectedDateISO, month, profId, silent, isActive = () => true,
-  }) => {
-    const runId = ++overviewRunRef.current;
-    const isCurrent = () => overviewRunRef.current === runId && isActive();
+  const requestOverview = useCallback((scope, { silent, isActive = () => true }) => {
+    const { filters } = scope;
+    const runId = ++scope.runId;
+    const isCurrent = () => scopeRef.current === scope && scope.runId === runId && isActive();
+
     return fetchDashboardOverview({
-      businessId: id,
-      refDateISO: String(refDateISO),
-      revenueDateISO: String(selectedDateISO),
-      period: normalizeMonth(month, refDateISO),
-      professionalId: profId,
-    })
-      .then((overview) => {
-        if (!isCurrent()) return false;
-        setTodayMetrics(overview.todayMetrics);
-        setMetricsTopCards(overview.metricsTopCards);
-        setMetricsDay(overview.metricsDay);
-        setPeriodMetrics(overview.periodMetrics);
-        setNextDayScheduleMetrics(overview.nextDayScheduleMetrics);
-        setMetricsFutureBookings(overview.metricsFutureBookings);
-        setNextAppointment(overview.nextAppointment);
-        return true;
-      })
-      .catch((error) => {
-        if (isCurrent() && !silent) {
-          clearOverview();
-          onLoadError?.(error);
-        }
-        return false;
-      });
+      businessId: filters.businessId,
+      refDateISO: filters.today,
+      revenueDateISO: filters.revenueByDate,
+      period: normalizeMonth(filters.revenueByMonth, filters.today),
+      professionalId: filters.partnerProfessionalId,
+    }).then((overview) => {
+      if (!isCurrent()) return false;
+
+      setTodayMetrics(overview.todayMetrics);
+      setMetricsTopCards(overview.metricsTopCards);
+      setMetricsDay(overview.metricsDay);
+      setPeriodMetrics(overview.periodMetrics);
+      setNextDayScheduleMetrics(overview.nextDayScheduleMetrics);
+      setMetricsFutureBookings(overview.metricsFutureBookings);
+      setNextAppointment(overview.nextAppointment);
+      return true;
+    }).catch((error) => {
+      if (isCurrent() && !silent) {
+        clearOverview();
+        onLoadError?.(error);
+      }
+      return false;
+    });
   }, [clearOverview, onLoadError]);
 
-  const loadOverview = useCallback(async (
-    id = businessId,
-    refDateISO = today,
-    selectedDateISO = revenueByDate || today,
-    month = revenueByMonth,
-    profId = partnerProfessionalId,
-    options = {}
-  ) => {
-    if (!id || !refDateISO || !selectedDateISO) return;
-    const silent = !!options?.silent;
-    const refreshId = silent ? null : ++refreshRunRef.current;
-    if (!silent) setRefreshingOverview(true);
-    try {
-      await requestOverview({
-        id, refDateISO, selectedDateISO, month, profId, silent,
-      });
-    } finally {
-      if (!silent && refreshRunRef.current === refreshId) setRefreshingOverview(false);
+  const refreshOverview = useCallback(async ({ isActive = () => true } = {}) => {
+    const matchesBusiness = (scope) => scope && scope.filters.businessId === businessId
+      && scope.filters.partnerProfessionalId === partnerProfessionalId;
+
+    // Finish a filter change before starting a silent refresh. A mutation may
+    // also finish after a filter change, so use the current filters in that business.
+    let scope = scopeRef.current;
+    while (isActive() && matchesBusiness(scope) && scope.foreground) {
+      await scope.foreground;
+      scope = scopeRef.current;
     }
-  }, [businessId, partnerProfessionalId, requestOverview, revenueByDate, revenueByMonth, today]);
-
-  const refreshOverview = useCallback(({ isActive }) => requestOverview({
-    id: businessId,
-    refDateISO: today,
-    selectedDateISO: revenueByDate || today,
-    month: revenueByMonth,
-    profId: partnerProfessionalId,
-    silent: true,
-    isActive,
-  }), [businessId, partnerProfessionalId, requestOverview, revenueByDate, revenueByMonth, today]);
-
-  const loadToday = useCallback((id = businessId, profId = partnerProfessionalId, options = {}) => (
-    loadOverview(id, today, revenueByDate || today, revenueByMonth, profId, options)
-  ), [revenueByDate, revenueByMonth, today, loadOverview, businessId, partnerProfessionalId]);
-
-  const loadDay = useCallback((id = businessId, dateISO = revenueByDate || today, profId = partnerProfessionalId, options = {}) => (
-    loadOverview(id, today, dateISO, revenueByMonth, profId, options)
-  ), [revenueByDate, revenueByMonth, today, loadOverview, businessId, partnerProfessionalId]);
-
-  const loadMonth = useCallback((id = businessId, refDateISO = today, month = revenueByMonth, profId = partnerProfessionalId, options = {}) => (
-    loadOverview(id, refDateISO, revenueByDate || refDateISO, month, profId, options)
-  ), [revenueByDate, revenueByMonth, today, loadOverview, businessId, partnerProfessionalId]);
+    if (!isActive() || !matchesBusiness(scope)) return false;
+    return requestOverview(scope, { silent: true, isActive });
+  }, [businessId, partnerProfessionalId, requestOverview]);
 
   useEffect(() => {
     if (!filters.businessId || !filters.today || !filters.revenueByDate) return;
-    let active = true;
-    requestOverview({
-      id: filters.businessId,
-      refDateISO: filters.today,
-      selectedDateISO: filters.revenueByDate,
-      month: filters.revenueByMonth,
-      profId: filters.partnerProfessionalId,
-      silent: false,
-      isActive: () => active,
-    }).finally(() => {
-      if (active) setSettledFilters(filters);
+    const scope = { filters, runId: 0, foreground: null };
+    scopeRef.current = scope;
+    scope.foreground = requestOverview(scope, { silent: false }).finally(() => {
+      scope.foreground = null;
+      if (scopeRef.current === scope) setSettledFilters(filters);
     });
-    return () => { active = false; };
+    return () => { scopeRef.current = null; };
   }, [filters, requestOverview]);
 
   return {
@@ -149,10 +112,6 @@ export function useDashboardMetrics({
     nextDayScheduleMetricsLoading: loading,
     metricsFutureBookingsLoading: loading,
     nextAppointmentLoading: loading,
-    loadOverview,
     refreshOverview,
-    loadToday,
-    loadDay,
-    loadMonth,
   };
 }

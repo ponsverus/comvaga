@@ -7,18 +7,23 @@ export function useDashboardHistory({
   businessId,
   today,
   partnerProfessionalId,
+  isVisible = true,
 }) {
   const feedback = useFeedback();
   const [appointmentsHistory, setAppointmentsHistory] = useState([]);
   const [historyCursor, setHistoryCursor] = useState(null);
   const [historyHasMore, setHistoryHasMore] = useState(false);
   const [historyLoadingMore, setHistoryLoadingMore] = useState(false);
-  const [historyData, setHistoryData] = useState(today || '');
+  const [selectedHistoryDate, setHistoryData] = useState('');
+  const [defaultHistoryDate, setDefaultHistoryDate] = useState(today);
+  if (today && (!defaultHistoryDate || (isVisible && defaultHistoryDate !== today))) {
+    setDefaultHistoryDate(today);
+  }
+  const historyData = selectedHistoryDate || defaultHistoryDate;
   const [historyError, setHistoryError] = useState('');
   const [previousFilter, setPreviousFilter] = useState({ businessId, historyData, partnerProfessionalId });
   const requestScope = useRef(null);
 
-  if (today && !historyData) setHistoryData(today);
   if (previousFilter.businessId !== businessId || previousFilter.historyData !== historyData
     || previousFilter.partnerProfessionalId !== partnerProfessionalId) {
     setPreviousFilter({ businessId, historyData, partnerProfessionalId });
