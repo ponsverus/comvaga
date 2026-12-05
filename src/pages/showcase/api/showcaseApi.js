@@ -233,12 +233,13 @@ export async function removeBusinessFavorite({ clientId, businessId }) {
   if (error) throw error;
 }
 
-export async function createBusinessReview({ businessId, rating, comment }) {
+export async function createBusinessReview({ businessId, rating, comment, consent }) {
   const { error } = await withAuthRetry(
     () => invokeProtectedAction('create_business_review', {
       p_business_id: businessId,
       p_rating: rating,
       p_comment: comment ?? null,
+      p_consent: consent,
     }),
     7000,
     'create-review'

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../supabase';
+import { useReviewPublicationConsent } from '../../feedback/useReviewPublicationConsent';
 import { isRateLimitError } from '../../utils/errorUtils';
 import { getRequestErrorKey } from '../../utils/requestError';
 import {
@@ -28,6 +29,8 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
   const [reviewTarget, setReviewTarget] = useState(null);
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewText, setReviewText] = useState('');
+  const reviewSubmitLock = useRef(false);
+  const confirmReviewPublication = useReviewPublicationConsent(JSON.stringify([clientId, reviewTarget?.id]));
 
   const getVisiblePageRows = useCallback((rows, limit = PAGE_SIZE) => (rows || []).slice(0, limit), []);
   const getHasMoreRows = useCallback((rows, limit = PAGE_SIZE) => (rows || []).length > limit, []);
@@ -219,14 +222,18 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
   };
 
   const submitAppointmentReview = async () => {
-    if (!reviewTarget?.id) return;
+    if (!reviewTarget?.id || reviewSubmitLock.current) return;
     if (!Number.isInteger(reviewRating) || reviewRating < 1 || reviewRating > 5) return;
+    reviewSubmitLock.current = true;
     try {
+      const consent = await confirmReviewPublication();
+      if (!consent) return;
       setReviewLoading(true);
       await createBookingReview({
         bookingId: reviewTarget.id,
         rating: reviewRating,
         comment: reviewText,
+        consent,
       });
       setReviewsByAppointment((prev) => ({
         ...prev,
@@ -249,6 +256,7 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
       console.error('Client review send error:', e);
       feedback.showMessage('clientArea.review_send_error');
     } finally {
+      reviewSubmitLock.current = false;
       setReviewLoading(false);
     }
   };
