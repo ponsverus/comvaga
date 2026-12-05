@@ -93,7 +93,7 @@ export const plans = {
   billing_reactivation_success: {
     title: 'Assinatura reativada',
     body: 'A recorrência foi reativada. O acesso segue o período já pago e as próximas faturas passam a vir pelo Asaas.',
-    variant: 'success', screen: 'dark', buttonText: 'ENTENDI',
+    variant: 'success', screen: 'light', buttonText: 'ENTENDI',
   },
   billing_reactivation_error: {
     title: 'Falha ao reativar',
