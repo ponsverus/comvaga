@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { useReviewPublicationConsent } from '../../../feedback/useReviewPublicationConsent';
 import {
   addBusinessFavorite,
   createBusinessReview,
@@ -20,8 +21,10 @@ export function useShowcaseInteractions({
   const [reviewLoading, setReviewLoading] = useState(false);
   const [clientId, setClientId] = useState(null);
   const favoriteLockRef = useRef(false);
+  const reviewSubmitLock = useRef(false);
 
   const clientUserId = userType === 'client' ? user?.id ?? null : null;
+  const confirmReviewPublication = useReviewPublicationConsent(JSON.stringify([clientUserId, businessId]));
   const [previousClientUserId, setPreviousClientUserId] = useState(clientUserId);
   if (previousClientUserId !== clientUserId || (!businessId && (isFavorite || clientId !== null))) {
     setPreviousClientUserId(clientUserId);
@@ -77,22 +80,28 @@ export function useShowcaseInteractions({
   }, [ensureClientId, isFavorite, businessId, user, userType]);
 
   const submitReview = useCallback(async () => {
-    if (!user || userType !== 'client' || !businessId) return false;
-    const currentClientId = await ensureClientId();
-    if (!currentClientId) return false;
-    setReviewLoading(true);
+    if (!user || userType !== 'client' || !businessId || reviewSubmitLock.current) return false;
+    reviewSubmitLock.current = true;
     try {
+      const consent = await confirmReviewPublication();
+      if (!consent) return false;
+      setReviewLoading(true);
+      const currentClientId = await ensureClientId();
+      if (!currentClientId) return false;
       await createBusinessReview({
-        businessId: businessId,
+        businessId,
         rating: reviewRating,
         comment: reviewText || null,
+        consent,
       });
       await refreshReviews(businessId);
       return true;
     } finally {
+      reviewSubmitLock.current = false;
       setReviewLoading(false);
     }
   }, [
+    confirmReviewPublication,
     reviewRating,
     reviewText,
     businessId,

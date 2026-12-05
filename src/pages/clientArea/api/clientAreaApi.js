@@ -103,12 +103,13 @@ export async function fetchReviewedBookings(bookingIds) {
   return data || [];
 }
 
-export async function createBookingReview({ bookingId, rating, comment }) {
+export async function createBookingReview({ bookingId, rating, comment, consent }) {
   const { data, error } = await withAuthRetry(
     () => invokeProtectedAction('create_professional_review', {
       p_booking_id: bookingId,
       p_rating: rating,
       p_comment: comment ?? null,
+      p_consent: consent,
     }),
     6500,
     'create-review'

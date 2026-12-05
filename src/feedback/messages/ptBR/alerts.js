@@ -3,6 +3,14 @@ import { MEDIA_LIMITS } from '../../../utils/mediaLimits.js';
 const formatNumber = new Intl.NumberFormat('pt-BR');
 
 export const alerts = {
+  review_publish_confirm: {
+    title: 'Publicar depoimento?',
+    body: 'Seu nome, sua foto de perfil (se houver), sua nota e seu comentário (se houver) serão exibidos publicamente na vitrine e poderão ser encontrados por buscadores.',
+    variant: 'warning',
+    screen: 'dark',
+    confirmText: 'AUTORIZAR E PUBLICAR',
+    cancelText: 'CANCELAR',
+  },
   action_failed_support: {
     title: 'Algo fugiu do esperado',
     body:
