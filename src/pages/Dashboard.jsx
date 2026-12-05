@@ -160,6 +160,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     nextDayScheduleMetricsLoading,
     metricsFutureBookingsLoading,
     loadOverview,
+    refreshOverview,
   } = useDashboardMetrics({
     businessId: business?.id,
     today,
@@ -244,16 +245,14 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     professionals.some(p => p.user_id === user?.id),
   [professionals, user?.id]);
 
-  const { subscribeRealtime } = useDashboardRealtime({
+  useDashboardRealtime({
     activeTab,
-    revenueByDate,
-    revenueByMonth,
     today,
-    business,
+    businessId: business?.id,
     partnerProfessionalId,
-    professionals,
-    reloadAppointments,
-    loadOverview,
+    hasProfessionals: professionals.length > 0,
+    refreshAppointments: reloadAppointments,
+    refreshOverview,
     setNotifAppointments,
   });
   const {
@@ -336,8 +335,6 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     setEditingProfessionalId,
     setShowEditProfessional,
   });
-
-  useEffect(() => subscribeRealtime(), [subscribeRealtime]);
 
   const appointmentsByProfessional = useMemo(() => {
     const fonte = partnerProfessionalId

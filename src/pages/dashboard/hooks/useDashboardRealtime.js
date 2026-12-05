@@ -1,72 +1,68 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { supabase } from '../../../supabase';
+
+const REFRESH_DELAY_MS = 1200;
 
 export function useDashboardRealtime({
   activeTab,
-  revenueByDate,
-  revenueByMonth,
+  businessId,
   today,
-  business,
   partnerProfessionalId,
-  professionals,
-  reloadAppointments,
-  loadOverview,
+  hasProfessionals,
+  refreshAppointments,
+  refreshOverview,
   setNotifAppointments,
 }) {
-  const businessId = business?.id;
-  const reloadAppointmentsRef = useRef(reloadAppointments);
-  useEffect(() => { reloadAppointmentsRef.current = reloadAppointments; }, [reloadAppointments]);
+  const subscriptionRef = useRef(null);
+  const controlsRef = useRef(null);
 
-  const loadOverviewRef = useRef(loadOverview);
-  useEffect(() => { loadOverviewRef.current = loadOverview; }, [loadOverview]);
-
-  const realtimeRefreshTimerRef = useRef(null);
-  const realtimeDashboardContextRef = useRef({
-    activeTab,
-    revenueByDate,
-    revenueByMonth,
-    today,
-    businessId: businessId || null,
-    partnerProfessionalId,
-  });
   useEffect(() => {
-    realtimeDashboardContextRef.current = {
-      activeTab,
-      revenueByDate,
-      revenueByMonth,
-      today,
-      businessId: businessId || null,
-      partnerProfessionalId,
-    };
-  }, [activeTab, revenueByDate, revenueByMonth, today, businessId, partnerProfessionalId]);
+    controlsRef.current = { activeTab, refreshAppointments, refreshOverview };
+  }, [activeTab, refreshAppointments, refreshOverview]);
 
-  const appointmentProfIdsKey = useMemo(() => professionals.map(p => p.id).sort().join(','), [professionals]);
+  const refreshPending = useCallback(function refresh(scope) {
+    const isActive = () => subscriptionRef.current === scope;
+    if (!isActive()) return;
 
-  const subscribeRealtime = useCallback(() => {
-    if (!businessId || !appointmentProfIdsKey || !today) return;
-    const scheduleDashboardRefresh = () => {
-      if (realtimeRefreshTimerRef.current) {
-        window.clearTimeout(realtimeRefreshTimerRef.current);
+    const { activeTab, refreshAppointments, refreshOverview } = controlsRef.current;
+    const { pending, running } = scope;
+
+    const run = async (name, keys, load) => {
+      if (running.has(name)) return;
+      const requested = keys.filter(key => pending.delete(key));
+      if (!requested.length) return;
+      running.add(name);
+
+      let succeeded = false;
+      try {
+        succeeded = (await load({ isActive })) !== false;
+      } catch {
+        // Keep the refresh pending for the next event or tab change.
+      } finally {
+        running.delete(name);
+        if (!succeeded) requested.forEach(key => pending.add(key));
+        if (succeeded && scope.timer === null && keys.some(key => pending.has(key))) {
+          refresh(scope);
+        }
       }
-
-      realtimeRefreshTimerRef.current = window.setTimeout(() => {
-        const ctx = realtimeDashboardContextRef.current;
-        if (!ctx.businessId || !ctx.today) return;
-
-        Promise.resolve(reloadAppointmentsRef.current()).catch(() => {});
-        Promise.resolve(loadOverviewRef.current(
-          ctx.businessId,
-          ctx.today,
-          ctx.revenueByDate || ctx.today,
-          ctx.revenueByMonth,
-          ctx.partnerProfessionalId,
-          { silent: true }
-        )).catch(() => {});
-
-        realtimeRefreshTimerRef.current = null;
-      }, 1200);
     };
 
+    if (activeTab === 'appointments') {
+      void run('appointments', ['appointments'], refreshAppointments);
+    }
+    if (activeTab === 'overview' || pending.has('topCards')) {
+      void run('overview', ['overview', 'topCards'], refreshOverview);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!businessId || !hasProfessionals || !today) return;
+    const previousDay = new Date(`${today}T00:00:00Z`);
+    previousDay.setUTCDate(previousDay.getUTCDate() - 1);
+    const yesterday = previousDay.toISOString().slice(0, 10);
+
+    const scope = { pending: new Set(), running: new Set(), timer: null };
+    subscriptionRef.current = scope;
     const channelName = partnerProfessionalId
       ? `appointments:${businessId}:${partnerProfessionalId}`
       : `appointments:${businessId}`;
@@ -75,19 +71,34 @@ export function useDashboardRealtime({
       : `business_id=eq.${businessId}`;
     const channel = supabase.channel(channelName)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments', filter: channelFilter }, (payload) => {
-        if (payload?.eventType === 'INSERT') {
-          setNotifAppointments(prev => prev + 1);
+        if (subscriptionRef.current !== scope) return;
+
+        const isInsert = payload?.eventType === 'INSERT';
+        const date = payload?.new?.date;
+        if (isInsert) setNotifAppointments(count => count + 1);
+        if (!isInsert || !date || date >= today) scope.pending.add('appointments');
+        scope.pending.add('overview');
+        // UPDATE and DELETE may omit the previous date in the Realtime payload.
+        if (!isInsert || !date || (date >= yesterday && date <= today)) {
+          scope.pending.add('topCards');
         }
-        scheduleDashboardRefresh();
+
+        window.clearTimeout(scope.timer);
+        scope.timer = window.setTimeout(() => {
+          scope.timer = null;
+          refreshPending(scope);
+        }, REFRESH_DELAY_MS);
       }).subscribe();
+
     return () => {
-      if (realtimeRefreshTimerRef.current) {
-        window.clearTimeout(realtimeRefreshTimerRef.current);
-        realtimeRefreshTimerRef.current = null;
-      }
+      subscriptionRef.current = null;
+      window.clearTimeout(scope.timer);
       supabase.removeChannel(channel);
     };
-  }, [businessId, appointmentProfIdsKey, today, partnerProfessionalId, setNotifAppointments]);
+  }, [businessId, hasProfessionals, today, partnerProfessionalId, refreshPending, setNotifAppointments]);
 
-  return { subscribeRealtime };
+  useEffect(() => {
+    const scope = subscriptionRef.current;
+    if (scope && scope.timer === null) refreshPending(scope);
+  }, [activeTab, refreshPending]);
 }
