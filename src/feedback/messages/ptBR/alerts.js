@@ -5,7 +5,7 @@ const formatNumber = new Intl.NumberFormat('pt-BR');
 export const alerts = {
   review_publish_confirm: {
     title: 'Publicar depoimento?',
-    body: 'Seu nome, sua foto de perfil (se houver), sua nota e seu comentário (se houver) serão exibidos publicamente na vitrine e poderão ser encontrados por buscadores.',
+    body: 'Seu nome, sua foto de perfil (se houver), sua nota e seu comentário (se houver) ficam visíveis publicamente na vitrine e podem ser encontrados por buscadores.',
     variant: 'warning',
     screen: 'dark',
     confirmText: 'AUTORIZAR E PUBLICAR',
