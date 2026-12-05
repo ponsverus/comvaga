@@ -12,7 +12,7 @@ test('valor de oferta: maior que o original é ignorado', () => assert.equal(get
 test('valor de oferta: igual ao original é ignorado', () => assert.equal(getEffectiveServicePrice({ price: 100, offer_price: 100 }), 100));
 test('valor de oferta: zero é ignorado', () => assert.equal(getEffectiveServicePrice({ price: 100, offer_price: 0 }), 100));
 test('valor de oferta: vazio é ignorado', () => assert.equal(getEffectiveServicePrice({ price: '80', offer_price: '' }), 80));
-test('vitrine: usa o preço efetivo devolvido pela consulta', () => {
+test('vitrine: usa o valor efetivo devolvido pela consulta', () => {
   assert.equal(getEffectiveServicePrice({ price: 100, offer_price: 80, effective_price: '90.00' }), 90);
 });
 test('agendamento: valor final registrado permanece preservado', () => assert.equal(getAppointmentPrice({ final_price: 25, services: { price: 100 } }), 25));
