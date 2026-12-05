@@ -36,7 +36,7 @@ beforeEach(() => {
 });
 
 describe('Calendário de agendamento com backend totalmente simulado', () => {
-  it('exibe o preço efetivo fornecido ao calendário', () => {
+  it('exibe o valor efetivo fornecido ao calendário', () => {
     render(<BookingCalendar {...base} service={{ ...base.service, effective_price: 80 }} />);
 
     expect(screen.getByText(/R\$ 80,00/)).toBeInTheDocument();
@@ -128,7 +128,7 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     expect(screen.getByRole('dialog', { name: 'Agendamento Corte' })).toBeVisible();
   });
 
-  it('volta ao mês oficial quando o horário chega e mantém a navegação por mês', () => {
+  it('volta ao mês oficial quando o horário chega e mantém a troca de mês', () => {
     const { rerender } = render(<BookingCalendar {...base} todayISO={null} officialTimeUnavailable />);
 
     rerender(<BookingCalendar {...base} />);
@@ -147,7 +147,7 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     expect(screen.getByRole('button', { name: /17 de novembro de 2026/i })).toHaveAttribute('aria-current', 'date');
   });
 
-  it('consulta com o profissional e a duração atuais depois que o serviço muda', async () => {
+  it('consulta com o profissional e o tempo atuais depois que o trabalho muda', async () => {
     const oldRequest = deferred();
     supabase.rpc.mockReturnValueOnce(oldRequest.promise)
       .mockResolvedValueOnce({ data: [slots('10:00')], error: null });
