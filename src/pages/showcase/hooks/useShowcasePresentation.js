@@ -41,8 +41,8 @@ export function getShowcaseTopStyles({ isLight, isProfessional = false, isFavori
   return {
     headerBack: isLight ? 'text-vsub hover:text-vtext' : 'text-vsub hover:text-primary',
     reviewButton: isLight
-      ? (isProfessional ? 'bg-vcard2 border-vborder2 text-vmuted cursor-not-allowed' : 'bg-vcard2 hover:bg-vcard border-vborder text-vtext')
-      : (isProfessional ? 'bg-transparent border-vmuted/60 text-vmuted cursor-not-allowed' : 'bg-transparent border-primary/50 text-primary hover:border-primary'),
+      ? (isProfessional ? 'border-vborder2 text-vmuted cursor-not-allowed' : 'border-vborder text-vtext')
+      : (isProfessional ? 'border-vmuted/60 text-vmuted cursor-not-allowed' : 'border-primary/50 text-primary hover:border-primary'),
     favoriteButton: isProfessional
       ? 'text-vmuted cursor-not-allowed'
       : isFavorite

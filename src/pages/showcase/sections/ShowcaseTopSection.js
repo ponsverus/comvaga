@@ -86,7 +86,7 @@ export default function ShowcaseTopSection({ header, business, actions }) {
 		type: "button",
 		onClick: actions.onOpenReview,
 		disabled: !!header.isProfessional || !!header.loading,
-		className: `flex items-center gap-2 h-9 px-5 rounded-button transition-all border uppercase focus:outline-none focus:ring-0 ${header.reviewButton}`
+		className: `flex items-center gap-2 h-9 px-5 rounded-button transition-all border bg-transparent uppercase focus:outline-none focus:ring-0 ${header.reviewButton}`
 	}, /* @__PURE__ */ React.createElement(StarChar, {
 		size: 18,
 		className: "text-primary"
