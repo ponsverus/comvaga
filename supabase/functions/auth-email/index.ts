@@ -42,6 +42,37 @@ type ProviderSendError = Error & {
 
 type AuthEmailLogStatus = 'received' | 'sent' | 'provider_error' | 'internal_error';
 
+type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+type AuthEmailLogInsert = {
+  request_id: string;
+  auth_user_id?: string | null;
+  action_type: string;
+  status: AuthEmailLogStatus;
+  provider?: string;
+  provider_message_id?: string | null;
+  http_status?: number | null;
+  error_code?: string | null;
+  error_message?: string | null;
+  email_hash?: string | null;
+  masked_email?: string | null;
+  metadata?: JsonValue;
+};
+
+type AuthEmailLogDatabase = {
+  public: {
+    Tables: {
+      auth_email_logs: {
+        Row: Required<AuthEmailLogInsert> & { id: number; created_at: string };
+        Insert: AuthEmailLogInsert;
+        Update: Partial<AuthEmailLogInsert>;
+        Relationships: [];
+      };
+    };
+    Views: Record<never, never>;
+    Functions: Record<never, never>;
+  };
+};
+
 type AuthEmailLogInput = {
   requestId: string;
   authUserId?: string | null;
@@ -52,7 +83,7 @@ type AuthEmailLogInput = {
   httpStatus?: number | null;
   errorCode?: string | null;
   errorMessage?: string | null;
-  metadata?: Record<string, unknown>;
+  metadata?: Record<string, JsonValue>;
 };
 
 const ONESIGNAL_EMAIL_ENDPOINT = 'https://api.onesignal.com/notifications?c=email';
@@ -130,7 +161,7 @@ function providerErrorMessage(error: unknown, fallback: string) {
   }
   return fallback;
 }
-let cachedSupabaseAdmin: ReturnType<typeof createClient> | null | undefined;
+let cachedSupabaseAdmin: ReturnType<typeof createClient<AuthEmailLogDatabase>> | null | undefined;
 
 function getSupabaseAdmin() {
   if (cachedSupabaseAdmin !== undefined) return cachedSupabaseAdmin;
@@ -142,7 +173,7 @@ function getSupabaseAdmin() {
     return cachedSupabaseAdmin;
   }
 
-  cachedSupabaseAdmin = createClient(supabaseUrl, serviceKey, {
+  cachedSupabaseAdmin = createClient<AuthEmailLogDatabase>(supabaseUrl, serviceKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
