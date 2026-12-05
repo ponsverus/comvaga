@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../supabase';
 import { useReviewPublicationConsent } from '../../feedback/useReviewPublicationConsent';
 import { isRateLimitError } from '../../utils/errorUtils';
+import { setFavorite } from '../../utils/favorites';
 import { getRequestErrorKey } from '../../utils/requestError';
 import {
   cancelClientAppointment,
@@ -9,7 +10,6 @@ import {
   fetchClientAppointments,
   fetchClientFavorites,
   fetchReviewedBookings,
-  removeClientFavorite,
 } from './api/clientAreaApi';
 import { PAGE_SIZE, mergeById, sortByDateThenTimeDesc } from './utils';
 
@@ -73,6 +73,7 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
       id: f.id,
       created_at: f.created_at,
       type: f.favorite_type,
+      targetId: f.favorite_type === 'business' ? f.business_id : f.professional_id,
       businesses: f.favorite_type === 'business' && f.business_name
         ? { name: f.business_name, slug: f.business_slug, logo_path: f.business_logo_path, business_type: f.business_type }
         : null,
@@ -242,7 +243,7 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
       setReviewTarget(null);
       setReviewText('');
       setReviewRating(0);
-      feedback.showMessage('showcase.review_sent', { variant: 'success' });
+      feedback.showMessage('showcase.review_sent');
     } catch (e) {
       const requestKey = getRequestErrorKey(e);
       if (requestKey === 'alerts.rate_limit_exceeded' || isRateLimitError(e)) {
@@ -263,13 +264,19 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
 
   const removeFavorite = async (favoriteId) => {
     if (!clientId || removingFavoriteRef.current) return;
+    const favorite = favorites.find((item) => item.id === favoriteId);
+    if (!favorite) return;
     try {
       removingFavoriteRef.current = true;
       setRemovingFavoriteId(favoriteId);
-      await removeClientFavorite({ favoriteId: favoriteId, clientId: clientId });
+      await setFavorite({ type: favorite.type, targetId: favorite.targetId, favorite: false });
       setFavorites(prev => prev.filter(f => f.id !== favoriteId));
       uiAlert('clientArea.favorite_removed', 'success');
-    } catch {
+    } catch (error) {
+      if (isRateLimitError(error)) {
+        uiAlert('alerts.rate_limit_exceeded', 'warning');
+        return;
+      }
       uiAlert('clientArea.favorite_remove_error', 'error');
     } finally {
       removingFavoriteRef.current = false;

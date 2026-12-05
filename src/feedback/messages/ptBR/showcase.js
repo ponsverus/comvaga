@@ -120,6 +120,8 @@ export const showcase = {
   review_sent: {
     title: 'Depoimento registrado',
     body: 'Seu depoimento foi enviado com sucesso.',
+    variant: 'success',
+    screen: 'light',
     buttonText: 'OK',
   },
   review_rate_limit: {

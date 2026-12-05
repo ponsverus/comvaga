@@ -1,11 +1,10 @@
 import { useCallback, useRef, useState } from 'react';
 import { useReviewPublicationConsent } from '../../../feedback/useReviewPublicationConsent';
+import { setFavorite } from '../../../utils/favorites';
 import {
-  addBusinessFavorite,
   createBusinessReview,
   fetchCurrentClientId,
   fetchBusinessFavorite,
-  removeBusinessFavorite,
 } from '../api/showcaseApi';
 
 export function useShowcaseInteractions({
@@ -63,16 +62,11 @@ export function useShowcaseInteractions({
     favoriteLockRef.current = true;
     setFavoriteLoading(true);
     try {
-      const currentClientId = await ensureClientId();
-      if (!currentClientId) return false;
-      if (isFavorite) {
-        await removeBusinessFavorite({ clientId: currentClientId, businessId: businessId });
-        setIsFavorite(false);
-        return false;
-      }
-      await addBusinessFavorite({ clientId: currentClientId, businessId: businessId });
-      setIsFavorite(true);
-      return true;
+      if (!await ensureClientId()) return false;
+      const nextFavorite = !isFavorite;
+      await setFavorite({ type: 'business', targetId: businessId, favorite: nextFavorite });
+      setIsFavorite(nextFavorite);
+      return nextFavorite;
     } finally {
       favoriteLockRef.current = false;
       setFavoriteLoading(false);

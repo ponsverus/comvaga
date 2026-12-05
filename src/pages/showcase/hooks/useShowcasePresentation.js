@@ -40,11 +40,9 @@ export function resolveFacebook(fbRaw) {
 export function getShowcaseTopStyles({ isLight, isProfessional = false, isFavorite = false }) {
   return {
     headerBack: isLight ? 'text-vsub hover:text-vtext' : 'text-vsub hover:text-primary',
-    reviewButton: isProfessional
-      ? 'text-vmuted cursor-not-allowed'
-      : isLight
-        ? 'text-vsub hover:text-vtext'
-        : 'text-vsub hover:text-primary',
+    reviewButton: isLight
+      ? (isProfessional ? 'border-vborder2 text-vmuted cursor-not-allowed' : 'border-vborder text-vtext')
+      : (isProfessional ? 'border-vmuted/60 text-vmuted cursor-not-allowed' : 'border-primary/50 text-primary hover:border-primary'),
     favoriteButton: isProfessional
       ? 'text-vmuted cursor-not-allowed'
       : isFavorite
@@ -146,7 +144,6 @@ export function useShowcasePresentation({
 
   const styles = {
     ...getShowcaseTopStyles({ isLight, isProfessional, isFavorite }),
-    reviewButton: isLight ? (isProfessional ? 'bg-vcard2 border-vborder2 text-vmuted cursor-not-allowed' : 'bg-vcard2 hover:bg-vcard border-vborder text-vtext') : (isProfessional ? 'bg-vcard border-vborder2 text-vmuted cursor-not-allowed' : 'bg-primary/20 hover:bg-primary/30 border-primary/50 text-primary'),
     depoModalBg: isLight ? 'bg-vcard border-vborder' : 'bg-dark-100 border-gray-800',
     depoModalTitle: isLight ? 'text-vtext' : 'text-white',
     depoModalClose: isLight ? 'text-vmuted hover:text-vtext' : 'text-gray-400 hover:text-white',
