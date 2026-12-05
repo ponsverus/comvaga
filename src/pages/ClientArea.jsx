@@ -263,10 +263,10 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                 )}
               </div>
               <input ref={fileInputRef} type="file" accept={IMAGE_ACCEPT} onChange={onPickAvatar} className="hidden" />
-              <button onClick={openFilePicker} disabled={uploadingAvatar} className="h-7 sm:h-9 px-5 bg-dark-200 border border-gray-800 hover:border-primary/50 rounded-button text-sm transition-all uppercase focus:outline-none">
+              <button onClick={openFilePicker} disabled={uploadingAvatar} className="sm:h-9 px-5 py-1.5 sm:py-0 bg-dark-200 border border-gray-800 hover:border-primary/50 rounded-button text-[11px] sm:text-sm transition-all uppercase focus:outline-none">
                 {uploadingAvatar ? 'ENVIANDO...' : 'FOTO'}
               </button>
-              <button onClick={() => onLogout?.()} className="h-7 sm:h-9 flex items-center gap-2 px-5 md:px-4 bg-red-600 hover:bg-red-700 text-white rounded-button text-sm transition-all uppercase focus:outline-none">
+              <button onClick={() => onLogout?.()} className="h-7 sm:h-9 flex items-center gap-2 px-5 max-sm:px-4 md:px-4 bg-red-600 hover:bg-red-700 text-white rounded-button text-sm transition-all uppercase focus:outline-none">
                 <LogOut className="w-4 h-4" />
                 <span className="hidden sm:inline">SAIR</span>
               </button>
