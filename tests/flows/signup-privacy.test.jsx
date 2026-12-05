@@ -35,7 +35,7 @@ it.each([
   [SignupClient, '/cadastro/cliente', { accountType: 'client' }],
   [SignupProfessional, '/cadastro/profissional?plan=premium', { accountType: 'professional', selectedPlan: 'premium' }],
   [PartnerSignup, '/cadastro/parceiro', { accountType: 'partner' }],
-])('encaminha %s ao cadastro privado e mostra a orientação neutra', async (Form, path, account) => {
+])('encaminha %s ao cadastro privado e mostra o aviso neutro', async (Form, path, account) => {
   submit(Form, path);
 
   await waitFor(() => expect(supabase.functions.invoke).toHaveBeenCalledExactlyOnceWith('signup', {
