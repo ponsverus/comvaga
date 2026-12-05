@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import InitialAvatar from '../../../components/InitialAvatar';
 
 const REVIEWS_PER_PAGE = 12;
 
@@ -104,9 +105,7 @@ export default function PaginatedReviews({
                   <img src={dep.avatarClientUrl} alt={dep.users?.name} className="w-full h-full object-cover" />
                 </div>
               ) : (
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-normal shrink-0">
-                  {dep.users?.name?.[0] || 'A'}
-                </div>
+                <InitialAvatar name={dep.users?.name || 'Cliente'} className="size-10 text-base" />
               )}
               <div className="flex-1">
                 <p className="text-sm font-normal uppercase">{dep.users?.name || 'Cliente'}</p>
