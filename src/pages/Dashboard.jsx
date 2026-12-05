@@ -488,6 +488,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                       label="Alterar logo"
                       uploading={logoUploading}
                       onClick={() => logoInputRef.current?.click()}
+                      lightBackground
                     />
                   )}
                 </div>
