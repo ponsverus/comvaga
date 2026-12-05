@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  fetchShowcaseServiceById,
   fetchShowcaseServicesFirstPages,
   fetchShowcaseServicesPage,
 } from '../../src/pages/showcase/api/showcaseApi';
@@ -37,4 +38,20 @@ describe('Showcase service pagination', () => {
       p_cursor_id: 'service-1',
     });
   });
+});
+
+it('loads a service for rebooking through the showcase RPC', async () => {
+  const service = { id: 'service-1', price: 80, offer_price: 60 };
+  const maybeSingle = vi.fn().mockResolvedValue({ data: service, error: null });
+  supabase.rpc.mockReset().mockReturnValue({ maybeSingle });
+
+  await expect(fetchShowcaseServiceById({
+    serviceId: 'service-1',
+    professionalId: 'professional-1',
+  })).resolves.toEqual({ ...service, effective_price: 60 });
+  expect(supabase.rpc).toHaveBeenCalledWith('get_showcase_service_by_id', {
+    p_service_id: 'service-1',
+    p_professional_id: 'professional-1',
+  });
+  expect(maybeSingle).toHaveBeenCalledOnce();
 });

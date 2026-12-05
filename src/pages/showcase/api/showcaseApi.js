@@ -120,15 +120,10 @@ export async function fetchShowcaseServicesFirstPages(businessId, professionalId
 export async function fetchShowcaseServiceById({ serviceId, professionalId }) {
   if (!serviceId || !professionalId) return null;
   const { data: service, error } = await withPublicAuthRetry(
-    () => supabase
-      .from('services')
-      .select('id, business_id, professional_id, name, duration_minutes, price, offer_price, is_active')
-      .eq('id', serviceId)
-      .eq('professional_id', professionalId)
-      .eq('is_active', true)
-      .is('deleted_at', null)
-      .is('deletion_reason', null)
-      .maybeSingle(),
+    () => supabase.rpc('get_showcase_service_by_id', {
+      p_service_id: serviceId,
+      p_professional_id: professionalId,
+    }).maybeSingle(),
     7000,
     'showcase-service-by-id'
   );
