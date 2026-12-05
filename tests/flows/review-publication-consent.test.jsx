@@ -50,7 +50,7 @@ const flows = [
   },
 ];
 
-it.each(flows)('pede autorização em cada tentativa e publica uma única vez no fluxo de $name', async (flow) => {
+it.each(flows)('pede aval em cada tentativa e publica uma única vez no fluxo de $name', async (flow) => {
   const { submit } = flow.render();
 
   const open = () => {
