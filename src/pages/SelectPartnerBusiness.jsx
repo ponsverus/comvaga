@@ -102,7 +102,7 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
   const searchResultsRef = useRef(null);
 
   const showRequestAlert = (message, variant = 'warning') => {
-    feedback.showCustom({ title: 'Acesso solicitado', body: message, variant, screen: 'light', buttonText: 'OK' });
+    feedback.showCustom({ title: 'Acesso solicitado', body: message, variant, screen: variant === 'success' ? 'light' : 'dark', buttonText: 'OK' });
   };
 
   useEffect(() => {
