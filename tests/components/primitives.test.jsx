@@ -31,7 +31,7 @@ describe('BusinessGroupNotice', () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
-  it('mantém a ação de tentar novamente após fechar e reabre o alerta se a falha voltar', () => {
+  it('mantem o comando de tentar novamente apos fechar e reabre o alerta se a falha voltar', () => {
     const onRetry = vi.fn();
     const { rerender } = render(<BusinessGroupNotice status="error" onRetry={onRetry} />);
     const dialog = screen.getByRole('dialog', { name: 'Erro ao carregar' });
