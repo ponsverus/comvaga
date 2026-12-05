@@ -248,11 +248,11 @@ export function useDashboardBootstrap({
     });
   }, []);
 
-  const reloadAppointments = useCallback(async (businessId, professionalIds, todayDate) => {
-    const id = businessId || business?.id;
-    const ids = professionalIds || professionals.map((item) => item.id);
-    const dataBase = todayDate || todayRef.current;
-    if (!id || !ids?.length || !dataBase) return;
+  const reloadAppointments = useCallback(async ({ isActive = () => true } = {}) => {
+    const id = business?.id;
+    const ids = professionals.map((item) => item.id);
+    const dataBase = todayRef.current;
+    if (!id || !ids.length || !dataBase) return false;
     const rows = await fetchAppointmentsBusiness({
       businessId: id,
       professionalIds: ids,
@@ -260,6 +260,7 @@ export function useDashboardBootstrap({
       limit: APPOINTMENTS_PAGE_SIZE + 1,
       cursor: null,
     });
+    if (!isActive()) return false;
     const visibleRows = rows.slice(0, APPOINTMENTS_PAGE_SIZE);
     setAppointments(visibleRows);
     setAppointmentsHasMore(rows.length > APPOINTMENTS_PAGE_SIZE);

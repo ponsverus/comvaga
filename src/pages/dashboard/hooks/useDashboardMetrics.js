@@ -55,7 +55,7 @@ export function useDashboardMetrics({
       professionalId: profId,
     })
       .then((overview) => {
-        if (!isCurrent()) return;
+        if (!isCurrent()) return false;
         setTodayMetrics(overview.todayMetrics);
         setMetricsTopCards(overview.metricsTopCards);
         setMetricsDay(overview.metricsDay);
@@ -63,11 +63,14 @@ export function useDashboardMetrics({
         setNextDayScheduleMetrics(overview.nextDayScheduleMetrics);
         setMetricsFutureBookings(overview.metricsFutureBookings);
         setNextAppointment(overview.nextAppointment);
+        return true;
       })
       .catch((error) => {
-        if (!isCurrent()) return;
-        clearOverview();
-        if (!silent && typeof onLoadError === 'function') onLoadError(error);
+        if (isCurrent() && !silent) {
+          clearOverview();
+          onLoadError?.(error);
+        }
+        return false;
       });
   }, [clearOverview, onLoadError]);
 
@@ -91,6 +94,16 @@ export function useDashboardMetrics({
       if (!silent && refreshRunRef.current === refreshId) setRefreshingOverview(false);
     }
   }, [businessId, partnerProfessionalId, requestOverview, revenueByDate, revenueByMonth, today]);
+
+  const refreshOverview = useCallback(({ isActive }) => requestOverview({
+    id: businessId,
+    refDateISO: today,
+    selectedDateISO: revenueByDate || today,
+    month: revenueByMonth,
+    profId: partnerProfessionalId,
+    silent: true,
+    isActive,
+  }), [businessId, partnerProfessionalId, requestOverview, revenueByDate, revenueByMonth, today]);
 
   const loadToday = useCallback((id = businessId, profId = partnerProfessionalId, options = {}) => (
     loadOverview(id, today, revenueByDate || today, revenueByMonth, profId, options)
@@ -137,6 +150,7 @@ export function useDashboardMetrics({
     metricsFutureBookingsLoading: loading,
     nextAppointmentLoading: loading,
     loadOverview,
+    refreshOverview,
     loadToday,
     loadDay,
     loadMonth,
