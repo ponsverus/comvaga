@@ -1,8 +1,9 @@
 import { IMAGE_ACCEPT } from '../utils/media';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router';
 import { CalendarIcon, ProfessionalIcon, TrendingUpIcon, UsersIcon } from '../components/icons';
 import AppFooter from '../components/AppFooter';
+import MobileImagePickerButton from '../components/MobileImagePickerButton';
 import { Eye, LogOut, AlertCircle } from 'lucide-react';
 import { formatPhoneForDisplay } from '../utils/phone';
 import { formatMoneyBR } from '../utils/money';
@@ -55,6 +56,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const supportHref = useSupportHref();
   const location = useLocation();
   const feedback = useFeedback();
+  const logoInputRef = useRef(null);
 
   const uiAlert = useCallback(async (key, variant = 'info', params = {}) => {
     if (feedback?.showMessage) return feedback.showMessage(key, { variant, ...params });
@@ -475,10 +477,19 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center h-20">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full overflow-hidden border border-gray-800 bg-dark-200 flex items-center justify-center shrink-0">
-                  {business.logo_path
-                    ? <img src={getPublicUrl('logos', business.logo_path)} alt="Logo" className="w-full h-full object-cover" />
-                    : <div className="w-12 h-12 bg-gradient-to-br from-primary to-yellow-600 rounded-full flex items-center justify-center"><ProfessionalIcon className="w-7 h-7 text-black" /></div>}
+                <div className="relative shrink-0">
+                  <div className="w-12 h-12 rounded-full overflow-hidden border border-gray-800 bg-dark-200 flex items-center justify-center shrink-0">
+                    {business.logo_path
+                      ? <img src={getPublicUrl('logos', business.logo_path)} alt="Logo" className="w-full h-full object-cover" />
+                      : <div className="w-12 h-12 bg-gradient-to-br from-primary to-yellow-600 rounded-full flex items-center justify-center"><ProfessionalIcon className="w-7 h-7 text-black" /></div>}
+                  </div>
+                  {isOwner && (
+                    <MobileImagePickerButton
+                      label="Alterar logo"
+                      uploading={logoUploading}
+                      onClick={() => logoInputRef.current?.click()}
+                    />
+                  )}
                 </div>
                 <div>
                   <h1 className="text-xl font-normal">{business.name}</h1>
@@ -494,11 +505,10 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                   <Eye className="w-4 h-4" />VER VITRINE
                 </Link>
                 {isOwner && (
-                  <label className="inline-block">
-                    <input type="file" accept={IMAGE_ACCEPT} className="hidden" onChange={(e) => uploadLogoBusiness(e.target.files?.[0])} disabled={logoUploading} />
-                    <span className={`inline-flex items-center justify-center text-center rounded-button font-normal border transition-all uppercase focus:outline-none ${logoUploading ? 'bg-gray-900 border-gray-800 text-gray-600 cursor-not-allowed' : 'bg-primary/10 hover:bg-primary/20 border-primary/30 text-primary cursor-pointer'}  px-4 py-1.5 text-[11px] sm:px-4 sm:py-2 sm:text-sm md:py-0 md:h-9`}>
-                      <span className="sm:hidden">{logoUploading ? 'ENVIANDO...' : 'LOGO'}</span>
-                      <span className="hidden sm:inline">{logoUploading ? 'ENVIANDO...' : 'ALTERAR LOGO'}</span>
+                  <label className="hidden sm:inline-block">
+                    <input ref={logoInputRef} type="file" accept={IMAGE_ACCEPT} className="hidden" onChange={(e) => uploadLogoBusiness(e.target.files?.[0])} disabled={logoUploading} />
+                    <span className={`inline-flex items-center justify-center text-center rounded-button font-normal border transition-all uppercase focus:outline-none ${logoUploading ? 'bg-gray-900 border-gray-800 text-gray-600 cursor-not-allowed' : 'bg-primary/10 hover:bg-primary/20 border-primary/30 text-primary cursor-pointer'} px-4 py-2 text-sm md:h-9 md:py-0`}>
+                      {logoUploading ? 'ENVIANDO...' : 'ALTERAR LOGO'}
                     </span>
                   </label>
                 )}

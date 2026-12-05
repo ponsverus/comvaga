@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import { LogOut } from 'lucide-react';
 import { SearchIcon, TimePastIcon, UserIcon } from '../components/icons';
 import AppFooter from '../components/AppFooter';
+import MobileImagePickerButton from '../components/MobileImagePickerButton';
 import { useFeedback } from '../feedback/useFeedback';
 import { getPublicUrl } from '../utils/storage';
 import { getRequestErrorKey } from '../utils/requestError';
@@ -204,18 +205,25 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
       <header className="bg-dark-100 border-b border-gray-800 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16 sm:h-20">
-            <Link to="/" className="flex items-center gap-3">
-              <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden border border-gray-800 bg-dark-200 flex items-center justify-center">
-                {avatarUrl
-                  ? <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
-                  : <span className="text-white font-normal">{avatarFallback}</span>
-                }
-              </div>
-              <div className="hidden sm:block">
-                <h1 className="text-xl sm:text-2xl font-normal">MINHA ÁREA</h1>
-                <p className="text-xs text-blue-400 -mt-1">CLIENTE</p>
-              </div>
-            </Link>
+            <div className="relative">
+              <Link to="/" className="flex items-center gap-3">
+                <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden border border-gray-800 bg-dark-200 flex items-center justify-center">
+                  {avatarUrl
+                    ? <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                    : <span className="text-white font-normal">{avatarFallback}</span>
+                  }
+                </div>
+                <div className="hidden sm:block">
+                  <h1 className="text-xl sm:text-2xl font-normal">MINHA ÁREA</h1>
+                  <p className="text-xs text-blue-400 -mt-1">CLIENTE</p>
+                </div>
+              </Link>
+              <MobileImagePickerButton
+                label="Alterar foto do perfil"
+                uploading={uploadingAvatar}
+                onClick={openFilePicker}
+              />
+            </div>
             <div className="flex items-center gap-2">
               <div ref={desktopSearchRef} className="relative hidden md:block">
                 <div
@@ -263,7 +271,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                 )}
               </div>
               <input ref={fileInputRef} type="file" accept={IMAGE_ACCEPT} onChange={onPickAvatar} className="hidden" />
-              <button onClick={openFilePicker} disabled={uploadingAvatar} className="sm:h-9 px-5 py-1.5 sm:py-0 bg-dark-200 border border-gray-800 hover:border-primary/50 rounded-button text-[11px] sm:text-sm transition-all uppercase focus:outline-none">
+              <button onClick={openFilePicker} disabled={uploadingAvatar} className="hidden h-9 px-5 bg-dark-200 border border-gray-800 hover:border-primary/50 rounded-button text-sm transition-all uppercase focus:outline-none sm:inline-block">
                 {uploadingAvatar ? 'ENVIANDO...' : 'FOTO'}
               </button>
               <button onClick={() => onLogout?.()} className="h-7 sm:h-9 flex items-center gap-2 px-5 max-sm:px-4 md:px-4 bg-red-600 hover:bg-red-700 text-white rounded-button text-sm transition-all uppercase focus:outline-none">
