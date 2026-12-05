@@ -1,4 +1,4 @@
-import { Webhook } from 'https://esm.sh/standardwebhooks@1.0.0';
+import { Webhook } from 'npm:standardwebhooks@1.0.0';
 import { createAdminClient, getSupabaseUrl } from '../_shared/supabase.ts';
 import { createSignupHandler, type SignupRequest } from './handler.ts';
 
