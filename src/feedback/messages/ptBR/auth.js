@@ -1,6 +1,6 @@
 export const emailConfirmationRecoveryHint =
-  'Se o link expirou ou você não o encontrar, clique em TROCAR SENHA. ' +
-  'Ao abrir o link de recuperação, você confirma seu e-mail e pode definir uma nova senha.';
+  'Se o link expirou ou caso deixe de encontrá-lo, clique em TROCAR SENHA. ' +
+  'Ao abrir o link de troca, você confirma seu e-mail e pode definir uma nova senha.';
 
 export const login = {
   auth_error: {
