@@ -16,6 +16,7 @@ import { getRequestErrorKey } from '../../../utils/requestError';
 import { isAuthSessionError, signOutLocalSession } from '../../../utils/authSession';
 import { buildServicePagesByProfessional, flattenServicePages, SERVICES_PAGE_SIZE } from '../../../utils/services';
 import { ptBR } from '../../../feedback/messages/ptBR';
+import { getAppointmentDate } from '../utils';
 import { useDashboardDayRollover } from './useDashboardDayRollover';
 
 const APPOINTMENTS_PAGE_SIZE = 50;
@@ -98,6 +99,10 @@ export function useDashboardBootstrap({
   const appointmentRequestVersion = useRef(0);
   const appointmentPageVersion = useRef(0);
   const businessId = business?.id;
+  const appointments = useMemo(() => {
+    if (!today || appointmentPage.date === today) return appointmentPage.rows;
+    return appointmentPage.rows.filter(appointment => getAppointmentDate(appointment) >= today);
+  }, [appointmentPage, today]);
   const appointmentsHasMore = appointmentPage.date === today && appointmentPage.hasMore;
   const appointmentsLoadingMore = loadingAppointmentPage?.businessId === businessId
     && loadingAppointmentPage?.professionals === professionals && loadingAppointmentPage?.date === today;
@@ -612,7 +617,7 @@ export function useDashboardBootstrap({
     setProfessionals,
     services,
     servicePagesByProfessional,
-    appointments: appointmentPage.rows,
+    appointments,
     appointmentsHasMore,
     appointmentsLoadingMore,
     galleryItems,

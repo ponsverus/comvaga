@@ -95,3 +95,26 @@ it('ignora uma página antiga da agenda quando a primeira página já foi atuali
   expect(result.current.appointmentsHasMore).toBe(false);
   expect(result.current.appointmentsLoadingMore).toBe(false);
 });
+
+it('mantém na agenda os dias atuais após a virada mesmo se a recarga falhar', async () => {
+  const yesterday = { id: 'yesterday', date: '2026-12-05' };
+  const today = { id: 'today', date: '2026-12-06' };
+  const tomorrow = { id: 'tomorrow', date: '2026-12-07' };
+  const { result } = await renderDashboard([yesterday, today, tomorrow]);
+  expect(result.current.appointments).toEqual([yesterday, today, tomorrow]);
+
+  fetchOfficialDate.mockResolvedValueOnce({ date: '2026-12-06', ts: '2026-12-06T00:00:00' });
+  await act(async () => { await result.current.fetchNowFromDb(); });
+  expect(result.current.appointments).toEqual([today, tomorrow]);
+  expect(fetchAppointmentsBusiness).toHaveBeenCalledTimes(1);
+
+  fetchAppointmentsBusiness.mockRejectedValueOnce(new Error('Offline'));
+  await expect(result.current.reloadAppointments()).rejects.toThrow('Offline');
+  expect(fetchAppointmentsBusiness).toHaveBeenLastCalledWith(expect.objectContaining({ startDate: '2026-12-06' }));
+  expect(result.current.appointments).toEqual([today, tomorrow]);
+
+  const updated = { id: 'new-booking', date: '2026-12-06' };
+  fetchAppointmentsBusiness.mockResolvedValueOnce([updated, tomorrow]);
+  await act(async () => { await result.current.reloadAppointments(); });
+  expect(result.current.appointments).toEqual([updated, tomorrow]);
+});

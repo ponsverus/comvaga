@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const RETRY_DELAY_MS = 45_000;
 
 export function useDashboardDayRollover({ serverNow, enabled, refreshClock }) {
   useEffect(() => {
@@ -15,12 +16,12 @@ export function useDashboardDayRollover({ serverNow, enabled, refreshClock }) {
     let timer;
     let active = true;
     let checking = false;
-    let nextCheck = midnight;
+    let dayWithScheduledRetry;
 
     const currentServerTime = () => serverTime + Math.max(0, Date.now() - serverNow.receivedAt);
-    const schedule = () => {
+    const schedule = (at = midnight) => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(check, Math.max(0, nextCheck - currentServerTime()));
+      timer = window.setTimeout(check, Math.max(0, at - currentServerTime()));
     };
 
     const check = async () => {
@@ -36,10 +37,18 @@ export function useDashboardDayRollover({ serverNow, enabled, refreshClock }) {
       try {
         await refreshClock();
       } catch {
-        // A visible/online transition can retry. Otherwise wait for the next day.
         if (active) {
-          nextCheck = midnight + (Math.floor((currentServerTime() - midnight) / DAY_MS) + 1) * DAY_MS;
-          schedule();
+          const failedAt = currentServerTime();
+          const day = Math.floor(failedAt / DAY_MS);
+          const nextMidnight = (day + 1) * DAY_MS;
+          // Schedule one short retry per day. Visibility and online events can
+          // still check immediately and replace the scheduled attempt.
+          if (dayWithScheduledRetry !== day) {
+            dayWithScheduledRetry = day;
+            schedule(Math.min(failedAt + RETRY_DELAY_MS, nextMidnight));
+          } else {
+            schedule(nextMidnight);
+          }
         }
       } finally {
         checking = false;
