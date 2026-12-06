@@ -1,3 +1,5 @@
+import { emailConfirmationRecoveryHint } from './auth.js';
+
 export const partnerSignup = {
   name_required:        { body: 'Informe seu nome para continuar.', variant: 'danger' },
   email_invalid:        { body: 'Informe um e-mail válido para continuar.', variant: 'danger' },
@@ -9,7 +11,12 @@ export const partnerLogin = {
   email_invalid:                  { body: 'Informe um e-mail válido para continuar.', variant: 'danger' },
   password_too_short:                { body: 'A senha deve ter pelo menos 7 caracteres.', variant: 'danger' },
   credentials_invalid:            { body: 'E-mail ou senha incorretos.', variant: 'danger' },
-  email_not_confirmed:            { body: 'Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada e spam.', variant: 'warning' },
+  email_not_confirmed: {
+    body:
+      'Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada e spam.\n' +
+      emailConfirmationRecoveryHint,
+    variant: 'warning',
+  },
   rate_limit_exceeded:            { body: 'Muitas tentativas em pouco tempo. Aguarde um minuto e tente novamente.', variant: 'warning' },
   auth_error:                     { body: 'Erro ao autenticar agora. Tente novamente.', variant: 'danger' },
   profile_access_unavailable:     { body: 'Ocorreu um erro ao confirmar seu perfil. Tente novamente em alguns segundos.', variant: 'danger' },
