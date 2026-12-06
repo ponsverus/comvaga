@@ -55,13 +55,45 @@ it('espera o painel voltar a ficar visível e evita consultas simultâneas', asy
   await act(async () => pending.resolve());
 });
 
-it('evita repetição em caso de falha e tenta novamente quando a conexão retorna', async () => {
+it('tenta uma vez após 45 segundos e aguarda outro sinal se a segunda consulta falhar', async () => {
+  const { advance, refreshClock } = startClock();
+  refreshClock.mockRejectedValueOnce(new Error('Offline')).mockRejectedValueOnce(new Error('Offline'));
+  await advance(2000);
+  expect(refreshClock).toHaveBeenCalledTimes(1);
+
+  await advance(44_999);
+  expect(refreshClock).toHaveBeenCalledTimes(1);
+  await advance(1);
+  expect(refreshClock).toHaveBeenCalledTimes(2);
+
+  await advance(2 * 60_000);
+  expect(refreshClock).toHaveBeenCalledTimes(2);
+  await act(async () => window.dispatchEvent(new Event('online')));
+  expect(refreshClock).toHaveBeenCalledTimes(3);
+});
+
+it('faz a tentativa pendente ao voltar para a aba se o prazo passou enquanto estava oculta', async () => {
+  const { advance, refreshClock, visibility } = startClock();
+  refreshClock.mockRejectedValueOnce(new Error('Offline'));
+  await advance(2000);
+  visibility.mockReturnValue(true);
+  await advance(45_000);
+  expect(refreshClock).toHaveBeenCalledTimes(1);
+
+  visibility.mockReturnValue(false);
+  await act(async () => document.dispatchEvent(new Event('visibilitychange')));
+  expect(refreshClock).toHaveBeenCalledTimes(2);
+});
+
+it('cancela a tentativa agendada se a conexão voltar antes dos 45 segundos', async () => {
   const { advance, refreshClock } = startClock();
   refreshClock.mockRejectedValueOnce(new Error('Offline'));
   await advance(2000);
-  await advance(60_000);
-  expect(refreshClock).toHaveBeenCalledTimes(1);
+  await advance(10_000);
 
   await act(async () => window.dispatchEvent(new Event('online')));
+  expect(refreshClock).toHaveBeenCalledTimes(2);
+
+  await advance(45_000);
   expect(refreshClock).toHaveBeenCalledTimes(2);
 });
