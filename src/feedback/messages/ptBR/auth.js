@@ -1,3 +1,7 @@
+export const emailConfirmationRecoveryHint =
+  'Se o link expirou ou você não o encontrar, clique em TROCAR SENHA. ' +
+  'Ao abrir o link de recuperação, você confirma seu e-mail e pode definir uma nova senha.';
+
 export const login = {
   auth_error: {
     title: 'Acesso indisponível no momento.',
@@ -31,7 +35,8 @@ export const login = {
     title: 'Confirme seu e-mail',
     body:
       'Antes de entrar, confirme seu cadastro pelo link enviado ao seu e-mail.\n' +
-      'Verifique também a pasta de spam.',
+      'Verifique também a pasta de spam.\n' +
+      emailConfirmationRecoveryHint,
     variant: 'warning',
     screen: 'dark',
     buttonText: 'ENTENDI',
