@@ -123,8 +123,13 @@ export function useDashboardBusinessMutations({
       await uiAlert('dashboard.business_info_updated', 'success');
       await reloadBusiness();
       return true;
-    } catch {
-      await uiAlert('dashboard.business_info_update_error', 'error');
+    } catch (error) {
+      const raw = `${error?.message || ''} ${error?.details || ''}`;
+      if (error?.code === '23514' && raw.includes('businesses_phone_format_check')) {
+        await uiAlert('dashboard.business_phone_invalid', 'error');
+      } else {
+        await uiAlert('dashboard.business_info_update_error', 'error');
+      }
       return false;
     } finally {
       setInfoSaving(false);
