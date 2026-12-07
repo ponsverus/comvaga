@@ -105,8 +105,9 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
       await saveClientPhone(user.id, phone);
       uiAlert('clientArea.phone_updated', 'success');
       return true;
-    } catch {
-      uiAlert('clientArea.phone_update_error', 'error');
+    } catch (error) {
+      if (error?.code === '23514') uiAlert('clientArea.phone_invalid', 'error');
+      else uiAlert('clientArea.phone_update_error', 'error');
       return false;
     } finally {
       setSavingAccountField(false);
