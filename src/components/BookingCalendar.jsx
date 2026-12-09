@@ -49,6 +49,7 @@ export default function BookingCalendar({
   onConfirm,
   onClose,
   businessId,
+  businessGroup,
   actorUserId,
   assistedClientId = null,
   assistedBooking = false,
@@ -80,7 +81,7 @@ export default function BookingCalendar({
     handleSelectDay, handleSelectSlot,
   } = useBookingSlots({ professional, service, todayISO, todayValid: Boolean(today), onAlert });
   const { confirming, handleConfirm } = useBookingConfirmation({
-    professional, service, selectedDay, selectedSlot, actorUserId, businessId,
+    professional, service, selectedDay, selectedSlot, actorUserId, businessId, businessGroup,
     assistedBooking, assistedClientId, onConfirm, fetchSlots, onAlert,
   });
   const [retryingOfficialTime, setRetryingOfficialTime] = useState(false);
