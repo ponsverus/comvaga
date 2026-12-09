@@ -331,6 +331,15 @@ export const signupProfessional = {
     screen: 'dark',
     buttonText: 'ENTENDI',
   },
+  owner_account_ineligible: {
+    title: 'Cadastro de proprietário indisponível',
+    body:
+      'Esta conta está fora do perfil exigido para concluir o cadastro de proprietário. ' +
+      'Se precisar de ajuda, entre em contato com o suporte.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'ENTENDI',
+  },
   business_create_error: {
     title: 'Erro ao criar negócio',
     body:

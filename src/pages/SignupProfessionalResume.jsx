@@ -218,6 +218,10 @@ export default function SignupProfessionalResume({ user, onLogin }) {
           showMessage('signupProfessional.partner_cannot_create_business');
           return;
         }
+        if (code === 'owner_account_required' || code === 'active_client_profile_exists') {
+          showMessage('signupProfessional.owner_account_ineligible');
+          return;
+        }
         if (code === 'user_not_found' || code === 'business_not_found') {
           showMessage('signupProfessional.profile_not_created');
           return;
