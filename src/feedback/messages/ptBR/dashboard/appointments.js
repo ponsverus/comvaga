@@ -15,6 +15,13 @@ export const appointments = {
     screen: 'dark',
     buttonText: 'OK',
   },
+  booking_not_started: {
+    title: 'Agendamento ainda por começar',
+    body: 'Você pode concluir o atendimento a partir do horário de início.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'OK',
+  },
   booking_cancel_confirm: {
     title: 'Cancelar agendamento?',
     body: 'Tem certeza que deseja cancelar este agendamento?',
@@ -35,6 +42,13 @@ export const appointments = {
     title: 'Erro',
     body: 'Erro ao cancelar o agendamento agora. Tente novamente.',
     variant: 'danger',
+    screen: 'dark',
+    buttonText: 'OK',
+  },
+  booking_cancel_window_closed: {
+    title: 'Prazo de cancelamento encerrado',
+    body: 'O horário do agendamento terminou. O cancelamento fica disponível até o fim.',
+    variant: 'warning',
     screen: 'dark',
     buttonText: 'OK',
   },

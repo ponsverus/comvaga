@@ -28,5 +28,17 @@ export function getRequestErrorKey(error, options = {}) {
     return 'clientArea.account_delete_future_bookings';
   }
 
+  if (raw.includes('booking_client_cancel_window_closed')) {
+    return 'clientArea.booking_cancel_window_closed';
+  }
+
+  if (raw.includes('booking_professional_cancel_window_closed')) {
+    return 'dashboard.booking_cancel_window_closed';
+  }
+
+  if (raw.includes('booking_not_started')) {
+    return 'dashboard.booking_not_started';
+  }
+
   return null;
 }

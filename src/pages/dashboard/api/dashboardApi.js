@@ -1,10 +1,10 @@
 import { supabase } from '../../../supabase';
 import { withAuthRetry } from '../../../utils/authSession';
 import { invokeProtectedAction } from '../../../utils/protectedAction';
-import { fetchOfficialDatePayload } from '../../../utils/officialDate';
 import { SERVICES_PAGE_SIZE } from '../../../utils/services';
 import { BUSINESS_SELECT_FIELDS } from '../../../api/businessesApi';
 export { getPublicUrl } from '../../../utils/storage';
+export { fetchOfficialDate } from '../../../utils/officialDate';
 
 function isAdminExcludedProfessional(row) {
   return row?.status === 'deleted';
@@ -271,18 +271,6 @@ export function mapAppointmentRow(a) {
       avatar_path: a?.client_avatar_path ?? null,
       type: a?.client_type ?? null,
     },
-  };
-}
-
-export async function fetchOfficialDate(rpcNames) {
-  const { payload, rpcName } = await fetchOfficialDatePayload(
-    rpcNames,
-    (name) => withAuthRetry(() => supabase.rpc(name), 6000, `official-date:${name}`)
-  );
-
-  return {
-    ...payload,
-    source: payload?.source || rpcName,
   };
 }
 

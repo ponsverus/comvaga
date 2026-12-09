@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Share2 } from 'lucide-react';
 import { supabase } from '../../../supabase';
@@ -6,8 +6,10 @@ import { withAuthRetry } from '../../../utils/authSession';
 import { normalizeBusinessGroup } from '../../../utils/businessGroupResolution';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { useFeedback } from '../../../feedback/useFeedback';
+import { bookingTime, useBookingDeadline } from '../../../hooks/useBookingDeadline';
 import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '../../../utils/appointmentPdf';
 import { formatMoneyBR, getAppointmentPrice } from '../../../utils/money';
+import { fetchOfficialDate } from '../../../utils/officialDate';
 import { REVIEW_COMMENT_MAX_LENGTH } from '../../../utils/reviewLimits';
 import { CalendarIcon } from '../../../components/icons';
 import ReviewStar from './ReviewStar';
@@ -28,6 +30,7 @@ function BookingGroup({
   setReviewText,
   reviewLoading,
   onCancel,
+  reachedDeadline = null,
   onRebook,
   onOpenReview,
   onSubmitReview,
@@ -66,7 +69,9 @@ function BookingGroup({
           const reviewOpen = canSubmitReview && reviewTarget?.id === booking.id;
           const commentOpen = commentOpenFor === booking.id;
           const canShareBooking = booking.status === 'completed' || String(booking.status || '').includes('canceled');
-          const actionCount = Number(canSubmitReview) + Number(canShareBooking) + Number(canRebookAppointment) + Number(booking.status === 'scheduled');
+          const canCancel = booking.status === 'scheduled' && reachedDeadline !== null
+            && reachedDeadline < bookingTime(booking.date, booking.start_time);
+          const actionCount = Number(canSubmitReview) + Number(canShareBooking) + Number(canRebookAppointment) + Number(canCancel);
           const actionColumns = actionCount === 3 ? 'grid-cols-2 sm:grid-cols-3' : actionCount === 2 ? 'grid-cols-2' : 'grid-cols-1';
 
           return (
@@ -120,7 +125,7 @@ function BookingGroup({
                   <span className="min-w-0 whitespace-normal break-words">{shareState.sharingId === booking.id ? 'COMPARTILHANDO...' : shareState.failed ? 'PDF INDISPONÍVEL' : !shareState.ready ? 'PREPARANDO PDF...' : 'COMPARTILHAR'}</span>
                       </button>
                   )}
-                  {booking.status === 'scheduled' && (
+                  {canCancel && (
                     <button
                       onClick={() => onCancel(booking.id)}
                       className="w-full py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 text-red-400 rounded-button text-sm transition-all"
@@ -224,6 +229,39 @@ export default function BookingsSection({
   onSubmitReview,
 }) {
   const feedback = useFeedback();
+  const [serverNow, setServerNow] = useState(null);
+  const deadlines = useMemo(() => groups.open.filter(({ status }) => status === 'scheduled')
+    .map(({ date, start_time }) => bookingTime(date, start_time)), [groups.open]);
+  const hasDeadlines = deadlines.length > 0;
+  const reachedDeadline = useBookingDeadline(hasDeadlines ? serverNow : null, deadlines);
+
+  useEffect(() => {
+    if (!hasDeadlines) return;
+
+    let active = true;
+    let pending = false;
+    const syncClock = async () => {
+      if (pending || document.hidden) return;
+      pending = true;
+      try {
+        const payload = await fetchOfficialDate();
+        if (active) setServerNow({ ...payload, receivedAt: Date.now() });
+      } catch {
+        // Keep the last valid sample. Focus and reconnection can retry.
+      } finally {
+        pending = false;
+      }
+    };
+    syncClock();
+    document.addEventListener('visibilitychange', syncClock);
+    window.addEventListener('online', syncClock);
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', syncClock);
+      window.removeEventListener('online', syncClock);
+    };
+  }, [hasDeadlines]);
+
   const [renderer, setRenderer] = useState(null);
   const [groupsByType, setGroupsByType] = useState({});
   const [preparationFailed, setPreparationFailed] = useState(false);
@@ -336,6 +374,7 @@ export default function BookingsSection({
             shareState={shareState}
             onShare={onShare}
             items={groups.open}
+            reachedDeadline={reachedDeadline}
             reviewsByBooking={reviewsByBooking}
             reviewTarget={reviewTarget}
             reviewRating={reviewRating}

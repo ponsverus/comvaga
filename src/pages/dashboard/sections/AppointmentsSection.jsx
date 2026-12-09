@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+import { bookingTime, useBookingDeadline } from '../../../hooks/useBookingDeadline';
 import { formatPhoneForWhatsAppLink } from '../../../utils/phone';
 import { formatMoneyBR, getAppointmentPrice } from '../../../utils/money';
 import {
@@ -7,7 +9,6 @@ import {
   getAppointmentStartTime,
   isCancelStatus,
   isDoneStatus,
-  timeToMinutes,
 } from '../utils';
 
 function formatReminderTime(value) {
@@ -35,7 +36,7 @@ function buildReminderHref(appointment, businessName) {
 export default function AppointmentsSection({
   appointmentsByProfessional,
   today,
-  nowMinutes,
+  serverNow,
   canSendReminder = false,
   businessName = '',
   confirmAppointment,
@@ -44,6 +45,14 @@ export default function AppointmentsSection({
   loadingMore,
   onLoadMore,
 }) {
+  const deadlines = useMemo(() => appointmentsByProfessional.flatMap(({ items }) => items
+    .filter(({ status }) => status === 'scheduled')
+    .flatMap(({ date, start_time, end_time }) => [
+      bookingTime(date, start_time),
+      bookingTime(date, end_time),
+    ])), [appointmentsByProfessional]);
+  const reachedDeadline = useBookingDeadline(serverNow, deadlines);
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -63,9 +72,13 @@ export default function AppointmentsSection({
                   const isCancel = isCancelStatus(st);
                   const isDone = isDoneStatus(st);
                   const actualPrice = getAppointmentPrice(a);
-                  const startMinutes = timeToMinutes(getAppointmentStartTime(a));
-                  const hasStarted = Number.isFinite(Number(nowMinutes)) && startMinutes <= Number(nowMinutes);
-                  const canShowReminder = canSendReminder && isToday && !isCancel && !isDone && !hasStarted;
+                  const start = bookingTime(dataA, a.start_time);
+                  const end = bookingTime(dataA, a.end_time);
+                  const canAct = st === 'scheduled' && reachedDeadline !== null;
+                  const canCancel = canAct && reachedDeadline < end;
+                  const canComplete = canAct && reachedDeadline >= start;
+                  const canShowReminder = canSendReminder && isToday && canAct && reachedDeadline < start;
+                  const actionCount = Number(canCancel) + Number(canComplete) + Number(canShowReminder);
                   const reminderHref = canShowReminder ? buildReminderHref(a, businessName) : '';
                   return (
                     <div key={a.id} className="bg-dark-200 border border-gray-800 rounded-custom p-4">
@@ -85,10 +98,9 @@ export default function AppointmentsSection({
                         <div><div className="text-xs text-gray-500">HORÁRIO</div><div className="text-sm">{getAppointmentStartTime(a)}</div></div>
                         <div><div className="text-xs text-gray-500">VALOR</div><div className="text-sm">R$ {formatMoneyBR(actualPrice)}</div></div>
                       </div>
-                      {!isDone && !isCancel && (
-                        isToday ? (
-                          <div className={`grid ${canShowReminder ? 'grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'} gap-2`}>
-                            <button onClick={() => cancelAppointment(a)} className="w-full sm:order-last py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 text-red-300 rounded-button text-sm font-normal uppercase">CANCELAR</button>
+                      {actionCount > 0 && (
+                          <div className={`grid grid-cols-1 ${actionCount === 2 ? 'sm:grid-cols-2' : ''} gap-2`}>
+                            {canCancel && <button onClick={() => cancelAppointment(a)} className="w-full sm:order-last py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 text-red-300 rounded-button text-sm font-normal uppercase">CANCELAR</button>}
                             {canShowReminder ? (
                               reminderHref ? (
                                 <a
@@ -109,11 +121,8 @@ export default function AppointmentsSection({
                                 </button>
                               )
                             ) : null}
-                            <button onClick={() => confirmAppointment(a)} className={`w-full sm:order-first ${canShowReminder ? 'col-span-full sm:col-span-1' : ''} py-2 bg-green-500/20 hover:bg-green-500/30 border border-green-500/50 text-green-400 rounded-button text-sm font-normal uppercase`}>CONFIRMAR ATENDIMENTO</button>
+                            {canComplete && <button onClick={() => confirmAppointment(a)} className="w-full sm:order-first py-2 bg-green-500/20 hover:bg-green-500/30 border border-green-500/50 text-green-400 rounded-button text-sm font-normal uppercase">CONFIRMAR ATENDIMENTO</button>}
                           </div>
-                        ) : (
-                          <button onClick={() => cancelAppointment(a)} className="w-full py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 text-red-300 rounded-button text-sm font-normal uppercase">CANCELAR</button>
-                        )
                       )}
                     </div>
                   );
