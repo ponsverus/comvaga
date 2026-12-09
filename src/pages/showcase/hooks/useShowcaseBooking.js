@@ -184,10 +184,11 @@ export function useShowcaseBooking({
     const totalDurationMinutes = (bookingServices || []).reduce((sum, item) => sum + Number(item?.duration_minutes || 0), 0);
     const serviceNames = (bookingServices || []).map((item) => item?.name).filter(Boolean);
     const title = firstService?.name || 'Agendamento';
+    const itemLabel = counterPlural.charAt(0).toUpperCase() + counterPlural.slice(1).toLowerCase();
     const eventDetails = [
       'Agendamento confirmado pelo Comvaga.',
       bookingProfessionalName ? `Profissional: ${bookingProfessionalName}` : '',
-      serviceNames.length ? `Trabalhos: ${serviceNames.join(', ')}` : '',
+      serviceNames.length ? `${itemLabel}: ${serviceNames.join(', ')}` : '',
     ].filter(Boolean).join('\n');
     const formatted_address = bookingBusinessAddress || businessNameLabel || '';
     const googleUrl = buildGoogleCalendarUrl({
@@ -214,7 +215,7 @@ export function useShowcaseBooking({
     const icsUrl = URL.createObjectURL(icsBlob);
     setCalendarExport({ googleUrl, icsUrl, icsFilename: icsFile.filename });
     setFlow((prev) => ({ ...prev, step: 'confirmed', lastSlot: slot }));
-  }, [previousIcsUrl, bookingProfessionalId, bookingProfessionalName, bookingServices, buildIcsEvent, buildGoogleCalendarUrl, bookingBusinessAddress, bookingBusinessId, businessNameLabel]);
+  }, [previousIcsUrl, bookingProfessionalId, bookingProfessionalName, bookingServices, buildIcsEvent, buildGoogleCalendarUrl, bookingBusinessAddress, bookingBusinessId, businessNameLabel, counterPlural]);
 
   const openGoogleCalendar = useCallback(() => {
     if (!calendarExport.googleUrl) return;

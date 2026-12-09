@@ -12,6 +12,9 @@ import { getRequestErrorKey } from '../../../utils/requestError';
 const MAX_SERVICE_DURATION_MINUTES = 600;
 
 function validateServiceValues(formService) {
+  const name = toUpperClean(formService.name);
+  if (!name) return { errorKey: 'dashboard.service_name_required' };
+
   const durationMinutes = Number(formService.duration_minutes);
   if (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > MAX_SERVICE_DURATION_MINUTES) {
     return { errorKey: 'dashboard.service_duration_invalid' };
@@ -29,7 +32,7 @@ function validateServiceValues(formService) {
     return { errorKey: 'dashboard.service_offer_price_invalid' };
   }
 
-  return { values: { duration_minutes: durationMinutes, price, offer_price: offerPrice } };
+  return { values: { name, duration_minutes: durationMinutes, price, offer_price: offerPrice } };
 }
 
 export function useDashboardServiceMutations({
@@ -72,8 +75,6 @@ export function useDashboardServiceMutations({
       if (!business?.id) throw new Error('Erro ao carregar o negocio');
       const profId = formService.professional_id;
       if (!await checkProfessionalAccess(profId)) return;
-      const name = toUpperClean(formService.name);
-      if (!name) throw new Error('Nome da entrega e obrigatorio.');
       if (!profId) {
         await uiAlert(`dashboard.business.${businessGroup}.service_professional_required`, 'error');
         return;
@@ -84,7 +85,6 @@ export function useDashboardServiceMutations({
         return;
       }
       const payload = {
-        name,
         professional_id: profId,
         ...values,
         is_active: true,
@@ -111,8 +111,6 @@ export function useDashboardServiceMutations({
       setSubmittingService(true);
       const profId = formService.professional_id;
       if (!await checkProfessionalAccess(profId)) return;
-      const name = toUpperClean(formService.name);
-      if (!name) throw new Error('Nome da entrega e obrigatorio.');
       if (!profId) {
         await uiAlert(`dashboard.business.${businessGroup}.service_professional_required`, 'error');
         return;
@@ -123,7 +121,6 @@ export function useDashboardServiceMutations({
         return;
       }
       const payload = {
-        name,
         professional_id: profId,
         ...values,
       };

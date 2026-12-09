@@ -113,6 +113,7 @@ export const dashboard = {
   metrics_load_error: overview.metrics_load_error,
   service_offer_price_invalid: business.service_offer_price_invalid,
   service_price_invalid: business.service_price_invalid,
+  service_name_required: business.service_name_required,
   service_duration_invalid: business.service_duration_invalid,
   business: business.business,
   professional_updated: professionals.professional_updated,

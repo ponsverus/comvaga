@@ -79,7 +79,7 @@ export default function ServiceModal({
               value={formService.name}
               onChange={(e) => setFormService({ ...formService, name: e.target.value })}
               className={`${serviceInputClass} uppercase`}
-              required
+              aria-required="true"
               placeholder="EX: CORTE, BLINDAGEM"
             />
           </ServiceFieldRow>
