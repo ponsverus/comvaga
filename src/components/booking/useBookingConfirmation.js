@@ -80,6 +80,7 @@ export function useBookingConfirmation({
       const connectionFailed = isConnectionError(error);
       const scheduleBlocked = msg.includes('blocked');
       const expired = msg.includes('booking_slot_expired');
+      const outsideWorkingHours = msg.includes('slot_outside_working_hours');
       const overlap = msg.includes('booking_conflicts_with_break')
         || msg.includes('conflict')
         || msg.includes('overlap')
@@ -92,6 +93,9 @@ export function useBookingConfirmation({
         errorMessage = ptBR.showcase.schedule_errors.rate_limit;
       } else if (expired) {
         errorMessage = ptBR.showcase.schedule_errors.slot_expired;
+        fetchSlots(selectedDay);
+      } else if (outsideWorkingHours) {
+        errorMessage = ptBR.showcase.schedule_errors.slot_outside_working_hours;
         fetchSlots(selectedDay);
       } else if (overlap) {
         errorMessage = ptBR.showcase.schedule_errors.slot_conflict;
@@ -106,7 +110,7 @@ export function useBookingConfirmation({
       onAlert?.({
         title: 'Agendamento',
         body: errorMessage,
-        variant: expired || overlap || limited ? 'warning' : 'danger',
+        variant: expired || outsideWorkingHours || overlap || limited ? 'warning' : 'danger',
         buttonText: 'OK',
       });
     } finally {
