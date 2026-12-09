@@ -369,11 +369,10 @@ export const signupProfessional = {
     buttonText: 'ENTENDI',
   },
   plan_selection_failed: {
-    title: 'Houve um erro ao aplicar o plano escolhido',
+    title: 'Confira o plano do seu negócio',
     body:
-      'Seu negócio foi criado normalmente, mas houve uma falha ao aplicar o plano ' +
-      'que você selecionou. O plano pode ser escolhido novamente em ' +
-      'Dashboard > Planos.',
+      'Seu negócio foi criado. Houve uma falha ao verificar se o plano escolhido foi aplicado. ' +
+      'Confira o plano atual em Dashboard > Planos e ajuste a escolha, se necessário.',
     variant: 'warning',
     screen: 'dark',
     buttonText: 'ENTENDI',
