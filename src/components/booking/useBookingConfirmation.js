@@ -20,7 +20,7 @@ function isConnectionError(error) {
 }
 
 export function useBookingConfirmation({
-  professional, service, selectedDay, selectedSlot, actorUserId, businessId,
+  professional, service, selectedDay, selectedSlot, actorUserId, businessId, businessGroup,
   assistedBooking, assistedClientId, onConfirm, fetchSlots, onAlert,
 }) {
   const [confirming, setConfirming] = useState(false);
@@ -95,7 +95,8 @@ export function useBookingConfirmation({
         errorMessage = ptBR.showcase.schedule_errors.slot_expired;
         fetchSlots(selectedDay);
       } else if (outsideWorkingHours) {
-        errorMessage = ptBR.showcase.schedule_errors.slot_outside_working_hours;
+        const messages = ptBR.showcase.schedule_errors.slot_outside_working_hours;
+        errorMessage = messages[businessGroup] ?? messages.services;
         fetchSlots(selectedDay);
       } else if (overlap) {
         errorMessage = ptBR.showcase.schedule_errors.slot_conflict;

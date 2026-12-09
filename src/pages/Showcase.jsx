@@ -445,6 +445,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
           officialTimeUnavailable={clockUnavailable}
           onRetryOfficialTime={fetchNowFromDb}
           businessId={business.id}
+          businessGroup={businessGroup}
           actorUserId={user?.id}
           assistedClientId={bookingSectionState.isAssistedBooking ? bookingSectionState.assistedClientId : null}
           assistedBooking={bookingSectionState.isAssistedBooking}
