@@ -245,6 +245,13 @@ export const business = {
     screen: 'dark',
     buttonText: 'OK',
   },
+  service_name_required: {
+    title: 'Informe o nome',
+    body: 'Preencha o campo Nome antes de salvar.',
+    variant: 'danger',
+    screen: 'dark',
+    buttonText: 'ENTENDI',
+  },
   service_duration_invalid: {
     title: 'Tempo inválido',
     body: 'Informe o tempo em minutos, apenas números inteiros.',
