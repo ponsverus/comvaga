@@ -1,5 +1,5 @@
 import { Webhook } from 'npm:standardwebhooks@1.0.0';
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { getCorsHeaders, jsonResponse } from '../_shared/cors.ts';
 
 type AuthHookPayload = {
