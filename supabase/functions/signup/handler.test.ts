@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createSignupHandler } from './handler.ts';
+import { FIELD_LIMITS } from '../../../src/utils/fieldLimits.js';
 
 const details = {
   accountType: 'professional',
@@ -67,11 +68,34 @@ Deno.test('checa o pedido e respeita a cota sem consultar a conta', async () => 
   const invalid = await handler(request({ accountType: 'service_role' }));
   assert.equal(invalid.status, 400);
   const oversized = await handler(request({ name: 'x'.repeat(4096) }));
-  assert.equal(oversized.status, 400);
+  assert.equal(oversized.status, 413);
+  assert.deepEqual(await oversized.json(), { error: 'signup_request_too_large' });
+
+  const maxName = 'á'.repeat(FIELD_LIMITS.personName);
+  const longName = await handler(request({ name: maxName + 'a' }));
+  assert.equal(longName.status, 400);
+  assert.deepEqual(await longName.json(), { error: 'name_too_long' });
   assert.equal(reservations, 0);
 
-  const limited = await handler(request());
+  const limited = await handler(request({ name: maxName }));
   assert.equal(limited.status, 429);
   assert.deepEqual(await limited.json(), { error: 'rate_limit_exceeded' });
   assert.equal(reservations, 1);
+});
+
+Deno.test('4.096 bytes são aceitos e 4.097 bytes são recusados antes de reservar o cadastro', async () => {
+  const handler = createSignupHandler({
+    reserve: () => Promise.resolve('cooldown'),
+    process: () => { throw new Error('unexpected account creation'); },
+    waitUntil: () => { throw new Error('unexpected background task'); },
+  });
+  const payload = JSON.stringify(details);
+  const remaining = 4096 - new TextEncoder().encode(payload).byteLength;
+  const atLimit = payload + ' '.repeat(remaining);
+  const send = (body: string) => handler(new Request('http://localhost/functions/v1/signup', {
+    method: 'POST',
+    body,
+  }));
+  assert.equal((await send(atLimit)).status, 202);
+  assert.equal((await send(atLimit + ' ')).status, 413);
 });

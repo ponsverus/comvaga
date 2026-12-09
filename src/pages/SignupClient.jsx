@@ -23,13 +23,13 @@ export default function SignupClient() {
     setLoading(true);
 
     try {
-      const name = String(formData.name || '').trim();
+      const name = String(formData.name || '').trim().replace(/\s+/g, ' ');
       const email = String(formData.email || '').trim().toLowerCase();
       const password = String(formData.password || '');
 
       if (!name) { showMessage('signupClient.name_required'); return; }
       if (exceedsFieldLimit(name, FIELD_LIMITS.personName)) {
-        showMessage('alerts.text_too_long', { field: 'Nome', limit: FIELD_LIMITS.personName });
+        showMessage('signupRequest.name_too_long');
         return;
       }
       if (!email.includes('@')) { showMessage('signupClient.email_invalid'); return; }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { normalizeSeoText } from '../../../utils/businessSeoRules';
-import { FIELD_LIMITS, exceedsFieldLimit, getBusinessTextLimitError } from '../../../utils/fieldLimits';
+import { FIELD_LIMITS, exceedsFieldLimit, getBusinessFormatError, getBusinessTextLimitError, normalizeBusinessAddressFields } from '../../../utils/fieldLimits';
 import { toUpperClean } from '../utils';
 import {
   deleteGalleryItem,
@@ -36,7 +36,6 @@ export function useDashboardBusinessMutations({
   const [deletingBusiness, setDeletingBusiness] = useState(false);
 
   const cleanText = (value) => String(value || '').trim();
-  const onlyDigits = (value) => cleanText(value).replace(/\D/g, '');
 
   const ensureOwnerAction = async () => {
     if (!business?.id) {
@@ -103,20 +102,25 @@ export function useDashboardBusinessMutations({
         await uiAlert('dashboard.business_seo_too_long', 'error');
         return false;
       }
+      const formatError = getBusinessFormatError(formInfo);
+      if (formatError) {
+        await uiAlert(formatError, 'warning');
+        return false;
+      }
+      const address = normalizeBusinessAddressFields(formInfo);
       const payload = {
+        ...address,
         name: toUpperClean(formInfo.name),
         meta_title: seoTitle || null,
         meta_description: seoDescription || null,
         about,
         announcement: announcement || null,
         phone: phone || null,
-        zip_code: onlyDigits(formInfo.zip_code) || null,
         street: cleanText(formInfo.street) || null,
         number: cleanText(formInfo.number) || null,
         complement: cleanText(formInfo.complement) || null,
         neighborhood: cleanText(formInfo.neighborhood) || null,
         city: cleanText(formInfo.city) || null,
-        state: cleanText(formInfo.state).toUpperCase() || null,
         instagram: String(formInfo.instagram || '').trim() || null,
         facebook: String(formInfo.facebook || '').trim() || null,
       };

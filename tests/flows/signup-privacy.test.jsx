@@ -58,3 +58,16 @@ it('trata o limite de frequência sem inferir se a conta existe', async () => {
 
   await waitFor(() => expect(showMessage).toHaveBeenCalledExactlyOnceWith('alerts.rate_limit_exceeded'));
 });
+
+it.each([
+  [SignupClient, '/cadastro/cliente', 413, 'signup_request_too_large', 'signupRequest.request_too_large'],
+  [SignupProfessional, '/cadastro/profissional?plan=premium', 400, 'name_too_long', 'signupRequest.name_too_long'],
+  [PartnerSignup, '/cadastro/parceiro', 400, 'name_too_long', 'signupRequest.name_too_long'],
+])('mostra o aviso específico de tamanho em %s', async (Form, path, status, error, key) => {
+  supabase.functions.invoke.mockResolvedValue({
+    data: null,
+    error: { context: Response.json({ error }, { status }) },
+  });
+  submit(Form, path);
+  await waitFor(() => expect(showMessage).toHaveBeenCalledExactlyOnceWith(key));
+});
