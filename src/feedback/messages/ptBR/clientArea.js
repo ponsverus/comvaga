@@ -214,6 +214,13 @@ export const clientArea = {
     screen: 'dark',
     buttonText: 'OK',
   },
+  booking_cancel_window_closed: {
+    title: 'Prazo de cancelamento encerrado',
+    body: 'O horário do agendamento já começou. O cancelamento fica disponível até o início.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'OK',
+  },
   favorite_removed: {
     title: 'Removido',
     body: 'Favorito removido com sucesso.',

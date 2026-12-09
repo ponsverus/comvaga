@@ -632,7 +632,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
               <AppointmentsSection
                 appointmentsByProfessional={appointmentsByProfessional}
                 today={today}
-                nowMinutes={serverNow?.minutes}
+                serverNow={serverNow}
                 canSendReminder={isOwner && !clockUnavailable}
                 businessName={business?.name || ''}
                 confirmAppointment={confirmAppointment}

@@ -1,7 +1,16 @@
-import { isAuthSessionError } from './authSession';
+import { supabase } from '../supabase';
+import { isAuthSessionError, withAuthRetry } from './authSession';
 import { isRateLimitError } from './errorUtils';
 
 export const NOW_RPC_SEQUENCE = ['now_sp', 'now_sp_fallback'];
+
+export async function fetchOfficialDate(rpcNames = NOW_RPC_SEQUENCE) {
+  const { payload, rpcName } = await fetchOfficialDatePayload(
+    rpcNames,
+    (name) => withAuthRetry(() => supabase.rpc(name), 6000, `official-date:${name}`)
+  );
+  return { ...payload, source: payload.source || rpcName };
+}
 
 export async function fetchOfficialDatePayload(rpcNames, request) {
   let lastError = null;
