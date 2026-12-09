@@ -60,6 +60,7 @@ export const showcase = {
     plan_blocked: 'Agenda indisponível. Este negócio precisa ativar um plano para receber novos agendamentos.',
     rate_limit: 'Muitas tentativas de agendamento. Aguarde um minuto e tente novamente.',
     slot_expired: 'Esse horário expirou. Escolha outro.',
+    slot_outside_working_hours: 'Os serviços selecionados ficam fora do horário de atendimento. Escolha outro horário.',
     slot_conflict: 'Alguém acabou de reservar esse horário. Escolha outro.',
     not_allowed: 'Você só pode criar agendamentos para a sua própria agenda.',
     connection: 'Houve um erro ao confirmar o resultado do agendamento. Acesse Minha Área, na aba Agendamentos, aguarde alguns instantes, atualize a página e verifique se ele aparece antes de escolher outro horário.',
