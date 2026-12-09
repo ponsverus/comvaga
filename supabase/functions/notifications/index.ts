@@ -108,14 +108,24 @@ async function getEmailByUserId(supabase: ReturnType<typeof createClient>, userI
   return data?.user?.email ?? null;
 }
 
-async function sendEmail(to: string, subject: string, html: string): Promise<{ ok: boolean; result: unknown }> {
+async function sendEmail(to: string, subject: string, html: string): Promise<string | null> {
   const res = await fetch('https://onesignal.com/api/v1/notifications', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': `Key ${ONESIGNAL_API_KEY}` },
     body: JSON.stringify({ app_id: ONESIGNAL_APP_ID, email_subject: subject, email_body: html, include_email_tokens: [to] }),
   });
-  const result = await res.json();
-  return { ok: res.ok && !(result as Record<string, unknown>).errors?.length, result };
+
+  if (!res.ok) return `onesignal_http_status:${res.status}`;
+
+  const result = await res.json().catch(() => null) as { id?: unknown; errors?: unknown } | null;
+  const errors = result?.errors;
+  if (errors != null && (typeof errors !== 'object' || Object.keys(errors).length > 0)) {
+    return 'onesignal_recipient_error';
+  }
+  if (typeof result?.id !== 'string' || !result.id.trim()) {
+    return 'onesignal_acceptance_missing';
+  }
+  return null;
 }
 
 function tplNewBookingForProfessional(d: BookingData) {
@@ -268,15 +278,16 @@ Deno.serve(async (req: Request) => {
   }
 
   for (const delivery of deliveries) {
-    const { ok, result } = await sendEmail(delivery.email, delivery.subject, delivery.html);
-    if (!ok) errors.push(JSON.stringify((result as Record<string, unknown>).errors ?? result));
+    const error = await sendEmail(delivery.email, delivery.subject, delivery.html);
+    if (error) errors.push(error);
   }
 
-  if (errors.length > 0) {
-    await updateNotificationState(supabase, logId, 'error', { errorMsg: errors.join(' | '), event, bookingId });
-  } else {
+  const providerAccepted = errors.length === 0;
+  if (providerAccepted) {
     await updateNotificationState(supabase, logId, 'sent', { event, bookingId });
+  } else {
+    await updateNotificationState(supabase, logId, 'error', { errorMsg: errors.join(' | '), event, bookingId });
   }
 
-  return new Response(JSON.stringify({ ok: errors.length === 0, event, deliveries: deliveries.length }), { headers: { 'Content-Type': 'application/json' } });
+  return Response.json({ ok: providerAccepted, provider_accepted: providerAccepted, event, deliveries: deliveries.length });
 });
