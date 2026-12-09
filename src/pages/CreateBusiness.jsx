@@ -1,4 +1,4 @@
-import { getBusinessTextLimitError } from '../utils/fieldLimits';
+import { getBusinessFormatError, getBusinessTextLimitError } from '../utils/fieldLimits';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
@@ -114,13 +114,14 @@ export default function CreateBusiness({ user }) {
     const phone = normalizeBrazilPhone(rawPhone);
 
     if (!businessName) { showMessage('signupProfessional.business_name_required'); return; }
-    if (!slug || slug.length < 3) { showMessage('signupProfessional.business_slug_invalid'); return; }
     if (!businessType) { showMessage('signupProfessional.business_type_required'); return; }
     if (!rawPhone) { showMessage('signupProfessional.phone_required'); return; }
     if (phone === null) { showMessage('signupProfessional.phone_invalid'); return; }
 
     const localKey = validateAddress();
     if (localKey) { showMessage(localKey); return; }
+    const formatError = getBusinessFormatError({ ...formData, slug });
+    if (formatError) { showMessage(formatError); return; }
     const limitError = getBusinessTextLimitError({ ...formData, name: businessName, business_type: businessType });
     if (limitError) {
       showMessage('alerts.text_too_long', limitError);

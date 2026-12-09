@@ -1,5 +1,9 @@
 import { getCorsHeaders, jsonResponse } from '../_shared/cors.ts';
 
+const MAX_SIGNUP_BODY_BYTES = 4096;
+const MAX_NAME_CHARACTERS = 80;
+const oversizedBody = Symbol('oversizedSignupBody');
+
 const plans = new Set(['essential', 'professional', 'premium']);
 
 export type SignupRequest = {
@@ -35,9 +39,9 @@ async function readSignupBody(req: Request) {
       const { done, value } = await reader.read();
       if (done) return JSON.parse(text + decoder.decode());
       size += value.byteLength;
-      if (size > 4096) {
-        await reader.cancel();
-        return null;
+      if (size > MAX_SIGNUP_BODY_BYTES) {
+        await reader.cancel().catch(() => {});
+        return oversizedBody;
       }
       text += decoder.decode(value, { stream: true });
     }
@@ -54,6 +58,9 @@ export function createSignupHandler(services: SignupServices) {
     if (req.method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, 405, req);
 
     const body = await readSignupBody(req);
+    if (body === oversizedBody) {
+      return jsonResponse({ error: 'signup_request_too_large' }, 413, req);
+    }
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return jsonResponse({ error: 'invalid_signup_request' }, 400, req);
     }
@@ -66,6 +73,9 @@ export function createSignupHandler(services: SignupServices) {
       return jsonResponse({ error: 'invalid_signup_request' }, 400, req);
     }
     if (!name) return jsonResponse({ error: 'name_required' }, 400, req);
+    if (Array.from(name).length > MAX_NAME_CHARACTERS) {
+      return jsonResponse({ error: 'name_too_long' }, 400, req);
+    }
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return jsonResponse({ error: 'email_invalid' }, 400, req);
     }

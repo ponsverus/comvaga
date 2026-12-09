@@ -1,4 +1,4 @@
-import { FIELD_LIMITS, exceedsFieldLimit, getBusinessTextLimitError, limitFieldText } from '../../src/utils/fieldLimits.js';
+import { FIELD_LIMITS, exceedsFieldLimit, getBusinessFormatError, getBusinessTextLimitError, limitFieldText, normalizeBusinessAddressFields } from '../../src/utils/fieldLimits.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildServicePagesByProfessional, flattenServicePages, mapShowcaseServiceRow } from '../../src/utils/services.js';
@@ -133,4 +133,22 @@ test('limites de texto contam caracteres como o PostgreSQL', () => {
     limit: FIELD_LIMITS.businessName,
   });
   assert.equal(limitFieldText('a😀b', 2), 'a😀');
+});
+
+test('valida o formato comercial e normaliza CEP e UF para a gravação', () => {
+  const values = { zip_code: '12345-678', state: 'mg', slug: 'loja-central' };
+  assert.equal(getBusinessFormatError(values), null);
+  assert.deepEqual(normalizeBusinessAddressFields(values), { zip_code: '12345678', state: 'MG' });
+  assert.equal(getBusinessFormatError({ zip_code: '12345x678' }), 'alerts.business_zip_invalid');
+  assert.equal(getBusinessFormatError({ state: 'XX' }), 'alerts.business_state_invalid');
+  assert.equal(getBusinessFormatError({ slug: 'ab' }), 'signupProfessional.business_slug_invalid');
+  assert.equal(getBusinessFormatError({ slug: 'a'.repeat(80) }), null);
+  assert.equal(getBusinessFormatError({ slug: 'a'.repeat(81) }), 'signupProfessional.business_slug_invalid');
+});
+
+test('limita número do endereço e redes sociais preservando os formatos usados pelo negócio', () => {
+  assert.equal(getBusinessTextLimitError({ number: 'S/N', instagram: '@comvaga', facebook: 'https://facebook.com/comvaga' }), null);
+  assert.equal(getBusinessTextLimitError({ number: 'a'.repeat(21) }).field, 'Número do endereço');
+  assert.equal(getBusinessTextLimitError({ instagram: 'a'.repeat(501) }).field, 'Instagram');
+  assert.equal(getBusinessTextLimitError({ facebook: 'a'.repeat(501) }).field, 'Facebook');
 });

@@ -48,7 +48,7 @@ export default function PartnerSignup() {
 
     if (!cleanedName) return showPartnerAlert(msgs.name_required);
     if (exceedsFieldLimit(cleanedName, FIELD_LIMITS.personName)) {
-      feedback.showMessage('alerts.text_too_long', { field: 'Nome', limit: FIELD_LIMITS.personName });
+      feedback.showMessage('signupRequest.name_too_long');
       return;
     }
     if (!emailClean || !emailClean.includes('@')) return showPartnerAlert(msgs.email_invalid);

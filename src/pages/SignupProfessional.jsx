@@ -51,14 +51,14 @@ export default function SignupProfessional() {
     setLoading(true);
 
     try {
-      const name = onlyTrim(formData.name);
+      const name = onlyTrim(formData.name).replace(/\s+/g, ' ');
       const email = onlyTrim(formData.email).toLowerCase();
       const password = String(formData.password || '');
       saveSelectedPlanIntent(selectedPlanCode);
 
       if (!name) { showMessage('signupProfessional.name_required'); return; }
       if (exceedsFieldLimit(name, FIELD_LIMITS.personName)) {
-        showMessage('alerts.text_too_long', { field: 'Nome', limit: FIELD_LIMITS.personName });
+        showMessage('signupRequest.name_too_long');
         return;
       }
       if (!email || !email.includes('@')) { showMessage('signupProfessional.email_invalid'); return; }

@@ -1,3 +1,5 @@
+import { FIELD_LIMITS } from '../../../utils/fieldLimits.js';
+
 export const emailConfirmationRecoveryHint =
   'Se o link expirou ou caso deixe de encontrá-lo, clique em TROCAR SENHA. ' +
   'Ao abrir o link de troca, você confirma seu e-mail e pode definir uma nova senha.';
@@ -173,6 +175,20 @@ export const signupRequest = {
     screen: 'light',
     buttonText: 'ENTENDI',
   },
+  name_too_long: {
+    title: 'Limite de caracteres',
+    body: `Reduza o texto do campo “Nome” para até ${FIELD_LIMITS.personName} caracteres.`,
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'OK',
+  },
+  request_too_large: {
+    title: 'Cadastro excedeu o tamanho permitido',
+    body: 'Confira os dados do cadastro, remova textos extras dos campos e tente novamente.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'OK',
+  },
   password_too_long: {
     title: 'Senha muito longa',
     body: 'Escolha uma senha menor e tente novamente.',
@@ -251,7 +267,7 @@ export const signupProfessional = {
   },
   business_slug_invalid: {
     title: 'URL inválida',
-    body: 'A URL do negócio precisa ter pelo menos 3 caracteres, usando apenas letras e números.',
+    body: `O endereço da vitrine deve ter de ${FIELD_LIMITS.slugMin} a ${FIELD_LIMITS.slugMax} caracteres. Use letras e números, com hífens entre as palavras.`,
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',

@@ -10,6 +10,20 @@ export const alerts = {
     screen: 'dark',
     buttonText: 'OK',
   },
+  business_zip_invalid: {
+    title: 'CEP inválido',
+    body: 'Informe um CEP com oito dígitos, como 12345-678.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'OK',
+  },
+  business_state_invalid: {
+    title: 'UF inválida',
+    body: 'Informe uma sigla de estado válida, como SP ou MG.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'OK',
+  },
   review_publish_confirm: {
     title: 'Publicar depoimento?',
     body: 'Seu nome, sua foto de perfil (se houver), sua nota e seu comentário (se houver) ficam visíveis publicamente na vitrine e podem ser encontrados por buscadores.',

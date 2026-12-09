@@ -23,6 +23,10 @@ export function getSignupRequestAlertKey(error, group) {
   if (['name_required', 'email_invalid', 'password_too_short'].includes(error?.code)) {
     return `${group}.${error.code}`;
   }
+  if (error?.code === 'name_too_long') return 'signupRequest.name_too_long';
+  if (error?.code === 'signup_request_too_large' || error?.context?.status === 413) {
+    return 'signupRequest.request_too_large';
+  }
   if (error?.code === 'password_too_long') return 'signupRequest.password_too_long';
   return getRequestErrorKey(error) || 'alerts.action_failed_support';
 }
