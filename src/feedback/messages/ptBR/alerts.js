@@ -3,6 +3,13 @@ import { MEDIA_LIMITS } from '../../../utils/mediaLimits.js';
 const formatNumber = new Intl.NumberFormat('pt-BR');
 
 export const alerts = {
+  text_too_long: {
+    title: 'Limite de caracteres',
+    body: 'Reduza o texto do campo “{field}” para até {limit} caracteres.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'OK',
+  },
   review_publish_confirm: {
     title: 'Publicar depoimento?',
     body: 'Seu nome, sua foto de perfil (se houver), sua nota e seu comentário (se houver) ficam visíveis publicamente na vitrine e podem ser encontrados por buscadores.',

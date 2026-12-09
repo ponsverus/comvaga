@@ -1,3 +1,4 @@
+import { getBusinessTextLimitError } from '../utils/fieldLimits';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
@@ -120,6 +121,11 @@ export default function CreateBusiness({ user }) {
 
     const localKey = validateAddress();
     if (localKey) { showMessage(localKey); return; }
+    const limitError = getBusinessTextLimitError({ ...formData, name: businessName, business_type: businessType });
+    if (limitError) {
+      showMessage('alerts.text_too_long', limitError);
+      return;
+    }
 
     setLoading(true);
 

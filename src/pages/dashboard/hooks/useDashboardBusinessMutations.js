@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { SEO_TITLE_LIMIT, SEO_DESCRIPTION_LIMIT, normalizeSeoText } from '../../../utils/businessSeoRules';
+import { normalizeSeoText } from '../../../utils/businessSeoRules';
+import { FIELD_LIMITS, exceedsFieldLimit, getBusinessTextLimitError } from '../../../utils/fieldLimits';
 import { toUpperClean } from '../utils';
 import {
   deleteGalleryItem,
@@ -87,18 +88,18 @@ export function useDashboardBusinessMutations({
         return false;
       }
       const about = String(formInfo.about || '').trim();
-      if (about.length > 150) {
+      if (exceedsFieldLimit(about, FIELD_LIMITS.businessAbout)) {
         await uiAlert('dashboard.business_description_too_long', 'error');
         return false;
       }
       const announcement = String(formInfo.announcement || '').trim().toUpperCase();
-      if (Array.from(announcement).length > 30) {
+      if (exceedsFieldLimit(announcement, FIELD_LIMITS.businessAnnouncement)) {
         await uiAlert('dashboard.business_announcement_too_long', 'error');
         return false;
       }
       const seoTitle = normalizeSeoText(formInfo.meta_title);
       const seoDescription = normalizeSeoText(formInfo.meta_description);
-      if (Array.from(seoTitle).length > SEO_TITLE_LIMIT || Array.from(seoDescription).length > SEO_DESCRIPTION_LIMIT) {
+      if (exceedsFieldLimit(seoTitle, FIELD_LIMITS.seoTitle) || exceedsFieldLimit(seoDescription, FIELD_LIMITS.seoDescription)) {
         await uiAlert('dashboard.business_seo_too_long', 'error');
         return false;
       }
@@ -119,6 +120,11 @@ export function useDashboardBusinessMutations({
         instagram: String(formInfo.instagram || '').trim() || null,
         facebook: String(formInfo.facebook || '').trim() || null,
       };
+      const limitError = getBusinessTextLimitError(payload);
+      if (limitError) {
+        await uiAlert('alerts.text_too_long', 'warning', limitError);
+        return false;
+      }
       await updateBusinessInfo(business.id, userId, payload);
       await uiAlert('dashboard.business_info_updated', 'success');
       await reloadBusiness();

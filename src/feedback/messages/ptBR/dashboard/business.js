@@ -1,3 +1,5 @@
+import { FIELD_LIMITS } from '../../../../utils/fieldLimits.js';
+
 const galleryDailyLimitMessage = {
   title: 'Limite diário da galeria atingido',
   body: 'As fotos já publicadas ficam na galeria. Você pode enviar novas fotos a partir da meia-noite, no horário de Brasília.',
@@ -102,21 +104,21 @@ export const business = {
   },
   business_seo_too_long: {
     title: 'Texto muito longo',
-    body: 'Use até 50 caracteres no título e até 130 na meta description do Google.',
+    body: `Use até ${FIELD_LIMITS.seoTitle} caracteres no título e até ${FIELD_LIMITS.seoDescription} na meta description do Google.`,
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',
   },
   business_description_too_long: {
     title: 'Muito longo',
-    body: 'O texto do campo "Sobre" ultrapassou o limite de 150 caracteres. Reduza o texto e tente novamente.',
+    body: `O texto do campo "Sobre" ultrapassou o limite de ${FIELD_LIMITS.businessAbout} caracteres. Reduza o texto e tente novamente.`,
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',
   },
   business_announcement_too_long: {
     title: 'Anúncio muito longo',
-    body: 'Escreva uma frase de até 30 caracteres para o anúncio da Vitrine.',
+    body: `Escreva uma frase de até ${FIELD_LIMITS.businessAnnouncement} caracteres para o anúncio da Vitrine.`,
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',

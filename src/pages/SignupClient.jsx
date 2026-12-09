@@ -1,3 +1,4 @@
+import { FIELD_LIMITS, exceedsFieldLimit } from '../utils/fieldLimits';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
@@ -27,6 +28,10 @@ export default function SignupClient() {
       const password = String(formData.password || '');
 
       if (!name) { showMessage('signupClient.name_required'); return; }
+      if (exceedsFieldLimit(name, FIELD_LIMITS.personName)) {
+        showMessage('alerts.text_too_long', { field: 'Nome', limit: FIELD_LIMITS.personName });
+        return;
+      }
       if (!email.includes('@')) { showMessage('signupClient.email_invalid'); return; }
       if (password.length < 7) { showMessage('signupClient.password_too_short'); return; }
 

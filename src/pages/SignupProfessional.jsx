@@ -1,3 +1,4 @@
+import { FIELD_LIMITS, exceedsFieldLimit } from '../utils/fieldLimits';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
@@ -56,6 +57,10 @@ export default function SignupProfessional() {
       saveSelectedPlanIntent(selectedPlanCode);
 
       if (!name) { showMessage('signupProfessional.name_required'); return; }
+      if (exceedsFieldLimit(name, FIELD_LIMITS.personName)) {
+        showMessage('alerts.text_too_long', { field: 'Nome', limit: FIELD_LIMITS.personName });
+        return;
+      }
       if (!email || !email.includes('@')) { showMessage('signupProfessional.email_invalid'); return; }
       if (password.length < 7) { showMessage('signupProfessional.password_too_short'); return; }
 

@@ -1,3 +1,4 @@
+import { FIELD_LIMITS, exceedsFieldLimit } from '../utils/fieldLimits';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { Eye, EyeOff } from 'lucide-react';
@@ -46,6 +47,10 @@ export default function PartnerSignup() {
     const emailClean = email.trim().toLowerCase();
 
     if (!cleanedName) return showPartnerAlert(msgs.name_required);
+    if (exceedsFieldLimit(cleanedName, FIELD_LIMITS.personName)) {
+      feedback.showMessage('alerts.text_too_long', { field: 'Nome', limit: FIELD_LIMITS.personName });
+      return;
+    }
     if (!emailClean || !emailClean.includes('@')) return showPartnerAlert(msgs.email_invalid);
     if (password.length < 7) return showPartnerAlert(msgs.password_too_short);
 

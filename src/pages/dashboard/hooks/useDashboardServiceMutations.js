@@ -1,3 +1,4 @@
+import { FIELD_LIMITS, exceedsFieldLimit } from '../../../utils/fieldLimits';
 import { useState } from 'react';
 import { EMPTY_SERVICE_FORM, toNumberOrNull, toUpperClean } from '../utils';
 import {
@@ -14,6 +15,9 @@ const MAX_SERVICE_DURATION_MINUTES = 600;
 function validateServiceValues(formService) {
   const name = toUpperClean(formService.name);
   if (!name) return { errorKey: 'dashboard.service_name_required' };
+  if (exceedsFieldLimit(name, FIELD_LIMITS.serviceName)) {
+    return { errorKey: 'alerts.text_too_long', params: { field: 'Nome', limit: FIELD_LIMITS.serviceName } };
+  }
 
   const durationMinutes = Number(formService.duration_minutes);
   if (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > MAX_SERVICE_DURATION_MINUTES) {
@@ -79,9 +83,10 @@ export function useDashboardServiceMutations({
         await uiAlert(`dashboard.business.${businessGroup}.service_professional_required`, 'error');
         return;
       }
-      const { values, errorKey } = validateServiceValues(formService);
+      const { values, errorKey, params } = validateServiceValues(formService);
       if (errorKey) {
-        await uiAlert(errorKey, 'error');
+        if (params) await uiAlert(errorKey, 'warning', params);
+        else await uiAlert(errorKey, 'error');
         return;
       }
       const payload = {
@@ -115,9 +120,10 @@ export function useDashboardServiceMutations({
         await uiAlert(`dashboard.business.${businessGroup}.service_professional_required`, 'error');
         return;
       }
-      const { values, errorKey } = validateServiceValues(formService);
+      const { values, errorKey, params } = validateServiceValues(formService);
       if (errorKey) {
-        await uiAlert(errorKey, 'error');
+        if (params) await uiAlert(errorKey, 'warning', params);
+        else await uiAlert(errorKey, 'error');
         return;
       }
       const payload = {
