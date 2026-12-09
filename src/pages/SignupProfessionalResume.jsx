@@ -1,3 +1,4 @@
+import { FIELD_LIMITS, exceedsFieldLimit, getBusinessTextLimitError } from '../utils/fieldLimits';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
@@ -188,6 +189,10 @@ export default function SignupProfessionalResume({ user, onLogin }) {
       const isWaitingRoom = !resumeContexts.length;
 
       if (!name) { showMessage('signupProfessional.name_required'); return; }
+      if (exceedsFieldLimit(name, FIELD_LIMITS.personName)) {
+        showMessage('alerts.text_too_long', { field: 'Nome', limit: FIELD_LIMITS.personName });
+        return;
+      }
       if (!rawPhone) { showMessage('signupProfessional.phone_required'); return; }
       if (phone === null) { showMessage('signupProfessional.phone_invalid'); return; }
       if (!businessName) { showMessage('signupProfessional.business_name_required'); return; }
@@ -196,6 +201,11 @@ export default function SignupProfessionalResume({ user, onLogin }) {
 
       const localKey = validateCompleteAddress();
       if (localKey) { showMessage(localKey); return; }
+      const limitError = getBusinessTextLimitError({ ...formData, name: businessName, business_type: businessType });
+      if (limitError) {
+        showMessage('alerts.text_too_long', limitError);
+        return;
+      }
 
       const { data, error } = await completeOwnerBusinessOnboarding({
         businessId: isWaitingRoom ? null : businessId,

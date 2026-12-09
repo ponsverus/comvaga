@@ -1,3 +1,4 @@
+import { FIELD_LIMITS, exceedsFieldLimit } from '../utils/fieldLimits';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, LogOut, Plus } from 'lucide-react';
@@ -32,8 +33,8 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
     ? ownership.status
     : 'loading';
 
-  const uiAlert = useCallback(async (key, variant = 'info') => {
-    if (feedback?.showMessage) return feedback.showMessage(key, { variant });
+  const uiAlert = useCallback(async (key, variant = 'info', params = {}) => {
+    if (feedback?.showMessage) return feedback.showMessage(key, { variant, ...params });
     return Promise.resolve();
   }, [feedback]);
 
@@ -85,6 +86,10 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
     const name = String(profileName || '').trim();
     if (!name) {
       await uiAlert('clientArea.profile_name_required', 'error');
+      return false;
+    }
+    if (exceedsFieldLimit(name, FIELD_LIMITS.personName)) {
+      await uiAlert('alerts.text_too_long', 'warning', { field: 'Nome', limit: FIELD_LIMITS.personName });
       return false;
     }
     try {

@@ -1,3 +1,4 @@
+import { FIELD_LIMITS, exceedsFieldLimit } from '../../utils/fieldLimits';
 import { uploadMedia } from '../../utils/uploadMedia';
 import { useCallback, useRef, useState } from 'react';
 import { convertImageToWebp, MEDIA_LIMITS } from '../../utils/media';
@@ -64,6 +65,10 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
   const saveName = async () => {
     const name = String(profileName || '').trim();
     if (!name) { uiAlert('clientArea.profile_name_required', 'error'); return false; }
+    if (exceedsFieldLimit(name, FIELD_LIMITS.personName)) {
+      uiAlert('alerts.text_too_long', 'warning', { field: 'Nome', limit: FIELD_LIMITS.personName });
+      return false;
+    }
     try {
       setSavingProfile(true);
       await saveClientName(user.id, name);

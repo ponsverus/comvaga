@@ -1,5 +1,6 @@
-export const SEO_TITLE_LIMIT = 50;
-export const SEO_DESCRIPTION_LIMIT = 130;
+import { FIELD_LIMITS } from './fieldLimits.js';
+
+const { seoTitle: SEO_TITLE_LIMIT, seoDescription: SEO_DESCRIPTION_LIMIT } = FIELD_LIMITS;
 
 export function normalizeSeoText(value) {
   return String(value ?? '').replace(/\s+/gu, ' ').trim();

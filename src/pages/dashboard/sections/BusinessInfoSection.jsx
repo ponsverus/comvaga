@@ -2,7 +2,7 @@ import { IMAGE_ACCEPT } from '../../../utils/media';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Plus } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
-import { SEO_TITLE_LIMIT, SEO_DESCRIPTION_LIMIT } from '../../../utils/businessSeoRules';
+import { FIELD_LIMITS, limitFieldText } from '../../../utils/fieldLimits';
 
 function InfoRow({ label, children, action, last = false }) {
   return (
@@ -179,12 +179,12 @@ export default function InfoBusinessSection({
           value={formInfo.announcement || ''}
           onChange={(e) => setFormInfo((prev) => ({
             ...prev,
-            announcement: Array.from(e.target.value.toUpperCase()).slice(0, 30).join(''),
+            announcement: limitFieldText(e.target.value.toUpperCase(), FIELD_LIMITS.businessAnnouncement),
           }))}
           readOnly={!isEditing('announcement')}
           className={`${inputClass} uppercase ${inputStateClass(isEditing('announcement'))}`}
           aria-label="Anúncio da Vitrine"
-          placeholder="até 30 caracteres"
+          placeholder={`até ${FIELD_LIMITS.businessAnnouncement} caracteres`}
         />
       </InfoRow>
 
@@ -233,7 +233,7 @@ export default function InfoBusinessSection({
               readOnly={!isEditing('about')}
               rows={4}
               className={`mt-3 max-h-32 w-full resize-none overflow-y-auto bg-transparent py-2 pl-0 pr-6 text-[14px] font-normal leading-5 text-white outline-none [scrollbar-width:none] placeholder-gray-600 focus:text-white sm:pr-0 [&::-webkit-scrollbar]:hidden ${inputStateClass(isEditing('about'))}`}
-              placeholder="Conte sobre seu negócio, atendimento e diferenciais; até 150 caracteres."
+              placeholder={`Conte sobre seu negócio, atendimento e diferenciais; até ${FIELD_LIMITS.businessAbout} caracteres.`}
             />
 
             <div className="-mx-4 mt-3 border-t border-gray-800 sm:-mx-6">
@@ -296,13 +296,13 @@ export default function InfoBusinessSection({
         {googleExpanded ? (
           <div id="business-google-fields" className="mt-3">
             {[
-              { key: 'meta_title', label: 'Título para o Google', limit: SEO_TITLE_LIMIT, rows: 2, placeholder: 'Escreva o título para o Google com nome do negócio, especialidade e cidade; até 50 caracteres.' },
-              { key: 'meta_description', label: 'Meta description', limit: SEO_DESCRIPTION_LIMIT, rows: 4, placeholder: 'Escreva a meta description para o Google sobre o negócio, trabalhos e cidade; até 130 caracteres.' },
+              { key: 'meta_title', label: 'Título para o Google', limit: FIELD_LIMITS.seoTitle, rows: 2, placeholder: `Escreva o título para o Google com nome do negócio, especialidade e cidade; até ${FIELD_LIMITS.seoTitle} caracteres.` },
+              { key: 'meta_description', label: 'Meta description', limit: FIELD_LIMITS.seoDescription, rows: 4, placeholder: `Escreva a meta description para o Google sobre o negócio, trabalhos e cidade; até ${FIELD_LIMITS.seoDescription} caracteres.` },
             ].map(({ key, label, limit, rows, placeholder }, index) => (
               <div key={key}>
                 {index > 0 ? <div className="-mx-4 my-3 border-t border-gray-800 sm:-mx-6" /> : null}
                 <label htmlFor={key} className="sr-only">{label}</label>
-                <textarea id={key} value={formInfo[key] || ''} onChange={(e) => setFormInfo((prev) => ({ ...prev, [key]: Array.from(e.target.value).slice(0, limit).join('') }))} readOnly={!isEditing('google')} rows={rows} className={inputClass + ' max-h-32 resize-none overflow-y-auto leading-5 ' + inputStateClass(isEditing('google'))} placeholder={placeholder} />
+                <textarea id={key} value={formInfo[key] || ''} onChange={(e) => setFormInfo((prev) => ({ ...prev, [key]: limitFieldText(e.target.value, limit) }))} readOnly={!isEditing('google')} rows={rows} className={inputClass + ' max-h-32 resize-none overflow-y-auto leading-5 ' + inputStateClass(isEditing('google'))} placeholder={placeholder} />
               </div>
             ))}
           </div>

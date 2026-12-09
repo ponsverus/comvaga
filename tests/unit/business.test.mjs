@@ -1,8 +1,9 @@
+import { FIELD_LIMITS, exceedsFieldLimit, getBusinessTextLimitError, limitFieldText } from '../../src/utils/fieldLimits.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildServicePagesByProfessional, flattenServicePages, mapShowcaseServiceRow } from '../../src/utils/services.js';
 import { businessGroupContext, pendingBusinessGroup, resolveBusinessGroup } from '../../src/utils/businessGroupResolution.js';
-import { normalizeSeoText, buildBusinessSeo, SEO_TITLE_LIMIT, SEO_DESCRIPTION_LIMIT } from '../../src/utils/businessSeoRules.js';
+import { normalizeSeoText, buildBusinessSeo } from '../../src/utils/businessSeoRules.js';
 import { publicHomeReviewsSnapshot } from '../../src/utils/publicHomeReviews.js';
 import {
   mapPublicBusinessProfile,
@@ -69,8 +70,8 @@ test('SEO: compacta caracteres em branco', () => assert.equal(normalizeSeoText('
 test('SEO: usa nome comercial', () => assert.match(buildBusinessSeo({ name: 'Studio X', business_type: 'barbearia', city: 'Campinas' }).title, /Studio X/));
 test('SEO: limita tamanho', () => {
   const { title, description } = buildBusinessSeo({ name: 'A'.repeat(120), about: 'B'.repeat(200) });
-  assert.ok(Array.from(title).length <= SEO_TITLE_LIMIT);
-  assert.ok(Array.from(description).length <= SEO_DESCRIPTION_LIMIT);
+  assert.ok(Array.from(title).length <= FIELD_LIMITS.seoTitle);
+  assert.ok(Array.from(description).length <= FIELD_LIMITS.seoDescription);
   assert.ok(description.startsWith('B'));
 });
 test('Vitrine pública: os dados iniciais e os dados da consulta usam as mesmas chaves', () => {
@@ -121,4 +122,15 @@ test('reviews da Home: limita a 12 e prepara rating', () => {
   assert.deepEqual(snap.items[0].users, { name: 'Ana' });
   assert.equal(snap.items[0].rating, 5);
   assert.equal(snap.items[0].comment, 'Ótimo');
+});
+
+test('limites de texto contam caracteres como o PostgreSQL', () => {
+  const name = '😀'.repeat(FIELD_LIMITS.businessName);
+  assert.equal(exceedsFieldLimit(name, FIELD_LIMITS.businessName), false);
+  assert.deepEqual(getBusinessTextLimitError({ name: ` ${name} ` }), null);
+  assert.deepEqual(getBusinessTextLimitError({ name: `${name}A` }), {
+    field: 'Nome do negócio',
+    limit: FIELD_LIMITS.businessName,
+  });
+  assert.equal(limitFieldText('a😀b', 2), 'a😀');
 });

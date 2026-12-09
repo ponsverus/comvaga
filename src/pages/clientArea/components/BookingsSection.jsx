@@ -10,7 +10,7 @@ import { bookingTime, useBookingDeadline } from '../../../hooks/useBookingDeadli
 import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '../../../utils/appointmentPdf';
 import { formatMoneyBR, getAppointmentPrice } from '../../../utils/money';
 import { fetchOfficialDate } from '../../../utils/officialDate';
-import { REVIEW_COMMENT_MAX_LENGTH } from '../../../utils/reviewLimits';
+import { FIELD_LIMITS, limitFieldText } from '../../../utils/fieldLimits';
 import { CalendarIcon } from '../../../components/icons';
 import ReviewStar from './ReviewStar';
 import {
@@ -191,9 +191,8 @@ function BookingGroup({
                           id={commentInputId}
                           ref={commentInputRef}
                           type="text"
-                          maxLength={REVIEW_COMMENT_MAX_LENGTH}
                           value={reviewText}
-                          onChange={(event) => setReviewText(event.target.value)}
+                          onChange={(event) => setReviewText(limitFieldText(event.target.value, FIELD_LIMITS.reviewComment))}
                           disabled={reviewLoading}
                           className="min-w-0 flex-1 bg-transparent px-0 py-2 text-sm text-white outline-none disabled:opacity-60"
                         />
