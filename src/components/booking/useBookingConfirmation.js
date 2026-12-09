@@ -72,46 +72,42 @@ export function useBookingConfirmation({
         dateISO: selectedDay,
       });
     } catch (error) {
-      
       if (!mountedRef.current) return;
-      const msg = `${error?.code || ''} ${error?.message || ''} ${error?.details || ''} ${error?.hint || ''}`.toLowerCase();
-      const limited = isRateLimitError(error);
-      const notAllowed = msg.includes('access_denied');
-      const connectionFailed = isConnectionError(error);
-      const scheduleBlocked = msg.includes('blocked');
-      const expired = msg.includes('booking_slot_expired');
-      const outsideWorkingHours = msg.includes('slot_outside_working_hours');
-      const overlap = msg.includes('booking_conflicts_with_break')
-        || msg.includes('conflict')
-        || msg.includes('overlap')
-        || msg.includes('exclusion')
-        || String(error?.code || '') === '23P01';
-      let errorMessage;
-      if (scheduleBlocked) {
-        errorMessage = ptBR.showcase.schedule_errors.plan_blocked;
-      } else if (limited) {
-        errorMessage = ptBR.showcase.schedule_errors.rate_limit;
-      } else if (expired) {
-        errorMessage = ptBR.showcase.schedule_errors.slot_expired;
-        fetchSlots(selectedDay);
-      } else if (outsideWorkingHours) {
-        const messages = ptBR.showcase.schedule_errors.slot_outside_working_hours;
-        errorMessage = messages[businessGroup] ?? messages.services;
-        fetchSlots(selectedDay);
-      } else if (overlap) {
-        errorMessage = ptBR.showcase.schedule_errors.slot_conflict;
-        fetchSlots(selectedDay);
-      } else if (notAllowed) {
-        errorMessage = ptBR.showcase.schedule_errors.not_allowed;
-      } else if (connectionFailed) {
-        errorMessage = ptBR.showcase.schedule_errors.connection;
-      } else {
-        errorMessage = ptBR.showcase.schedule_errors.unexpected;
+      const messages = ptBR.showcase.schedule_errors;
+      const reason = error?.code === '23P01' ? 'slot_conflict' : error?.message?.trim().toLowerCase();
+      const outsideHours = messages.slot_outside_working_hours;
+      const slotErrors = {
+        booking_slot_expired: messages.slot_expired,
+        slot_outside_working_hours: outsideHours[businessGroup] ?? outsideHours.services,
+        booking_conflicts_with_break: messages.booking_conflicts_with_break,
+        slot_conflict: messages.slot_conflict,
+        day_off_schedule: messages.day_off_schedule,
+      };
+      let body = messages.unexpected;
+      let variant = 'danger';
+
+      if (isRateLimitError(error)) {
+        body = messages.rate_limit;
+        variant = 'warning';
+      } else if (Object.hasOwn(slotErrors, reason)) {
+        body = slotErrors[reason];
+        variant = 'warning';
+        fetchSlots(selectedDay, { notify: false });
+      } else if (reason === 'blocked: active subscription or payment method required for new bookings') {
+        body = messages.plan_blocked;
+      } else if (reason === 'professional_inactive') {
+        body = messages.professional_inactive;
+      } else if (reason === 'invalid_client') {
+        body = assistedBooking ? messages.invalid_assisted_client : messages.invalid_client;
+      } else if (reason === 'access_denied') {
+        body = messages.not_allowed;
+      } else if (isConnectionError(error)) {
+        body = messages.connection;
       }
       onAlert?.({
         title: 'Agendamento',
-        body: errorMessage,
-        variant: expired || outsideWorkingHours || overlap || limited ? 'warning' : 'danger',
+        body,
+        variant,
         buttonText: 'OK',
       });
     } finally {

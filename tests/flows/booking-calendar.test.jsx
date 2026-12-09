@@ -333,4 +333,48 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
       variant: 'warning', buttonText: 'OK',
     }));
   });
+
+  it.each([
+    ['intervalo do profissional', 'booking_conflicts_with_break', 'P0001', {}, 'booking_conflicts_with_break'],
+    ['folga do profissional', 'day_off_schedule', 'P0001', {}, 'day_off_schedule'],
+    ['profissional indisponível', 'professional_inactive', 'P0001', {}, 'professional_inactive'],
+    ['perfil do próprio cliente', 'invalid_client', 'P0001', {}, 'invalid_client'],
+    ['perfil do cliente no fluxo assistido', 'invalid_client', 'P0001',
+      { assistedBooking: true, assistedClientId: 'cliente-assistido' }, 'invalid_assisted_client'],
+    ['horário reservado por outra pessoa', 'conflicting key value violates exclusion constraint', '23P01', {}, 'slot_conflict'],
+    ['agenda bloqueada pelo plano', 'blocked: active subscription or payment method required for new bookings',
+      'P0001', {}, 'plan_blocked'],
+    ['erro desconhecido com termos genéricos', 'operation blocked because of an unrelated conflict', 'P0001', {}, 'unexpected'],
+  ])('mostra o aviso correspondente ao confirmar com %s', async (_label, message, code, props, expectedKey) => {
+    const onAlert = vi.fn();
+    invokeProtectedAction.mockResolvedValue({ data: null, error: { message, code } });
+    render(<BookingCalendar {...base} {...props} onAlert={onAlert} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /16 de novembro de 2026/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /09:00/ }));
+    fireEvent.click(screen.getByRole('button', { name: /confirmar agendamento/i }));
+
+    await waitFor(() => expect(onAlert).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Agendamento', body: ptBR.showcase.schedule_errors[expectedKey],
+    })));
+  });
+
+  it('mantém o aviso de intervalo quando a nova consulta fica sem horários', async () => {
+    const onAlert = vi.fn();
+    supabase.rpc.mockResolvedValueOnce({ data: [slots()], error: null });
+    supabase.rpc.mockResolvedValueOnce({ data: [], error: null });
+    invokeProtectedAction.mockResolvedValue({ data: null, error: new Error('booking_conflicts_with_break') });
+    render(<BookingCalendar {...base} onAlert={onAlert} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /16 de novembro de 2026/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /09:00/ }));
+    fireEvent.click(screen.getByRole('button', { name: /confirmar agendamento/i }));
+
+    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByText('BUSCANDO HORÁRIOS...')).not.toBeInTheDocument());
+    expect(onAlert).toHaveBeenCalledExactlyOnceWith({
+      title: 'Agendamento', body: ptBR.showcase.schedule_errors.booking_conflicts_with_break,
+      variant: 'warning', buttonText: 'OK',
+    });
+  });
 });
