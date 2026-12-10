@@ -24,7 +24,7 @@ function formatDateDots(value) {
 function MetricCard({ label, value, tone = 'text-white', subtle }) {
   return (
     <div className="bg-dark-200 border border-gray-800 rounded-custom p-4">
-      <div className="text-xs text-gray-500 mb-1">{label}</div>
+      <div className="text-xs text-gray-500 mb-1 uppercase">{label}</div>
       <div className={`text-xl font-normal ${tone}`}>{value}</div>
       {subtle ? (
         <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-red-400/30 bg-red-400/10 px-3 py-1 text-sm">
@@ -44,7 +44,7 @@ function ProfessionalMetricBar({ label, value, percent, barClass = 'bg-white' })
   return (
     <div className="min-w-0">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[10px] text-gray-500 tracking-wide leading-none">{label}</span>
+        <span className="text-[10px] text-gray-500 tracking-wide leading-none uppercase">{label}</span>
         <span className="text-sm font-normal text-gray-200">{value}</span>
       </div>
       <div className="mt-1.5 h-1.5 w-full rounded-full bg-gray-800 overflow-hidden">
@@ -119,26 +119,26 @@ export default function NextDaySchedule({
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-start">
         <MetricCard
-          label="TEMPO DISPONÍVEL"
+          label="Tempo disponível"
           tone="text-yellow-400"
           value={nextDayScheduleMetricsLoading ? '...' : formatDurationFromMinutes(data?.idle_minutes)}
         />
         <MetricCard
-          label="TEMPO OCUPADO"
+          label="Tempo ocupado"
           tone="text-green-400"
           value={nextDayScheduleMetricsLoading ? '...' : formatDurationFromMinutes(data?.occupied_minutes)}
         />
         <MetricCard
-          label="AGENDA RESERVADA"
+          label="Agenda reservada"
           tone="text-primary"
           value={nextDayScheduleMetricsLoading ? '...' : formatPercent(data?.reserved_time_percent)}
         />
         <MetricCard
-          label="TEMPO TOTAL"
+          label="Tempo total"
           value={nextDayScheduleMetricsLoading ? '...' : formatDurationFromMinutes(data?.total_minutes)}
         />
         <MetricCard
-          label="AGENDAMENTOS"
+          label="Agendamentos"
           value={nextDayScheduleMetricsLoading ? '...' : Number(data?.valid_appointments || 0)}
           subtle={nextDayScheduleMetricsLoading ? null : (
             <>
@@ -170,7 +170,7 @@ export default function NextDaySchedule({
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-[12px] text-gray-500 uppercase tracking-wide">Profissional</div>
-                    <div className="mt-1 font-normal text-white leading-snug uppercase">{String(item?.name || 'PROFISSIONAL')}</div>
+                    <div className="mt-1 font-normal text-white leading-snug uppercase">{String(item?.name || 'Profissional')}</div>
                   </div>
                   <div className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-normal text-primary">
                     {formatPercent(item?.reserved_time_percent)}

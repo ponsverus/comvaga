@@ -19,7 +19,7 @@ export default function BookingConfirmedModal({
       <div className={`border rounded-custom max-w-md w-full ${styles.bg}`}>
         <div className="p-8 text-center">
           <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4"><CalendarIcon className="w-10 h-10 text-green-500" /></div>
-          <h3 className={`text-2xl font-normal mb-2 ${styles.title}`}>AGENDADO :)</h3>
+          <h3 className={`uppercase text-2xl font-normal mb-2 ${styles.title}`}>Agendado :)</h3>
           <p className="font-normal mb-1">
             {booking.lastSlot?.label && <span className={`font-normal ${styles.time}`}>{booking.lastSlot.label}</span>}
             {booking.lastSlot?.dateISO && <span className={styles.data}> • {formatDateBR(booking.lastSlot.dateISO)}</span>}
@@ -53,10 +53,10 @@ export default function BookingConfirmedModal({
               }}
               className="w-full py-3 bg-primary/20 hover:bg-primary/30 border border-primary/50 text-primary rounded-button uppercase font-normal transition-colors"
             >
-              VOLTAR AO DASHBOARD
+              Voltar ao dashboard
             </button>
           ) : (
-            <button type="button" onClick={() => { onClose(); navigate('/minha-area'); }} className="w-full py-3 bg-transparent border border-red-500 text-red-500 rounded-button uppercase font-normal hover:bg-red-500/10 transition-colors">PREFIRO ESQUECER</button>
+            <button type="button" onClick={() => { onClose(); navigate('/minha-area'); }} className="w-full py-3 bg-transparent border border-red-500 text-red-500 rounded-button uppercase font-normal hover:bg-red-500/10 transition-colors">Prefiro esquecer</button>
           )}
         </div>
       </div>

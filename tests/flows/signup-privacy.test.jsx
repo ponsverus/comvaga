@@ -25,9 +25,9 @@ beforeEach(() => {
 
 function submit(Form, path, name = 'Pessoa Exemplo') {
   const { container } = render(<MemoryRouter initialEntries={[path]}><Form /></MemoryRouter>);
-  fireEvent.change(screen.getByPlaceholderText(/NOME (COMPLETO|PROFISSIONAL)/), { target: { value: name } });
-  fireEvent.change(screen.getByPlaceholderText('SEU E-MAIL'), { target: { value: 'cadastro@example.test' } });
-  fireEvent.change(screen.getByPlaceholderText('MÍNIMO 7 CARACTERES'), { target: { value: 'senha-de-teste' } });
+  fireEvent.change(screen.getByPlaceholderText(/Nome (completo|profissional)/), { target: { value: name } });
+  fireEvent.change(screen.getByPlaceholderText('Seu e-mail'), { target: { value: 'cadastro@example.test' } });
+  fireEvent.change(screen.getByPlaceholderText('Mínimo 7 caracteres'), { target: { value: 'senha-de-teste' } });
   fireEvent.submit(container.querySelector('form'));
 }
 

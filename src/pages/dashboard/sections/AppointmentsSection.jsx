@@ -56,7 +56,7 @@ export default function AppointmentsSection({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-normal">AGENDAMENTOS</h2>
+        <h2 className="uppercase text-2xl font-normal">Agendamentos</h2>
       </div>
       {appointmentsByProfessional.length > 0 ? (
         <div className="space-y-8">
@@ -85,22 +85,22 @@ export default function AppointmentsSection({
                       <div className="flex items-start justify-between gap-2 mb-1">
                         <p className="text-sm font-normal text-white truncate uppercase">{a.client?.name || '—'}</p>
                         <div className="shrink-0">
-                          {isCancel ? <div className="px-3 py-1 rounded-button text-xs bg-red-500/20 text-red-300">CANCELADO</div>
-                            : isDone ? <div className="px-3 py-1 rounded-button text-xs bg-green-500/20 text-green-400">CONCLUÍDO</div>
-                            : isFuture ? <div className="px-3 py-1 rounded-button text-xs bg-yellow-500/20 text-yellow-300">FUTURO</div>
-                            : <div className="px-3 py-1 rounded-button text-xs bg-blue-500/20 text-blue-400">AGENDADO</div>}
+                          {isCancel ? <div className="uppercase px-3 py-1 rounded-button text-xs bg-red-500/20 text-red-300">Cancelado</div>
+                            : isDone ? <div className="uppercase px-3 py-1 rounded-button text-xs bg-green-500/20 text-green-400">Concluído</div>
+                            : isFuture ? <div className="uppercase px-3 py-1 rounded-button text-xs bg-yellow-500/20 text-yellow-300">Futuro</div>
+                            : <div className="uppercase px-3 py-1 rounded-button text-xs bg-blue-500/20 text-blue-400">Agendado</div>}
                         </div>
                       </div>
-                      <p className="text-xs text-gray-500 truncate mb-0.5 uppercase">PROF: {a.professionals?.name || '—'}</p>
+                      <p className="text-xs text-gray-500 truncate mb-0.5 uppercase">Prof: {a.professionals?.name || '—'}</p>
                       <p className="text-xs text-primary truncate mb-3">{a.services?.name || '—'}</p>
                       <div className="grid grid-cols-3 gap-4 mb-4">
-                        <div><div className="text-xs text-gray-500">DATA</div><div className="text-sm">{formatDateBRFromISO(getAppointmentDate(a))}</div></div>
-                        <div><div className="text-xs text-gray-500">HORÁRIO</div><div className="text-sm">{getAppointmentStartTime(a)}</div></div>
-                        <div><div className="text-xs text-gray-500">VALOR</div><div className="text-sm">R$ {formatMoneyBR(actualPrice)}</div></div>
+                        <div><div className="uppercase text-xs text-gray-500">Data</div><div className="text-sm">{formatDateBRFromISO(getAppointmentDate(a))}</div></div>
+                        <div><div className="uppercase text-xs text-gray-500">Horário</div><div className="text-sm">{getAppointmentStartTime(a)}</div></div>
+                        <div><div className="uppercase text-xs text-gray-500">Valor</div><div className="text-sm">R$ {formatMoneyBR(actualPrice)}</div></div>
                       </div>
                       {actionCount > 0 && (
                           <div className={`grid grid-cols-1 ${actionCount === 2 ? 'sm:grid-cols-2' : ''} gap-2`}>
-                            {canCancel && <button onClick={() => cancelAppointment(a)} className="w-full sm:order-last py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 text-red-300 rounded-button text-sm font-normal uppercase">CANCELAR</button>}
+                            {canCancel && <button onClick={() => cancelAppointment(a)} className="w-full sm:order-last py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 text-red-300 rounded-button text-sm font-normal uppercase">Cancelar</button>}
                             {canShowReminder ? (
                               reminderHref ? (
                                 <a
@@ -109,7 +109,7 @@ export default function AppointmentsSection({
                                   rel="noreferrer"
                                   className="inline-flex w-full items-center justify-center gap-2 py-2 bg-primary/20 hover:bg-primary/30 border border-primary/50 text-primary rounded-button text-sm font-normal uppercase"
                                 >
-                                  LEMBRAR CLIENTE
+                                  Lembrar cliente
                                 </a>
                               ) : (
                                 <button
@@ -117,11 +117,11 @@ export default function AppointmentsSection({
                                   disabled
                                   className="inline-flex w-full items-center justify-center gap-2 py-2 bg-gray-700/20 border border-gray-700 text-gray-500 rounded-button text-sm font-normal uppercase cursor-not-allowed"
                                 >
-                                  SEM WHATSAPP
+                                  Sem WhatsApp
                                 </button>
                               )
                             ) : null}
-                            {canComplete && <button onClick={() => confirmAppointment(a)} className="w-full sm:order-first py-2 bg-green-500/20 hover:bg-green-500/30 border border-green-500/50 text-green-400 rounded-button text-sm font-normal uppercase">CONFIRMAR ATENDIMENTO</button>}
+                            {canComplete && <button onClick={() => confirmAppointment(a)} className="w-full sm:order-first py-2 bg-green-500/20 hover:bg-green-500/30 border border-green-500/50 text-green-400 rounded-button text-sm font-normal uppercase">Confirmar atendimento</button>}
                           </div>
                       )}
                     </div>
@@ -138,7 +138,7 @@ export default function AppointmentsSection({
                 disabled={loadingMore}
                 className="mt-2 w-full py-3 bg-primary/20 hover:bg-primary/30 border border-primary/50 text-primary rounded-button text-sm transition-all uppercase disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {loadingMore ? 'CARREGANDO...' : 'CARREGAR MAIS'}
+                {loadingMore ? 'Carregando...' : 'Carregar mais'}
               </button>
             </div>
           ) : null}

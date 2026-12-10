@@ -18,7 +18,7 @@ export default function FavoritesSection({
             const isBusiness = fav.type === 'business';
             const favoriteName = isBusiness ? (fav.businesses?.name || '\u2014') : (fav.professionals?.name || '\u2014');
             const slug = isBusiness ? fav.businesses?.slug : fav.professionals?.businesses?.slug;
-            const businessType = isBusiness ? (String(fav.businesses?.business_type || '').trim() || '\u2014') : 'PROFISSIONAL';
+            const businessType = isBusiness ? (String(fav.businesses?.business_type || '').trim() || '\u2014') : 'Profissional';
 
             return (
               <div key={fav.id} className="bg-dark-200 border border-gray-800 rounded-custom p-4 relative group hover:border-primary/50 transition-all">
@@ -37,8 +37,8 @@ export default function FavoritesSection({
                   <p className="text-xs text-gray-500 uppercase">{businessType}</p>
                 </div>
                 {slug && (
-                  <Link to={`/v/${slug}`} className="block w-full py-2 bg-primary/20 hover:bg-primary/30 border border-primary/50 text-primary rounded-button text-sm text-center transition-all">
-                    VER VITRINE
+                  <Link to={`/v/${slug}`} className="uppercase block w-full py-2 bg-primary/20 hover:bg-primary/30 border border-primary/50 text-primary rounded-button text-sm text-center transition-all">
+                    Ver vitrine
                   </Link>
                 )}
               </div>
@@ -48,8 +48,8 @@ export default function FavoritesSection({
       ) : (
         <div className="text-center py-12">
           <Heart filled size={64} className="text-red-500/30 mx-auto mb-4" />
-          <Link to="/" className="inline-block px-6 py-3 bg-gradient-to-r from-primary to-yellow-600 text-black rounded-button hover:shadow-lg transition-all">
-            EXPLORAR
+          <Link to="/" className="uppercase inline-block px-6 py-3 bg-gradient-to-r from-primary to-yellow-600 text-black rounded-button hover:shadow-lg transition-all">
+            Explorar
           </Link>
         </div>
       )}
@@ -60,7 +60,7 @@ export default function FavoritesSection({
           disabled={loadingMore}
           className="mt-4 w-full py-2 bg-primary/20 hover:bg-primary/30 border border-primary/50 text-primary rounded-button text-sm font-normal uppercase disabled:opacity-60"
         >
-          {loadingMore ? 'CARREGANDO...' : 'CARREGAR MAIS'}
+          {loadingMore ? 'Carregando...' : 'Carregar mais'}
         </button>
       )}
     </div>

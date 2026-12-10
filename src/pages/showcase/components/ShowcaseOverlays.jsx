@@ -40,8 +40,8 @@ export function AlertModal({ open, onClose, title, body, buttonText, isLight, is
             onFinish={onClose}
             primaryButtonRef={primaryRef}
             containerClassName="mt-5 flex gap-3"
-            previousButtonClassName={`flex-1 py-3 border rounded-button uppercase font-normal transition-colors ${previousCl}`}
-            primaryButtonClassName={`flex-1 py-3 rounded-button uppercase font-normal transition-colors ${btnCl}`}
+            previousButtonClassName={`flex-1 py-3 border rounded-button font-normal transition-colors ${previousCl}`}
+            primaryButtonClassName={`flex-1 py-3 rounded-button font-normal transition-colors ${btnCl}`}
           />
         ) : (
           <div className="mt-5">
@@ -75,8 +75,8 @@ export function ConfirmModal({ open, onCancel, onConfirm, title, body, confirmTe
         </div>
         {body && <p id={bodyId} className={`font-normal whitespace-pre-line ${bodyCl}`}>{body}</p>}
         <div className="mt-5 flex gap-3">
-          <button ref={cancelRef} type="button" onClick={onCancel} className={`flex-1 py-3 border rounded-button uppercase font-normal transition-colors ${cancelCl}`}>{cancelText || 'CANCELAR'}</button>
-          <button type="button" onClick={onConfirm} className={`flex-1 py-3 rounded-button uppercase font-normal transition-colors ${confirmCl}`}>{confirmText || 'CONFIRMAR'}</button>
+          <button ref={cancelRef} type="button" onClick={onCancel} className={`flex-1 py-3 border rounded-button uppercase font-normal transition-colors ${cancelCl}`}>{cancelText || 'Cancelar'}</button>
+          <button type="button" onClick={onConfirm} className={`flex-1 py-3 rounded-button uppercase font-normal transition-colors ${confirmCl}`}>{confirmText || 'Confirmar'}</button>
         </div>
       </div>
     </ModalDialog>
@@ -99,8 +99,8 @@ export function SelectionBar({ items, counterSingular, counterPlural, onConfirm,
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-8 h-8 rounded-full bg-vprimary flex items-center justify-center text-vprimary-text text-xs font-normal shrink-0 tabular-nums">{count}</div>
           <div className="min-w-0">
-            <div className={`text-sm font-normal truncate ${textMain}`}>{count} {label} SELECIONADO{count > 1 ? 's' : ''}</div>
-            <div className={`text-xs font-normal ${textSub}`}>{totalDurationMinutes} MIN • R$ {formatMoneyBR(valTotal)}</div>
+            <div className={`uppercase text-sm font-normal truncate ${textMain}`}>{count} {label} Selecionado{count > 1 ? 's' : ''}</div>
+            <div className={`uppercase text-xs font-normal ${textSub}`}>{totalDurationMinutes} min • R$ {formatMoneyBR(valTotal)}</div>
           </div>
           <button type="button" onClick={onClear} className={`shrink-0 ml-1 ${clearBtn}`} title="Limpar"><X className="w-4 h-4" /></button>
         </div>

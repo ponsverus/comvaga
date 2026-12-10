@@ -131,8 +131,8 @@ function ServiceCard({
   return (
     <div ref={cardRef} className="bg-vcard2 border border-vborder rounded-custom p-4">
       <div className="flex items-start justify-between gap-3">
-        <span className="inline-flex items-center rounded-full border border-vborder bg-transparent px-3 py-1 text-xs text-vmuted font-normal shrink-0">
-          {service.duration_minutes} MIN
+        <span className="uppercase inline-flex items-center rounded-full border border-vborder bg-transparent px-3 py-1 text-xs text-vmuted font-normal shrink-0">
+          {service.duration_minutes} Min
         </span>
         {hasDiscount ? (
           <div className="font-normal text-base text-voferta shrink-0">R$ {formatMoneyBR(effectivePrice)}</div>

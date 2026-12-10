@@ -21,8 +21,8 @@ const booking = {
   start_time: '15:00:00',
   end_time: '15:30:00',
 };
-const cancelButton = () => screen.queryByRole('button', { name: 'CANCELAR' });
-const completeButton = () => screen.queryByRole('button', { name: 'CONFIRMAR ATENDIMENTO' });
+const cancelButton = () => screen.queryByRole('button', { name: 'Cancelar' });
+const completeButton = () => screen.queryByRole('button', { name: 'Confirmar atendimento' });
 
 beforeEach(() => {
   vi.useFakeTimers();

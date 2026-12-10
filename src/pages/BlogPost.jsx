@@ -61,7 +61,7 @@ export default function BlogPost() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3">
             <img src="/comvaga-logo.png" alt="Comvaga" className="h-12 w-auto" />
-            <span className="hidden text-xl font-black sm:inline">COMVAGA</span>
+            <span className="uppercase hidden text-xl font-black sm:inline">Comvaga</span>
           </Link>
           <Link to="/cadastro" className="rounded-full bg-primary px-5 py-2.5 text-xs font-black uppercase text-black transition hover:shadow-lg hover:shadow-primary/30">Testar grátis</Link>
         </div>
@@ -70,7 +70,7 @@ export default function BlogPost() {
       <main className="mx-auto max-w-4xl px-4 py-14 sm:px-8 sm:py-24">
         <Link to="/blog" className="group inline-flex items-center gap-2 text-gray-400 transition-colors hover:text-primary">
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-          <span className="text-sm font-normal">VOLTAR</span>
+          <span className="uppercase text-sm font-normal">Voltar</span>
         </Link>
         <article className="mt-8">
           <div className={hasCoverImage ? 'mb-12 grid items-center gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : 'mb-8'}>

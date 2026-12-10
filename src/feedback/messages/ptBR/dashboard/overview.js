@@ -17,7 +17,7 @@ export const overview = {
     body: 'Histórico indisponível no momento. Tente novamente em instantes.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   metrics_load_error: {
     title: 'Erro ao carregar métricas',
@@ -81,12 +81,12 @@ export const overview = {
     body: 'Gerencie apenas itens referentes a você.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   partner_dashboard_access_inactive: {
     title: 'Acesso ao negócio indisponível',
     body: 'Seu acesso a este negócio encontra-se inativo no momento. O vínculo pode ter sido inativado pelo administrador. Volte à lista de negócios para consultar seus vínculos disponíveis.',
-    buttonText: 'SELECIONAR NEGÓCIO',
+    buttonText: 'Selecionar negócio',
   },
   partner_approve_error: {
     title: 'Erro ao aprovar',

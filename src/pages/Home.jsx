@@ -78,11 +78,11 @@ function SearchBox({
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="BUSQUE UM PROFISSIONAL OU NEGÓCIO :)"
-          className={[
+          placeholder="Busque um profissional ou negócio :)"
+          className={`placeholder:uppercase ${[
             'bg-transparent pr-4 text-sm text-white uppercase placeholder:text-gray-500 focus:outline-none transition-all duration-300',
             searchOpen ? 'w-full opacity-100' : 'w-0 opacity-0',
-          ].join(' ')}
+          ].join(' ')}`}
         />
 
         {searching && searchTerm.trim().length >= 3 && (
@@ -184,8 +184,8 @@ export default function Home({ user, userType, professionalRole = null, onLogout
     ? isPartner ? '/selecionar-negocio-parceiro' : '/dashboard'
     : '/minha-area';
   const loggedAreaLabel = userType === 'professional'
-    ? isPartner ? 'SELECIONAR NEGÓCIO' : 'DASHBOARD'
-    : 'MINHA ÁREA';
+    ? isPartner ? 'Selecionar negócio' : 'Dashboard'
+    : 'Minha área';
 
   const applyAppReviewsHome = useCallback(({ items, rating }) => {
     setAppReviewItems(items.slice(0, APP_REVIEWS_PAGE_SIZE).map(toAppReviewItem));

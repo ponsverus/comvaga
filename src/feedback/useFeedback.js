@@ -72,7 +72,7 @@ export function useFeedback() {
         type: 'confirm',
         variant: variant || payload.variant || 'warning',
         confirmText: payload.confirmText || payload.buttonText || 'OK',
-        cancelText: payload.cancelText || 'CANCELAR',
+        cancelText: payload.cancelText || 'Cancelar',
         __resolve: resolve,
       });
     });
@@ -89,7 +89,7 @@ export function useFeedback() {
         placeholder: payload.placeholder || placeholder,
         initialValue: payload.initialValue ?? initialValue,
         confirmText: payload.confirmText || payload.buttonText || 'OK',
-        cancelText: payload.cancelText || 'CANCELAR',
+        cancelText: payload.cancelText || 'Cancelar',
         __resolve: resolve,
       });
     });

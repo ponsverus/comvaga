@@ -227,7 +227,6 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const { group: businessGroup, status: businessGroupStatus, retry: retryBusinessGroup } =
     useBusinessGroup(business?.business_type, null, business?.id);
 
-  const tabServicesLabel = useMemo(() => getBizLabel(businessGroup, 'tab_title').toUpperCase(), [businessGroup]);
   const sectionTitle     = useMemo(() => getBizLabel(businessGroup, 'tab_title'), [businessGroup]);
   const btnAddLabel      = useMemo(() => getBizLabel(businessGroup, 'button_add'), [businessGroup]);
   const modalNewLabel    = useMemo(() => getBizLabel(businessGroup, 'modal_new'), [businessGroup]);
@@ -341,7 +340,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
       ? appointments.filter(a => a.professional_id === partnerProfessionalId)
       : appointments;
     const map = new Map();
-    for (const a of fonte) { const pid = a.professional_id || a.professionals?.id || 'sem-prof'; const name = a.professionals?.name || 'PROFISSIONAL'; if (!map.has(pid)) map.set(pid, { pid, name, items: [] }); map.get(pid).items.push(a); }
+    for (const a of fonte) { const pid = a.professional_id || a.professionals?.id || 'sem-prof'; const name = a.professionals?.name || 'Profissional'; if (!map.has(pid)) map.set(pid, { pid, name, items: [] }); map.get(pid).items.push(a); }
     const groups = Array.from(map.values()).map(gr => ({ ...gr, items: gr.items.slice().sort(compareAppointmentDateTimeDesc) }));
     const sort_order = new Map((professionals || []).map((p, idx) => [p.id, idx]));
     groups.sort((a, b) => (sort_order.get(a.pid) ?? 9999) - (sort_order.get(b.pid) ?? 9999));
@@ -371,7 +370,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const topCardsReady = !!metricsTopCards;
 
 
-  const TAB_LABELS = { 'overview': 'GERAL', 'appointments': 'AGENDAMENTOS', 'history': 'HISTÓRICO', 'clients': 'CLIENTES', 'services': tabServicesLabel, 'professionals': 'PROFISSIONAIS', 'account': 'DADOS', 'business-info': 'INFO DO NEGÓCIO', 'plans': 'PLANOS' };
+  const TAB_LABELS = { 'overview': 'Geral', 'appointments': 'Agendamentos', 'history': 'Histórico', 'clients': 'Clientes', 'services': sectionTitle, 'professionals': 'Profissionais', 'account': 'Dados', 'business-info': 'Info do negócio', 'plans': 'Planos' };
   useEffect(() => {
     const searchParams = new URLSearchParams(location?.search || '');
     const billingResult = String(searchParams.get('billing') || '').toLowerCase();
@@ -412,7 +411,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     onLogout(partnerProfessional || professionalRole === 'partner' ? '/login/parceiro' : '/login');
   }, [onLogout, partnerProfessional, professionalRole]);
   const dashboardError = typeof error === 'string'
-    ? { title: 'Erro ao carregar', body: error, primaryLabel: 'TENTAR NOVAMENTE', primaryAction: 'retry' }
+    ? { title: 'Erro ao carregar', body: error, primaryLabel: 'Tentar novamente', primaryAction: 'retry' }
     : error;
   const handleDashboardErrorPrimaryAction = useCallback(() => {
     if (dashboardError?.primaryAction === 'partner-business-center') {
@@ -426,7 +425,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     <div className="min-h-screen bg-black flex items-center justify-center">
       <div className="text-center">
         <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-        <div className="text-primary text-xl">CARREGANDO...</div>
+        <div className="uppercase text-primary text-xl">Carregando...</div>
       </div>
     </div>
   );
@@ -437,8 +436,8 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
         <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
         <h1 className="text-2xl font-normal text-white mb-2">{dashboardError?.title || 'Erro ao carregar'}</h1>
         <p className="text-gray-400 mb-6">{dashboardError?.body || 'Erro inesperado.'}</p>
-        <button onClick={handleDashboardErrorPrimaryAction} className="w-full px-6 py-3 bg-primary/20 border border-primary/50 text-primary rounded-button mb-3 font-normal uppercase">{dashboardError?.primaryLabel || 'TENTAR NOVAMENTE'}</button>
-        <button onClick={handleDashboardLogout} className="w-full px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-button font-normal uppercase">SAIR</button>
+        <button onClick={handleDashboardErrorPrimaryAction} className="w-full px-6 py-3 bg-primary/20 border border-primary/50 text-primary rounded-button mb-3 font-normal uppercase">{dashboardError?.primaryLabel || 'Tentar novamente'}</button>
+        <button onClick={handleDashboardLogout} className="w-full px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-button font-normal uppercase">Sair</button>
       </div>
     </div>
   );
@@ -447,7 +446,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     <div className="min-h-screen bg-black flex items-center justify-center">
       <div className="text-center">
         <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-        <div className="text-primary text-xl">CARREGANDO...</div>
+        <div className="uppercase text-primary text-xl">Carregando...</div>
       </div>
     </div>
   );
@@ -493,25 +492,25 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                   <h1 className="text-xl font-normal">{business.name}</h1>
                   {isOwner
                     ? ownerBusinessCount > 1
-                      ? <button type="button" onClick={() => navigate('/selecionar-negocio')} className="text-xs text-primary hover:text-primary transition-colors -mt-0.5 block">SELECIONAR NEGÓCIO</button>
-                      : <span className="text-xs text-gray-500 -mt-0.5 block">DASHBOARD</span>
-                    : <button type="button" onClick={() => navigate('/selecionar-negocio-parceiro')} className="text-xs text-primary hover:text-yellow-500 -mt-0.5 block uppercase transition-colors">SELECIONAR NEGÓCIO</button>}
+                      ? <button type="button" onClick={() => navigate('/selecionar-negocio')} className="uppercase text-xs text-primary hover:text-primary transition-colors -mt-0.5 block">Selecionar negócio</button>
+                      : <span className="uppercase text-xs text-gray-500 -mt-0.5 block">Dashboard</span>
+                    : <button type="button" onClick={() => navigate('/selecionar-negocio-parceiro')} className="text-xs text-primary hover:text-yellow-500 -mt-0.5 block uppercase transition-colors">Selecionar negócio</button>}
                 </div>
               </div>
               <div className="flex items-center gap-2 sm:gap-3">
                 <Link to={`/v/${business.slug}`} target="_blank" className="hidden sm:flex items-center gap-2 px-4 py-2 md:py-0 md:h-9 bg-dark-200 border border-gray-800 hover:border-primary rounded-button text-sm font-normal uppercase">
-                  <Eye className="w-4 h-4" />VER VITRINE
+                  <Eye className="w-4 h-4" />Ver vitrine
                 </Link>
                 {isOwner && (
                   <label className="hidden sm:inline-block">
                     <input ref={logoInputRef} type="file" accept={IMAGE_ACCEPT} className="hidden" onChange={(e) => uploadLogoBusiness(e.target.files?.[0])} disabled={logoUploading} />
                     <span className={`inline-flex items-center justify-center text-center rounded-button font-normal border transition-all uppercase focus:outline-none ${logoUploading ? 'bg-gray-900 border-gray-800 text-gray-600 cursor-not-allowed' : 'bg-primary/10 hover:bg-primary/20 border-primary/30 text-primary cursor-pointer'} px-4 py-2 text-sm md:h-9 md:py-0`}>
-                      {logoUploading ? 'ENVIANDO...' : 'ALTERAR LOGO'}
+                      {logoUploading ? 'Enviando...' : 'Alterar logo'}
                     </span>
                   </label>
                 )}
                 <button onClick={handleDashboardLogout} className="flex items-center gap-2 px-4 py-1.5 sm:py-2 bg-red-600 hover:bg-red-700 rounded-button text-sm font-normal uppercase">
-                  <LogOut className="w-4 h-4" /><span className="hidden sm:inline">SAIR</span>
+                  <LogOut className="w-4 h-4" /><span className="uppercase hidden sm:inline">Sair</span>
                 </button>
               </div>
             </div>
@@ -524,7 +523,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
           <DashboardTopCard
             highlight
             icon={<span className="font-condensed text-green-400 font-normal text-3xl leading-none">$</span>}
-            label="FATURAMENTO"
+            label="Faturamento"
             value={metricsTopCardsLoading ? '...' : topCardsReady ? formatCurrency(topRevenue.amount) : '--'}
           >
             {topCardsReady ? (
@@ -534,7 +533,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
 
           <DashboardTopCard
             icon={<CalendarIcon className="w-8 h-8 text-blue-400" />}
-            label="AGENDAMENTOS"
+            label="Agendamentos"
             value={metricsTopCardsLoading ? '...' : topCardsReady ? Number(topAppointments.total || 0) : '--'}
           >
             {topCardsReady ? (
@@ -544,7 +543,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
 
           <DashboardTopCard
             icon={<UsersIcon className="w-8 h-8 text-purple-400" />}
-            label="PROFISSIONAIS"
+            label="Profissionais"
             value={metricsTopCardsLoading ? '...' : topCardsReady ? Number(topProfessionals.total || 0) : '--'}
           >
             {topCardsReady ? (
@@ -554,7 +553,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
 
           <DashboardTopCard
             icon={<TrendingUpIcon className="w-8 h-8 text-primary" />}
-            label={tabServicesLabel || 'ATENDIMENTOS'}
+            label={sectionTitle || 'Atendimentos'}
             value={metricsTopCardsLoading ? '...' : topCardsReady ? Number(topServices.total || 0) : '--'}
           >
             {topCardsReady ? (
@@ -569,11 +568,11 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
               <div key={i} className="announcement-bar-track flex items-center shrink-0 whitespace-nowrap" aria-hidden={i === 2}>
                 {[...Array(12)].map((_, index) => (
                   <div key={index} className="flex items-center">
-                    <span className="text-black font-bold text-sm uppercase mx-4">CLIQUE PARA IR</span>
+                    <span className="text-black font-bold text-sm uppercase mx-4">Clique para ir</span>
                     <span className="text-black mx-4">●</span>
-                    <Link to={`/v/${business.slug}`} target="_blank" className="text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4">VER VITRINE</Link>
+                    <Link to={`/v/${business.slug}`} target="_blank" className="text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4">Ver vitrine</Link>
                     <span className="text-black mx-4">●</span>
-                    <a href={supportHref} target="_blank" rel="noreferrer" className="text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4">SUPORTE</a>
+                    <a href={supportHref} target="_blank" rel="noreferrer" className="text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4">Suporte</a>
                     <span className="text-black mx-4">●</span>
                   </div>
                 ))}
@@ -590,7 +589,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                 <button key={tab}
                   onClick={() => { setActiveTab(tab); if (tab === 'appointments') setNotifAppointments(0); }}
                   className={`relative flex-shrink-0 px-6 py-4 text-sm transition-all uppercase font-normal ${activeTab === tab ? 'bg-primary/20 text-primary border-b-2 border-primary' : 'text-gray-400 hover:text-white'}`}>
-                  {TAB_LABELS[tab] || 'ATENDIMENTOS'}
+                  {TAB_LABELS[tab] || 'Atendimentos'}
                   {notif > 0 && (<span className="absolute top-2 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-black text-[10px] font-bold flex items-center justify-center leading-none">{notif > 99 ? '99+' : notif}</span>)}
                 </button>
               );
@@ -673,6 +672,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
 
             {businessGroup && activeTab === 'services' && (
               <ServicesSection
+                businessGroup={businessGroup}
                 sectionTitle={sectionTitle}
                 partnerProfessional={partnerProfessional}
                 setShowNewService={setShowNewService}

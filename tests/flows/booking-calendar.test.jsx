@@ -122,14 +122,14 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
       <BookingCalendar {...base} todayISO={null} officialTimeUnavailable onRetryOfficialTime={onRetryOfficialTime} />,
     );
     const alert = screen.getByRole('dialog', { name: 'Horário oficial indisponível' });
-    fireEvent.click(within(alert).getByRole('button', { name: 'TENTAR NOVAMENTE' }));
-    const retrying = within(alert).getByRole('button', { name: 'VERIFICANDO...' });
+    fireEvent.click(within(alert).getByRole('button', { name: 'Tentar novamente' }));
+    const retrying = within(alert).getByRole('button', { name: 'Verificando...' });
     expect(retrying).toBeDisabled();
     fireEvent.click(retrying);
     expect(onRetryOfficialTime).toHaveBeenCalledOnce();
 
     await act(async () => { pending.reject(new Error('Horário indisponível')); });
-    expect(within(alert).getByRole('button', { name: 'TENTAR NOVAMENTE' })).toBeEnabled();
+    expect(within(alert).getByRole('button', { name: 'Tentar novamente' })).toBeEnabled();
     rerender(<BookingCalendar {...base} onRetryOfficialTime={onRetryOfficialTime} />);
     expect(screen.queryByRole('dialog', { name: 'Horário oficial indisponível' })).not.toBeInTheDocument();
     expect(screen.getByRole('dialog', { name: 'Agendamento Corte' })).toBeVisible();
@@ -399,13 +399,13 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
       enqueueFeedback({ type: 'message', presentation: 'showcase', title: 'Outro aviso' });
       update.resolve({ data: [], error: null });
     });
-    const next = within(first).getByRole('button', { name: 'PRÓXIMA' });
+    const next = within(first).getByRole('button', { name: 'Próxima' });
     expect(next).toHaveFocus();
     fireEvent.click(next);
     let second = screen.getByRole('dialog', { name: 'Horários' });
     expect(within(second).getByText(ptBR.showcase.schedule_errors.no_slots)).toBeVisible();
-    fireEvent.click(within(second).getByRole('button', { name: 'ANTERIOR' }));
-    fireEvent.click(within(screen.getByRole('dialog', { name: 'Agendamento' })).getByRole('button', { name: 'PRÓXIMA' }));
+    fireEvent.click(within(second).getByRole('button', { name: 'Anterior' }));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Agendamento' })).getByRole('button', { name: 'Próxima' }));
     second = screen.getByRole('dialog', { name: 'Horários' });
     fireEvent.click(within(second).getByRole('button', { name: 'OK' }));
     expect(screen.getByRole('dialog', { name: 'Outro aviso' })).toBeVisible();
@@ -421,14 +421,14 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     const second = await screen.findByRole('dialog', { name: 'Horários' });
     expect(within(second).getByText(ptBR.showcase.schedule_errors.slots_load_error)).toBeVisible();
     expect(within(second).getByRole('button', { name: 'OK' })).toBeEnabled();
-    expect(within(second).queryByRole('button', { name: 'ANTERIOR' })).not.toBeInTheDocument();
+    expect(within(second).queryByRole('button', { name: 'Anterior' })).not.toBeInTheDocument();
   });
 
   it('mantém só o aviso de horário expirado quando a nova consulta encontra vagas', async () => {
     const { update } = await rejectBookingThenRefresh(new Error('booking_slot_expired'));
     await act(async () => update.resolve({ data: [slots('10:00')], error: null }));
     const first = screen.getByRole('dialog', { name: 'Agendamento' });
-    expect(within(first).queryByRole('button', { name: 'PRÓXIMA' })).not.toBeInTheDocument();
+    expect(within(first).queryByRole('button', { name: 'Próxima' })).not.toBeInTheDocument();
     fireEvent.click(within(first).getByRole('button', { name: 'OK' }));
     expect(await screen.findByRole('button', { name: /10:00/ })).toBeVisible();
     expect(screen.queryByRole('dialog', { name: 'Horários' })).not.toBeInTheDocument();

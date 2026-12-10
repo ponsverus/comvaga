@@ -161,8 +161,8 @@ export default function FullScreenMessageView({
             onNext={onNext}
             onFinish={closeWithPrimary}
             primaryButtonRef={initialFocusRef}
-            previousButtonClassName={`h-11 flex-1 rounded-button border px-5 text-xs font-normal uppercase opacity-70 transition-colors ${secondaryClass}`}
-            primaryButtonClassName={`h-11 flex-1 rounded-button px-5 text-xs font-normal uppercase ${tone.buttonClass}`}
+            previousButtonClassName={`h-11 flex-1 rounded-button border px-5 text-xs font-normal opacity-70 transition-colors ${secondaryClass}`}
+            primaryButtonClassName={`h-11 flex-1 rounded-button px-5 text-xs font-normal ${tone.buttonClass}`}
           />
         ) : (
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -173,7 +173,7 @@ export default function FullScreenMessageView({
                 onClick={closeWithCancel}
                 className={`h-11 rounded-button border px-5 text-xs font-normal uppercase transition-colors ${secondaryClass}`}
               >
-                {payload.cancelText || 'CANCELAR'}
+                {payload.cancelText || 'Cancelar'}
               </button>
             ) : null}
             <PrimaryAction

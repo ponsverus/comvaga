@@ -5,7 +5,7 @@ import { DEFAULT_PROFESSIONAL_AVAILABILITY, toUpperClean } from '../utils';
 function ProfessionalFieldRow({ label, children, last = false }) {
   return (
     <div className={`flex items-start gap-3 px-8 py-3 ${last ? '' : 'border-b border-gray-800'}`}>
-      <span className="w-[86px] shrink-0 py-2 text-[14px] leading-5 text-gray-500">{label}</span>
+      <span className="w-[86px] shrink-0 py-2 text-[14px] leading-5 text-gray-500 uppercase">{label}</span>
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
@@ -49,14 +49,14 @@ export default function ProfessionalModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
       <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-custom border border-gray-800 bg-dark-100">
         <div className="flex items-center justify-between border-b border-gray-800 px-8 py-6">
-          <h3 className="text-2xl font-normal">EDITAR PROFISSIONAL</h3>
+          <h3 className="uppercase text-2xl font-normal">Editar profissional</h3>
           <button type="button" onClick={onClose} className="text-gray-400 hover:text-white">
             <X className="h-6 w-6" />
           </button>
         </div>
 
         <form onSubmit={onSubmit}>
-          <ProfessionalFieldRow label="NOME">
+          <ProfessionalFieldRow label="Nome">
             <input
               type="text"
               value={formProfessional.name}
@@ -66,23 +66,23 @@ export default function ProfessionalModal({
             />
           </ProfessionalFieldRow>
 
-          <ProfessionalFieldRow label="PROFISS.">
+          <ProfessionalFieldRow label="Profiss.">
             <input
               type="text"
               value={formProfessional.occupation}
               onChange={(e) => setFormProfessional({ ...formProfessional, occupation: toUpperClean(e.target.value) })}
-              className={professionalInputClass}
-              placeholder="EX: BARBEIRO, MANICURE..."
+              className={`placeholder:uppercase ${professionalInputClass}`}
+              placeholder="Ex: barbeiro, manicure..."
             />
           </ProfessionalFieldRow>
 
-          <ProfessionalFieldRow label="TEMPO">
+          <ProfessionalFieldRow label="Tempo">
             <input
               type="number"
               value={formProfessional.years_experience}
               onChange={(e) => setFormProfessional({ ...formProfessional, years_experience: e.target.value })}
-              className={professionalInputClass}
-              placeholder="ANOS DE EXPERIÊNCIA"
+              className={`placeholder:uppercase ${professionalInputClass}`}
+              placeholder="Anos de experiência"
             />
           </ProfessionalFieldRow>
 
@@ -104,19 +104,19 @@ export default function ProfessionalModal({
                       {d.label}
                     </button>
                     <div aria-hidden="true" className={`min-w-0 flex-1 border-t-2 border-dotted ${is_active ? 'border-primary' : 'border-gray-600'}`} />
-                    <span className={`text-[11px] uppercase ${is_active ? 'text-primary' : 'text-gray-600'}`}>{is_active ? 'ABERTO' : 'FECHADO'}</span>
+                    <span className={`text-[11px] uppercase ${is_active ? 'text-primary' : 'text-gray-600'}`}>{is_active ? 'Aberto' : 'Fechado'}</span>
                   </div>
 
                   <div className={is_active ? 'space-y-4' : 'pointer-events-none space-y-4 opacity-35'}>
                     <div className="grid grid-cols-2 gap-4">
-                      <TimeCell label="ABRE">
+                      <TimeCell label="Abre">
                         <TimePicker
                           value={item.start_time}
                           onChange={(v) => updateAvailability(d.value, { start_time: v })}
                           triggerClassName={timePickerClass}
                         />
                       </TimeCell>
-                      <TimeCell label="FECHA">
+                      <TimeCell label="Fecha">
                         <TimePicker
                           value={item.end_time}
                           onChange={(v) => updateAvailability(d.value, { end_time: v })}
@@ -125,14 +125,14 @@ export default function ProfessionalModal({
                       </TimeCell>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                      <TimeCell label="PAUSA INÍCIO">
+                      <TimeCell label="Pausa início">
                         <TimePicker
                           value={item.break_start_time || ''}
                           onChange={(v) => updateAvailability(d.value, { break_start_time: v })}
                           triggerClassName={timePickerClass}
                         />
                       </TimeCell>
-                      <TimeCell label="PAUSA FIM">
+                      <TimeCell label="Pausa fim">
                         <TimePicker
                           value={item.break_end_time || ''}
                           onChange={(v) => updateAvailability(d.value, { break_end_time: v })}
@@ -153,14 +153,14 @@ export default function ProfessionalModal({
               disabled={submittingProfessional}
               className="flex-1 rounded-button border border-red-500/30 py-3 text-[12px] font-normal uppercase text-red-400 disabled:opacity-50"
             >
-              CANCELAR
+              Cancelar
             </button>
             <button
               type="submit"
               disabled={submittingProfessional}
               className={`flex-1 rounded-button border border-primary/30 py-3 text-[12px] font-normal uppercase text-primary hover:border-primary ${submittingProfessional ? 'cursor-not-allowed opacity-60' : ''}`}
             >
-              {submittingProfessional ? 'SALVANDO...' : 'SALVAR'}
+              {submittingProfessional ? 'Salvando...' : 'Salvar'}
             </button>
           </div>
         </form>

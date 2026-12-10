@@ -32,7 +32,7 @@ function businessLocationFields(business) {
 function ResumeFieldRow({ label, children, last = false }) {
   return (
     <div className={`flex items-start gap-3 px-5 py-3 ${last ? '' : 'border-b border-gray-800/50'}`}>
-      <label className="w-[96px] shrink-0 py-2 text-sm tracking-wide text-white">{label}</label>
+      <label className="w-[96px] shrink-0 py-2 text-sm tracking-wide text-white uppercase">{label}</label>
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
@@ -49,7 +49,7 @@ function ResumeSplitRow({ children, last = false }) {
 function ResumeSplitField({ label, children, divider = false }) {
   return (
     <div className={`flex items-center gap-3 px-5 py-3 ${divider ? 'border-r border-gray-800/50' : ''}`}>
-      <label className="w-[62px] shrink-0 text-sm tracking-wide text-white">{label}</label>
+      <label className="w-[62px] shrink-0 text-sm tracking-wide text-white uppercase">{label}</label>
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
@@ -289,7 +289,7 @@ export default function SignupProfessionalResume({ user, onLogin }) {
       <div className="min-h-screen bg-black flex items-center justify-center">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <div className="text-primary text-xl">CARREGANDO...</div>
+          <div className="uppercase text-primary text-xl">Carregando...</div>
         </div>
       </div>
     );
@@ -313,7 +313,7 @@ export default function SignupProfessionalResume({ user, onLogin }) {
           className="inline-flex items-center gap-2 text-gray-400 hover:text-primary mb-12 transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span className="text-sm font-normal tracking-wider">VOLTAR</span>
+          <span className="uppercase text-sm font-normal tracking-wider">Voltar</span>
         </Link>
 
         <div className="flex justify-center mb-8">
@@ -322,16 +322,16 @@ export default function SignupProfessionalResume({ user, onLogin }) {
 
         <div className="text-center mb-10">
           <ProfessionalIcon className="mx-auto mb-4 text-primary w-12 h-12" />
-          <h1 className="text-4xl font-normal mb-3 tracking-wide">{isWaitingRoom ? 'CRIAR VITRINE' : 'RETOMAR VITRINE'}</h1>
-          <p className="text-gray-500 text-base font-normal">
-            {isWaitingRoom ? 'FINALIZE OS DADOS DO SEU NEGÓCIO PARA LIBERAR O DASHBOARD.' : 'SEU CADASTRO FICOU INCOMPLETO. FINALIZE OS DADOS PARA LIBERAR O DASHBOARD.'}
+          <h1 className="uppercase text-4xl font-normal mb-3 tracking-wide">{isWaitingRoom ? 'Criar vitrine' : 'Retomar vitrine'}</h1>
+          <p className="uppercase text-gray-500 text-base font-normal">
+            {isWaitingRoom ? 'Finalize os dados do seu negócio para liberar o dashboard.' : 'Seu cadastro ficou incompleto. finalize os dados para liberar o dashboard.'}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {hasMultipleContexts && (
             <div>
-              <label className={labelClass}>QUAL NEGÓCIO DESEJA RETOMAR?</label>
+              <label className={`uppercase ${labelClass}`}>Qual negócio deseja retomar?</label>
               <select
                 value={selectedBusinessId}
                 onChange={(e) => selectBusiness(e.target.value)}
@@ -348,51 +348,51 @@ export default function SignupProfessionalResume({ user, onLogin }) {
           )}
 
           <div className="overflow-hidden rounded-custom border border-gray-800/50 bg-dark-100/40 backdrop-blur-sm">
-            <ResumeFieldRow label="SEU NOME">
+            <ResumeFieldRow label="Seu nome">
               <input
                 type="text"
                 value={profileName}
                 onChange={(e) => setProfileName(e.target.value)}
-                className={`${fieldInputClass} uppercase`}
-                placeholder="NOME COMPLETO"
+                className={`placeholder:uppercase ${fieldInputClass} uppercase`}
+                placeholder="Nome completo"
                 required
               />
             </ResumeFieldRow>
 
-            <ResumeFieldRow label="NOME">
+            <ResumeFieldRow label="Nome">
               <input
                 type="text"
                 value={formData.businessName}
                 onChange={(e) => handleBusinessNameChange(e.target.value)}
-                className={`${fieldInputClass} uppercase`}
+                className={`placeholder:uppercase ${fieldInputClass} uppercase`}
                 required
-                placeholder="NOME DO NEGÓCIO"
+                placeholder="Nome do negócio"
               />
             </ResumeFieldRow>
 
-            <ResumeFieldRow label="TELEFONE">
+            <ResumeFieldRow label="Telefone">
               <input
                 type="tel"
                 value={formData.phone}
                 onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
-                placeholder="WHATSAPP"
-                className={fieldInputClass}
+                placeholder="WhatsApp"
+                className={`placeholder:uppercase ${fieldInputClass}`}
                 required
               />
             </ResumeFieldRow>
 
-            <ResumeFieldRow label="TIPO">
+            <ResumeFieldRow label="Tipo">
               <input
                 type="text"
                 value={formData.businessType}
                 onChange={(e) => setFormData((prev) => ({ ...prev, businessType: e.target.value.toUpperCase() }))}
-                className={`${fieldInputClass} uppercase`}
+                className={`placeholder:uppercase ${fieldInputClass} uppercase`}
                 required
-                placeholder="EX: BARBEARIA, CLÍNICA..."
+                placeholder="Ex: barbearia, clínica..."
               />
             </ResumeFieldRow>
 
-            <ResumeFieldRow label="SUA URL">
+            <ResumeFieldRow label="Sua URL">
               <div className="flex min-w-0 items-center gap-2">
                 <span className="shrink-0 text-sm text-gray-600">COMVAGA.COM.BR/V/</span>
                 <input
@@ -417,7 +417,7 @@ export default function SignupProfessionalResume({ user, onLogin }) {
                 />
               </ResumeSplitField>
 
-              <ResumeSplitField label="BAIRRO">
+              <ResumeSplitField label="Bairro">
                 <input
                   type="text"
                   value={formData.neighborhood}
@@ -429,7 +429,7 @@ export default function SignupProfessionalResume({ user, onLogin }) {
             </ResumeSplitRow>
 
             <ResumeSplitRow>
-              <ResumeSplitField label="RUA" divider>
+              <ResumeSplitField label="Rua" divider>
                 <input
                   type="text"
                   value={formData.street}
@@ -439,7 +439,7 @@ export default function SignupProfessionalResume({ user, onLogin }) {
                 />
               </ResumeSplitField>
 
-              <ResumeSplitField label="NÚM.">
+              <ResumeSplitField label="Núm.">
                 <input
                   type="text"
                   value={formData.number}
@@ -450,18 +450,18 @@ export default function SignupProfessionalResume({ user, onLogin }) {
               </ResumeSplitField>
             </ResumeSplitRow>
 
-            <ResumeFieldRow label="COMPL.">
+            <ResumeFieldRow label="Compl.">
               <input
                 type="text"
                 value={formData.complement}
                 onChange={(e) => setFormData((prev) => ({ ...prev, complement: e.target.value }))}
-                className={fieldInputClass}
-                placeholder="OPCIONAL"
+                className={`placeholder:uppercase ${fieldInputClass}`}
+                placeholder="Opcional"
               />
             </ResumeFieldRow>
 
             <ResumeSplitRow last>
-              <ResumeSplitField label="CIDADE" divider>
+              <ResumeSplitField label="Cidade" divider>
                 <input
                   type="text"
                   value={formData.city}
@@ -471,13 +471,13 @@ export default function SignupProfessionalResume({ user, onLogin }) {
                 />
               </ResumeSplitField>
 
-              <ResumeSplitField label="ESTADO">
+              <ResumeSplitField label="Estado">
                 <input
                   type="text"
                   value={formData.state}
                   onChange={(e) => setFormData((prev) => ({ ...prev, state: e.target.value }))}
-                  placeholder="EX: MG"
-                  className={fieldInputClass}
+                  placeholder="Ex: MG"
+                  className={`placeholder:uppercase ${fieldInputClass}`}
                   required
                 />
               </ResumeSplitField>
@@ -487,9 +487,9 @@ export default function SignupProfessionalResume({ user, onLogin }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 bg-primary/10 border border-primary/30 hover:border-primary/60 hover:bg-primary/20 text-primary rounded-full font-normal text-sm tracking-wider transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="uppercase w-full py-3 bg-primary/10 border border-primary/30 hover:border-primary/60 hover:bg-primary/20 text-primary rounded-full font-normal text-sm tracking-wider transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {loading ? 'FINALIZANDO...' : isWaitingRoom ? 'CRIAR VITRINE' : 'FINALIZAR CADASTRO'}
+            {loading ? 'Finalizando...' : isWaitingRoom ? 'Criar vitrine' : 'Finalizar cadastro'}
           </button>
         </form>
       </div>

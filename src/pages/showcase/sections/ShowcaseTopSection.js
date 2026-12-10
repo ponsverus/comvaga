@@ -68,7 +68,7 @@ function StarChar({ size = 18, className = "" }) {
 	}, "★");
 }
 export default function ShowcaseTopSection({ header, business, actions }) {
-	const announcement = String(business.business.announcement || "").trim() || "COMVAGA";
+	const announcement = String(business.business.announcement || "").trim() || "Comvaga";
 	return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-primary overflow-hidden relative h-10 flex items-center" }, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, announcement), /* @__PURE__ */ React.createElement("div", { className: "announcement-bar-marquee flex whitespace-nowrap", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("div", { className: "flex animate-marquee-sync" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center shrink-0" }, [...Array(20)].map((_, i) => /* @__PURE__ */ React.createElement("div", {
 		key: `a-${i}`,
 		className: "flex items-center"

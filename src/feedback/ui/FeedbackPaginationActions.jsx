@@ -15,18 +15,18 @@ export default function FeedbackPaginationActions({
         <button
           type="button"
           onClick={onPrevious}
-          className={previousButtonClassName}
+          className={`uppercase ${previousButtonClassName}`}
         >
-          ANTERIOR
+          Anterior
         </button>
       ) : null}
       <button
         ref={primaryButtonRef}
         type="button"
         onClick={hasNext ? onNext : onFinish}
-        className={primaryButtonClassName}
+        className={`uppercase ${primaryButtonClassName}`}
       >
-        {hasNext ? 'PRÓXIMA' : 'OK'}
+        {hasNext ? 'Próxima' : 'OK'}
       </button>
     </div>
   );

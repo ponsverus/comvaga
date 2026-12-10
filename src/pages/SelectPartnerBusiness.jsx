@@ -27,19 +27,19 @@ function formatBusinessAddress(business) {
 
 function normalizeTag(row) {
   const status = String(row?.status || '').toLowerCase();
-  if (status === 'active') return 'ATIVO';
-  if (status === 'pending') return 'AGUARDANDO';
-  if (status === 'deleted') return 'EXCLUÍDO';
-  if (status === 'inactive') return 'INATIVO';
-  return row?.tag === 'AVAILABLE' ? 'DISPONÍVEL' : String(row?.tag || 'DISPONÍVEL');
+  if (status === 'active') return 'Ativo';
+  if (status === 'pending') return 'Aguardando';
+  if (status === 'deleted') return 'Excluído';
+  if (status === 'inactive') return 'Inativo';
+  return row?.tag === 'AVAILABLE' ? 'Disponível' : String(row?.tag || 'Disponível');
 }
 
 function tagClass(row) {
-  const tag = normalizeTag(row);
-  if (tag === 'ATIVO') return 'border-green-500/30 bg-green-500/10 text-green-300';
-  if (tag === 'AGUARDANDO') return 'border-yellow-500/30 bg-yellow-500/10 text-yellow-300';
-  if (tag === 'EXCLUÍDO') return 'border-red-500/30 bg-red-500/10 text-red-300';
-  if (tag === 'INATIVO') return 'border-gray-500/30 bg-gray-500/10 text-gray-300';
+  const tag = normalizeTag(row).toLowerCase();
+  if (tag === 'ativo') return 'border-green-500/30 bg-green-500/10 text-green-300';
+  if (tag === 'aguardando') return 'border-yellow-500/30 bg-yellow-500/10 text-yellow-300';
+  if (tag === 'excluído') return 'border-red-500/30 bg-red-500/10 text-red-300';
+  if (tag === 'inativo') return 'border-gray-500/30 bg-gray-500/10 text-gray-300';
   return 'border-primary/30 bg-primary/10 text-primary';
 }
 
@@ -275,7 +275,7 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
     const canRequest = searchResult && row?.can_request === true;
     const unavailable = searchResult && !canRequest && !row.professional_id;
     const showAction = canOpen || canRequest;
-    const pillLabel = unavailable ? 'INDISPONÍVEL' : normalizeTag(row);
+    const pillLabel = unavailable ? 'Indisponível' : normalizeTag(row);
     const pillClass = unavailable ? 'border-gray-500/30 bg-gray-500/10 text-gray-300' : tagClass(row);
     return (
       <div
@@ -324,7 +324,7 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
       <div className="min-h-screen bg-black flex items-center justify-center">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <div className="text-primary text-xl">CARREGANDO...</div>
+          <div className="uppercase text-primary text-xl">Carregando...</div>
         </div>
       </div>
     );
@@ -367,11 +367,11 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
                   type="search"
                   value={term}
                   onChange={handleSearchChange}
-                  placeholder="PESQUISAR NEGÓCIO"
-                  className={[
+                  placeholder="Pesquisar negócio"
+                  className={`placeholder:uppercase ${[
                     'min-w-0 flex-1 bg-transparent pr-4 text-sm uppercase text-white placeholder:text-gray-500 focus:outline-none transition-opacity duration-200',
                     searchOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
-                  ].join(' ')}
+                  ].join(' ')}`}
                   tabIndex={searchOpen ? 0 : -1}
                 />
                 {searching && searchOpen && term.trim().length >= 3 && (
@@ -412,8 +412,8 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
                 type="search"
                 value={term}
                 onChange={handleSearchChange}
-                placeholder="PESQUISAR NEGÓCIO"
-                className="min-w-0 flex-1 bg-transparent pr-4 text-sm uppercase text-white placeholder:text-gray-500 focus:outline-none"
+                placeholder="Pesquisar negócio"
+                className="placeholder:uppercase min-w-0 flex-1 bg-transparent pr-4 text-sm uppercase text-white placeholder:text-gray-500 focus:outline-none"
               />
                 {searching && term.trim().length >= 3 && (
                   <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2">

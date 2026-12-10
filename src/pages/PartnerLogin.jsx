@@ -13,7 +13,7 @@ const msgs = ptBR.partnerLogin;
 function FieldRow({ label, children, last = false }) {
   return (
     <div className={`flex items-center gap-3 px-5 py-3 ${last ? '' : 'border-b border-gray-800'}`}>
-      <label className="w-[76px] shrink-0 text-sm tracking-wide text-gray-500">{label}</label>
+      <label className="w-[76px] shrink-0 text-sm tracking-wide text-gray-500 uppercase">{label}</label>
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
@@ -133,8 +133,8 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <img src="/comvaga-logo.png" alt="COMVAGA" className="h-20 w-auto object-contain mx-auto mb-4" />
-          <h1 className="text-3xl font-normal text-white uppercase">LOGIN PARCEIRO</h1>
-          <p className="text-gray-500 text-sm mt-2 font-normal">ACESSE SUA CENTRAL DE NEGÓCIOS</p>
+          <h1 className="text-3xl font-normal text-white uppercase">Login parceiro</h1>
+          <p className="uppercase text-gray-500 text-sm mt-2 font-normal">Acesse sua central de negócios</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -145,23 +145,23 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
               disabled={resetLoading}
               className="inline-flex shrink-0 items-center justify-center rounded-full border border-yellow-500/40 bg-transparent px-4 py-1.5 text-xs font-normal uppercase text-yellow-400 transition-colors hover:border-yellow-500 hover:text-yellow-300 disabled:opacity-50"
             >
-              {resetLoading ? 'ENVIANDO...' : 'TROCAR SENHA'}
+              {resetLoading ? 'Enviando...' : 'Trocar senha'}
             </button>
           </div>
 
           <div className="overflow-hidden rounded-custom border border-gray-800 bg-dark-100">
-            <FieldRow label="E-MAIL">
+            <FieldRow label="E-mail">
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="SEU E-MAIL"
-                className={`${fieldInputClass} uppercase`}
+                placeholder="Seu e-mail"
+                className={`placeholder:uppercase ${fieldInputClass} uppercase`}
                 required
               />
             </FieldRow>
 
-            <FieldRow label="SENHA" last>
+            <FieldRow label="Senha" last>
               <div className="relative min-w-0">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -188,14 +188,14 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
               disabled={loading}
               className="w-full py-3 bg-gradient-to-r from-primary to-yellow-600 text-black rounded-button font-normal uppercase disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {loading ? 'ENTRANDO...' : 'ENTRAR'}
+              {loading ? 'Entrando...' : 'Entrar'}
             </button>
 
             <Link
               to="/cadastro/parceiro"
               className="flex w-full items-center justify-center rounded-button border border-primary/30 bg-transparent py-3 text-sm font-normal uppercase tracking-wider text-primary transition-all hover:border-primary hover:text-yellow-500"
             >
-              SOLICITAR ACESSO
+              Solicitar acesso
             </Link>
           </div>
         </form>

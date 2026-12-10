@@ -36,9 +36,9 @@ export default function HomeHowItWorksSection() {
           >
             Problema
           </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black mb-8 leading-tight">
-            AGENDA COMUM SÓ REGISTRA.<br />
-            <span className="text-primary">ELA NÃO PENSA.</span>
+          <h2 className="uppercase text-3xl sm:text-4xl md:text-5xl font-black mb-8 leading-tight">
+            Agenda comum só registra.<br />
+            <span className="uppercase text-primary">Ela não pensa.</span>
           </h2>
           <div className="space-y-5 text-lg text-gray-300 leading-relaxed max-w-2xl mx-auto">
             <p>
@@ -57,11 +57,11 @@ export default function HomeHowItWorksSection() {
             ref={solvedTagRef}
             className={`inline-block text-[10px] font-normal uppercase tracking-widest text-green-400 bg-green-500/10 border border-green-500/20 rounded-full px-3 py-1 mb-6${solvedTagActive ? ' home-tag-solved' : ''}`}
           >
-            RESOLVIDO
+            Resolvido
           </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white leading-tight">
-            É ASSIM QUE A COMVAGA FAZ A SUA AGENDA <br />
-            <span className="text-primary">PENSAR POR VOCÊ:</span>
+          <h2 className="uppercase text-3xl sm:text-4xl md:text-5xl font-black text-white leading-tight">
+            É assim que a Comvaga faz a sua agenda <br />
+            <span className="uppercase text-primary">Pensar por você:</span>
           </h2>
         </div>
 
@@ -69,32 +69,32 @@ export default function HomeHowItWorksSection() {
           {[
             {
               num: '01',
-              title: 'ROTINA REAL',
+              title: 'Rotina real',
               text: 'Cada profissional trabalha com seus próprios dias, horários e pausas. A agenda se adapta à rotina individual de cada um, permitindo fluxos de trabalho independentes.',
             },
             {
               num: '02',
-              title: 'FUTURO',
+              title: 'Futuro',
               text: 'Pule a contagem manual de horários para prever seus resultados. A Comvaga calcula automaticamente o volume da sua agenda preenchida e o valor exato em receita.',
             },
             {
               num: '03',
-              title: 'ZONA DE CALOR',
+              title: 'Zona de calor',
               text: 'Em vez de espalhar clientes aleatoriamente pelo dia, o sistema prioriza horários encostados em agendamentos já confirmados, compactando o expediente e eliminando buracos na agenda.',
             },
             {
               num: '04',
-              title: 'AGENDAMENTO MÚLTIPLO SEQUENCIAL',
+              title: 'Agendamento múltiplo sequencial',
               text: 'Quando o cliente seleciona mais de um trabalho, o sistema soma o tempo de cada um, adiciona a margem operacional entre atendimentos e só confirma se o bloco inteiro couber no turno do profissional.',
             },
             {
               num: '05',
-              title: 'REAPROVEITAMENTO INTELIGENTE',
+              title: 'Reaproveitamento inteligente',
               text: 'Cancelou? O sistema reage em milissegundos e redistribui a janela vaga na vitrine como novas oportunidades: um horário de 60 minutos pode ser reservado inteiro ou virar três de 20 ou dois de 30, sempre identificado com um ícone discreto para o cliente.',
             },
             {
               num: '06',
-              title: 'CONTROLE DE CONFLITOS',
+              title: 'Controle de conflitos',
               text: 'Por trás de tudo isso está a mesma lógica de integridade usada em bancos de dados relacionais de alta performance, garantindo que dois agendamentos nunca colidam.',
             },
           ].map(({ num, title, text }) => (

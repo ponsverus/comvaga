@@ -119,7 +119,7 @@ it('aciona o aviso de tempo pelo formulário ao tentar salvar minutos quebrados'
   }
 
   render(<ServiceForm />);
-  fireEvent.click(screen.getByRole('button', { name: 'SALVAR' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
 
   await waitFor(() => expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith(
     'dashboard.service_duration_invalid',

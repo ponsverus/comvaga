@@ -1,11 +1,11 @@
 export const showcase = {
   generic_title: 'Aviso',
-  common_ok: 'ENTENDI',
+  common_ok: 'Entendi',
 
   profile_unconfirmed: {
     title: 'Perfil pendente',
     body: 'Houve falha ao confirmar seu cadastro neste acesso. Atualize a página para tentar novamente.',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
 
   load_timeout: 'A vitrine demorou demais para carregar. Tente novamente.',
@@ -14,17 +14,17 @@ export const showcase = {
   favorite_need_login: {
     title: 'Login necessário',
     body: 'Realize o login para favoritar este negócio.',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   favorite_only_client: {
     title: 'Acesso restrito',
     body: 'Apenas contas do tipo CLIENTE podem favoritar negócios.',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   favorite_invalid_business: {
     title: 'Negócio inválido',
     body: 'Negócio inválido.',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   favorite_toggle_error: {
     title: 'Erro',
@@ -34,25 +34,25 @@ export const showcase = {
   schedule_need_login_confirm: {
     title: 'Login necessário',
     body: 'Você precisa fazer login para agendar. Deseja fazer login agora?',
-    confirmText: 'IR PARA LOGIN',
-    cancelText: 'TALVEZ DEPOIS',
+    confirmText: 'Ir para login',
+    cancelText: 'Talvez depois',
   },
   schedule_only_client: {
     title: 'Acesso restrito',
     body: 'Você está logado como PROFISSIONAL.\nPara agendar, entre com uma conta CLIENTE.',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   schedule_blocked: {
     title: 'Agenda indisponível',
     body: 'Agendamentos online suspensos neste canal. Por favor, entre em contato direto com o proprietário deste estabelecimento para reservar seu horário.',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   schedule_time_unavailable: {
     title: 'Horário oficial indisponível',
     body: 'Houve um erro ao confirmar o horário. Tente novamente.',
-    buttonText: 'ENTENDI',
-    retryButtonText: 'TENTAR NOVAMENTE',
-    retryingButtonText: 'VERIFICANDO...',
+    buttonText: 'Entendi',
+    retryButtonText: 'Tentar novamente',
+    retryingButtonText: 'Verificando...',
   },
   schedule_errors: {
     no_slots: 'Sem vagas para a data escolhida. Selecione outro dia no calendário para continuar o agendamento.',
@@ -114,18 +114,18 @@ export const showcase = {
   review_need_login_confirm: {
     title: 'Login necessário',
     body: 'Você precisa fazer login para deixar um depoimento. Deseja fazer login agora?',
-    confirmText: 'IR PARA LOGIN',
-    cancelText: 'TALVEZ DEPOIS',
+    confirmText: 'Ir para login',
+    cancelText: 'Talvez depois',
   },
   review_only_client: {
     title: 'Acesso restrito',
     body: 'Apenas contas do tipo CLIENTE podem deixar depoimentos.',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   review_invalid_business: {
     title: 'Negócio inválido',
     body: 'Negócio inválido.',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   review_sent: {
     title: 'Depoimento registrado',
@@ -137,7 +137,7 @@ export const showcase = {
   review_rate_limit: {
     title: 'Limite de depoimentos atingido',
     body: 'Você já enviou muitos depoimentos hoje. Tente novamente mais tarde.',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   review_send_error_title: 'Erro ao enviar depoimento',
   review_send_error_body: 'Erro ao enviar seu depoimento agora. Tente novamente em instantes.',

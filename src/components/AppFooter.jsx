@@ -37,7 +37,7 @@ export default function AppFooter({
   const isProfessional = userType === 'professional';
   const isPartner = professionalRole === 'partner';
   const professionalHomePath = isPartner ? '/selecionar-negocio-parceiro' : '/selecionar-negocio';
-  const professionalHomeLabel = isPartner ? 'SELECIONAR PARCERIA' : 'SELECIONAR NEGÓCIO';
+  const professionalHomeLabel = isPartner ? 'Selecionar parceria' : 'Selecionar negócio';
   const showClientAreaLink = isClient && pathname !== '/minha-area';
   const supportHref = useSupportHref();
 
@@ -59,47 +59,47 @@ export default function AppFooter({
           </div>
 
           <div>
-            <h2 className="text-white font-normal mb-4">PARA VOCÊ</h2>
+            <h2 className="uppercase text-white font-normal mb-4">Para você</h2>
             <ul className="space-y-2">
               {isProfessional ? (
                 <>
                   <li><FooterLink to={professionalHomePath}>{professionalHomeLabel}</FooterLink></li>
-                  <li><FooterLink to="/conta-profissional">MINHA CONTA</FooterLink></li>
-                  <li><FooterLink href={supportHref}>SUPORTE</FooterLink></li>
-                  <li><FooterLink onClick={() => onLogout?.()}>SAIR</FooterLink></li>
+                  <li><FooterLink to="/conta-profissional">Minha conta</FooterLink></li>
+                  <li><FooterLink href={supportHref}>Suporte</FooterLink></li>
+                  <li><FooterLink onClick={() => onLogout?.()}>Sair</FooterLink></li>
                 </>
               ) : isClient ? (
                 <>
-                  {showClientAreaLink && <li><FooterLink to="/minha-area">MINHA ÁREA</FooterLink></li>}
-                  <li><FooterLink to="/">HOME</FooterLink></li>
-                  <li><FooterLink href={supportHref}>SUPORTE</FooterLink></li>
-                  <li><FooterLink onClick={() => onLogout?.()}>SAIR</FooterLink></li>
+                  {showClientAreaLink && <li><FooterLink to="/minha-area">Minha área</FooterLink></li>}
+                  <li><FooterLink to="/">Home</FooterLink></li>
+                  <li><FooterLink href={supportHref}>Suporte</FooterLink></li>
+                  <li><FooterLink onClick={() => onLogout?.()}>Sair</FooterLink></li>
                 </>
               ) : (
                 <>
-                  <li><FooterLink to="/login">LOGIN</FooterLink></li>
-                  <li><FooterLink to="/cadastro">CADASTRAR GRÁTIS</FooterLink></li>
-                  <li><FooterLink to="/login/parceiro">LOGIN PARCEIRO</FooterLink></li>
-                  <li><FooterLink to="/cadastro/parceiro">CADASTRO PARCEIRO</FooterLink></li>
-                  <li><FooterLink href={supportHref}>SUPORTE</FooterLink></li>
+                  <li><FooterLink to="/login">Login</FooterLink></li>
+                  <li><FooterLink to="/cadastro">Cadastrar grátis</FooterLink></li>
+                  <li><FooterLink to="/login/parceiro">Login parceiro</FooterLink></li>
+                  <li><FooterLink to="/cadastro/parceiro">Cadastro parceiro</FooterLink></li>
+                  <li><FooterLink href={supportHref}>Suporte</FooterLink></li>
                 </>
               )}
             </ul>
           </div>
 
           <div>
-            <h2 className="text-white font-normal mb-4">EMPRESA</h2>
+            <h2 className="uppercase text-white font-normal mb-4">Empresa</h2>
             <ul className="space-y-2">
-              <li><FooterLink to="/sobre">SOBRE</FooterLink></li>
-              <li><FooterLink to="/blog">BLOG</FooterLink></li>
+              <li><FooterLink to="/sobre">Sobre</FooterLink></li>
+              <li><FooterLink to="/blog">Blog</FooterLink></li>
             </ul>
           </div>
 
           <div>
-            <h2 className="text-white font-normal mb-4">LEGAL</h2>
+            <h2 className="uppercase text-white font-normal mb-4">Legal</h2>
             <ul className="space-y-2">
-              <li><FooterLink to="/privacidade">PRIVACIDADE</FooterLink></li>
-              <li><FooterLink to="/termos">TERMOS</FooterLink></li>
+              <li><FooterLink to="/privacidade">Privacidade</FooterLink></li>
+              <li><FooterLink to="/termos">Termos</FooterLink></li>
             </ul>
           </div>
         </div>

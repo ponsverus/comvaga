@@ -13,8 +13,8 @@ function StaticSearchBox() {
           type="text"
           value=""
           readOnly
-          placeholder="BUSQUE UM PROFISSIONAL OU NEGÓCIO :)"
-          className="w-0 bg-transparent pr-4 text-sm text-white uppercase opacity-0 focus:outline-none"
+          placeholder="Busque um profissional ou negócio :)"
+          className="placeholder:uppercase w-0 bg-transparent pr-4 text-sm text-white uppercase opacity-0 focus:outline-none"
           aria-hidden="true"
           tabIndex="-1"
         />
@@ -38,7 +38,7 @@ export default function HomePublicPreview({ appReviews = readPublicHomeReviewsSn
         plansSectionRef={null}
         isLogged={false}
         loggedAreaLink="/login"
-        loggedAreaLabel="LOGIN"
+        loggedAreaLabel="Login"
         handleLogoutClick={() => {}}
         appReviews={appReviews}
       />

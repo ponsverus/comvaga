@@ -104,7 +104,7 @@ export default function HistorySection({
   return (
     <div>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-        <h2 className="text-2xl font-normal">HISTÓRICO</h2>
+        <h2 className="uppercase text-2xl font-normal">Histórico</h2>
         <DatePicker value={historyData} onChange={(iso) => setHistoryData(iso)} todayISO={today} />
       </div>
       {appointmentsHistory.length > 0 ? (
@@ -118,16 +118,16 @@ export default function HistorySection({
               <div key={a.id} className={`bg-dark-200 border rounded-custom p-4 ${isCancel ? 'border-red-500/30' : 'border-gray-800'}`}>
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <p className="text-sm font-normal text-white truncate uppercase">{a.client?.name || '—'}</p>
-                  <div className={`px-3 py-1 rounded-button text-xs shrink-0 ${isCancel ? 'bg-red-500/20 border border-red-500/50 text-red-300' : isDone ? 'bg-green-500/20 border border-green-500/50 text-green-300' : 'bg-blue-500/20 border border-blue-500/50 text-blue-300'}`}>
-                    {isCancel ? 'CANCELADO' : isDone ? 'CONCLUÍDO' : 'AGENDADO'}
+                  <div className={`uppercase px-3 py-1 rounded-button text-xs shrink-0 ${isCancel ? 'bg-red-500/20 border border-red-500/50 text-red-300' : isDone ? 'bg-green-500/20 border border-green-500/50 text-green-300' : 'bg-blue-500/20 border border-blue-500/50 text-blue-300'}`}>
+                    {isCancel ? 'Cancelado' : isDone ? 'Concluído' : 'Agendado'}
                   </div>
                 </div>
-                <p className="text-xs text-gray-500 truncate mb-0.5 uppercase">PROF: {a.professionals?.name || '—'}</p>
+                <p className="text-xs text-gray-500 truncate mb-0.5 uppercase">Prof: {a.professionals?.name || '—'}</p>
                 <p className="text-xs text-primary truncate mb-3">{a.services?.name || '—'}</p>
                 <div className="grid grid-cols-3 gap-4 mb-4">
-                  <div><div className="text-xs text-gray-500">DATA</div><div className="text-sm">{formatDateBRFromISO(getAppointmentDate(a))}</div></div>
-                  <div><div className="text-xs text-gray-500">HORÁRIO</div><div className="text-sm">{getAppointmentStartTime(a)}</div></div>
-                  <div><div className="text-xs text-gray-500">VALOR</div><div className="text-sm">R$ {formatMoneyBR(actualPrice)}</div></div>
+                  <div><div className="uppercase text-xs text-gray-500">Data</div><div className="text-sm">{formatDateBRFromISO(getAppointmentDate(a))}</div></div>
+                  <div><div className="uppercase text-xs text-gray-500">Horário</div><div className="text-sm">{getAppointmentStartTime(a)}</div></div>
+                  <div><div className="uppercase text-xs text-gray-500">Valor</div><div className="text-sm">R$ {formatMoneyBR(actualPrice)}</div></div>
                 </div>
                 <button
                   type="button"
@@ -136,7 +136,7 @@ export default function HistorySection({
                   className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-primary/50 bg-primary/20 py-3 px-4 text-sm font-normal uppercase text-primary hover:bg-primary/30 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <Share2 size={18} aria-hidden="true" className="shrink-0" />
-                  {pdfPreparationError ? 'PDF INDISPONÍVEL' : !pdfRenderer ? 'PREPARANDO PDF...' : sharingId === a.id ? 'COMPARTILHANDO...' : 'COMPARTILHAR'}
+                  {pdfPreparationError ? 'PDF indisponível' : !pdfRenderer ? 'Preparando PDF...' : sharingId === a.id ? 'Compartilhando...' : 'Compartilhar'}
                 </button>
               </div>
             );
@@ -145,7 +145,7 @@ export default function HistorySection({
       ) : !historyErrorMessage ? <div className="text-gray-500 text-center py-12">...</div> : null}
       {historyHasMore && (
         <button onClick={loadMoreHistory} disabled={historyLoadingMore} className="mt-12 w-full py-3 bg-primary/20 hover:bg-primary/30 border border-primary/50 text-primary rounded-button text-sm transition-all uppercase disabled:opacity-60 disabled:cursor-not-allowed">
-          {historyLoadingMore ? 'CARREGANDO...' : 'CARREGAR MAIS'}
+          {historyLoadingMore ? 'Carregando...' : 'Carregar mais'}
         </button>
       )}
     </div>

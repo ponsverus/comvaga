@@ -11,8 +11,8 @@ export default function HomePlansSection({ plansSectionRef }) {
       className="py-0 bg-dark-100 w-full"
     >
       <div className="max-w-7xl mx-auto px-4 text-center mb-16 pt-24">
-        <h2 className="text-5xl font-normal mb-4">
-          SEM <span className="text-primary">BUROCRACIA</span>
+        <h2 className="uppercase text-5xl font-normal mb-4">
+          Sem <span className="uppercase text-primary">Burocracia</span>
         </h2>
         <p className="text-xl text-gray-400">Teste grátis por 30 dias o plano escolhido. Sem compromisso e sem letras miúdas ;)</p>
       </div>
@@ -28,7 +28,7 @@ export default function HomePlansSection({ plansSectionRef }) {
           <span className="inline-block text-[10px] font-normal uppercase tracking-widest text-gray-400 bg-gray-800 rounded-full px-3 py-1 mb-4">
             Todos os planos incluem
           </span>
-          <h3 className="text-3xl md:text-4xl font-black text-white mb-2">TODOS OS RECURSOS</h3>
+          <h3 className="uppercase text-3xl md:text-4xl font-black text-white mb-2">Todos os recursos</h3>
           <p className="text-gray-400 mb-8">A mesma inteligência em todos os planos. Nenhum recurso fica bloqueado atrás de um plano mais caro.</p>
 
           <div>
@@ -88,7 +88,7 @@ export default function HomePlansSection({ plansSectionRef }) {
             <span className="inline-block text-[10px] font-normal uppercase tracking-widest text-primary bg-primary/15 rounded-full px-3 py-1 mb-4">
               Escolha a capacidade
             </span>
-            <h3 className="text-3xl md:text-4xl font-black text-white mb-2">QUANTOS PROFISSIONAIS?</h3>
+            <h3 className="uppercase text-3xl md:text-4xl font-black text-white mb-2">Quantos profissionais?</h3>
             <p className="text-gray-400">Estrutura flexível para qualquer volume de trabalho. Encontre o limite perfeito para a sua equipe e garanta a capacidade operacional que seu negócio precisa.</p>
           </div>
 
@@ -154,7 +154,7 @@ export default function HomePlansSection({ plansSectionRef }) {
 
           <div className="flex-1 flex flex-col items-start justify-center text-left gap-3 px-4 sm:px-8 md:px-12 lg:px-16 py-10 bg-primary/5">
             <span className="inline-block rounded-full bg-primary/20 border border-primary/30 px-3 py-1 text-[10px] font-normal uppercase tracking-widest text-primary">
-              PERSONALIZADO
+              Personalizado
             </span>
             <p className="text-xl md:text-2xl font-normal text-white">
               Precisa de um plano personalizado?
