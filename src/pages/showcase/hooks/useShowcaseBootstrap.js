@@ -29,6 +29,9 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
   const [business, setBusiness] = useState(initialBusiness);
   const initialBusinessRef = useRef(initialBusiness);
   const [professionals, setProfessionals] = useState([]);
+  const [sectionFailures, setSectionFailures] = useState({});
+  const [servicesReady, setServicesReady] = useState(false);
+  const [reviewsReady, setReviewsReady] = useState(false);
   const [servicePagesByProfessional, setServicePagesByProfessional] = useState({});
   const services = useMemo(() => flattenServicePages(servicePagesByProfessional), [servicePagesByProfessional]);
   const [reviews, setReviews] = useState([]);
@@ -212,106 +215,119 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
     }
   }, [applyReviewsPage, reviews, reviewsHasMore, reviewsLoadingMore, business?.id]);
 
-  const fetchShowcase = useCallback(() => {
-    const runId = loadRunRef.current + 1;
-    loadRunRef.current = runId;
+  const resetShowcase = useCallback(() => {
+    setBusiness(null);
+    setProfessionals([]);
+    setServicePagesByProfessional({});
+    setServicesReady(false);
+    setReviews([]);
+    setReviewsReady(false);
+    setReviewsHasMore(false);
+    setReviewsLoadingMore(false);
+    setGalleryItems([]);
+    setGalleryHasMore(false);
+    setGalleryLoadingMore(false);
+    setBillingStatus(null);
+    setSectionFailures({});
+  }, []);
+
+  const fetchShowcase = useCallback(async () => {
+    const runId = ++loadRunRef.current;
+    const isCurrent = () => loadRunRef.current === runId;
+
+    const loadSection = (section, request, apply) => {
+      const retry = async () => {
+        if (!isCurrent()) return false;
+        try {
+          const result = await request();
+          if (!isCurrent()) return false;
+          apply(result);
+          setSectionFailures((current) => current[section] ? { ...current, [section]: null } : current);
+          return true;
+        } catch (error) {
+          if (isCurrent()) console.warn('Showcase section load error:', section, error);
+          return false;
+        }
+      };
+
+      void retry().then((loaded) => {
+        if (!loaded && isCurrent()) setSectionFailures((current) => ({ ...current, [section]: retry }));
+      });
+    };
+
     const watchdog = setTimeout(() => {
-      if (loadRunRef.current !== runId) return;
+      if (!isCurrent()) return;
+      loadRunRef.current += 1;
       setLoading(false);
       setError(getMsg('load_timeout', 'Demorou demais para carregar. Tente novamente.'));
     }, 12000);
 
     const initial = initialBusinessRef.current;
     initialBusinessRef.current = null;
-    const businessRequest = initial?.slug === slug
-      ? Promise.resolve(initial)
-      : fetchShowcaseBusinessBySlug(slug);
-
-    return businessRequest.then(async (businessData) => {
-      if (loadRunRef.current !== runId) return;
-      if (!businessData) {
-        setBusiness(null);
-        setProfessionals([]);
-        setServicePagesByProfessional({});
-        setReviews([]);
-        setReviewsHasMore(false);
-        setReviewsLoadingMore(false);
-        setGalleryItems([]);
-        setGalleryHasMore(false);
-        setGalleryLoadingMore(false);
-        setBillingStatus(null);
-        return;
-      }
+    try {
+      const hasInitialProfile = initial?.slug === slug;
+      const businessData = hasInitialProfile ? initial : await fetchShowcaseBusinessBySlug(slug);
+      if (!isCurrent() || !businessData) return;
 
       setBusiness(businessData);
-      if (initial?.slug === slug) {
+      if (hasInitialProfile) {
         fetchShowcaseBusinessBySlug(slug)
           .then((freshProfile) => {
-            if (loadRunRef.current === runId && freshProfile?.id === businessData.id) {
-              setBusiness(freshProfile);
-            }
+            if (isCurrent() && freshProfile?.id === businessData.id) setBusiness(freshProfile);
           })
           .catch(() => {});
       }
+
+      const businessId = businessData.id;
       if (authUserId) {
-        fetchBusinessBookingAvailability(businessData.id)
-          .then((status) => {
-            if (loadRunRef.current === runId) setBillingStatus(status);
-          })
-          .catch(() => {
-            if (loadRunRef.current === runId) setBillingStatus(null);
-          });
-      } else {
-        setBillingStatus(null);
+        fetchBusinessBookingAvailability(businessId)
+          .then((status) => { if (isCurrent()) setBillingStatus(status); })
+          .catch(() => { if (isCurrent()) setBillingStatus(null); });
       }
 
-      const profs = await fetchShowcaseProfessionals(businessData.id);
-      if (loadRunRef.current !== runId) return;
-      setProfessionals(profs);
-
-      const professionalIds = profs.map((p) => p.id).filter(Boolean);
-      const [serviceRows, galleryData, deps] = await Promise.all([
-        fetchShowcaseServicesFirstPages(businessData.id, professionalIds, {
-          limit: SERVICES_PAGE_SIZE,
-        }),
-        fetchShowcaseGallery(businessData.id, { limit: GALLERY_PAGE_SIZE + 1, cursor: null }),
-        fetchShowcaseReviews(businessData.id, { limit: REVIEWS_PAGE_SIZE + 1, cursor: null }),
-      ]);
-      if (loadRunRef.current !== runId) return;
-
-      applyServiceFirstPages(serviceRows, professionalIds);
-      applyGalleryPage(galleryData);
-      applyReviewsPage(deps);
-    }).catch((e) => {
-      if (loadRunRef.current !== runId) return;
-      const requestKey = getRequestErrorKey(e);
-      if (requestKey === 'alerts.request_timeout') {
+      loadSection('gallery',
+        () => fetchShowcaseGallery(businessId, { limit: GALLERY_PAGE_SIZE + 1, cursor: null }),
+        applyGalleryPage);
+      loadSection('reviews',
+        () => fetchShowcaseReviews(businessId, { limit: REVIEWS_PAGE_SIZE + 1, cursor: null }),
+        (rows) => {
+          applyReviewsPage(rows);
+          setReviewsReady(true);
+        });
+      loadSection('professionals',
+        () => fetchShowcaseProfessionals(businessId),
+        (rows) => {
+          setProfessionals(rows);
+          const professionalIds = rows.map(({ id }) => id).filter(Boolean);
+          if (!professionalIds.length) {
+            setServicesReady(true);
+            return;
+          }
+          loadSection('services',
+            () => fetchShowcaseServicesFirstPages(businessId, professionalIds, { limit: SERVICES_PAGE_SIZE }),
+            (serviceRows) => {
+              applyServiceFirstPages(serviceRows, professionalIds);
+              setServicesReady(true);
+            });
+        });
+    } catch (error) {
+      if (!isCurrent()) return;
+      if (getRequestErrorKey(error) === 'alerts.request_timeout') {
         setError(getMsg('load_timeout', 'Demorou demais para carregar. Tente novamente.'));
       } else {
-        console.error('Showcase load error:', e);
+        console.error('Showcase load error:', error);
         setError(getMsg('load_error', 'Erro ao carregar a vitrine.'));
       }
-      setBusiness(null);
-      setProfessionals([]);
-      setServicePagesByProfessional({});
-      setReviews([]);
-      setReviewsHasMore(false);
-      setReviewsLoadingMore(false);
-      setGalleryItems([]);
-      setGalleryHasMore(false);
-      setGalleryLoadingMore(false);
-      setBillingStatus(null);
-    }).finally(() => {
+    } finally {
       clearTimeout(watchdog);
-      if (loadRunRef.current === runId) {
-        setLoading(false);
-      }
-    });
+      if (isCurrent()) setLoading(false);
+    }
   }, [applyReviewsPage, applyServiceFirstPages, applyGalleryPage, authUserId, getMsg, slug]);
 
   const [previousSource, setPreviousSource] = useState({ slug, authUserId });
   if (previousSource.slug !== slug || previousSource.authUserId !== authUserId) {
     setPreviousSource({ slug, authUserId });
+    resetShowcase();
     setLoading(true);
     setError(null);
   }
@@ -322,10 +338,11 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
   }, [fetchShowcase]);
 
   const loadShowcase = useCallback(() => {
+    resetShowcase();
     setLoading(true);
     setError(null);
     return fetchShowcase();
-  }, [fetchShowcase]);
+  }, [fetchShowcase, resetShowcase]);
 
   useEffect(() => {
     fetchNowFromDb().catch(() => {});
@@ -339,6 +356,9 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
 
   return {
     business,
+    sectionFailures,
+    servicesReady,
+    reviewsReady,
     professionals,
     services,
     servicePagesByProfessional,

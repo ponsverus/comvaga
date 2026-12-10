@@ -47,6 +47,9 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
 
   const {
     business,
+    sectionFailures,
+    servicesReady,
+    reviewsReady,
     professionals,
     services,
     servicePagesByProfessional,
@@ -86,6 +89,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
 
   const { showCustom, confirmCustom } = useFeedback();
   const feedbackMountedRef = useRef(false);
+  const announcedSectionFailures = useRef(new WeakSet());
 
   useEffect(() => {
     feedbackMountedRef.current = true;
@@ -93,7 +97,27 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
       feedbackMountedRef.current = false;
       discardFeedbackByPresentation('showcase');
     };
-  }, [slug]);
+  }, [slug, user?.id]);
+
+  useEffect(() => {
+    if (loading || !business?.id || !businessGroup) return;
+    const messages = showcaseMessages.section_load_errors;
+    const actions = showcaseMessages.section_load_actions;
+
+    for (const [section, retry] of Object.entries(sectionFailures)) {
+      if (!retry || announcedSectionFailures.current.has(retry)) continue;
+      const message = section === 'services' ? messages.services[businessGroup] : messages[section];
+      announcedSectionFailures.current.add(retry);
+      showCustom({
+        ...message,
+        type: 'confirm',
+        presentation: 'showcase',
+        onRetry: retry,
+        confirmText: actions.retry,
+        cancelText: actions.close,
+      });
+    }
+  }, [business?.id, businessGroup, loading, sectionFailures, showcaseMessages, showCustom]);
 
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewText, setReviewText] = useState('');
@@ -286,7 +310,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     alertKey,
     navigate,
     location,
-    loading,
+    loading: loading || !servicesReady,
     business,
     businessNameLabel,
     professionals,
@@ -379,7 +403,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
         }}
         actions={{
           onBack: () => navigate(-1),
-          onOpenReview: openReview,
+          onOpenReview: reviewsReady ? openReview : undefined,
           onToggleFavorite: toggleFavorite,
           sanitizeTel,
         }}
@@ -391,20 +415,22 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
         counterPlural={counterPlural}
       />
 
-      <ShowcaseServicesSection
-        cards={serviceCards}
-        sectionTitle={sectionTitle}
-        emptyListMsg={emptyListMsg}
-        counterSingular={counterSingular}
-        counterPlural={counterPlural}
-        onLoadPage={loadServicesPage}
-        onLoadPageError={handleServicesPageError}
-        booking={{
-          ...bookingSectionState,
-          isProfessional: isProfessional && !bookingSectionState.isAssistedBooking,
-          isLight,
-        }}
-      />
+      {servicesReady && (
+        <ShowcaseServicesSection
+          cards={serviceCards}
+          sectionTitle={sectionTitle}
+          emptyListMsg={emptyListMsg}
+          counterSingular={counterSingular}
+          counterPlural={counterPlural}
+          onLoadPage={loadServicesPage}
+          onLoadPageError={handleServicesPageError}
+          booking={{
+            ...bookingSectionState,
+            isProfessional: isProfessional && !bookingSectionState.isAssistedBooking,
+            isLight,
+          }}
+        />
+      )}
 
       <ShowcaseGallerySection
         items={galleryView}
@@ -413,30 +439,32 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
         onLoadMore={loadMoreGallery}
       />
 
-      <ShowcaseReviewsSection
-        commentLimit={FIELD_LIMITS.reviews_comment}
-        isProfessional={isProfessional}
-        reviews={reviewsView}
-        businessNameLabel={businessNameLabel}
-        isLight={isLight}
-        reviewRef={reviewFormRef}
-        reviewState={{
-          nota: reviewRating,
-          text: reviewText,
-          loading: reviewLoading,
-        }}
-        reviewActions={{
-          setNota: setReviewRating,
-          setText: setReviewText,
-          onSubmit: submitReview,
-        }}
-        pagination={{
-          hasMore: reviewsHasMore,
-          loadingMore: reviewsLoadingMore,
-          onLoadMore: loadMoreReviews,
-          onLoadMoreError: handleReviewsLoadMoreError,
-        }}
-      />
+      {reviewsReady && (
+        <ShowcaseReviewsSection
+          commentLimit={FIELD_LIMITS.reviews_comment}
+          isProfessional={isProfessional}
+          reviews={reviewsView}
+          businessNameLabel={businessNameLabel}
+          isLight={isLight}
+          reviewRef={reviewFormRef}
+          reviewState={{
+            nota: reviewRating,
+            text: reviewText,
+            loading: reviewLoading,
+          }}
+          reviewActions={{
+            setNota: setReviewRating,
+            setText: setReviewText,
+            onSubmit: submitReview,
+          }}
+          pagination={{
+            hasMore: reviewsHasMore,
+            loadingMore: reviewsLoadingMore,
+            onLoadMore: loadMoreReviews,
+            onLoadMoreError: handleReviewsLoadMoreError,
+          }}
+        />
+      )}
 
       <SelectionBar items={selectedServices} counterSingular={counterSingular} counterPlural={counterPlural} onConfirm={handleConfirmSelectedServices} onClear={handleClearSelectedServices} isLight={isLight} />
 
