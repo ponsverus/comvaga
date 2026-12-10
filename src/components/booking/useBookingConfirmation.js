@@ -85,6 +85,7 @@ export function useBookingConfirmation({
       };
       let body = messages.unexpected;
       let variant = 'danger';
+      let sequence;
 
       if (isRateLimitError(error)) {
         body = messages.rate_limit;
@@ -92,7 +93,7 @@ export function useBookingConfirmation({
       } else if (Object.hasOwn(slotErrors, reason)) {
         body = slotErrors[reason];
         variant = 'warning';
-        fetchSlots(selectedDay, { notify: false });
+        sequence = Symbol('booking-retry');
       } else if (reason === 'blocked: active subscription or payment method required for new bookings') {
         body = messages.plan_blocked;
       } else if (reason === 'professional_inactive') {
@@ -109,7 +110,9 @@ export function useBookingConfirmation({
         body,
         variant,
         buttonText: 'OK',
+        ...(sequence ? { sequence } : {}),
       });
+      if (sequence) void fetchSlots(selectedDay, { sequence });
     } finally {
       if (mountedRef.current) setConfirming(false);
     }

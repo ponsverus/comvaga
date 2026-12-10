@@ -99,10 +99,11 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
   const [reviewText, setReviewText] = useState('');
   const reviewFormRef = useRef(null);
 
-  const openAlert = useCallback(({ title, body, buttonText, variant }) => {
+  const openAlert = useCallback(({ title, body, buttonText, variant, sequence }) => {
     if (!feedbackMountedRef.current) return;
     showCustom({
       presentation: 'showcase',
+      sequence,
       variant,
       title: title || getMsg('generic_title', 'Aviso'),
       body: body || '',
