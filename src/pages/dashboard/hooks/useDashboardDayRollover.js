@@ -1,24 +1,22 @@
 import { useEffect } from 'react';
+import { createOfficialClock } from '../../../utils/officialDate';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RETRY_DELAY_MS = 45_000;
 
 export function useDashboardDayRollover({ serverNow, enabled, refreshClock }) {
   useEffect(() => {
-    if (!enabled || serverNow.receivedAt == null || typeof serverNow.ts !== 'string') return;
-    // The RPC returns São Paulo wall time without an offset. Use UTC arithmetic
-    // on that value so the browser's time zone cannot change the day boundary.
-    // Second precision is enough and avoids parsing PostgreSQL's fractional seconds.
-    const serverTime = Date.parse(`${serverNow.ts.slice(0, 19)}Z`);
+    if (!enabled) return;
+    const currentServerTime = createOfficialClock(serverNow);
+    if (!currentServerTime) return;
     const midnight = Date.parse(`${serverNow.date}T00:00:00Z`) + DAY_MS;
-    if (!Number.isFinite(serverTime) || !Number.isFinite(midnight)) return;
+    if (!Number.isFinite(midnight)) return;
 
     let timer;
     let active = true;
     let checking = false;
     let dayWithScheduledRetry;
 
-    const currentServerTime = () => serverTime + Math.max(0, Date.now() - serverNow.receivedAt);
     const schedule = (at = midnight) => {
       window.clearTimeout(timer);
       timer = window.setTimeout(check, Math.max(0, at - currentServerTime()));

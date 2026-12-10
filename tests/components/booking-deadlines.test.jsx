@@ -4,7 +4,7 @@ import BookingsSection from '../../src/pages/clientArea/components/BookingsSecti
 import AppointmentsSection from '../../src/pages/dashboard/sections/AppointmentsSection';
 
 const { fetchOfficialDate } = vi.hoisted(() => ({ fetchOfficialDate: vi.fn() }));
-vi.mock('../../src/utils/officialDate', () => ({ fetchOfficialDate }));
+vi.mock('../../src/utils/officialDate', async (importOriginal) => ({ ...await importOriginal(), fetchOfficialDate }));
 vi.mock('../../src/supabase', () => ({ supabase: {} }));
 vi.mock('../../src/feedback/useFeedback', () => ({ useFeedback: () => null }));
 vi.mock('../../src/utils/appointmentPdf', () => ({
@@ -46,11 +46,13 @@ it('libera a conclusão no início e retira apenas o cancelamento no fim', () =>
   render(<AppointmentsSection
     appointmentsByProfessional={[{ pid: 'professional', items: [booking] }]}
     today={date}
-    serverNow={{ ts: `${date}T14:59:59.000000`, receivedAt: Date.now() }}
+    serverNow={{ ts: `${date}T14:59:59.500123`, receivedAt: Date.now() }}
   />);
   expect(cancelButton()).toBeInTheDocument();
   expect(completeButton()).toBeNull();
-  act(() => vi.advanceTimersByTime(1000));
+  act(() => vi.advanceTimersByTime(499));
+  expect(completeButton()).toBeNull();
+  act(() => vi.advanceTimersByTime(1));
   expect(cancelButton()).toBeInTheDocument();
   expect(completeButton()).toBeInTheDocument();
   act(() => vi.advanceTimersByTime(30 * 60 * 1000 - 1));

@@ -2,7 +2,7 @@ import { FIELD_LIMITS, exceedsFieldLimit } from '../utils/fieldLimits';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
-import { getSignupRequestAlertKey, requestSignup } from '../utils/signupRequest';
+import { getSignupRequestAlert, requestSignup, SIGNUP_NAME_LIMIT_MESSAGE } from '../utils/signupRequest';
 import { useFeedback } from '../feedback/useFeedback';
 import { UserIcon } from '../components/icons';
 
@@ -29,7 +29,7 @@ export default function SignupClient() {
 
       if (!name) { showMessage('signupClient.name_required'); return; }
       if (exceedsFieldLimit(name, FIELD_LIMITS.users_name)) {
-        showMessage('signupRequest.name_too_long');
+        showMessage(...SIGNUP_NAME_LIMIT_MESSAGE);
         return;
       }
       if (!email.includes('@')) { showMessage('signupClient.email_invalid'); return; }
@@ -39,7 +39,7 @@ export default function SignupClient() {
       showMessage('signupRequest.received');
       navigate('/login');
     } catch (error) {
-      showMessage(getSignupRequestAlertKey(error, 'signupClient'));
+      showMessage(...getSignupRequestAlert(error, 'signupClient'));
     } finally {
       setLoading(false);
     }

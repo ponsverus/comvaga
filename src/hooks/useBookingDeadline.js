@@ -1,4 +1,5 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { createOfficialClock } from '../utils/officialDate';
 
 // The database gives São Paulo wall time without an offset. Use the same
 // coordinate for booking times so the browser's time zone has no effect.
@@ -7,16 +8,12 @@ export function bookingTime(date, time) {
 }
 
 export function useBookingDeadline(serverNow, deadlines) {
-  const sampledTime = Date.parse(`${serverNow?.ts}Z`);
-  const receivedAt = serverNow?.receivedAt;
-  const currentTime = useCallback(() => {
-    if (!Number.isFinite(sampledTime) || !Number.isFinite(receivedAt)) return null;
-    return sampledTime + Math.max(0, Date.now() - receivedAt);
-  }, [sampledTime, receivedAt]);
+  const { ts, receivedAt } = serverNow ?? {};
+  const currentTime = useMemo(() => createOfficialClock({ ts, receivedAt }), [ts, receivedAt]);
 
   const getSnapshot = useCallback(() => {
+    if (!currentTime) return null;
     const now = currentTime();
-    if (now === null) return null;
     // The snapshot changes only when a visible action reaches its deadline.
     return deadlines.reduce((reached, deadline) => (
       deadline <= now && deadline > reached ? deadline : reached
@@ -24,7 +21,7 @@ export function useBookingDeadline(serverNow, deadlines) {
   }, [currentTime, deadlines]);
 
   const subscribe = useCallback((notify) => {
-    if (currentTime() === null || deadlines.length === 0) return () => {};
+    if (!currentTime || deadlines.length === 0) return () => {};
 
     let timer;
     const schedule = () => {

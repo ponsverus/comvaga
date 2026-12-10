@@ -2,6 +2,8 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { useDashboardDayRollover } from '../../src/pages/dashboard/hooks/useDashboardDayRollover';
 
+vi.mock('../../src/supabase', () => ({ supabase: {} }));
+
 afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -28,7 +30,7 @@ function startClock({ hidden = false } = {}) {
 
 it('confere a data oficial à meia-noite de São Paulo mesmo com o relógio local em outro horário', async () => {
   const { advance, refreshClock, rerender } = startClock();
-  await advance(1999);
+  await advance(1713);
   expect(refreshClock).not.toHaveBeenCalled();
 
   await advance(1);
@@ -58,7 +60,7 @@ it('espera o painel voltar a ficar visível e evita consultas simultâneas', asy
 it('tenta uma vez após 45 segundos e aguarda outro sinal se a segunda consulta falhar', async () => {
   const { advance, refreshClock } = startClock();
   refreshClock.mockRejectedValueOnce(new Error('Offline')).mockRejectedValueOnce(new Error('Offline'));
-  await advance(2000);
+  await advance(1714);
   expect(refreshClock).toHaveBeenCalledTimes(1);
 
   await advance(44_999);
@@ -75,7 +77,7 @@ it('tenta uma vez após 45 segundos e aguarda outro sinal se a segunda consulta 
 it('faz a tentativa pendente ao voltar para a aba se o prazo passou enquanto estava oculta', async () => {
   const { advance, refreshClock, visibility } = startClock();
   refreshClock.mockRejectedValueOnce(new Error('Offline'));
-  await advance(2000);
+  await advance(1714);
   visibility.mockReturnValue(true);
   await advance(45_000);
   expect(refreshClock).toHaveBeenCalledTimes(1);
@@ -88,7 +90,7 @@ it('faz a tentativa pendente ao voltar para a aba se o prazo passou enquanto est
 it('cancela a tentativa agendada se a conexão voltar antes dos 45 segundos', async () => {
   const { advance, refreshClock } = startClock();
   refreshClock.mockRejectedValueOnce(new Error('Offline'));
-  await advance(2000);
+  await advance(1714);
   await advance(10_000);
 
   await act(async () => window.dispatchEvent(new Event('online')));

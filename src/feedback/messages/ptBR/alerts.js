@@ -4,7 +4,13 @@ import { FIELD_LIMITS } from '../../../utils/fieldLimits.js';
 const formatNumber = new Intl.NumberFormat('pt-BR');
 
 export const alerts = {
-  text_truncated: 'O texto foi reduzido para {limit} caracteres. Revise antes de continuar.',
+  text_truncated: {
+    title: 'Limite de caracteres',
+    body: 'O texto foi reduzido para {limit} caracteres. Revise antes de continuar.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'OK',
+  },
   text_too_long: {
     title: 'Limite de caracteres',
     body: 'Reduza o texto do campo “{field}” para até {limit} caracteres.',

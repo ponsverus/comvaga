@@ -2,7 +2,7 @@ import { FIELD_LIMITS, exceedsFieldLimit } from '../utils/fieldLimits';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { Eye, EyeOff } from 'lucide-react';
-import { getSignupRequestAlertKey, requestSignup } from '../utils/signupRequest';
+import { getSignupRequestAlert, requestSignup, SIGNUP_NAME_LIMIT_MESSAGE } from '../utils/signupRequest';
 import { ptBR } from '../feedback/messages/ptBR';
 import { useFeedback } from '../feedback/useFeedback';
 
@@ -48,7 +48,7 @@ export default function PartnerSignup() {
 
     if (!cleanedName) return showPartnerAlert(msgs.name_required);
     if (exceedsFieldLimit(cleanedName, FIELD_LIMITS.users_name)) {
-      feedback.showMessage('signupRequest.name_too_long');
+      feedback.showMessage(...SIGNUP_NAME_LIMIT_MESSAGE);
       return;
     }
     if (!emailClean || !emailClean.includes('@')) return showPartnerAlert(msgs.email_invalid);
@@ -60,11 +60,12 @@ export default function PartnerSignup() {
       await requestSignup({ accountType: 'partner', email: emailClean, name: cleanedName, password });
       setShowAlert(true);
     } catch (error) {
-      const key = getSignupRequestAlertKey(error, 'partnerSignup');
+      const notice = getSignupRequestAlert(error, 'partnerSignup');
+      const [key] = notice;
       if (key.startsWith('partnerSignup.')) {
         showPartnerAlert(msgs[key.split('.')[1]]);
       } else {
-        feedback.showMessage(key);
+        feedback.showMessage(...notice);
       }
     } finally {
       setLoading(false);
