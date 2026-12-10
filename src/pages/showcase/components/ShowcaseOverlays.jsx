@@ -12,7 +12,10 @@ function secondaryActionClass(isLight) {
     : 'bg-dark-200 border-gray-800 text-gray-200';
 }
 
-export function AlertModal({ open, onClose, title, body, buttonText, isLight, isPaged = false, hasNext = false, hasPrevious = false, onNext, onPrevious }) {
+export function AlertModal({
+  open, onClose, title, body, buttonText, isLight, isPaged = false, hasNext = false,
+  hasPrevious = false, onNext, onPrevious, onRetry, retryText, closeText, retrying = false,
+}) {
   const titleId = useId();
   const bodyId = useId();
   const primaryRef = useRef(null);
@@ -31,18 +34,27 @@ export function AlertModal({ open, onClose, title, body, buttonText, isLight, is
           <button type="button" onClick={onClose} aria-label="Fechar aviso" className={closeCl}><X className="w-6 h-6" /></button>
         </div>
         {body && <p id={bodyId} className={`font-normal whitespace-pre-line ${bodyCl}`}>{body}</p>}
-        {isPaged ? (
-          <FeedbackPaginationActions
-            hasPrevious={hasPrevious}
-            hasNext={hasNext}
-            onPrevious={onPrevious}
-            onNext={onNext}
-            onFinish={onClose}
-            primaryButtonRef={primaryRef}
-            containerClassName="mt-5 flex gap-3"
-            previousButtonClassName={`flex-1 py-3 border rounded-button uppercase font-normal transition-colors ${previousCl}`}
-            primaryButtonClassName={`flex-1 py-3 rounded-button uppercase font-normal transition-colors ${btnCl}`}
-          />
+        {isPaged || onRetry ? (
+          <div className="mt-5 space-y-3">
+            <FeedbackPaginationActions
+              hasPrevious={hasPrevious}
+              hasNext={hasNext}
+              onPrevious={onPrevious}
+              previousDisabled={retrying}
+              onNext={onNext}
+              onFinish={onRetry || onClose}
+              finishText={onRetry ? retryText : undefined}
+              finishDisabled={retrying}
+              primaryButtonRef={primaryRef}
+              previousButtonClassName={`flex-1 py-3 border rounded-button uppercase font-normal transition-colors disabled:opacity-60 ${previousCl}`}
+              primaryButtonClassName={`flex-1 py-3 rounded-button uppercase font-normal transition-colors disabled:cursor-wait disabled:opacity-60 ${btnCl}`}
+            />
+            {onRetry && (
+              <button type="button" onClick={onClose} className={`w-full py-3 border rounded-button uppercase font-normal transition-colors ${previousCl}`}>
+                {closeText}
+              </button>
+            )}
+          </div>
         ) : (
           <div className="mt-5">
             <button ref={primaryRef} type="button" onClick={onClose} className={`w-full py-3 rounded-button uppercase font-normal transition-colors ${btnCl}`}>

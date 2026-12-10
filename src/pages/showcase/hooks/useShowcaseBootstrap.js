@@ -46,6 +46,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
   const [officialTime, setOfficialTime] = useState(() => ({ serverNow: EMPTY_NOW, unavailable: false }));
   const clockRequestRef = useRef(null);
   const loadRunRef = useRef(0);
+  const reviewsRefreshRef = useRef(0);
 
   const fetchNowFromDb = useCallback(() => {
     if (clockRequestRef.current) return clockRequestRef.current;
@@ -132,22 +133,6 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
     }
   }, [servicePagesByProfessional]);
 
-  const refreshReviews = useCallback(async (businessId) => {
-    const [deps, profile] = await Promise.all([
-      fetchShowcaseReviews(businessId, { limit: REVIEWS_PAGE_SIZE + 1, cursor: null }),
-      fetchShowcaseBusinessBySlug(slug),
-    ]);
-    if (profile?.id === businessId) {
-      setBusiness((current) => current?.id === businessId ? {
-        ...current, preview_rating: profile.preview_rating, professional_ratings: profile.professional_ratings,
-      } : current);
-    }
-    const visibleRows = deps.slice(0, REVIEWS_PAGE_SIZE);
-    setReviews(visibleRows);
-    setReviewsHasMore(deps.length > REVIEWS_PAGE_SIZE);
-    return visibleRows;
-  }, [slug]);
-
   const applyReviewsPage = useCallback((rows, mode = 'replace') => {
     const safeRows = rows || [];
     const visibleRows = safeRows.slice(0, REVIEWS_PAGE_SIZE);
@@ -163,6 +148,27 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
 
     setReviews(visibleRows);
   }, []);
+
+  const refreshReviews = useCallback(async (businessId) => {
+    const runId = loadRunRef.current;
+    const requestId = ++reviewsRefreshRef.current;
+    const isCurrent = () => runId === loadRunRef.current && requestId === reviewsRefreshRef.current;
+    try {
+      const [rows, profile] = await Promise.all([
+        fetchShowcaseReviews(businessId, { limit: REVIEWS_PAGE_SIZE + 1, cursor: null }),
+        fetchShowcaseBusinessBySlug(slug),
+      ]);
+      if (!isCurrent()) return;
+      if (profile?.id === businessId) {
+        setBusiness((current) => current?.id === businessId ? {
+          ...current, preview_rating: profile.preview_rating, professional_ratings: profile.professional_ratings,
+        } : current);
+      }
+      applyReviewsPage(rows);
+    } catch (error) {
+      if (isCurrent()) throw error;
+    }
+  }, [applyReviewsPage, slug]);
 
   const applyGalleryPage = useCallback((rows, mode = 'replace') => {
     const safeRows = rows || [];

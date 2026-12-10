@@ -13,7 +13,6 @@ export function useShowcaseInteractions({
   businessId,
   reviewRating,
   reviewText,
-  refreshReviews,
 }) {
   const [isFavorite, setIsFavorite] = useState(false);
   const [favoriteLoading, setFavoriteLoading] = useState(false);
@@ -88,7 +87,6 @@ export function useShowcaseInteractions({
         comment: reviewText || null,
         consent,
       });
-      await refreshReviews(businessId);
       return true;
     } finally {
       reviewSubmitLock.current = false;
@@ -100,7 +98,6 @@ export function useShowcaseInteractions({
     reviewText,
     businessId,
     ensureClientId,
-    refreshReviews,
     user,
     userType,
   ]);

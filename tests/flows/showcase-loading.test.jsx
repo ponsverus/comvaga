@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import Showcase from '../../src/pages/Showcase';
+import FeedbackProvider from '../../src/feedback/FeedbackProvider';
 
 const api = vi.hoisted(() => ({
   profile: vi.fn(),
@@ -9,6 +10,7 @@ const api = vi.hoisted(() => ({
   reviews: vi.fn(),
   professionals: vi.fn(),
   services: vi.fn(),
+  publishReview: vi.fn(),
 }));
 vi.mock('../../src/supabase', () => ({ supabase: {} }));
 vi.mock('../../src/pages/showcase/api/showcaseApi', () => ({
@@ -19,18 +21,20 @@ vi.mock('../../src/pages/showcase/api/showcaseApi', () => ({
   fetchShowcaseServicesFirstPages: api.services,
   fetchShowcaseGallery: api.gallery,
   fetchShowcaseReviews: api.reviews,
-  fetchBusinessBookingAvailability: vi.fn(),
+  fetchBusinessBookingAvailability: async () => ({ booking_allowed: true }),
   fetchShowcaseServicesPage: vi.fn(),
   fetchShowcaseServiceById: vi.fn(),
-  createBusinessReview: vi.fn(),
-  fetchCurrentClientId: vi.fn(),
-  fetchBusinessFavorite: vi.fn(),
+  createBusinessReview: api.publishReview,
+  fetchCurrentClientId: async () => 'client-profile',
+  fetchBusinessFavorite: async () => false,
 }));
 
-function loadStorefront() {
+function loadStorefront({ user, userType } = {}) {
   render(
     <MemoryRouter initialEntries={['/v/teste']}>
-      <Routes><Route path="/v/:slug" element={<Showcase />} /></Routes>
+      <FeedbackProvider>
+        <Routes><Route path="/v/:slug" element={<Showcase user={user} userType={userType} />} /></Routes>
+      </FeedbackProvider>
     </MemoryRouter>,
   );
 }
@@ -46,6 +50,7 @@ beforeEach(() => {
   api.services.mockResolvedValue([]);
   api.gallery.mockResolvedValue([]);
   api.reviews.mockResolvedValue([]);
+  api.publishReview.mockResolvedValue(undefined);
 });
 
 it('abre o card no tema da Vitrine e carrega as fotos se a nova tentativa terminar após fechar', async () => {
@@ -140,4 +145,85 @@ it('mantém as duas ações disponíveis se a tentativa falhar com o card aberto
   expect(await within(card).findByRole('button', { name: 'Tentar novamente' })).toBeEnabled();
   expect(within(card).getByRole('button', { name: 'Fechar', exact: true })).toBeEnabled();
   expect(api.gallery).toHaveBeenCalledTimes(2);
+});
+
+async function publishReview() {
+  loadStorefront({ user: { id: 'client' }, userType: 'client' });
+  fireEvent.click(await screen.findByRole('button', { name: '5 estrelas' }));
+  fireEvent.click(screen.getByRole('button', { name: /^ENVIAR PARA/ }));
+  const consent = await screen.findByRole('dialog', { name: 'Publicar depoimento?' });
+  fireEvent.click(within(consent).getByRole('button', { name: 'AUTORIZAR E PUBLICAR' }));
+}
+
+const publishedReview = {
+  id: 'review', rating: 5, comment: 'Depoimento publicado', created_at: '2026-12-10T12:00:00Z',
+};
+
+it('confirma o envio antes de atualizar a lista e mantém só o sucesso quando a consulta funciona', async () => {
+  let finishRead;
+  api.reviews.mockResolvedValueOnce([]).mockImplementationOnce(
+    () => new Promise((resolve) => { finishRead = resolve; }),
+  );
+  await publishReview();
+  const success = await screen.findByRole('dialog', { name: 'Depoimento registrado' });
+  expect(within(success).queryByRole('button', { name: 'PRÓXIMA' })).not.toBeInTheDocument();
+  expect(api.publishReview).toHaveBeenCalledOnce();
+
+  await act(async () => finishRead([publishedReview]));
+  fireEvent.click(within(success).getByRole('button', { name: 'OK' }));
+  expect(await screen.findByText('Depoimento publicado')).toBeVisible();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+it('pagina o aviso de atualização e tenta de novo só a leitura', async () => {
+  let completeRetry;
+  api.reviews.mockResolvedValueOnce([])
+    .mockRejectedValueOnce(new Error('consulta indisponível'))
+    .mockImplementationOnce(() => new Promise((resolve) => { completeRetry = resolve; }));
+
+  await publishReview();
+  const success = await screen.findByRole('dialog', { name: 'Depoimento registrado' });
+  fireEvent.click(await within(success).findByRole('button', { name: 'PRÓXIMA' }));
+
+  const warning = await screen.findByRole('dialog', { name: 'Depoimentos desatualizados' });
+  expect(within(warning).getByRole('button', { name: 'ANTERIOR' })).toBeEnabled();
+  expect(within(warning).getByText(/Seu depoimento foi publicado/)).toBeVisible();
+  const retry = within(warning).getByRole('button', { name: 'Tentar novamente' });
+  expect(retry).toHaveClass('bg-vprimary');
+  fireEvent.click(retry);
+  expect(within(warning).getByRole('button', { name: 'Carregando...' })).toBeDisabled();
+  expect(within(warning).getByRole('button', { name: 'Fechar', exact: true })).toBeEnabled();
+
+  await act(async () => completeRetry([publishedReview]));
+  expect(await screen.findByText('Depoimento publicado')).toBeVisible();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(api.publishReview).toHaveBeenCalledOnce();
+  expect(api.reviews).toHaveBeenCalledTimes(3);
+  expect(api.profile).toHaveBeenCalledTimes(3);
+});
+
+it('abre um card separado se a leitura falhar depois de fechar o sucesso', async () => {
+  let failRead;
+  api.reviews.mockResolvedValueOnce([]).mockImplementationOnce(
+    () => new Promise((_resolve, reject) => { failRead = reject; }),
+  );
+
+  await publishReview();
+  const success = await screen.findByRole('dialog', { name: 'Depoimento registrado' });
+  fireEvent.click(within(success).getByRole('button', { name: 'OK' }));
+  await act(async () => failRead(new Error('consulta indisponível')));
+
+  const warning = await screen.findByRole('dialog', { name: 'Depoimentos desatualizados' });
+  expect(within(warning).queryByRole('button', { name: 'ANTERIOR' })).not.toBeInTheDocument();
+  expect(within(warning).getByRole('button', { name: 'Tentar novamente' })).toBeEnabled();
+  expect(api.publishReview).toHaveBeenCalledOnce();
+});
+
+it('mantém o aviso de envio quando a gravação é que falha', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  api.publishReview.mockRejectedValueOnce(new Error('envio recusado'));
+  await publishReview();
+
+  expect(await screen.findByRole('dialog', { name: 'Erro ao enviar depoimento' })).toBeVisible();
+  expect(api.reviews).toHaveBeenCalledOnce();
 });
