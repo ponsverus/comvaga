@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import FullScreenMessage from './ui/FullScreenMessageView';
-import { getFeedbackState, subscribeFeedback } from './feedbackStore';
+import { getFeedbackState, retryFeedback, subscribeFeedback } from './feedbackStore';
 import { useFeedback } from './useFeedback';
 
 export default function FeedbackProvider({ children }) {
@@ -21,6 +21,8 @@ export default function FeedbackProvider({ children }) {
         hasNext={st.hasNext}
         hasPrevious={st.hasPrevious}
         isPaged={st.isPaged}
+        retrying={st.isRetrying}
+        onRetry={st.payload?.retry ? () => retryFeedback(st.payload) : undefined}
         onClose={close}
         onNext={next}
         onPrevious={previous}

@@ -51,11 +51,41 @@ export function useFeedbackState() {
 }
 
 export function useFeedback() {
-  const showMessage = useCallback((key, params) => {
+  const showMessage = useCallback((key, params, options) => {
     const payload = buildPayloadFromKey(key, params);
 
-    enqueueFeedback({ ...payload, type: 'message' });
+    enqueueFeedback({ ...payload, ...options, type: 'message' });
   }, []);
+
+  const refreshAfterAction = useCallback(async ({
+    successKey, errorKey, refreshSuccessKey, refreshFailureKey, refresh, isCurrent, presentation, params,
+  }) => {
+    if (!isCurrent()) return;
+    const sequence = Symbol(successKey);
+    showMessage(successKey, params, { sequence, presentation });
+
+    const run = async () => {
+      if (!isCurrent()) return null;
+      try {
+        return await refresh();
+      } catch (error) {
+        if (isCurrent()) console.warn('Refresh after successful action failed:', error);
+        return false;
+      }
+    };
+    if (await run() !== false || !isCurrent()) return;
+
+    showMessage(errorKey, params, {
+      sequence,
+      presentation,
+      retry: {
+        run,
+        isCurrent,
+        success: buildPayloadFromKey(refreshSuccessKey, params),
+        failure: refreshFailureKey ? buildPayloadFromKey(refreshFailureKey, params) : undefined,
+      },
+    });
+  }, [showMessage]);
 
   const limitTextWithNotice = useCallback((text, limit) => {
     const value = limitFieldText(text, limit);
@@ -115,7 +145,7 @@ export function useFeedback() {
   }, []);
 
   return useMemo(
-    () => ({ showMessage, limitTextWithNotice, confirm, confirmCustom, prompt, showCustom, close, next, previous }),
-    [showMessage, limitTextWithNotice, confirm, confirmCustom, prompt, showCustom, close, next, previous]
+    () => ({ showMessage, refreshAfterAction, limitTextWithNotice, confirm, confirmCustom, prompt, showCustom, close, next, previous }),
+    [showMessage, refreshAfterAction, limitTextWithNotice, confirm, confirmCustom, prompt, showCustom, close, next, previous]
   );
 }

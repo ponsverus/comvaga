@@ -297,6 +297,16 @@ export function useDashboardBootstrap({
     return true;
   }, []);
 
+  const applyAppointmentStatus = useCallback((appointmentId, status) => {
+    const version = ++appointmentRequestVersion.current;
+    appointmentPageVersion.current = version;
+    setAppointmentPage((current) => ({
+      ...current,
+      version,
+      rows: current.rows.map((row) => row.id === appointmentId ? { ...row, status } : row),
+    }));
+  }, []);
+
   const reloadAppointments = useCallback(async ({ isActive = () => true, changedAt } = {}) => {
     const scope = appointmentScopeRef.current;
     const date = todayRef.current;
@@ -638,6 +648,7 @@ export function useDashboardBootstrap({
     reloadServices,
     loadServicesPage,
     reloadAppointments,
+    applyAppointmentStatus,
     loadMoreAppointments,
     loadMoreGallery,
     reloadGallery,

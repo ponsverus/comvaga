@@ -135,26 +135,40 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
 
   const realtimeRefreshTimerRef = useRef(null);
 
+  const appointmentReadVersion = useRef(0);
+  const appointmentScopeRef = useRef(null);
+  const cancelLocks = useRef(new Set());
+
+  useEffect(() => {
+    appointmentScopeRef.current = {};
+    return () => { appointmentScopeRef.current = null; };
+  }, [clientId]);
+
+  const refreshAppointments = useCallback(async (isCurrent) => {
+    const version = ++appointmentReadVersion.current;
+    const limit = (appointmentsPageRef.current + 1) * PAGE_SIZE;
+    const rows = await fetchAppointmentsRef.current({ limit: limit + 1 });
+    const canApply = () => isCurrent() && version === appointmentReadVersion.current;
+    if (!canApply()) return null;
+    const visibleRows = getVisiblePageRows(rows, limit);
+    setAppointments(visibleRows);
+    setAppointmentsHasMore(getHasMoreRows(rows, limit));
+    void syncCompletedAppointmentReviews(visibleRows, canApply).catch((error) => {
+      if (canApply()) console.warn('Falha ao atualizar avaliações dos agendamentos.', error);
+    });
+    return true;
+  }, [getHasMoreRows, getVisiblePageRows, syncCompletedAppointmentReviews]);
+
   const subscribeRealtime = useCallback(() => {
     if (!clientId) return undefined;
+    let active = true;
     const scheduleRefresh = () => {
-      if (realtimeRefreshTimerRef.current) {
-        window.clearTimeout(realtimeRefreshTimerRef.current);
-      }
-
-      realtimeRefreshTimerRef.current = window.setTimeout(async () => {
-        try {
-          const limit = (appointmentsPageRef.current + 1) * PAGE_SIZE;
-          const rows = await fetchAppointmentsRef.current({ limit: limit + 1 });
-          const visibleRows = getVisiblePageRows(rows, limit);
-          setAppointments(visibleRows);
-          await syncCompletedAppointmentReviews(visibleRows);
-          setAppointmentsHasMore(getHasMoreRows(rows, limit));
-        } catch (error) {
-          console.warn('Falha ao atualizar agendamentos em tempo real.', error);
-        } finally {
-          realtimeRefreshTimerRef.current = null;
-        }
+      if (realtimeRefreshTimerRef.current) window.clearTimeout(realtimeRefreshTimerRef.current);
+      realtimeRefreshTimerRef.current = window.setTimeout(() => {
+        realtimeRefreshTimerRef.current = null;
+        void refreshAppointments(() => active).catch((error) => {
+          if (active) console.warn('Falha ao atualizar agendamentos em tempo real.', error);
+        });
       }, 1200);
     };
 
@@ -167,33 +181,48 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
       )
       .subscribe();
     return () => {
+      active = false;
       if (realtimeRefreshTimerRef.current) {
         window.clearTimeout(realtimeRefreshTimerRef.current);
         realtimeRefreshTimerRef.current = null;
       }
       supabase.removeChannel(channel);
     };
-  }, [clientId, getHasMoreRows, getVisiblePageRows, syncCompletedAppointmentReviews]);
+  }, [clientId, refreshAppointments]);
 
   const cancelAppointment = async (appointmentId) => {
-    const ok = await uiConfirm('clientArea.booking_cancel_confirm', 'warning');
-    if (!ok) return;
+    const locks = cancelLocks.current;
+    if (locks.has(appointmentId)) return;
+    locks.add(appointmentId);
+    const scope = appointmentScopeRef.current;
+    const isCurrent = () => scope !== null && appointmentScopeRef.current === scope;
+
     try {
-      await cancelClientAppointment(appointmentId);
-      uiAlert('clientArea.booking_canceled', 'danger');
-      const limit = (appointmentsPage + 1) * PAGE_SIZE;
-      const rows = await fetchAppointments({ limit: limit + 1 });
-      const visibleRows = getVisiblePageRows(rows, limit);
-      setAppointments(visibleRows);
-      await syncCompletedAppointmentReviews(visibleRows);
-      setAppointmentsHasMore(getHasMoreRows(rows, limit));
-    } catch (error) {
-      const requestKey = getRequestErrorKey(error);
-      if (requestKey) {
-        await uiAlert(requestKey, 'warning');
+      const ok = await uiConfirm('clientArea.booking_cancel_confirm', 'warning');
+      if (!ok || !isCurrent()) return;
+      try {
+        await cancelClientAppointment(appointmentId);
+      } catch (error) {
+        if (!isCurrent()) return;
+        const requestKey = getRequestErrorKey(error);
+        await uiAlert(requestKey || 'clientArea.booking_cancel_error', requestKey ? 'warning' : 'error');
         return;
       }
-      uiAlert('clientArea.booking_cancel_error', 'error');
+      if (!isCurrent()) return;
+      appointmentReadVersion.current += 1;
+      setAppointments((rows) => rows.map((row) => row.id === appointmentId
+        ? { ...row, status: 'canceled_by_client' } : row));
+      await feedback.refreshAfterAction({
+        successKey: 'clientArea.booking_canceled',
+        errorKey: 'alerts.appointment_refresh_failed',
+        refreshSuccessKey: 'alerts.appointment_refresh_succeeded',
+        refreshFailureKey: 'alerts.appointment_refresh_retry_failed',
+        params: { data: 'a lista de agendamentos' },
+        isCurrent,
+        refresh: () => refreshAppointments(isCurrent),
+      });
+    } finally {
+      locks.delete(appointmentId);
     }
   };
 
