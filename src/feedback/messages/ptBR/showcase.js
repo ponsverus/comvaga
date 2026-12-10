@@ -168,6 +168,10 @@ export const showcase = {
     screen: 'light',
     buttonText: 'OK',
   },
+  review_refresh_error: {
+    title: 'Depoimentos desatualizados',
+    body: 'Seu depoimento foi publicado. Houve um erro ao atualizar a lista de depoimentos.',
+  },
   review_rate_limit: {
     title: 'Limite de depoimentos atingido',
     body: 'Você já enviou muitos depoimentos hoje. Tente novamente mais tarde.',

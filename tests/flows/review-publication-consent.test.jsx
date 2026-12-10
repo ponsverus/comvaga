@@ -29,7 +29,7 @@ const flows = [
     render() {
       const props = {
         user: { id: 'user-id' }, userType: 'client', businessId: 'business-id',
-        reviewRating: rating, reviewText: comment, refreshReviews: vi.fn(),
+        reviewRating: rating, reviewText: comment,
       };
       const hook = renderHook(() => useShowcaseInteractions(props), { wrapper: FeedbackProvider });
       return { submit: () => hook.result.current.submitReview(), unmount: hook.unmount };

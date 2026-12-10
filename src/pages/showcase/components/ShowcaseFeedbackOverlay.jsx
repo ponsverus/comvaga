@@ -56,6 +56,10 @@ export default function ShowcaseFeedbackOverlay({ isLight }) {
           hasPrevious={state.hasPrevious}
           onNext={next}
           onPrevious={previous}
+          onRetry={payload.onRetry ? retry : undefined}
+          retryText={retrying ? ptBR.showcase.section_load_actions.retrying : payload.confirmText}
+          closeText={payload.cancelText}
+          retrying={retrying}
         />
       )}
     </div>

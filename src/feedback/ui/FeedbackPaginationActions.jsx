@@ -4,6 +4,9 @@ export default function FeedbackPaginationActions({
   onPrevious,
   onNext,
   onFinish,
+  finishText = 'OK',
+  finishDisabled = false,
+  previousDisabled = false,
   primaryButtonRef,
   containerClassName = 'flex gap-3',
   previousButtonClassName = '',
@@ -15,6 +18,7 @@ export default function FeedbackPaginationActions({
         <button
           type="button"
           onClick={onPrevious}
+          disabled={previousDisabled}
           className={previousButtonClassName}
         >
           ANTERIOR
@@ -24,9 +28,10 @@ export default function FeedbackPaginationActions({
         ref={primaryButtonRef}
         type="button"
         onClick={hasNext ? onNext : onFinish}
+        disabled={!hasNext && finishDisabled}
         className={primaryButtonClassName}
       >
-        {hasNext ? 'PRÓXIMA' : 'OK'}
+        {hasNext ? 'PRÓXIMA' : finishText}
       </button>
     </div>
   );

@@ -88,13 +88,13 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
   const loadMoreErrorMsg = ptBR?.showcase?.business?.load_more_error?.[businessGroup] ?? 'Erro ao carregar mais itens. Tente novamente.';
 
   const { showCustom, confirmCustom } = useFeedback();
-  const feedbackMountedRef = useRef(false);
+  const feedbackScopeRef = useRef(null);
   const announcedSectionFailures = useRef(new WeakSet());
 
   useEffect(() => {
-    feedbackMountedRef.current = true;
+    feedbackScopeRef.current = {};
     return () => {
-      feedbackMountedRef.current = false;
+      feedbackScopeRef.current = null;
       discardFeedbackByPresentation('showcase');
     };
   }, [slug, user?.id]);
@@ -124,7 +124,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
   const reviewFormRef = useRef(null);
 
   const openAlert = useCallback(({ title, body, buttonText, variant, sequence }) => {
-    if (!feedbackMountedRef.current) return;
+    if (!feedbackScopeRef.current) return;
     showCustom({
       presentation: 'showcase',
       sequence,
@@ -157,7 +157,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
   };
 
   const confirmKey = useCallback((key, fallbackTitle, fallbackBody, fallbackConfirm = 'CONFIRMAR', fallbackCancel = 'CANCELAR') => {
-    if (!feedbackMountedRef.current) return Promise.resolve(false);
+    if (!feedbackScopeRef.current) return Promise.resolve(false);
     const m = showcaseMessages?.[key];
     return confirmCustom({
       presentation: 'showcase',
@@ -184,7 +184,6 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     businessId: business?.id,
     reviewRating,
     reviewText,
-    refreshReviews,
   });
 
   useEffect(() => {
@@ -269,22 +268,51 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
       return;
     }
     if (!Number.isInteger(reviewRating) || reviewRating < 1 || reviewRating > 5) return;
+    const scope = feedbackScopeRef.current;
+    const isCurrent = () => scope && feedbackScopeRef.current === scope;
     try {
-      const ok = await submitReviewAction();
-      if (!ok) return;
-      setReviewRating(0);
-      setReviewText('');
-      alertKey('review_sent', 'Depoimento registrado', 'Seu depoimento foi entregue com sucesso :)', 'OK');
-    } catch (e) {
-      if (isRateLimitError(e)) {
-        alertKey('review_rate_limit', 'Limite de depoimentos atingido', 'Você já enviou muitos depoimentos hoje.\n\nTente novamente mais tarde.', 'ENTENDI');
+      const published = await submitReviewAction();
+      if (!published || !isCurrent()) return;
+    } catch (error) {
+      if (!isCurrent()) return;
+      if (isRateLimitError(error)) {
+        alertKey('review_rate_limit', 'Limite de depoimentos atingido', 'Você já enviou muitos depoimentos hoje. Tente novamente mais tarde.', 'ENTENDI');
         return;
       }
-      console.error('Showcase review send error:', e);
+      console.error('Showcase review send error:', error);
       openAlert({
         title: getMsg('review_send_error_title', 'Erro ao enviar depoimento'),
         body: getMsg('review_send_error_body', 'Tente novamente em instantes.'),
         buttonText: getMsg('common_ok', 'ENTENDI'),
+      });
+      return;
+    }
+
+    setReviewRating(0);
+    setReviewText('');
+    const sequence = Symbol('showcase-review');
+    openAlert({ ...showcaseMessages.review_sent, sequence });
+
+    const retryRefresh = async () => {
+      if (!isCurrent()) return false;
+      try {
+        await refreshReviews(business.id);
+        return true;
+      } catch (error) {
+        if (isCurrent()) console.warn('Showcase review refresh error:', error);
+        return false;
+      }
+    };
+
+    if (!await retryRefresh() && isCurrent()) {
+      const actions = showcaseMessages.section_load_actions;
+      showCustom({
+        ...showcaseMessages.review_refresh_error,
+        presentation: 'showcase',
+        sequence,
+        onRetry: retryRefresh,
+        confirmText: actions.retry,
+        cancelText: actions.close,
       });
     }
   };
