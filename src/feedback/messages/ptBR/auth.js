@@ -175,13 +175,6 @@ export const signupRequest = {
     screen: 'light',
     buttonText: 'ENTENDI',
   },
-  name_too_long: {
-    title: 'Limite de caracteres',
-    body: `Reduza o texto do campo “Nome” para até ${FIELD_LIMITS.users_name} caracteres.`,
-    variant: 'warning',
-    screen: 'dark',
-    buttonText: 'OK',
-  },
   request_too_large: {
     title: 'Cadastro excedeu o tamanho permitido',
     body: 'Confira os dados do cadastro, remova textos extras dos campos e tente novamente.',

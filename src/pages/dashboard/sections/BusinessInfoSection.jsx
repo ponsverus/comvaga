@@ -1,9 +1,9 @@
 import { IMAGE_ACCEPT } from '../../../utils/media';
-import { useEffect, useId, useRef, useState } from 'react';
-import TextLimitNotice from '../../../components/TextLimitNotice';
+import { useEffect, useRef, useState } from 'react';
+import { useFeedback } from '../../../feedback/useFeedback';
 import { ChevronDown, Plus } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
-import { FIELD_LIMITS, limitFieldText } from '../../../utils/fieldLimits';
+import { FIELD_LIMITS } from '../../../utils/fieldLimits';
 
 function InfoRow({ label, children, action, last = false }) {
   return (
@@ -81,12 +81,10 @@ export default function InfoBusinessSection({
   const [fieldBaselines, setFieldBaselines] = useState({});
   const [savingBusinessField, setSavingBusinessField] = useState(null);
   const gallerySentinelRef = useRef(null);
-  const noticeId = useId();
-  const [clippedFields, setClippedFields] = useState({});
+  const feedback = useFeedback();
 
   const updateLimitedField = (field, text, limit) => {
-    const value = limitFieldText(text, limit);
-    setClippedFields((current) => ({ ...current, [field]: value !== text }));
+    const value = feedback.limitTextWithNotice(text, limit);
     setFormInfo((current) => ({ ...current, [field]: value }));
   };
 
@@ -114,13 +112,7 @@ export default function InfoBusinessSection({
   const fieldChanged = (field) => isEditing(field) && fieldBaselines[field] !== getBusinessFieldValue(field);
 
   const startEditing = (field) => {
-    if (field === 'google') {
-      setGoogleExpanded(true);
-      setClippedFields((current) => ({ ...current, meta_title: false, meta_description: false }));
-    }
-    if (field === 'announcement') {
-      setClippedFields((current) => ({ ...current, announcement: false }));
-    }
+    if (field === 'google') setGoogleExpanded(true);
     if (field === 'about') setAboutExpanded(true);
     if (field === 'instagram' || field === 'facebook') {
       setVisiblePrivateFields((current) => ({ ...current, [field]: true }));
@@ -196,12 +188,8 @@ export default function InfoBusinessSection({
           readOnly={!isEditing('announcement')}
           className={`${inputClass} uppercase ${inputStateClass(isEditing('announcement'))}`}
           aria-label="Anúncio da Vitrine"
-          aria-describedby={isEditing('announcement') && clippedFields.announcement ? `${noticeId}-announcement` : undefined}
           placeholder={`até ${FIELD_LIMITS.businesses_announcement} caracteres`}
         />
-        {isEditing('announcement') && clippedFields.announcement && (
-          <TextLimitNotice id={`${noticeId}-announcement`} limit={FIELD_LIMITS.businesses_announcement} />
-        )}
       </InfoRow>
 
       <InfoRow label="NEGÓCIO" action={businessFieldAction('name')}>
@@ -323,14 +311,10 @@ export default function InfoBusinessSection({
                   value={formInfo[key] || ''}
                   onChange={(e) => updateLimitedField(key, e.target.value, limit)}
                   readOnly={!isEditing('google')}
-                  aria-describedby={isEditing('google') && clippedFields[key] ? `${noticeId}-${key}` : undefined}
                   rows={rows}
                   className={inputClass + ' max-h-32 resize-none overflow-y-auto leading-5 ' + inputStateClass(isEditing('google'))}
                   placeholder={placeholder}
                 />
-                {isEditing('google') && clippedFields[key] && (
-                  <TextLimitNotice id={`${noticeId}-${key}`} limit={limit} />
-                )}
               </div>
             ))}
           </div>

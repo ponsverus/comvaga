@@ -4,6 +4,18 @@ import { isRateLimitError } from './errorUtils';
 
 export const NOW_RPC_SEQUENCE = ['now_sp', 'now_sp_fallback'];
 
+export function createOfficialClock(sample) {
+  const { ts, receivedAt } = sample ?? {};
+  if (typeof ts !== 'string' || !Number.isFinite(receivedAt)) return null;
+
+  // The RPC returns São Paulo wall time without an offset. Preserve its
+  // milliseconds and use UTC arithmetic regardless of the browser's zone.
+  const sampledTime = Date.parse(`${ts.slice(0, 23)}Z`);
+  if (!Number.isFinite(sampledTime)) return null;
+
+  return () => sampledTime + Math.max(0, Date.now() - receivedAt);
+}
+
 export async function fetchOfficialDate(rpcNames = NOW_RPC_SEQUENCE) {
   const { payload, rpcName } = await fetchOfficialDatePayload(
     rpcNames,

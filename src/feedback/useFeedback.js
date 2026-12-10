@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 import { ptBR } from './messages/ptBR.js';
+import { limitFieldText } from '../utils/fieldLimits.js';
 import {
   dismissFeedback,
   enqueueFeedback,
@@ -56,6 +57,12 @@ export function useFeedback() {
     enqueueFeedback({ ...payload, type: 'message' });
   }, []);
 
+  const limitTextWithNotice = useCallback((text, limit) => {
+    const value = limitFieldText(text, limit);
+    if (value !== text) showMessage('alerts.text_truncated', { limit });
+    return value;
+  }, [showMessage]);
+
   const confirm = useCallback((key, { params, variant } = {}) => {
     const payload = buildPayloadFromKey(key, params);
 
@@ -108,7 +115,7 @@ export function useFeedback() {
   }, []);
 
   return useMemo(
-    () => ({ showMessage, confirm, confirmCustom, prompt, showCustom, close, next, previous }),
-    [showMessage, confirm, confirmCustom, prompt, showCustom, close, next, previous]
+    () => ({ showMessage, limitTextWithNotice, confirm, confirmCustom, prompt, showCustom, close, next, previous }),
+    [showMessage, limitTextWithNotice, confirm, confirmCustom, prompt, showCustom, close, next, previous]
   );
 }

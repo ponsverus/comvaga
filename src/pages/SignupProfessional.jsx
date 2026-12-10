@@ -2,7 +2,7 @@ import { FIELD_LIMITS, exceedsFieldLimit } from '../utils/fieldLimits';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
-import { getSignupRequestAlertKey, requestSignup } from '../utils/signupRequest';
+import { getSignupRequestAlert, requestSignup, SIGNUP_NAME_LIMIT_MESSAGE } from '../utils/signupRequest';
 import { useFeedback } from '../feedback/useFeedback';
 import { ProfessionalIcon } from '../components/icons';
 import { DEFAULT_PLAN_CODE, getPlanFromSearch, getSelectedPlanIntent, saveSelectedPlanIntent } from '../utils/plans';
@@ -58,7 +58,7 @@ export default function SignupProfessional() {
 
       if (!name) { showMessage('signupProfessional.name_required'); return; }
       if (exceedsFieldLimit(name, FIELD_LIMITS.users_name)) {
-        showMessage('signupRequest.name_too_long');
+        showMessage(...SIGNUP_NAME_LIMIT_MESSAGE);
         return;
       }
       if (!email || !email.includes('@')) { showMessage('signupProfessional.email_invalid'); return; }
@@ -68,7 +68,7 @@ export default function SignupProfessional() {
       showMessage('signupRequest.received');
       navigate('/login');
     } catch (error) {
-      showMessage(getSignupRequestAlertKey(error, 'signupProfessional'));
+      showMessage(...getSignupRequestAlert(error, 'signupProfessional'));
     } finally {
       setLoading(false);
     }

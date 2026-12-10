@@ -10,8 +10,7 @@ import { bookingTime, useBookingDeadline } from '../../../hooks/useBookingDeadli
 import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '../../../utils/appointmentPdf';
 import { formatMoneyBR, getAppointmentPrice } from '../../../utils/money';
 import { fetchOfficialDate } from '../../../utils/officialDate';
-import TextLimitNotice from '../../../components/TextLimitNotice';
-import { FIELD_LIMITS, limitFieldText } from '../../../utils/fieldLimits';
+import { FIELD_LIMITS } from '../../../utils/fieldLimits';
 import { CalendarIcon } from '../../../components/icons';
 import ReviewStar from './ReviewStar';
 import {
@@ -41,14 +40,7 @@ function BookingGroup({
   const [commentOpenFor, setCommentOpenFor] = useState(null);
   const commentInputRef = useRef(null);
   const commentInputId = useId();
-  const [clippedText, setClippedText] = useState(null);
-  const showLimitNotice = clippedText !== null && reviewText === clippedText;
-
-  const changeComment = (text) => {
-    const value = limitFieldText(text, FIELD_LIMITS.reviews_comment);
-    setClippedText(value === text ? null : value);
-    setReviewText(value);
-  };
+  const feedback = useFeedback();
 
   useEffect(() => {
     if (commentOpenFor) commentInputRef.current?.focus();
@@ -116,7 +108,6 @@ function BookingGroup({
                       type="button"
                       onClick={() => {
                         setCommentOpenFor(null);
-                        setClippedText(null);
                         onOpenReview(booking);
                       }}
                       className="min-w-0 w-full px-2 py-2 bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/50 text-blue-400 rounded-button text-sm transition-all uppercase whitespace-normal break-words"
@@ -193,25 +184,19 @@ function BookingGroup({
                       </button>
                     </div>
                     {commentOpen && (
-                      <div className="order-2 min-w-0 sm:order-3 sm:w-full">
-                        <div className="flex min-w-0 items-center gap-2">
-                          <label htmlFor={commentInputId} className="shrink-0 whitespace-nowrap text-sm font-normal uppercase text-gray-500 sm:tracking-wide">
-                            Comentário:
-                          </label>
-                          <input
-                            id={commentInputId}
-                            ref={commentInputRef}
-                            type="text"
-                            value={reviewText}
-                            onChange={(event) => changeComment(event.target.value)}
-                            aria-describedby={showLimitNotice ? `${commentInputId}-limit` : undefined}
-                            disabled={reviewLoading}
-                            className="min-w-0 flex-1 bg-transparent px-0 py-2 text-sm text-white outline-none disabled:opacity-60"
-                          />
-                        </div>
-                        {showLimitNotice && (
-                          <TextLimitNotice id={`${commentInputId}-limit`} limit={FIELD_LIMITS.reviews_comment} />
-                        )}
+                      <div className="order-2 flex min-w-0 items-center gap-2 sm:order-3 sm:w-full">
+                        <label htmlFor={commentInputId} className="shrink-0 whitespace-nowrap text-sm font-normal uppercase text-gray-500 sm:tracking-wide">
+                          Comentário:
+                        </label>
+                        <input
+                          id={commentInputId}
+                          ref={commentInputRef}
+                          type="text"
+                          value={reviewText}
+                          onChange={(event) => setReviewText(feedback.limitTextWithNotice(event.target.value, FIELD_LIMITS.reviews_comment))}
+                          disabled={reviewLoading}
+                          className="min-w-0 flex-1 bg-transparent px-0 py-2 text-sm text-white outline-none disabled:opacity-60"
+                        />
                       </div>
                     )}
                   </div>

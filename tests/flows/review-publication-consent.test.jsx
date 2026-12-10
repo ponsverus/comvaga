@@ -87,20 +87,22 @@ it.each(flows)('fecha a janela de aceite ao sair da tela de $name', async (flow)
   expect(invokeProtectedAction).not.toHaveBeenCalled();
 });
 
-it('explica o corte do comentário no próprio campo e limpa a mensagem ao ajustar o texto', () => {
+it('explica o corte do comentário no card central e deixa o texto disponível para revisão', () => {
   function ReviewForm() {
     const [text, setText] = useState('');
     return <ShowcaseReviewsSection reviews={[]} commentLimit={4} reviewState={{ text }} reviewActions={{ setText }} />;
   }
-  render(<ReviewForm />);
+  render(<ReviewForm />, { wrapper: FeedbackProvider });
   fireEvent.click(screen.getByRole('button', { name: 'COMENTAR' }));
   const input = screen.getByRole('textbox', { name: 'Comentário:' });
   fireEvent.change(input, { target: { value: 'a😀bc' } });
-  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   fireEvent.change(input, { target: { value: 'a😀bcd' } });
   expect(input).toHaveValue('a😀bc');
-  expect(screen.getByRole('status')).toHaveTextContent('O texto foi reduzido para 4 caracteres.');
-  expect(input).toHaveAccessibleDescription('O texto foi reduzido para 4 caracteres. Revise antes de continuar.');
+  const notice = screen.getByRole('dialog', { name: 'Limite de caracteres' });
+  expect(within(notice).getByText('O texto foi reduzido para 4 caracteres. Revise antes de continuar.')).toBeVisible();
+  expect(notice.firstElementChild).toHaveClass('backdrop-blur-sm');
+  fireEvent.click(within(notice).getByRole('button', { name: 'OK' }));
   fireEvent.change(input, { target: { value: 'a😀b' } });
-  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });

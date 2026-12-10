@@ -1,4 +1,5 @@
 import { supabase } from '../supabase';
+import { FIELD_LIMITS } from './fieldLimits.js';
 import { getRequestErrorKey } from './requestError.js';
 import { withTimeout } from './withTimeout.js';
 
@@ -19,14 +20,16 @@ export async function requestSignup(details) {
   if (data?.accepted !== true) throw new Error('signup_request_unavailable');
 }
 
-export function getSignupRequestAlertKey(error, group) {
+export const SIGNUP_NAME_LIMIT_MESSAGE = ['alerts.text_too_long', { field: 'Nome', limit: FIELD_LIMITS.users_name }];
+
+export function getSignupRequestAlert(error, group) {
   if (['name_required', 'email_invalid', 'password_too_short'].includes(error?.code)) {
-    return `${group}.${error.code}`;
+    return [`${group}.${error.code}`];
   }
-  if (error?.code === 'name_too_long') return 'signupRequest.name_too_long';
+  if (error?.code === 'name_too_long') return SIGNUP_NAME_LIMIT_MESSAGE;
   if (error?.code === 'signup_request_too_large' || error?.context?.status === 413) {
-    return 'signupRequest.request_too_large';
+    return ['signupRequest.request_too_large'];
   }
-  if (error?.code === 'password_too_long') return 'signupRequest.password_too_long';
-  return getRequestErrorKey(error) || 'alerts.action_failed_support';
+  if (error?.code === 'password_too_long') return ['signupRequest.password_too_long'];
+  return [getRequestErrorKey(error) || 'alerts.action_failed_support'];
 }
