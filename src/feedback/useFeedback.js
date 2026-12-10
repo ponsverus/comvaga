@@ -62,7 +62,8 @@ export function useFeedback() {
   }) => {
     if (!isCurrent()) return;
     const sequence = Symbol(successKey);
-    showMessage(successKey, params, { sequence, presentation });
+    const getParams = typeof params === 'function' ? params : () => params;
+    showMessage(successKey, getParams(), { sequence, presentation });
 
     const run = async () => {
       if (!isCurrent()) return null;
@@ -75,14 +76,14 @@ export function useFeedback() {
     };
     if (await run() !== false || !isCurrent()) return;
 
-    showMessage(errorKey, params, {
+    showMessage(errorKey, getParams(), {
       sequence,
       presentation,
       retry: {
         run,
         isCurrent,
-        success: buildPayloadFromKey(refreshSuccessKey, params),
-        failure: refreshFailureKey ? buildPayloadFromKey(refreshFailureKey, params) : undefined,
+        success: buildPayloadFromKey(refreshSuccessKey, getParams()),
+        failure: refreshFailureKey ? () => buildPayloadFromKey(refreshFailureKey, getParams()) : undefined,
       },
     });
   }, [showMessage]);

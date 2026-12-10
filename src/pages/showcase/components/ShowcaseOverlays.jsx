@@ -67,7 +67,7 @@ export function AlertModal({
   );
 }
 
-export function ConfirmModal({ open, onCancel, onConfirm, title, body, confirmText, cancelText, isLight, confirmDisabled = false }) {
+export function ConfirmModal({ open, onCancel, onConfirm, title, body, confirmText, cancelText, isLight }) {
   const titleId = useId();
   const bodyId = useId();
   const cancelRef = useRef(null);
@@ -88,7 +88,7 @@ export function ConfirmModal({ open, onCancel, onConfirm, title, body, confirmTe
         {body && <p id={bodyId} className={`font-normal whitespace-pre-line ${bodyCl}`}>{body}</p>}
         <div className="mt-5 flex gap-3">
           <button ref={cancelRef} type="button" onClick={onCancel} className={`flex-1 py-3 border rounded-button uppercase font-normal transition-colors ${cancelCl}`}>{cancelText || 'CANCELAR'}</button>
-          <button type="button" onClick={onConfirm} disabled={confirmDisabled} className={`flex-1 py-3 rounded-button uppercase font-normal transition-colors disabled:cursor-wait disabled:opacity-60 ${confirmCl}`}>{confirmText || 'CONFIRMAR'}</button>
+          <button type="button" onClick={onConfirm} className={`flex-1 py-3 rounded-button uppercase font-normal transition-colors ${confirmCl}`}>{confirmText || 'CONFIRMAR'}</button>
         </div>
       </div>
     </ModalDialog>

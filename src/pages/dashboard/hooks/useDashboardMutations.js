@@ -166,18 +166,18 @@ export function useDashboardMutations({
       const changedAt = performance.now();
       applyAppointmentStatus(appointment.id, status);
       let outstanding = [
-        () => reloadAppointments({ changedAt, isActive: isCurrent }),
-        () => refreshOverview({ isActive: isCurrent }),
+        { label: 'a lista de agendamentos', load: () => reloadAppointments({ changedAt, isActive: isCurrent }) },
+        { label: 'os indicadores do painel', load: () => refreshOverview({ isActive: isCurrent }) },
       ];
       await refreshAfterAction({
         successKey,
         errorKey: 'alerts.appointment_refresh_failed',
         refreshSuccessKey: 'alerts.appointment_refresh_succeeded',
         refreshFailureKey: 'alerts.appointment_refresh_retry_failed',
-        params: { data: 'os dados do painel' },
+        params: () => ({ data: outstanding.map(({ label }) => label).join(' e ') }),
         isCurrent,
         refresh: async () => {
-          const results = await Promise.allSettled(outstanding.map((load) => load()));
+          const results = await Promise.allSettled(outstanding.map(({ load }) => load()));
           outstanding = outstanding.filter((_, index) => {
             const result = results[index];
             return result.status === 'rejected' || result.value === false;

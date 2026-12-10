@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import Showcase from '../../src/pages/Showcase';
@@ -74,11 +74,12 @@ it('abre o card no tema da Vitrine e carrega as fotos se a nova tentativa termin
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   await act(async () => resolveGallery([{ id: 'photo', path: 'foto.webp' }]));
   expect(await screen.findByRole('button', { name: 'Ampliar imagem 1 da galeria' })).toBeInTheDocument();
+  expect(screen.getByRole('dialog', { name: 'Galeria atualizada' })).toBeVisible();
   expect(api.profile).toHaveBeenCalledTimes(1);
   expect(api.services).toHaveBeenCalledTimes(1);
 });
 
-it('permite fechar durante a tentativa e mantém o card fechado se a consulta falhar', async () => {
+it('abre outro aviso se a nova tentativa da galeria falhar após fechar o card', async () => {
   let rejectGallery;
   api.gallery.mockRejectedValueOnce(new Error('indisponível')).mockImplementationOnce(
     () => new Promise((_resolve, reject) => { rejectGallery = reject; }),
@@ -88,7 +89,9 @@ it('permite fechar durante a tentativa e mantém o card fechado se a consulta fa
   fireEvent.click(within(card).getByRole('button', { name: 'Tentar novamente' }));
   fireEvent.click(within(card).getByRole('button', { name: 'Fechar', exact: true }));
   await act(async () => rejectGallery(new Error('indisponível')));
-  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  const result = await screen.findByRole('dialog', { name: 'Galeria indisponível' });
+  expect(within(result).queryByRole('button', { name: 'ANTERIOR' })).not.toBeInTheDocument();
+  expect(within(result).getByRole('button', { name: 'Tentar novamente' })).toBeEnabled();
   expect(api.gallery).toHaveBeenCalledTimes(2);
 });
 
@@ -109,7 +112,8 @@ it('busca galeria e depoimentos antes dos profissionais e só consulta serviços
   const card = await screen.findByRole('dialog', { name: 'Aulas indisponíveis' });
   expect(api.services).toHaveBeenCalledWith('business', ['professional'], expect.any(Object));
   fireEvent.click(within(card).getByRole('button', { name: 'Tentar novamente' }));
-  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  fireEvent.click(await within(card).findByRole('button', { name: 'PRÓXIMA' }));
+  expect(screen.getByRole('dialog', { name: 'Aulas atualizadas' })).toBeVisible();
   expect(await screen.findByRole('heading', { name: 'Aulas' })).toBeInTheDocument();
   expect(api.professionals).toHaveBeenCalledTimes(1);
   expect(api.gallery).toHaveBeenCalledTimes(1);
@@ -142,7 +146,9 @@ it('mantém as duas ações disponíveis se a tentativa falhar com o card aberto
   const retry = within(card).getByRole('button', { name: 'Tentar novamente' });
   expect(retry).toHaveClass('bg-gradient-to-r');
   fireEvent.click(retry);
-  expect(await within(card).findByRole('button', { name: 'Tentar novamente' })).toBeEnabled();
+  fireEvent.click(await within(card).findByRole('button', { name: 'PRÓXIMA' }));
+  expect(within(card).getByRole('button', { name: 'ANTERIOR' })).toBeEnabled();
+  expect(within(card).getByRole('button', { name: 'Tentar novamente' })).toBeEnabled();
   expect(within(card).getByRole('button', { name: 'Fechar', exact: true })).toBeEnabled();
   expect(api.gallery).toHaveBeenCalledTimes(2);
 });
@@ -196,7 +202,8 @@ it('pagina o aviso de atualização e tenta de novo só a leitura', async () => 
 
   await act(async () => completeRetry([publishedReview]));
   expect(await screen.findByText('Depoimento publicado')).toBeVisible();
-  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  fireEvent.click(await within(warning).findByRole('button', { name: 'PRÓXIMA' }));
+  expect(screen.getByRole('dialog', { name: 'Depoimentos atualizados' })).toBeVisible();
   expect(api.publishReview).toHaveBeenCalledOnce();
   expect(api.reviews).toHaveBeenCalledTimes(3);
   expect(api.profile).toHaveBeenCalledTimes(3);

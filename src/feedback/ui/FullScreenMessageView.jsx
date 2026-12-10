@@ -99,7 +99,7 @@ export default function FullScreenMessageView({
   };
 
   const dismiss = () => {
-    if (payload.type === 'message' && hasNext) {
+    if (payload.type === 'message' && hasNext && !onRetry) {
       onNext?.();
       return;
     }
@@ -171,7 +171,7 @@ export default function FullScreenMessageView({
               previousButtonClassName={`h-11 flex-1 rounded-button border px-5 text-xs font-normal uppercase opacity-70 transition-colors disabled:opacity-60 ${secondaryClass}`}
               primaryButtonClassName={`h-11 flex-1 rounded-button px-5 text-xs font-normal uppercase disabled:cursor-wait disabled:opacity-60 ${tone.buttonClass}`}
             />
-            {onRetry && !hasNext && (
+            {onRetry && (
               <button type="button" onClick={closeWithCancel} className={`h-11 w-full rounded-button border px-5 text-xs uppercase ${secondaryClass}`}>
                 {ptBR.alerts.refresh_actions.close}
               </button>

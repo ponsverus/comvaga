@@ -87,7 +87,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
   const emptyListMsg = ptBR?.showcase?.business?.empty_list?.[businessGroup] ?? ':(';
   const loadMoreErrorMsg = ptBR?.showcase?.business?.load_more_error?.[businessGroup] ?? 'Erro ao carregar mais itens. Tente novamente.';
 
-  const { showCustom, confirmCustom } = useFeedback();
+  const { showCustom, confirmCustom, refreshAfterAction } = useFeedback();
   const feedbackScopeRef = useRef(null);
   const announcedSectionFailures = useRef(new WeakSet());
 
@@ -102,7 +102,6 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
   useEffect(() => {
     if (loading || !business?.id || !businessGroup) return;
     const messages = showcaseMessages.section_load_errors;
-    const actions = showcaseMessages.section_load_actions;
 
     for (const [section, retry] of Object.entries(sectionFailures)) {
       if (!retry || announcedSectionFailures.current.has(retry)) continue;
@@ -110,11 +109,12 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
       announcedSectionFailures.current.add(retry);
       showCustom({
         ...message,
-        type: 'confirm',
         presentation: 'showcase',
-        onRetry: retry,
-        confirmText: actions.retry,
-        cancelText: actions.close,
+        sequence: Symbol(section),
+        retry: {
+          run: retry,
+          success: { ...ptBR.alerts.section_refresh_succeeded, title: message.successTitle },
+        },
       });
     }
   }, [business?.id, businessGroup, loading, sectionFailures, showcaseMessages, showCustom]);
@@ -290,31 +290,14 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
 
     setReviewRating(0);
     setReviewText('');
-    const sequence = Symbol('showcase-review');
-    openAlert({ ...showcaseMessages.review_sent, sequence });
-
-    const retryRefresh = async () => {
-      if (!isCurrent()) return false;
-      try {
-        await refreshReviews(business.id);
-        return true;
-      } catch (error) {
-        if (isCurrent()) console.warn('Showcase review refresh error:', error);
-        return false;
-      }
-    };
-
-    if (!await retryRefresh() && isCurrent()) {
-      const actions = showcaseMessages.section_load_actions;
-      showCustom({
-        ...showcaseMessages.review_refresh_error,
-        presentation: 'showcase',
-        sequence,
-        onRetry: retryRefresh,
-        confirmText: actions.retry,
-        cancelText: actions.close,
-      });
-    }
+    await refreshAfterAction({
+      successKey: 'showcase.review_sent',
+      errorKey: 'showcase.review_refresh_error',
+      refreshSuccessKey: 'showcase.review_refresh_succeeded',
+      presentation: 'showcase',
+      isCurrent,
+      refresh: () => refreshReviews(business.id),
+    });
   };
 
   const businessNameLabel = String(business?.name || '').trim() || 'NEGÓCIO';
