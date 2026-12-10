@@ -1,10 +1,13 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import BookingCalendar from '../../src/components/BookingCalendar.jsx';
 import { supabase } from '../../src/supabase.js';
 import { invokeProtectedAction } from '../../src/utils/protectedAction.js';
 import { ptBR } from '../../src/feedback/messages/ptBR.js';
+import { discardFeedbackByPresentation, enqueueFeedback, getFeedbackState } from '../../src/feedback/feedbackStore.js';
+import { useFeedback } from '../../src/feedback/useFeedback.js';
+import ShowcaseFeedbackOverlay from '../../src/pages/showcase/components/ShowcaseFeedbackOverlay.jsx';
 
 vi.mock('../../src/supabase.js', () => ({ supabase: { rpc: vi.fn() } }));
 vi.mock('../../src/utils/authSession.js', () => ({ withAuthRetry: vi.fn((request) => request()) }));
@@ -33,6 +36,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   supabase.rpc.mockResolvedValue({ data: [slots()], error: null });
   invokeProtectedAction.mockResolvedValue({ data: [{ start_time: '09:00', end_time: '09:30' }], error: null });
+});
+
+afterEach(() => {
+  act(() => discardFeedbackByPresentation('showcase'));
 });
 
 describe('Calendário de agendamento com backend totalmente simulado', () => {
@@ -328,10 +335,10 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     fireEvent.click(await screen.findByRole('button', { name: /09:00/ }));
     fireEvent.click(screen.getByRole('button', { name: /confirmar agendamento/i }));
     await waitFor(() => expect(supabase.rpc).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(onAlert).toHaveBeenCalledWith({
+    await waitFor(() => expect(onAlert).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
       title: 'Agendamento', body: ptBR.showcase.schedule_errors.slot_expired,
       variant: 'warning', buttonText: 'OK',
-    }));
+    })));
   });
 
   it.each([
@@ -359,22 +366,89 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     })));
   });
 
-  it('mantém o aviso de intervalo quando a nova consulta fica sem horários', async () => {
-    const onAlert = vi.fn();
-    supabase.rpc.mockResolvedValueOnce({ data: [slots()], error: null });
-    supabase.rpc.mockResolvedValueOnce({ data: [], error: null });
-    invokeProtectedAction.mockResolvedValue({ data: null, error: new Error('booking_conflicts_with_break') });
-    render(<BookingCalendar {...base} onAlert={onAlert} />);
+  function CalendarWithShowcaseFeedback() {
+    const { showCustom } = useFeedback();
+    return (
+      <>
+        <BookingCalendar {...base} onAlert={(notice) => showCustom({ ...notice, presentation: 'showcase' })} />
+        <ShowcaseFeedbackOverlay />
+      </>
+    );
+  }
 
+  async function rejectBookingThenRefresh(error) {
+    const update = deferred();
+    supabase.rpc.mockResolvedValueOnce({ data: [slots()], error: null }).mockReturnValueOnce(update.promise);
+    invokeProtectedAction.mockResolvedValue({ data: null, error });
+    const view = render(<CalendarWithShowcaseFeedback />);
     fireEvent.click(screen.getByRole('button', { name: /16 de novembro de 2026/i }));
     fireEvent.click(await screen.findByRole('button', { name: /09:00/ }));
     fireEvent.click(screen.getByRole('button', { name: /confirmar agendamento/i }));
-
+    await screen.findByRole('dialog', { name: 'Agendamento' });
     await waitFor(() => expect(supabase.rpc).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(screen.queryByText('BUSCANDO HORÁRIOS...')).not.toBeInTheDocument());
-    expect(onAlert).toHaveBeenCalledExactlyOnceWith({
-      title: 'Agendamento', body: ptBR.showcase.schedule_errors.booking_conflicts_with_break,
-      variant: 'warning', buttonText: 'OK',
+    return { update, view };
+  }
+
+  it('pagina a falta de horários quando o aviso de intervalo ainda está aberto', async () => {
+    const { update } = await rejectBookingThenRefresh(new Error('booking_conflicts_with_break'));
+    const first = screen.getByRole('dialog', { name: 'Agendamento' });
+    expect(within(first).getByText(ptBR.showcase.schedule_errors.booking_conflicts_with_break)).toBeVisible();
+    expect(within(first).getByRole('button', { name: 'OK' })).toBeEnabled();
+
+    await act(async () => {
+      enqueueFeedback({ type: 'message', presentation: 'showcase', title: 'Outro aviso' });
+      update.resolve({ data: [], error: null });
     });
+    const next = within(first).getByRole('button', { name: 'PRÓXIMA' });
+    expect(next).toHaveFocus();
+    fireEvent.click(next);
+    let second = screen.getByRole('dialog', { name: 'Horários' });
+    expect(within(second).getByText(ptBR.showcase.schedule_errors.no_slots)).toBeVisible();
+    fireEvent.click(within(second).getByRole('button', { name: 'ANTERIOR' }));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Agendamento' })).getByRole('button', { name: 'PRÓXIMA' }));
+    second = screen.getByRole('dialog', { name: 'Horários' });
+    fireEvent.click(within(second).getByRole('button', { name: 'OK' }));
+    expect(screen.getByRole('dialog', { name: 'Outro aviso' })).toBeVisible();
+  });
+
+  it('abre a falha da consulta separadamente após fechar o aviso de horário reservado', async () => {
+    const { update } = await rejectBookingThenRefresh({ code: '23P01' });
+    const first = screen.getByRole('dialog', { name: 'Agendamento' });
+    expect(within(first).getByText(ptBR.showcase.schedule_errors.slot_conflict)).toBeVisible();
+    fireEvent.click(within(first).getByRole('button', { name: 'OK' }));
+
+    await act(async () => update.reject(new Error('falha na atualização')));
+    const second = await screen.findByRole('dialog', { name: 'Horários' });
+    expect(within(second).getByText(ptBR.showcase.schedule_errors.slots_load_error)).toBeVisible();
+    expect(within(second).getByRole('button', { name: 'OK' })).toBeEnabled();
+    expect(within(second).queryByRole('button', { name: 'ANTERIOR' })).not.toBeInTheDocument();
+  });
+
+  it('mantém só o aviso de horário expirado quando a nova consulta encontra vagas', async () => {
+    const { update } = await rejectBookingThenRefresh(new Error('booking_slot_expired'));
+    await act(async () => update.resolve({ data: [slots('10:00')], error: null }));
+    const first = screen.getByRole('dialog', { name: 'Agendamento' });
+    expect(within(first).queryByRole('button', { name: 'PRÓXIMA' })).not.toBeInTheDocument();
+    fireEvent.click(within(first).getByRole('button', { name: 'OK' }));
+    expect(await screen.findByRole('button', { name: /10:00/ })).toBeVisible();
+    expect(screen.queryByRole('dialog', { name: 'Horários' })).not.toBeInTheDocument();
+  });
+
+  it('ignora a atualização anterior quando outra data é selecionada após fechar o aviso', async () => {
+    const { update } = await rejectBookingThenRefresh(new Error('booking_slot_expired'));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Agendamento' })).getByRole('button', { name: 'OK' }));
+    supabase.rpc.mockResolvedValueOnce({ data: [slots('10:00')], error: null });
+    fireEvent.click(screen.getByRole('button', { name: /23 de novembro de 2026/i }));
+    expect(await screen.findByRole('button', { name: /10:00/ })).toBeVisible();
+    await act(async () => update.resolve({ data: [], error: null }));
+    expect(screen.queryByRole('dialog', { name: 'Horários' })).not.toBeInTheDocument();
+  });
+
+  it('ignora a falha de atualização quando o calendário já foi fechado', async () => {
+    const { update, view } = await rejectBookingThenRefresh(new Error('booking_slot_expired'));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Agendamento' })).getByRole('button', { name: 'OK' }));
+    view.unmount();
+    await act(async () => update.reject(new Error('falha após fechar')));
+    expect(getFeedbackState().open).toBe(false);
   });
 });

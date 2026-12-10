@@ -24,7 +24,7 @@ export function AlertModal({ open, onClose, title, body, buttonText, isLight, is
   const previousCl = secondaryActionClass(isLight);
 
   return (
-    <ModalDialog open={open} onDismiss={onClose} labelledBy={titleId} describedBy={body ? bodyId : undefined} initialFocusRef={primaryRef} focusKey={`${title}\n${body}`}>
+    <ModalDialog open={open} onDismiss={onClose} labelledBy={titleId} describedBy={body ? bodyId : undefined} initialFocusRef={primaryRef} focusKey={`${isPaged}\n${title}\n${body}`}>
       <div className={`border rounded-custom max-w-md w-full p-6 ${bg}`}>
         <div className="flex justify-between items-start gap-3 mb-3">
           <h3 id={titleId} className={`text-xl font-normal ${titleCl}`}>{title}</h3>

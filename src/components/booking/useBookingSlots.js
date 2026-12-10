@@ -43,12 +43,16 @@ export function useBookingSlots({ professional, service, todayISO, todayValid, o
 
   const professionalId = professional?.id;
   const serviceDuration = service?.duration_minutes;
-  const fetchSlots = useCallback(async (dayISO, { notify = true } = {}) => {
-    if (!professionalId || !serviceDuration || !dayISO) return;
+  const fetchSlots = useCallback(async (dayISO, { sequence } = {}) => {
+    if (!professionalId || !serviceDuration || !dayISO || selectedDayRef.current !== dayISO) return;
 
     const requestId = slotsRequestRef.current + 1;
     slotsRequestRef.current = requestId;
     const canApply = () => slotsRequestRef.current === requestId && selectedDayRef.current === dayISO;
+    const reportProblem = (body, variant) => {
+      setSlotsError(body);
+      onAlert?.({ title: 'Horários', body, variant, buttonText: 'OK', ...(sequence ? { sequence } : {}) });
+    };
 
     setSlotsLoading(true);
     setSlotsError(null);
@@ -93,17 +97,13 @@ export function useBookingSlots({ professional, service, todayISO, todayValid, o
       setHotSlots(hot);
 
       if (!final.length) {
-        const message = ptBR.showcase.schedule_errors.no_slots;
-        setSlotsError(message);
-        if (notify) onAlert?.({ title: 'Horários', body: message, variant: 'warning', buttonText: 'OK' });
+        reportProblem(ptBR.showcase.schedule_errors.no_slots, 'warning');
       }
 
       setTimeout(() => slotsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
     } catch {
       if (!canApply()) return;
-      const message = ptBR.showcase.schedule_errors.slots_load_error;
-      setSlotsError(message);
-      if (notify) onAlert?.({ title: 'Horários', body: message, variant: 'danger', buttonText: 'OK' });
+      reportProblem(ptBR.showcase.schedule_errors.slots_load_error, 'danger');
     } finally {
       if (canApply()) setSlotsLoading(false);
     }

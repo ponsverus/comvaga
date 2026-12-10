@@ -44,6 +44,19 @@ function getItemPresentation(item) {
   return item?.kind === 'messages' ? item.pages[0]?.presentation : item?.payload?.presentation;
 }
 
+function findMessageGroup(payload) {
+  const matches = (item) => item?.kind === 'messages'
+    && getItemPresentation(item) === payload.presentation
+    && item.pages[0]?.sequence === payload.sequence;
+
+  if (payload.sequence !== undefined) {
+    return [activeItem, ...pendingItems].find(matches);
+  }
+
+  const adjacent = pendingItems.at(-1) ?? activeItem;
+  return matches(adjacent) ? adjacent : null;
+}
+
 export function getFeedbackState() {
   return state;
 }
@@ -54,14 +67,9 @@ export function enqueueFeedback(payload) {
   if (!activeItem) {
     activeItem = item;
   } else if (item.kind === 'messages') {
-    const lastPending = pendingItems[pendingItems.length - 1];
-    if (activeItem.kind === 'messages' && pendingItems.length === 0 && getItemPresentation(activeItem) === payload.presentation) {
-      activeItem.pages.push(payload);
-    } else if (lastPending?.kind === 'messages' && getItemPresentation(lastPending) === payload.presentation) {
-      lastPending.pages.push(payload);
-    } else {
-      pendingItems.push(item);
-    }
+    const group = findMessageGroup(payload);
+    if (group) group.pages.push(payload);
+    else pendingItems.push(item);
   } else {
     pendingItems.push(item);
   }
