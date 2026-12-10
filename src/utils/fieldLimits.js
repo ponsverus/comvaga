@@ -30,20 +30,20 @@ export function limitFieldText(value, limit) {
   return Array.from(value).slice(0, limit).join('');
 }
 
-export function getBusinessTextLimitError(values) {
-  const fields = [
-    ['name', 'Nome do negócio', FIELD_LIMITS.businesses_name],
-    ['business_type', 'Tipo de negócio', FIELD_LIMITS.businesses_business_type],
-    ['street', 'Rua', FIELD_LIMITS.businesses_street],
-    ['complement', 'Complemento', FIELD_LIMITS.businesses_complement],
-    ['neighborhood', 'Bairro', FIELD_LIMITS.businesses_neighborhood],
-    ['city', 'Cidade', FIELD_LIMITS.businesses_city],
-    ['number', 'Número do endereço', FIELD_LIMITS.businesses_number],
-    ['instagram', 'Instagram', FIELD_LIMITS.businesses_instagram],
-    ['facebook', 'Facebook', FIELD_LIMITS.businesses_facebook],
-  ];
+const BUSINESS_TEXT_FIELDS = [
+  ['name', 'Nome do negócio', FIELD_LIMITS.businesses_name],
+  ['business_type', 'Tipo de negócio', FIELD_LIMITS.businesses_business_type],
+  ['street', 'Rua', FIELD_LIMITS.businesses_street],
+  ['complement', 'Complemento', FIELD_LIMITS.businesses_complement],
+  ['neighborhood', 'Bairro', FIELD_LIMITS.businesses_neighborhood],
+  ['city', 'Cidade', FIELD_LIMITS.businesses_city],
+  ['number', 'Número do endereço', FIELD_LIMITS.businesses_number],
+  ['instagram', 'Instagram', FIELD_LIMITS.businesses_instagram],
+  ['facebook', 'Facebook', FIELD_LIMITS.businesses_facebook],
+];
 
-  for (const [key, field, limit] of fields) {
+export function getBusinessTextLimitError(values) {
+  for (const [key, field, limit] of BUSINESS_TEXT_FIELDS) {
     if (exceedsFieldLimit(values[key]?.trim(), limit)) return { field, limit };
   }
 
@@ -74,4 +74,31 @@ export function getBusinessFormatError({ slug, zip_code, state }) {
   if (normalizedState && !BRAZILIAN_STATES.has(normalizedState)) return 'alerts.business_state_invalid';
 
   return null;
+}
+
+export function hasBusinessAnnouncementControlCharacters(announcement) {
+  return /\p{Cc}/u.test(announcement);
+}
+
+export function getBusinessConstraintAlert(error, phoneAlertKey = 'signupProfessional.phone_invalid') {
+  if (error?.code !== '23514') return null;
+
+  const constraint = error.constraint || error.message?.match(/check constraint "([^"]+)"/i)?.[1];
+  const keys = {
+    businesses_phone_format_check: phoneAlertKey,
+    businesses_zip_code_format_check: 'alerts.business_zip_invalid',
+    businesses_state_code_check: 'alerts.business_state_invalid',
+    businesses_slug_length_check: 'signupProfessional.business_slug_invalid',
+    businesses_slug_format_check: 'signupProfessional.business_slug_invalid',
+    businesses_about_length_check: 'dashboard.business_description_too_long',
+    businesses_announcement_length_check: 'alerts.business_announcement_invalid',
+    businesses_meta_title_length: 'dashboard.business_seo_too_long',
+    businesses_meta_description_length: 'dashboard.business_seo_too_long',
+  };
+  if (Object.hasOwn(keys, constraint)) return { key: keys[constraint] };
+
+  const match = BUSINESS_TEXT_FIELDS.find(([column]) => constraint === `businesses_${column}_max_length`);
+  if (!match) return null;
+  const [, field, limit] = match;
+  return { key: 'alerts.text_too_long', params: { field, limit } };
 }

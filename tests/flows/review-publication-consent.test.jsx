@@ -1,4 +1,6 @@
-import { act, fireEvent, renderHook, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
+import { useState } from 'react';
+import ShowcaseReviewsSection from '../../src/pages/showcase/sections/ShowcaseReviewsSection';
 import { beforeEach, expect, it, vi } from 'vitest';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
 import { getFeedbackState } from '../../src/feedback/feedbackStore';
@@ -83,4 +85,22 @@ it.each(flows)('fecha a janela de aceite ao sair da tela de $name', async (flow)
   await act(async () => unmount());
   expect(getFeedbackState().open).toBe(false);
   expect(invokeProtectedAction).not.toHaveBeenCalled();
+});
+
+it('explica o corte do comentário no próprio campo e limpa a mensagem ao ajustar o texto', () => {
+  function ReviewForm() {
+    const [text, setText] = useState('');
+    return <ShowcaseReviewsSection reviews={[]} commentLimit={4} reviewState={{ text }} reviewActions={{ setText }} />;
+  }
+  render(<ReviewForm />);
+  fireEvent.click(screen.getByRole('button', { name: 'COMENTAR' }));
+  const input = screen.getByRole('textbox', { name: 'Comentário:' });
+  fireEvent.change(input, { target: { value: 'a😀bc' } });
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  fireEvent.change(input, { target: { value: 'a😀bcd' } });
+  expect(input).toHaveValue('a😀bc');
+  expect(screen.getByRole('status')).toHaveTextContent('O texto foi reduzido para 4 caracteres.');
+  expect(input).toHaveAccessibleDescription('O texto foi reduzido para 4 caracteres. Revise antes de continuar.');
+  fireEvent.change(input, { target: { value: 'a😀b' } });
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
 });

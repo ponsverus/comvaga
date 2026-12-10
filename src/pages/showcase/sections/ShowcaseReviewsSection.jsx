@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import TextLimitNotice from '../../../components/TextLimitNotice';
 import { limitFieldText } from '../../../utils/fieldLimits';
 import PaginatedReviews from '../components/PaginatedReviews';
 
@@ -37,6 +38,14 @@ export default function ShowcaseReviewsSection({
   const [commentOpen, setCommentOpen] = useState(() => Boolean(reviewState?.text));
   const commentInputRef = useRef(null);
   const commentInputId = useId();
+  const [clippedText, setClippedText] = useState(null);
+  const showLimitNotice = clippedText !== null && reviewState?.text === clippedText;
+
+  const changeComment = (text) => {
+    const value = limitFieldText(text, commentLimit);
+    setClippedText(value === text ? null : value);
+    reviewActions?.setText?.(value);
+  };
 
   useEffect(() => {
     if (commentOpen) commentInputRef.current?.focus();
@@ -107,19 +116,25 @@ export default function ShowcaseReviewsSection({
               </button>
             </div>
             {commentOpen && (
-              <div className="order-2 flex min-w-0 items-center gap-2 sm:order-3 sm:w-full">
-                <label htmlFor={commentInputId} className={`shrink-0 text-sm uppercase ${labelClass}`}>
-                  Comentário:
-                </label>
-                <input
-                  id={commentInputId}
-                  ref={commentInputRef}
-                  type="text"
-                  value={reviewState?.text || ''}
-                  onChange={(event) => reviewActions?.setText?.(limitFieldText(event.target.value, commentLimit))}
-                  disabled={disabled}
-                  className={`min-w-0 flex-1 bg-transparent px-0 py-2 text-sm outline-none disabled:cursor-not-allowed disabled:opacity-60 ${inputClass}`}
-                />
+              <div className="order-2 min-w-0 sm:order-3 sm:w-full">
+                <div className="flex min-w-0 items-center gap-2">
+                  <label htmlFor={commentInputId} className={`shrink-0 text-sm uppercase ${labelClass}`}>
+                    Comentário:
+                  </label>
+                  <input
+                    id={commentInputId}
+                    ref={commentInputRef}
+                    type="text"
+                    value={reviewState?.text || ''}
+                    onChange={(event) => changeComment(event.target.value)}
+                    aria-describedby={showLimitNotice ? `${commentInputId}-limit` : undefined}
+                    disabled={disabled}
+                    className={`min-w-0 flex-1 bg-transparent px-0 py-2 text-sm outline-none disabled:cursor-not-allowed disabled:opacity-60 ${inputClass}`}
+                  />
+                </div>
+                {showLimitNotice && (
+                  <TextLimitNotice id={`${commentInputId}-limit`} limit={commentLimit} className={labelClass} />
+                )}
               </div>
             )}
           </div>

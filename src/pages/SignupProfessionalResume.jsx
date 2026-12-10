@@ -1,4 +1,4 @@
-import { FIELD_LIMITS, exceedsFieldLimit, getBusinessFormatError, getBusinessTextLimitError } from '../utils/fieldLimits';
+import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError } from '../utils/fieldLimits';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
@@ -219,6 +219,11 @@ export default function SignupProfessionalResume({ user, onLogin }) {
       });
 
       if (error) {
+        const constraintAlert = getBusinessConstraintAlert(error);
+        if (constraintAlert) {
+          showMessage(constraintAlert.key, constraintAlert.params);
+          return;
+        }
         const code = String(error.message || '').split(':')[0].trim();
 
         if (code === 'slug_unavailable') {

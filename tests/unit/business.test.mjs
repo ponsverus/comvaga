@@ -1,4 +1,4 @@
-import { FIELD_LIMITS, exceedsFieldLimit, getBusinessFormatError, getBusinessTextLimitError, limitFieldText, normalizeBusinessAddressFields } from '../../src/utils/fieldLimits.js';
+import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError, hasBusinessAnnouncementControlCharacters, limitFieldText, normalizeBusinessAddressFields } from '../../src/utils/fieldLimits.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildServicePagesByProfessional, flattenServicePages, mapShowcaseServiceRow } from '../../src/utils/services.js';
@@ -151,4 +151,25 @@ test('limita número do endereço e redes sociais preservando os formatos usados
   assert.equal(getBusinessTextLimitError({ number: 'a'.repeat(21) }).field, 'Número do endereço');
   assert.equal(getBusinessTextLimitError({ instagram: 'a'.repeat(501) }).field, 'Instagram');
   assert.equal(getBusinessTextLimitError({ facebook: 'a'.repeat(501) }).field, 'Facebook');
+});
+
+test('reutiliza avisos específicos para as restrições de negócios', () => {
+  const rejection = (name) => ({
+    code: '23514',
+    message: `new row for relation "businesses" violates check constraint "${name}"`,
+  });
+  assert.deepEqual(getBusinessConstraintAlert(rejection('businesses_zip_code_format_check')), { key: 'alerts.business_zip_invalid' });
+  assert.deepEqual(getBusinessConstraintAlert(rejection('businesses_state_code_check')), { key: 'alerts.business_state_invalid' });
+  assert.deepEqual(getBusinessConstraintAlert(rejection('businesses_announcement_length_check')), { key: 'alerts.business_announcement_invalid' });
+  assert.deepEqual(getBusinessConstraintAlert(rejection('businesses_number_max_length')), {
+    key: 'alerts.text_too_long',
+    params: { field: 'Número do endereço', limit: FIELD_LIMITS.businesses_number },
+  });
+  assert.equal(getBusinessConstraintAlert(rejection('unknown_constraint')), null);
+  assert.equal(getBusinessConstraintAlert({ ...rejection('businesses_zip_code_format_check'), code: '42501' }), null);
+});
+
+test('detecta tabulações no anúncio sem bloquear pontuação ou acentos', () => {
+  assert.equal(hasBusinessAnnouncementControlCharacters('OFERTA\tHOJE'), true);
+  assert.equal(hasBusinessAnnouncementControlCharacters('OFERTA: SÓ HOJE!'), false);
 });
