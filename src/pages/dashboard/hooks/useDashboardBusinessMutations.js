@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { normalizeSeoText } from '../../../utils/businessSeoRules';
-import { FIELD_LIMITS, exceedsFieldLimit, getBusinessFormatError, getBusinessTextLimitError, normalizeBusinessAddressFields } from '../../../utils/fieldLimits';
+import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError, hasBusinessAnnouncementControlCharacters, normalizeBusinessAddressFields } from '../../../utils/fieldLimits';
 import { toUpperClean } from '../utils';
 import {
   deleteGalleryItem,
@@ -96,6 +96,10 @@ export function useDashboardBusinessMutations({
         await uiAlert('dashboard.business_announcement_too_long', 'error');
         return false;
       }
+      if (hasBusinessAnnouncementControlCharacters(announcement)) {
+        await uiAlert('alerts.business_announcement_invalid', 'warning');
+        return false;
+      }
       const seoTitle = normalizeSeoText(formInfo.meta_title);
       const seoDescription = normalizeSeoText(formInfo.meta_description);
       if (exceedsFieldLimit(seoTitle, FIELD_LIMITS.businesses_meta_title) || exceedsFieldLimit(seoDescription, FIELD_LIMITS.businesses_meta_description)) {
@@ -134,9 +138,9 @@ export function useDashboardBusinessMutations({
       await reloadBusiness();
       return true;
     } catch (error) {
-      const raw = `${error?.message || ''} ${error?.details || ''}`;
-      if (error?.code === '23514' && raw.includes('businesses_phone_format_check')) {
-        await uiAlert('dashboard.business_phone_invalid', 'error');
+      const constraintAlert = getBusinessConstraintAlert(error, 'dashboard.business_phone_invalid');
+      if (constraintAlert) {
+        await uiAlert(constraintAlert.key, 'warning', constraintAlert.params);
       } else {
         await uiAlert('dashboard.business_info_update_error', 'error');
       }

@@ -1,4 +1,4 @@
-import { getBusinessFormatError, getBusinessTextLimitError } from '../utils/fieldLimits';
+import { getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError } from '../utils/fieldLimits';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
@@ -134,6 +134,11 @@ export default function CreateBusiness({ user }) {
       const { data, error } = await createOwnerBusiness({ businessName, slug, phone, businessType, formData });
 
       if (error) {
+        const constraintAlert = getBusinessConstraintAlert(error);
+        if (constraintAlert) {
+          showMessage(constraintAlert.key, constraintAlert.params);
+          return;
+        }
         const code = String(error.message || '').split(':')[0].trim();
         if (code === 'slug_unavailable') {
           showMessage('signupProfessional.business_slug_taken');

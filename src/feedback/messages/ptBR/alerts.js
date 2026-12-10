@@ -1,4 +1,5 @@
 import { MEDIA_LIMITS } from '../../../utils/mediaLimits.js';
+import { FIELD_LIMITS } from '../../../utils/fieldLimits.js';
 
 const formatNumber = new Intl.NumberFormat('pt-BR');
 
@@ -6,6 +7,13 @@ export const alerts = {
   text_too_long: {
     title: 'Limite de caracteres',
     body: 'Reduza o texto do campo “{field}” para até {limit} caracteres.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'OK',
+  },
+  business_announcement_invalid: {
+    title: 'Anúncio inválido',
+    body: `Revise o texto do anúncio. Remova tabulações ou outros caracteres invisíveis e use até ${FIELD_LIMITS.businesses_announcement} caracteres.`,
     variant: 'warning',
     screen: 'dark',
     buttonText: 'OK',
