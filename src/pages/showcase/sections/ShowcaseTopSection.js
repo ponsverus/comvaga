@@ -85,8 +85,8 @@ export default function ShowcaseTopSection({ header, business, actions }) {
 	}, /* @__PURE__ */ React.createElement(ArrowLeft, { className: "w-5 h-5" }), /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "Voltar")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", {
 		type: "button",
 		onClick: actions.onOpenReview,
-		disabled: !!header.isProfessional || !!header.loading,
-		className: `flex items-center gap-2 h-9 px-5 rounded-button transition-all border bg-transparent uppercase focus:outline-none focus:ring-0 ${header.reviewButton}`
+		disabled: !actions.onOpenReview || !!header.isProfessional || !!header.loading,
+		className: `flex items-center gap-2 h-9 px-5 rounded-button transition-all border bg-transparent uppercase focus:outline-none focus:ring-0 disabled:opacity-60 ${header.reviewButton}`
 	}, /* @__PURE__ */ React.createElement(StarChar, {
 		size: 18,
 		className: "text-primary"

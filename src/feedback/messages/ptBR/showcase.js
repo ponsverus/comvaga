@@ -11,6 +11,40 @@ export const showcase = {
   load_timeout: 'A vitrine demorou demais para carregar. Tente novamente.',
   load_error: 'Erro ao carregar a vitrine.',
 
+  section_load_actions: {
+    retry: 'Tentar novamente',
+    retrying: 'Carregando...',
+    close: 'Fechar',
+  },
+  section_load_errors: {
+    gallery: {
+      title: 'Galeria indisponível',
+      body: 'Houve um erro ao carregar as fotos da galeria. Tente novamente.',
+    },
+    reviews: {
+      title: 'Depoimentos indisponíveis',
+      body: 'Houve um erro ao carregar os depoimentos. Tente novamente.',
+    },
+    professionals: {
+      title: 'Profissionais indisponíveis',
+      body: 'Houve um erro ao carregar os profissionais. Tente novamente para continuar com o agendamento.',
+    },
+    services: {
+      services: {
+        title: 'Servs indisponíveis',
+        body: 'Houve um erro ao carregar os servs. Tente novamente para continuar com o agendamento.',
+      },
+      consultations: {
+        title: 'Consultas indisponíveis',
+        body: 'Houve um erro ao carregar as consultas. Tente novamente para continuar com o agendamento.',
+      },
+      classes: {
+        title: 'Aulas indisponíveis',
+        body: 'Houve um erro ao carregar as aulas. Tente novamente para continuar com o agendamento.',
+      },
+    },
+  },
+
   favorite_need_login: {
     title: 'Login necessário',
     body: 'Realize o login para favoritar este negócio.',
