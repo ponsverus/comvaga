@@ -15,7 +15,7 @@ function formatDateDots(value) {
 function MetricCard({ label, value, tone = 'text-white', subtle }) {
   return (
     <div className="bg-dark-200 border border-gray-800 rounded-custom p-4">
-      <div className="text-xs text-gray-500 mb-1">{label}</div>
+      <div className="text-xs text-gray-500 mb-1 uppercase">{label}</div>
       <div className={`text-xl font-normal ${tone}`}>{value}</div>
       {subtle ? <div className="text-xs text-gray-500 mt-1">{subtle}</div> : null}
     </div>
@@ -52,16 +52,16 @@ export default function FutureBookings({
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start">
         <MetricCard
-          label="RECEITA PROJETADA"
+          label="Receita projetada"
           tone="text-primary"
           value={metricsFutureBookingsLoading ? '...' : formatCurrency(data?.projected_revenue)}
         />
         <MetricCard
-          label="AGENDAMENTOS FUTUROS"
+          label="Agendamentos futuros"
           value={metricsFutureBookingsLoading ? '...' : Number(data?.total_appointments || 0)}
         />
         <MetricCard
-          label="TICKET MÉDIO FUTURO"
+          label="Ticket médio futuro"
           tone="text-green-400"
           value={metricsFutureBookingsLoading ? '...' : formatCurrency(data?.average_ticket)}
         />
@@ -75,7 +75,7 @@ export default function FutureBookings({
             cardClassName="bg-dark-100 border border-gray-800 rounded-custom p-4"
             renderItem={(item) => (
               <>
-                <div className="text-xs text-gray-500 mb-1">PROFISSIONAL</div>
+                <div className="uppercase text-xs text-gray-500 mb-1">Profissional</div>
                 <div className="font-normal text-white uppercase">{String(item?.name || 'PROFISSIONAL')}</div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <ProfessionalInfoPill value={formatCurrency(item?.projected_revenue)} tone="text-primary" border="border-primary/30" bg="bg-primary/10" />

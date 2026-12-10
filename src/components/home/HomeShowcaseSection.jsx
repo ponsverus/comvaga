@@ -14,12 +14,12 @@ export default function HomeShowcaseShowcaseSection() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
               </span>
-              <span className="text-[10px] font-normal text-gray-400 uppercase tracking-widest">AO VIVO</span>
+              <span className="text-[10px] font-normal text-gray-400 uppercase tracking-widest">Ao vivo</span>
             </div>
 
-            <h2 className="text-4xl sm:text-5xl font-black text-white mb-6 leading-tight">
-              VEJA COMO FICA A VITRINE DO SEU <br/>
-              <span className="text-primary">NEGÓCIO.</span>
+            <h2 className="uppercase text-4xl sm:text-5xl font-black text-white mb-6 leading-tight">
+              Veja como fica a vitrine do seu <br/>
+              <span className="uppercase text-primary">Negócio.</span>
             </h2>
 
             <p className="text-lg text-gray-400 mb-10 leading-relaxed max-w-3xl">
@@ -31,9 +31,9 @@ export default function HomeShowcaseShowcaseSection() {
                 href="https://comvaga.com.br/v/vikings"
                 target="_blank"
                 rel="noreferrer"
-                className="px-8 py-4 bg-primary text-black font-black rounded-button hover:shadow-[0_0_30px_rgba(255,209,26,0.3)] transition-all flex items-center justify-center gap-3 group"
+                className="uppercase px-8 py-4 bg-primary text-black font-black rounded-button hover:shadow-[0_0_30px_rgba(255,209,26,0.3)] transition-all flex items-center justify-center gap-3 group"
               >
-                VER VITRINE
+                Ver vitrine
                 <ZapIcon className="w-5 h-5 group-hover:animate-bounce" />
               </a>
             </div>

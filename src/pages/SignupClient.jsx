@@ -62,7 +62,7 @@ export default function SignupClient() {
           className="inline-flex items-center gap-2 text-gray-400 hover:text-blue-400 mb-12 transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span className="text-sm font-normal tracking-wider">VOLTAR</span>
+          <span className="uppercase text-sm font-normal tracking-wider">Voltar</span>
         </Link>
 
         <div className="flex justify-center mb-8">
@@ -76,45 +76,45 @@ export default function SignupClient() {
         <form onSubmit={handleSignup} className="relative">
           <div className="text-center mb-10">
             <UserIcon className="mx-auto mb-4 text-blue-400 w-12 h-12" />
-            <h1 className="text-4xl font-normal mb-3 tracking-wide">CRIAR CONTA</h1>
-            <p className="text-gray-500 text-base font-normal">CADASTRO DE <span className="text-blue-400">CLIENTE</span></p>
+            <h1 className="uppercase text-4xl font-normal mb-3 tracking-wide">Criar conta</h1>
+            <p className="uppercase text-gray-500 text-base font-normal">Cadastro de <span className="uppercase text-blue-400">Cliente</span></p>
           </div>
 
           <div className="space-y-5">
             <div className="overflow-hidden rounded-custom border border-gray-800/50 bg-dark-100/40 backdrop-blur-sm">
               <div className={fieldRowClass}>
-              <label className={fieldLabelClass}>SEU NOME</label>
+              <label className={`uppercase ${fieldLabelClass}`}>Seu nome</label>
               <input
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="NOME COMPLETO"
-                className={`${fieldInputClass} uppercase`}
+                placeholder="Nome completo"
+                className={`placeholder:uppercase ${fieldInputClass} uppercase`}
                 required
               />
             </div>
 
               <div className={fieldRowClass}>
-              <label className={fieldLabelClass}>E-MAIL</label>
+              <label className={`uppercase ${fieldLabelClass}`}>E-mail</label>
               <input
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="SEU E-MAIL"
-                className={`${fieldInputClass} uppercase`}
+                placeholder="Seu e-mail"
+                className={`placeholder:uppercase ${fieldInputClass} uppercase`}
                 required
               />
             </div>
 
               <div className="flex items-center gap-3 px-5 py-3">
-              <label className={fieldLabelClass}>SENHA</label>
+              <label className={`uppercase ${fieldLabelClass}`}>Senha</label>
               <div className="relative min-w-0 flex-1">
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  placeholder="MÍNIMO 7 CARACTERES"
-                  className={`${fieldInputClass} pr-10`}
+                  placeholder="Mínimo 7 caracteres"
+                  className={`placeholder:uppercase ${fieldInputClass} pr-10`}
                   required
                   minLength={7}
                 />
@@ -133,30 +133,30 @@ export default function SignupClient() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-blue-500/10 border border-blue-500/30 hover:border-blue-500/60 hover:bg-blue-500/20 text-blue-400 rounded-full font-normal text-sm tracking-wider transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="uppercase w-full py-3 bg-blue-500/10 border border-blue-500/30 hover:border-blue-500/60 hover:bg-blue-500/20 text-blue-400 rounded-full font-normal text-sm tracking-wider transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                {loading ? 'CRIANDO CONTA...' : 'CRIAR CONTA'}
+                {loading ? 'Criando conta...' : 'Criar conta'}
               </button>
 
               <Link
                 to="/login"
                 className="flex w-full items-center justify-center rounded-full border border-blue-500/30 bg-transparent py-3 text-center text-sm font-normal uppercase tracking-wider text-blue-400 transition-all hover:border-blue-500/60 hover:text-blue-300"
               >
-                FAZER LOGIN
+                Fazer login
               </Link>
             </div>
           </div>
         </form>
 
         <div className="text-center mt-12">
-          <p className="text-xs text-gray-600 font-normal">
-            AO CONTINUAR, VOCÊ CONCORDA COM NOSSOS{' '}
-            <Link to="/termos" className="text-gray-500 hover:text-blue-400 transition-colors">
-              TERMOS DE USO
+          <p className="uppercase text-xs text-gray-600 font-normal">
+            Ao continuar, você concorda com nossos{' '}
+            <Link to="/termos" className="uppercase text-gray-500 hover:text-blue-400 transition-colors">
+              Termos de uso
             </Link>
             {' '}E{' '}
-            <Link to="/privacidade" className="text-gray-500 hover:text-blue-400 transition-colors">
-              POLÍTICA DE PRIVACIDADE
+            <Link to="/privacidade" className="uppercase text-gray-500 hover:text-blue-400 transition-colors">
+              Política de privacidade
             </Link>
           </p>
         </div>

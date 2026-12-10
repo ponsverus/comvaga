@@ -96,7 +96,7 @@ export default function ShowcaseReviewsSection({
                 aria-expanded={commentOpen}
                 className={`shrink-0 rounded-button border bg-transparent px-4 py-2 text-sm font-normal uppercase transition-colors disabled:opacity-60 ${commentButtonClass}`}
               >
-                COMENTAR
+                Comentar
               </button>
               <button
                 type="button"
@@ -104,7 +104,7 @@ export default function ShowcaseReviewsSection({
                 disabled={sendDisabled}
                 className={`min-w-0 flex-1 rounded-button border px-4 py-2 text-sm font-normal uppercase transition-colors disabled:opacity-60 sm:flex-none ${isLight ? '' : 'sm:bg-transparent'} ${buttonClass}`}
               >
-                {reviewState?.loading ? 'ENVIANDO...' : sendLabel}
+                {reviewState?.loading ? 'Enviando...' : sendLabel}
               </button>
             </div>
             {commentOpen && (

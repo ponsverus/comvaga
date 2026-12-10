@@ -63,13 +63,13 @@ it.each(flows)('pede aval em cada tentativa e publica uma única vez no fluxo de
   expect(first.firstElementChild).toHaveClass('backdrop-blur-sm');
   expect(within(first).getByText(/ficam visíveis publicamente na vitrine/)).toBeVisible();
   expect(invokeProtectedAction).not.toHaveBeenCalled();
-  await act(async () => fireEvent.click(within(first).getByRole('button', { name: 'CANCELAR' })));
+  await act(async () => fireEvent.click(within(first).getByRole('button', { name: 'Cancelar' })));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(invokeProtectedAction).not.toHaveBeenCalled();
 
   const second = open();
   act(() => { void submit(); });
-  await act(async () => fireEvent.click(within(second).getByRole('button', { name: 'AUTORIZAR E PUBLICAR' })));
+  await act(async () => fireEvent.click(within(second).getByRole('button', { name: 'Autorizar e publicar' })));
   expect(invokeProtectedAction).toHaveBeenCalledExactlyOnceWith(flow.action, {
     ...flow.target,
     p_rating: rating,
@@ -93,7 +93,7 @@ it('explica o corte do comentário no card central e deixa o texto disponível p
     return <ShowcaseReviewsSection reviews={[]} commentLimit={4} reviewState={{ text }} reviewActions={{ setText }} />;
   }
   render(<ReviewForm />, { wrapper: FeedbackProvider });
-  fireEvent.click(screen.getByRole('button', { name: 'COMENTAR' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Comentar' }));
   const input = screen.getByRole('textbox', { name: 'Comentário:' });
   fireEvent.change(input, { target: { value: 'a😀bc' } });
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

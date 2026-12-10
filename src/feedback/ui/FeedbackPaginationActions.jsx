@@ -26,9 +26,9 @@ export default function FeedbackPaginationActions({
             type="button"
             onClick={onPrevious}
             disabled={retrying}
-            className={previousButtonClassName}
+            className={`uppercase ${previousButtonClassName}`}
           >
-            ANTERIOR
+            Anterior
           </button>
         ) : null}
         <button
@@ -36,13 +36,13 @@ export default function FeedbackPaginationActions({
           type="button"
           onClick={hasNext ? onNext : onRetry || onFinish}
           disabled={!hasNext && retrying}
-          className={primaryButtonClassName}
+          className={`uppercase ${primaryButtonClassName}`}
         >
-          {hasNext ? 'PRÓXIMA' : finishText}
+          {hasNext ? 'Próxima' : finishText}
         </button>
       </div>
       {onRetry && (
-        <button type="button" onClick={onClose} className={closeButtonClassName}>
+        <button type="button" onClick={onClose} className={`uppercase ${closeButtonClassName}`}>
           {close}
         </button>
       )}

@@ -5,7 +5,7 @@ const galleryDailyLimitMessage = {
   body: 'As fotos já publicadas ficam na galeria. Você pode enviar novas fotos a partir da meia-noite, no horário de Brasília.',
   variant: 'warning',
   screen: 'dark',
-  buttonText: 'ENTENDI',
+  buttonText: 'Entendi',
 };
 
 export const business = {
@@ -16,9 +16,9 @@ export const business = {
       'Este comando encerra e apaga os registros do negócio para sempre.',
     variant: 'warning',
     screen: 'dark',
-    confirmText: 'EXCLUIR',
-    cancelText: 'CANCELAR',
-    buttonText: 'EXCLUIR',
+    confirmText: 'Excluir',
+    cancelText: 'Cancelar',
+    buttonText: 'Excluir',
   },
   business_deleted: {
     title: 'Negócio excluído',
@@ -41,7 +41,7 @@ export const business = {
       'Depois que a assinatura ficar cancelada, será possível excluí-lo.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   business_delete_future_bookings: {
     title: 'Agendamentos futuros',
@@ -50,7 +50,7 @@ export const business = {
       'Cancele ou reagende esses agendamentos antes de excluir o negócio.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   logo_updated: {
     title: 'Logo atualizada',
@@ -178,7 +178,7 @@ export const business = {
     body: 'As fotos já publicadas ficam na galeria. Aguarde um minuto e tente enviar as restantes.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   gallery_daily_limit_reached: galleryDailyLimitMessage,
   gallery_daily_limit_reached_with_count: {
@@ -207,16 +207,16 @@ export const business = {
       'Tente novamente em instantes.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   gallery_delete_confirm: {
     title: 'Excluir imagem?',
     body: 'Tem certeza que deseja excluir esta imagem da galeria?',
     variant: 'warning',
     screen: 'dark',
-    confirmText: 'EXCLUIR',
-    cancelText: 'CANCELAR',
-    buttonText: 'EXCLUIR',
+    confirmText: 'Excluir',
+    cancelText: 'Cancelar',
+    buttonText: 'Excluir',
   },
   gallery_image_deleted: {
     title: 'Imagem excluída',
@@ -252,7 +252,7 @@ export const business = {
     body: 'Preencha o campo Nome antes de salvar.',
     variant: 'danger',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   service_duration_invalid: {
     title: 'Tempo inválido',
@@ -264,27 +264,27 @@ export const business = {
   business: {
 
     tab_title: {
-      services:  'SERVS',
+      services:  'Servs',
       consultations: 'Consultas',
       classes:     'Aulas',
     },
 
     button_add: {
-      services:  'ADD SERV.',
-      consultations: 'CONSULTA',
-      classes:     'AULA',
+      services:  'Add serv.',
+      consultations: 'Consulta',
+      classes:     'Aula',
     },
 
     modal_new: {
-      services:  'NOVO SERV.',
-      consultations: 'NOVA CONSULTA',
-      classes:     'NOVA AULA',
+      services:  'Novo serv.',
+      consultations: 'Nova consulta',
+      classes:     'Nova aula',
     },
 
     modal_edit: {
-      services:  'EDITAR SERV.',
-      consultations: 'EDITAR CONSULTA',
-      classes:     'EDITAR AULA',
+      services:  'Editar serv.',
+      consultations: 'Editar consulta',
+      classes:     'Editar aula',
     },
 
     item_singular: {
@@ -294,14 +294,14 @@ export const business = {
     },
 
     counter_singular: {
-      services:  'SERV.',
-      consultations: 'CONSULTA',
-      classes:     'AULA',
+      services:  'Serv.',
+      consultations: 'Consulta',
+      classes:     'Aula',
     },
     counter_plural: {
-      services:  'SERVS',
-      consultations: 'CONSULTAS',
-      classes:     'AULAS',
+      services:  'Servs',
+      consultations: 'Consultas',
+      classes:     'Aulas',
     },
 
     empty_list: {
@@ -340,7 +340,7 @@ export const business = {
         title: 'Excluir serv?',
         body: 'Tem certeza que deseja excluir este serv?',
         variant: 'warning', screen: 'dark',
-        confirmText: 'EXCLUIR', cancelText: 'CANCELAR', buttonText: 'EXCLUIR',
+        confirmText: 'Excluir', cancelText: 'Cancelar', buttonText: 'Excluir',
       },
       service_deleted: {
         title: 'Serv. excluído',
@@ -377,7 +377,7 @@ export const business = {
         body:
           'Este serv. possui agendamentos marcados para hoje ou para uma data futura.\n' +
           'Cancele ou reagende esses agendamentos antes de inativar ou excluir.',
-        variant: 'warning', screen: 'dark', buttonText: 'ENTENDI',
+        variant: 'warning', screen: 'dark', buttonText: 'Entendi',
       },
       service_professional_required: {
         title: 'Selecione um profissional',
@@ -416,7 +416,7 @@ export const business = {
         title: 'Excluir consulta?',
         body: 'Tem certeza que deseja excluir esta consulta?',
         variant: 'warning', screen: 'dark',
-        confirmText: 'EXCLUIR', cancelText: 'CANCELAR', buttonText: 'EXCLUIR',
+        confirmText: 'Excluir', cancelText: 'Cancelar', buttonText: 'Excluir',
       },
       service_deleted: {
         title: 'Consulta excluída',
@@ -453,7 +453,7 @@ export const business = {
         body:
           'Esta consulta possui agendamentos marcados para hoje ou para uma data futura.\n' +
           'Cancele ou reagende esses agendamentos antes de inativar ou excluir.',
-        variant: 'warning', screen: 'dark', buttonText: 'ENTENDI',
+        variant: 'warning', screen: 'dark', buttonText: 'Entendi',
       },
       service_professional_required: {
         title: 'Selecione um profissional',
@@ -492,7 +492,7 @@ export const business = {
         title: 'Excluir aula?',
         body: 'Tem certeza que deseja excluir esta aula?',
         variant: 'warning', screen: 'dark',
-        confirmText: 'EXCLUIR', cancelText: 'CANCELAR', buttonText: 'EXCLUIR',
+        confirmText: 'Excluir', cancelText: 'Cancelar', buttonText: 'Excluir',
       },
       service_deleted: {
         title: 'Aula excluída',
@@ -529,7 +529,7 @@ export const business = {
         body:
           'Esta aula possui agendamentos marcados para hoje ou para uma data futura.\n' +
           'Cancele ou reagende esses agendamentos antes de inativar ou excluir.',
-        variant: 'warning', screen: 'dark', buttonText: 'ENTENDI',
+        variant: 'warning', screen: 'dark', buttonText: 'Entendi',
       },
       service_professional_required: {
         title: 'Selecione um profissional',

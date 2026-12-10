@@ -24,17 +24,17 @@ export default function HomeBenefitsSection() {
   return (
     <section className="py-0 bg-dark-200 w-full">
       <div className="max-w-7xl mx-auto px-4 text-center mb-16 pt-24">
-        <h2 className="text-5xl font-black mb-4">
-          O QUE VOCÊ <span className="text-primary">GANHA</span>
+        <h2 className="uppercase text-5xl font-black mb-4">
+          O que você <span className="uppercase text-primary">Ganha</span>
         </h2>
         <p className="text-xl text-gray-400">Menos atrito na sua rotina, mais praticidade na vida do seu cliente.</p>
       </div>
 
       <div className="w-full bg-gray-800 border-y border-gray-800 grid sm:grid-cols-2 lg:grid-cols-3 gap-px">
         {[
-          { icon: MoneyGlyph, title: 'LUCRO BLINDADO', text: 'Menos buracos e horários mortos na agenda significam mais faturamento no fim do mês.' },
-          { icon: SmileGlyph, title: 'CLIENTE SATISFEITO', text: 'Quem agenda tem a certeza de ser atendido no horário marcado, sem atrasos por erro de cálculo.' },
-          { icon: CheckDoubleIcon, title: 'FLUXO COMPLETO', text: 'Da descoberta ao pós-atendimento, profissional e cliente continuam dentro do mesmo sistema.' },
+          { icon: MoneyGlyph, title: 'Lucro blindado', text: 'Menos buracos e horários mortos na agenda significam mais faturamento no fim do mês.' },
+          { icon: SmileGlyph, title: 'Cliente satisfeito', text: 'Quem agenda tem a certeza de ser atendido no horário marcado, sem atrasos por erro de cálculo.' },
+          { icon: CheckDoubleIcon, title: 'Fluxo completo', text: 'Da descoberta ao pós-atendimento, profissional e cliente continuam dentro do mesmo sistema.' },
         ].map(({ icon: Icon, title, text }, i) => (
           <div
             key={i}

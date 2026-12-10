@@ -9,7 +9,7 @@ const saveButtonClass = 'shrink-0 rounded-full border border-primary/30 px-3 py-
 function DataRow({ label, children, action, last = false }) {
   return (
     <div className={`flex items-start gap-3 px-4 py-3 sm:px-6 ${last ? '' : 'border-b border-gray-800'}`}>
-      <span className="w-[74px] shrink-0 py-2 text-[14px] leading-5 text-gray-500">{label}</span>
+      <span className="w-[74px] shrink-0 py-2 text-[14px] leading-5 text-gray-500 uppercase">{label}</span>
       <div className="min-w-0 flex-1">{children}</div>
       {action}
     </div>
@@ -73,12 +73,12 @@ export default function AccountDataSection({
 
   const editAction = (field, saveFn, saving) => (
     isEditing(field) ? (
-      <button type="button" onClick={() => saveField(field, saveFn)} disabled={saving || !fieldChanged(field)} className={saveButtonClass}>
-        {saving ? 'SALVANDO' : 'SALVAR'}
+      <button type="button" onClick={() => saveField(field, saveFn)} disabled={saving || !fieldChanged(field)} className={`uppercase ${saveButtonClass}`}>
+        {saving ? 'Salvando' : 'Salvar'}
       </button>
     ) : (
-      <button type="button" onClick={() => startEditing(field)} disabled={saving} className={editButtonClass}>
-        EDITAR
+      <button type="button" onClick={() => startEditing(field)} disabled={saving} className={`uppercase ${editButtonClass}`}>
+        Editar
       </button>
     )
   );
@@ -87,31 +87,31 @@ export default function AccountDataSection({
 
   return (
     <div className="-m-6">
-      <DataRow label="NOME" action={editAction('name', saveProfileName, savingProfile)}>
+      <DataRow label="Nome" action={editAction('name', saveProfileName, savingProfile)}>
         <input
           type="text"
           value={profileName}
           onChange={(e) => setProfileName(e.target.value)}
           readOnly={!isEditing('name')}
-          className={`${inputClass} uppercase ${inputStateClass(isEditing('name'))}`}
-          placeholder="NOME COMPLETO"
+          className={`placeholder:uppercase ${inputClass} uppercase ${inputStateClass(isEditing('name'))}`}
+          placeholder="Nome completo"
         />
       </DataRow>
 
-      <DataRow label="E-MAIL" action={editAction('email', saveEmail, savingAccountField)}>
+      <DataRow label="E-mail" action={editAction('email', saveEmail, savingAccountField)}>
         <input
           type={isEmailVisible ? 'email' : 'text'}
           value={isEmailVisible ? newEmail : maskedPrivateValue}
           onChange={(e) => setNewEmail(e.target.value)}
           readOnly={!isEditing('email')}
-          className={`${inputClass} uppercase ${inputStateClass(isEditing('email'))}`}
-          placeholder="E-MAIL DE ACESSO"
+          className={`placeholder:uppercase ${inputClass} uppercase ${inputStateClass(isEditing('email'))}`}
+          placeholder="E-mail de acesso"
         />
       </DataRow>
 
       <div className="px-4 py-3 sm:px-6">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <span className="text-[14px] leading-5 text-gray-500">SENHA</span>
+          <span className="uppercase text-[14px] leading-5 text-gray-500">Senha</span>
           {editAction('password', savePassword, savingAccountField)}
         </div>
 
@@ -121,16 +121,16 @@ export default function AccountDataSection({
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             readOnly={!isEditing('password')}
-            className={`${pillInputClass} ${inputStateClass(isEditing('password'))}`}
-            placeholder="NOVA SENHA"
+            className={`placeholder:uppercase ${pillInputClass} ${inputStateClass(isEditing('password'))}`}
+            placeholder="Nova senha"
           />
           <input
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             readOnly={!isEditing('password')}
-            className={`${pillInputClass} ${inputStateClass(isEditing('password'))}`}
-            placeholder="CONFIRMAR"
+            className={`placeholder:uppercase ${pillInputClass} ${inputStateClass(isEditing('password'))}`}
+            placeholder="Confirmar"
           />
         </div>
       </div>

@@ -25,7 +25,7 @@ beforeEach(() => {
 
 async function showRefreshWarning(successTitle) {
   const success = await screen.findByRole('dialog', { name: successTitle });
-  fireEvent.click(await within(success).findByRole('button', { name: 'PRÓXIMA' }));
+  fireEvent.click(await within(success).findByRole('button', { name: 'Próxima' }));
   return screen.findByRole('dialog', { name: 'Atualização pendente' });
 }
 
@@ -61,7 +61,7 @@ it.each([true, false])('mantém o cancelamento e mostra o resultado da nova leit
   const title = readSucceeded ? 'Dados atualizados' : 'Atualização pendente';
   const retryResult = await screen.findByRole('dialog', { name: title });
   if (!readSucceeded) expect(within(retryResult).getByText(/Ainda não foi possível atualizar/)).toBeVisible();
-  expect(within(retryResult).queryByRole('button', { name: 'ANTERIOR' })).not.toBeInTheDocument();
+  expect(within(retryResult).queryByRole('button', { name: 'Anterior' })).not.toBeInTheDocument();
   expect(result.current.appointmentsByStatus.canceled[0].id).toBe(appointment.id);
   expect(clientApi.cancelClientAppointment).toHaveBeenCalledOnce();
   expect(clientApi.fetchClientAppointments).toHaveBeenCalledTimes(2);
@@ -90,9 +90,9 @@ it.each([
   const warning = await showRefreshWarning(title);
   expect(within(warning).getByText(/Houve um erro ao atualizar a lista de agendamentos/)).toBeVisible();
   fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
-  fireEvent.click(await within(warning).findByRole('button', { name: 'PRÓXIMA' }));
+  fireEvent.click(await within(warning).findByRole('button', { name: 'Próxima' }));
   const success = await screen.findByRole('dialog', { name: 'Dados atualizados' });
-  expect(within(success).getByRole('button', { name: 'ANTERIOR' })).toBeEnabled();
+  expect(within(success).getByRole('button', { name: 'Anterior' })).toBeEnabled();
   expect(dashboardApi[write]).toHaveBeenCalledOnce();
   expect(reloadAppointments).toHaveBeenCalledTimes(2);
   expect(refreshOverview).toHaveBeenCalledOnce();

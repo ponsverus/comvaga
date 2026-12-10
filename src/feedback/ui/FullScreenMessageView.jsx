@@ -167,9 +167,9 @@ export default function FullScreenMessageView({
               onClose={closeWithCancel}
               retrying={retrying}
               primaryButtonRef={initialFocusRef}
-              previousButtonClassName={`h-11 flex-1 rounded-button border px-5 text-xs font-normal uppercase opacity-70 transition-colors disabled:opacity-60 ${secondaryClass}`}
-              primaryButtonClassName={`h-11 flex-1 rounded-button px-5 text-xs font-normal uppercase disabled:cursor-wait disabled:opacity-60 ${tone.buttonClass}`}
-              closeButtonClassName={`h-11 w-full rounded-button border px-5 text-xs uppercase ${secondaryClass}`}
+              previousButtonClassName={`h-11 flex-1 rounded-button border px-5 text-xs font-normal opacity-70 transition-colors disabled:opacity-60 ${secondaryClass}`}
+              primaryButtonClassName={`h-11 flex-1 rounded-button px-5 text-xs font-normal disabled:cursor-wait disabled:opacity-60 ${tone.buttonClass}`}
+              closeButtonClassName={`h-11 w-full rounded-button border px-5 text-xs ${secondaryClass}`}
             />
           </div>
         ) : (
@@ -181,7 +181,7 @@ export default function FullScreenMessageView({
                 onClick={closeWithCancel}
                 className={`h-11 rounded-button border px-5 text-xs font-normal uppercase transition-colors ${secondaryClass}`}
               >
-                {payload.cancelText || 'CANCELAR'}
+                {payload.cancelText || 'Cancelar'}
               </button>
             ) : null}
             <PrimaryAction

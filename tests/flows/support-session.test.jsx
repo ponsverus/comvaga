@@ -25,7 +25,7 @@ it.each([
   render(<App />);
 
   const expectedHref = getSupportHref(expectedType);
-  expect(screen.getByRole('link', { name: 'SUPORTE' })).toHaveAttribute('href', expectedHref);
+  expect(screen.getByRole('link', { name: 'Suporte' })).toHaveAttribute('href', expectedHref);
   expect(screen.getByRole('link', { name: 'Fale conosco pelo WhatsApp' })).toHaveAttribute('href', expectedHref);
 });
 
@@ -36,7 +36,7 @@ it('usa a mensagem de acesso no rodapé e a mensagem fixa no plano personalizado
     </MemoryRouter>
   );
   const { rerender } = render(home);
-  const footer = () => screen.getByRole('link', { name: 'SUPORTE', exact: true });
+  const footer = () => screen.getByRole('link', { name: 'Suporte', exact: true });
   const customPlan = () => screen.getByRole('link', { name: 'Falar com suporte', exact: true });
 
   expect(footer()).toHaveAttribute('href', getSupportHref());

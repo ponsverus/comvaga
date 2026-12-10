@@ -34,9 +34,9 @@ export default function PlansSection({
   });
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-14 text-gray-500">
+      <div className="uppercase flex items-center justify-center py-14 text-gray-500">
         <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-        CARREGANDO PLANOS...
+        Carregando planos...
       </div>
     );
   }
@@ -44,7 +44,7 @@ export default function PlansSection({
   return (
     <section className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 className="text-2xl font-normal text-white">PLANOS</h2>
+        <h2 className="uppercase text-2xl font-normal text-white">Planos</h2>
         {accessEndDate && accessDateLabel && (
           <span className="inline-flex min-h-[32px] items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-normal uppercase tracking-wide text-gray-300">
             {accessDateLabel}: <span className="ml-1 text-primary">{accessEndDate}</span>
@@ -260,7 +260,7 @@ export default function PlansSection({
 
                   {showOfferBadge && (
                     <span className="inline-flex items-center rounded-full bg-green-500/20 border border-green-500/30 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-green-400">
-                      OFERTA
+                      Oferta
                     </span>
                   )}
                 </div>

@@ -174,18 +174,18 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
         type="button"
         disabled={saving || !accountFieldChanged(field)}
         onClick={() => saveAccountField(field, saveFn)}
-        className={dataSaveButtonClass}
+        className={`uppercase ${dataSaveButtonClass}`}
       >
-        {saving ? 'SALVANDO' : 'SALVAR'}
+        {saving ? 'Salvando' : 'Salvar'}
       </button>
     ) : (
       <button
         type="button"
         disabled={saving}
         onClick={() => startAccountEditing(field)}
-        className={dataEditButtonClass}
+        className={`uppercase ${dataEditButtonClass}`}
       >
-        EDITAR
+        Editar
       </button>
     )
   );
@@ -195,7 +195,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-primary text-2xl animate-pulse">CARREGANDO...</div>
+        <div className="uppercase text-primary text-2xl animate-pulse">Carregando...</div>
       </div>
     );
   }
@@ -214,8 +214,8 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                   }
                 </div>
                 <div className="hidden sm:block">
-                  <h1 className="text-xl sm:text-2xl font-normal">MINHA ÁREA</h1>
-                  <p className="text-xs text-blue-400 -mt-1">CLIENTE</p>
+                  <h1 className="uppercase text-xl sm:text-2xl font-normal">Minha área</h1>
+                  <p className="uppercase text-xs text-blue-400 -mt-1">Cliente</p>
                 </div>
               </Link>
               <MobileImagePickerButton
@@ -247,11 +247,11 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                     type="search"
                     value={searchTerm}
                     onChange={handleSearchChange}
-                    placeholder="PESQUISAR NEGÓCIO OU PROFISSIONAL"
-                    className={[
+                    placeholder="Pesquisar negócio ou profissional"
+                    className={`placeholder:uppercase ${[
                       'min-w-0 flex-1 bg-transparent pr-4 text-sm uppercase text-white placeholder:text-gray-500 focus:outline-none transition-opacity duration-200',
                       searchOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
-                    ].join(' ')}
+                    ].join(' ')}`}
                     tabIndex={searchOpen ? 0 : -1}
                   />
                   {searching && searchOpen && String(searchTerm || '').trim().length >= 3 && (
@@ -272,11 +272,11 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
               </div>
               <input ref={fileInputRef} type="file" accept={IMAGE_ACCEPT} onChange={onPickAvatar} className="hidden" />
               <button onClick={openFilePicker} disabled={uploadingAvatar} className="hidden h-9 px-5 bg-dark-200 border border-gray-800 hover:border-primary/50 rounded-button text-sm transition-all uppercase focus:outline-none sm:inline-block">
-                {uploadingAvatar ? 'ENVIANDO...' : 'FOTO'}
+                {uploadingAvatar ? 'Enviando...' : 'Foto'}
               </button>
               <button onClick={() => onLogout?.()} className="h-7 sm:h-9 flex items-center gap-2 px-5 max-sm:px-4 md:px-4 bg-red-600 hover:bg-red-700 text-white rounded-button text-sm transition-all uppercase focus:outline-none">
                 <LogOut className="w-4 h-4" />
-                <span className="hidden sm:inline">SAIR</span>
+                <span className="uppercase hidden sm:inline">Sair</span>
               </button>
             </div>
           </div>
@@ -294,8 +294,8 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                 type="search"
                 value={searchTerm}
                 onChange={handleSearchChange}
-                placeholder="PESQUISAR NEGÓCIO OU PROFISSIONAL"
-                className="min-w-0 flex-1 bg-transparent pr-4 text-sm uppercase text-white placeholder:text-gray-500 focus:outline-none"
+                placeholder="Pesquisar negócio ou profissional"
+                className="placeholder:uppercase min-w-0 flex-1 bg-transparent pr-4 text-sm uppercase text-white placeholder:text-gray-500 focus:outline-none"
               />
               {searching && String(searchTerm || '').trim().length >= 3 && (
                 <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2">
@@ -321,15 +321,15 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8 items-start">
           <button onClick={() => setActiveTab('appointments')} className="bg-dark-100 border border-gray-800 rounded-custom p-6 hover:border-primary/50 transition-all text-left">
             <TimePastIcon className="w-8 h-8 text-blue-400 mb-3" />
-            <h3 className="text-lg font-normal mb-1">{appointments.length} AGENDAMENTOS</h3>
+            <h3 className="uppercase text-lg font-normal mb-1">{appointments.length} Agendamentos</h3>
           </button>
           <button onClick={() => setActiveTab('favorites')} className="bg-dark-100 border border-gray-800 rounded-custom p-6 hover:border-primary/50 transition-all text-left">
             <Heart filled size={32} className="text-red-500 mb-3" />
-            <h3 className="text-lg font-normal mb-1">{favorites.length} FAVORITOS</h3>
+            <h3 className="uppercase text-lg font-normal mb-1">{favorites.length} Favoritos</h3>
           </button>
           <button onClick={() => setActiveTab('account')} className="bg-dark-100 border border-gray-800 rounded-custom p-6 hover:border-primary/50 transition-all text-left">
             <UserIcon className="w-8 h-8 text-primary mb-3" />
-            <h3 className="text-lg font-normal mb-1">DADOS</h3>
+            <h3 className="uppercase text-lg font-normal mb-1">Dados</h3>
           </button>
         </div>
 
@@ -339,11 +339,11 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`flex-1 py-4 px-6 font-normal transition-all text-sm sm:text-base ${
+                className={`uppercase flex-1 py-4 px-6 font-normal transition-all text-sm sm:text-base ${
                   activeTab === tab ? 'bg-primary/20 text-primary border-b-2 border-primary' : 'text-gray-400 hover:text-white'
                 }`}
               >
-                {tab === 'appointments' ? 'AGENDAMENTOS' : tab === 'favorites' ? 'FAVORITOS' : 'DADOS'}
+                {tab === 'appointments' ? 'Agendamentos' : tab === 'favorites' ? 'Favoritos' : 'Dados'}
               </button>
             ))}
           </div>
@@ -388,45 +388,45 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
             {activeTab === 'account' && (
               <>
                 <div className="flex items-start gap-3 border-b border-gray-800 px-4 py-3 sm:px-6">
-                  <span className="w-[74px] shrink-0 py-2 text-[14px] leading-5 text-gray-500">NOME</span>
+                  <span className="uppercase w-[74px] shrink-0 py-2 text-[14px] leading-5 text-gray-500">Nome</span>
                   <div className="min-w-0 flex-1">
                     <input
                       type="text"
                       value={profileName}
                       onChange={(e) => setProfileName(e.target.value)}
                       readOnly={!isAccountFieldEditing('name')}
-                      className={`${dataInputClass} uppercase ${accountInputStateClass(isAccountFieldEditing('name'))}`}
-                      placeholder="NOME DO PERFIL"
+                      className={`placeholder:uppercase ${dataInputClass} uppercase ${accountInputStateClass(isAccountFieldEditing('name'))}`}
+                      placeholder="Nome do perfil"
                     />
                   </div>
                   {renderAccountAction('name', saveName, savingProfile)}
                 </div>
 
                 <div className="flex items-start gap-3 border-b border-gray-800 px-4 py-3 sm:px-6">
-                  <span className="w-[74px] shrink-0 py-2 text-[14px] leading-5 text-gray-500">E-MAIL</span>
+                  <span className="uppercase w-[74px] shrink-0 py-2 text-[14px] leading-5 text-gray-500">E-mail</span>
                   <div className="min-w-0 flex-1">
                     <input
                       type={isEmailVisible || isAccountFieldEditing('email') ? 'email' : 'text'}
                       value={isAccountFieldEditing('email') ? newEmail : maskedPrivateValue}
                       onChange={(e) => setNewEmail(e.target.value)}
                       readOnly={!isAccountFieldEditing('email')}
-                      className={`${dataInputClass} uppercase truncate pr-2 ${accountInputStateClass(isAccountFieldEditing('email'))}`}
-                      placeholder="E-MAIL DE ACESSO"
+                      className={`placeholder:uppercase ${dataInputClass} uppercase truncate pr-2 ${accountInputStateClass(isAccountFieldEditing('email'))}`}
+                      placeholder="E-mail de acesso"
                     />
                   </div>
                   {renderAccountAction('email', saveEmail, savingAccountField)}
                 </div>
 
                 <div className="flex items-start gap-3 border-b border-gray-800 px-4 py-3 sm:px-6">
-                  <span className="w-[74px] shrink-0 py-2 text-[14px] leading-5 text-gray-500">TELEFONE</span>
+                  <span className="uppercase w-[74px] shrink-0 py-2 text-[14px] leading-5 text-gray-500">Telefone</span>
                   <div className="min-w-0 flex-1">
                     <input
                       type="tel"
                       value={clientPhone}
                       onChange={(e) => setClientPhone(e.target.value)}
                       readOnly={!isAccountFieldEditing('phone')}
-                      className={`${dataInputClass} uppercase ${accountInputStateClass(isAccountFieldEditing('phone'))}`}
-                      placeholder="WHATSAPP"
+                      className={`placeholder:uppercase ${dataInputClass} uppercase ${accountInputStateClass(isAccountFieldEditing('phone'))}`}
+                      placeholder="WhatsApp"
                     />
                   </div>
                   {renderAccountAction('phone', savePhone, savingAccountField)}
@@ -434,7 +434,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
 
                 <div className="px-4 py-3 sm:px-6">
                   <div className="mb-3 flex items-center justify-between gap-3">
-                    <span className="text-[14px] leading-5 text-gray-500">SENHA</span>
+                    <span className="uppercase text-[14px] leading-5 text-gray-500">Senha</span>
                     {renderAccountAction('password', savePassword, savingAccountField)}
                   </div>
 
@@ -444,16 +444,16 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       readOnly={!isAccountFieldEditing('password')}
-                      className={`${dataPillInputClass} ${accountInputStateClass(isAccountFieldEditing('password'))}`}
-                      placeholder="NOVA SENHA"
+                      className={`placeholder:uppercase ${dataPillInputClass} ${accountInputStateClass(isAccountFieldEditing('password'))}`}
+                      placeholder="Nova senha"
                     />
                     <input
                       type="password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       readOnly={!isAccountFieldEditing('password')}
-                      className={`${dataPillInputClass} ${accountInputStateClass(isAccountFieldEditing('password'))}`}
-                      placeholder="CONFIRMAR"
+                      className={`placeholder:uppercase ${dataPillInputClass} ${accountInputStateClass(isAccountFieldEditing('password'))}`}
+                      placeholder="Confirmar"
                     />
                   </div>
                 </div>
@@ -465,7 +465,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                     disabled={deletingAccount}
                     className="w-full rounded-full border border-red-500/30 py-3 text-center text-[12px] font-normal uppercase text-red-400 transition-colors hover:border-red-400/60 hover:text-red-300 disabled:opacity-50"
                   >
-                    {deletingAccount ? 'EXCLUINDO' : 'EXCLUIR CONTA'}
+                    {deletingAccount ? 'Excluindo' : 'Excluir conta'}
                   </button>
                 </div>
               </>

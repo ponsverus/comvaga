@@ -152,7 +152,7 @@ export default function App({ initialBusiness = null }) {
 
             <Route path="/cadastro/profissional/retomada" element={
               isLoggedIn ? (
-                typeLoading ? <FullScreenLoading text="CARREGANDO..." />
+                typeLoading ? <FullScreenLoading text="Carregando..." />
                 : userType === 'professional'
                   ? isPartnerSignup && accessState === 'owner_resume'
                     ? <Navigate to="/selecionar-negocio-parceiro" />
@@ -166,7 +166,7 @@ export default function App({ initialBusiness = null }) {
 
             <Route path="/dashboard" element={
               isLoggedIn ? (
-                typeLoading ? <FullScreenLoading text="CARREGANDO..." />
+                typeLoading ? <FullScreenLoading text="Carregando..." />
                 : userType === 'professional'
                   ? accessState === 'owner_resume'
                     ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
@@ -178,7 +178,7 @@ export default function App({ initialBusiness = null }) {
 
             <Route path="/minha-area" element={
               isLoggedIn ? (
-                typeLoading ? <FullScreenLoading text="CARREGANDO..." />
+                typeLoading ? <FullScreenLoading text="Carregando..." />
                 : userType === 'client' ? <ClientArea user={user} onLogout={handleLogout} userType={userType} />
                 : userType ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
                 : <Navigate to="/login" />
@@ -189,7 +189,7 @@ export default function App({ initialBusiness = null }) {
 
             <Route path="/criar-negocio" element={
               isLoggedIn ? (
-                typeLoading ? <FullScreenLoading text="CARREGANDO..." />
+                typeLoading ? <FullScreenLoading text="Carregando..." />
                 : userType === 'professional'
                   ? accessState === 'owner_resume'
                     ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
@@ -203,7 +203,7 @@ export default function App({ initialBusiness = null }) {
 
             <Route path="/selecionar-negocio" element={
               isLoggedIn ? (
-                typeLoading ? <FullScreenLoading text="CARREGANDO..." />
+                typeLoading ? <FullScreenLoading text="Carregando..." />
                 : userType === 'professional'
                   ? accessState === 'owner_resume'
                     ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
@@ -215,7 +215,7 @@ export default function App({ initialBusiness = null }) {
 
             <Route path="/selecionar-negocio-parceiro" element={
               isLoggedIn ? (
-                typeLoading ? <FullScreenLoading text="CARREGANDO..." />
+                typeLoading ? <FullScreenLoading text="Carregando..." />
                 : userType === 'professional' && professionalRole === 'partner'
                   ? <SelectPartnerBusiness user={user} onLogout={handleLogout} />
                 : userType === 'professional'
@@ -227,7 +227,7 @@ export default function App({ initialBusiness = null }) {
 
             <Route path="/conta-profissional" element={
               isLoggedIn ? (
-                typeLoading ? <FullScreenLoading text="CARREGANDO..." />
+                typeLoading ? <FullScreenLoading text="Carregando..." />
                 : userType === 'professional'
                   ? accessState === 'owner_resume' && professionalRole !== 'partner'
                     ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />

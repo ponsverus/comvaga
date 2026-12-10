@@ -12,7 +12,7 @@ export const login = {
       'Se o problema persistir, acesse SUPORTE no rodapé da página para falar com a gente.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   profile_access_unavailable: {
     title: 'Houve um erro ao carregar seu acesso',
@@ -22,7 +22,7 @@ export const login = {
       'Se persistir, acesse SUPORTE no rodapé da página.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   credentials_invalid: {
     title: 'E-mail ou senha incorretos',
@@ -31,7 +31,7 @@ export const login = {
       'Se precisar, clique em TROCAR SENHA.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   email_not_confirmed: {
     title: 'Confirme seu e-mail',
@@ -41,14 +41,14 @@ export const login = {
       emailConfirmationRecoveryHint,
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   account_type_required: {
     title: 'Escolha o tipo de conta',
     body: 'Selecione CLIENTE ou PROFISSIONAL antes de entrar.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   account_type_mismatch: {
     title: 'Tipo de conta incorreto',
@@ -57,7 +57,7 @@ export const login = {
       'Volte e selecione o tipo correto para entrar.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   profile_not_ready: {
     title: 'Cadastro ainda indisponível',
@@ -66,7 +66,7 @@ export const login = {
       'Aguarde alguns segundos e tente novamente.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   session_expired_or_invalid: {
     title: 'Link expirado ou inválido',
@@ -75,7 +75,7 @@ export const login = {
       'Por cuidado, links de resgate podem expirar.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   partner_use_partner_login: {
     title: 'Use o Login Parceiro',
@@ -84,7 +84,7 @@ export const login = {
       'Acesse pelo Login Parceiro para entrar na central de negócios.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   reset_email_required: {
     title: 'Informe seu e-mail',
@@ -111,7 +111,7 @@ export const login = {
       'Se persistir, acesse SUPORTE no rodapé da página.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   recovery_password_too_short: {
     title: 'Senha muito curta',
@@ -132,7 +132,7 @@ export const login = {
     body: 'A nova senha precisa ser diferente da senha atual.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   recovery_password_updated: {
     title: 'Senha atualizada',
@@ -163,7 +163,7 @@ export const signupChoice = {
       'Persistindo o erro, use o SUPORTE no rodapé da página para falar com a gente.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
 };
 
@@ -173,7 +173,7 @@ export const signupRequest = {
     body: 'Se este for seu primeiro acesso, confira a caixa de entrada e o spam para continuar. Se já tem conta, entre com seu e-mail ou recupere a senha.',
     variant: 'info',
     screen: 'light',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   request_too_large: {
     title: 'Cadastro excedeu o tamanho permitido',
@@ -319,7 +319,7 @@ export const signupProfessional = {
     body: 'Esta URL já está em uso. Escolha outro nome para o negócio.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   profile_not_created: {
     title: 'Perfil ausente',
@@ -329,7 +329,7 @@ export const signupProfessional = {
       'Se persistir, acesse SUPORTE no rodapé da página.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   partner_cannot_create_business: {
     title: 'Use uma conta administradora',
@@ -338,7 +338,7 @@ export const signupProfessional = {
       'Para criar negócios, entre com uma conta administradora.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   owner_account_ineligible: {
     title: 'Cadastro de proprietário indisponível',
@@ -347,7 +347,7 @@ export const signupProfessional = {
       'Se precisar de ajuda, entre em contato com o suporte.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   business_create_error: {
     title: 'Erro ao criar negócio',
@@ -357,7 +357,7 @@ export const signupProfessional = {
       'Se persistir, acesse SUPORTE no rodapé da página.',
     variant: 'danger',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   resume_load_error: {
     title: 'Erro ao carregar a retomada',
@@ -366,7 +366,7 @@ export const signupProfessional = {
       'Recarregue a página e tente novamente.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   resume_error: {
     title: 'Erro na retomada do cadastro',
@@ -375,7 +375,7 @@ export const signupProfessional = {
       'Tente novamente em alguns instantes.',
     variant: 'danger',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   plan_selection_failed: {
     title: 'Confira o plano do seu negócio',
@@ -384,6 +384,6 @@ export const signupProfessional = {
       'Confira o plano atual em Dashboard > Planos e ajuste a escolha, se necessário.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
 };

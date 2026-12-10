@@ -4,7 +4,7 @@ export const clientArea = {
     body: 'Houve um erro ao realizar a busca agora.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   load_data_error: {
     title: 'Erro ao carregar a área do cliente',
@@ -13,7 +13,7 @@ export const clientArea = {
       'Recarregue a página e tente novamente.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   load_more_appointments_error: {
     title: 'Erro ao carregar agendamentos',
@@ -22,7 +22,7 @@ export const clientArea = {
       'Tente novamente em instantes.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   load_more_favorites_error: {
     title: 'Erro ao carregar favoritos',
@@ -31,7 +31,7 @@ export const clientArea = {
       'Tente novamente em instantes.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   rebook_unavailable: {
     title: 'Reagendamento indisponível',
@@ -40,7 +40,7 @@ export const clientArea = {
       'Tente abrir o negócio pela vitrine novamente.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   avatar_invalid_format: {
     title: 'Formato inválido',
@@ -166,9 +166,9 @@ export const clientArea = {
     body: 'Tem certeza que deseja excluir sua conta de cliente?\nIsso excluirá permanentemente seus dados de acesso.',
     variant: 'danger',
     screen: 'dark',
-    confirmText: 'EXCLUIR CONTA',
-    cancelText: 'VOLTAR',
-    buttonText: 'EXCLUIR CONTA',
+    confirmText: 'Excluir conta',
+    cancelText: 'Voltar',
+    buttonText: 'Excluir conta',
   },
   account_deleted: {
     title: 'Conta excluída',
@@ -182,7 +182,7 @@ export const clientArea = {
     body: 'Cancele ou reagende seus agendamentos de hoje ou futuros antes de excluir a conta.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   account_delete_error: {
     title: 'Erro ao excluir conta',
@@ -196,9 +196,9 @@ export const clientArea = {
     body: 'Tem certeza que deseja cancelar este agendamento?',
     variant: 'warning',
     screen: 'dark',
-    confirmText: 'CONFIRMAR',
-    cancelText: 'VOLTAR',
-    buttonText: 'CONFIRMAR',
+    confirmText: 'Confirmar',
+    cancelText: 'Voltar',
+    buttonText: 'Confirmar',
   },
   booking_canceled: {
     title: 'Agendamento cancelado',
@@ -247,6 +247,6 @@ export const clientArea = {
     body: 'Você já enviou muitos depoimentos hoje. Tente novamente mais tarde.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
 };

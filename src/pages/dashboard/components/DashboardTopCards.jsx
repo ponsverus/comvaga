@@ -56,7 +56,7 @@ export function DashboardTopCard({ icon, label, value, children, highlight = fal
         <div className="min-w-0">
           <div className="mb-2 flex items-center gap-2">
             {icon}
-            <span className="text-sm text-gray-500">{label}</span>
+            <span className="text-sm text-gray-500 uppercase">{label}</span>
           </div>
           <div className="text-3xl font-normal text-white mb-1">{value}</div>
         </div>

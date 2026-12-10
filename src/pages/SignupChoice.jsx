@@ -28,7 +28,7 @@ export default function SignupChoice() {
           className="inline-flex items-center gap-2 text-gray-400 hover:text-primary mb-12 transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span className="text-sm font-normal tracking-wider">VOLTAR</span>
+          <span className="uppercase text-sm font-normal tracking-wider">Voltar</span>
         </Link>
 
         <div className="flex justify-center mb-8">
@@ -41,7 +41,7 @@ export default function SignupChoice() {
 
         <div className="relative">
           <div className="text-center mb-10">
-            <h1 className="text-4xl font-normal mb-3 tracking-wide">QUEM É VOCÊ?</h1>
+            <h1 className="uppercase text-4xl font-normal mb-3 tracking-wide">Quem é você?</h1>
           </div>
 
           <div className="grid grid-cols-2 gap-5">
@@ -52,8 +52,8 @@ export default function SignupChoice() {
               <div className="absolute inset-0 bg-blue-500/0 group-hover:bg-blue-500/5 transition-all"></div>
               <div className="relative">
                 <UserIcon className="mx-auto mb-4 text-blue-400 w-10 h-10 group-hover:scale-110 transition-transform" />
-                <div className="font-normal text-lg tracking-wide mb-1">CLIENTE</div>
-                <div className="text-xs text-gray-500">AGENDAR TRABALHO</div>
+                <div className="uppercase font-normal text-lg tracking-wide mb-1">Cliente</div>
+                <div className="uppercase text-xs text-gray-500">Agendar trabalho</div>
               </div>
             </button>
 
@@ -64,8 +64,8 @@ export default function SignupChoice() {
               <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 transition-all"></div>
               <div className="relative">
                 <ProfessionalIcon className="mx-auto mb-4 text-primary w-10 h-10 group-hover:scale-110 transition-transform" />
-                <div className="font-normal text-lg tracking-wide mb-1">PROFISSIONAL</div>
-                <div className="text-xs text-gray-500">GERENCIAR NEGÓCIO</div>
+                <div className="uppercase font-normal text-lg tracking-wide mb-1">Profissional</div>
+                <div className="uppercase text-xs text-gray-500">Gerenciar negócio</div>
               </div>
             </button>
           </div>
@@ -75,20 +75,20 @@ export default function SignupChoice() {
               to="/login"
               className="flex w-full items-center justify-center rounded-full border border-primary/30 bg-transparent py-3 text-sm font-normal uppercase tracking-wider text-primary transition-all hover:border-primary hover:text-yellow-500"
             >
-              FAZER LOGIN
+              Fazer login
             </Link>
           </div>
         </div>
 
         <div className="text-center mt-12">
-          <p className="text-xs text-gray-600 font-normal">
-            AO CONTINUAR, VOCÊ CONCORDA COM NOSSOS{' '}
-            <Link to="/termos" className="text-gray-500 hover:text-primary transition-colors">
-              TERMOS DE USO
+          <p className="uppercase text-xs text-gray-600 font-normal">
+            Ao continuar, você concorda com nossos{' '}
+            <Link to="/termos" className="uppercase text-gray-500 hover:text-primary transition-colors">
+              Termos de uso
             </Link>
             {' '}E{' '}
-            <Link to="/privacidade" className="text-gray-500 hover:text-primary transition-colors">
-              POLÍTICA DE PRIVACIDADE
+            <Link to="/privacidade" className="uppercase text-gray-500 hover:text-primary transition-colors">
+              Política de privacidade
             </Link>
           </p>
         </div>

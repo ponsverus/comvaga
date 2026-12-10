@@ -11,7 +11,7 @@ const msgs = ptBR.partnerSignup;
 function FieldRow({ label, children, last = false }) {
   return (
     <div className={`flex items-center gap-3 px-5 py-3 ${last ? '' : 'border-b border-gray-800'}`}>
-      <label className="w-[82px] shrink-0 text-sm tracking-wide text-gray-500">{label}</label>
+      <label className="w-[82px] shrink-0 text-sm tracking-wide text-gray-500 uppercase">{label}</label>
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
@@ -97,42 +97,42 @@ export default function PartnerSignup() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <img src="/comvaga-logo.png" alt="COMVAGA" className="h-20 w-auto object-contain mx-auto mb-4" />
-          <h1 className="text-3xl font-normal text-white uppercase">CADASTRO PARCEIRO</h1>
-          <p className="text-gray-500 text-sm mt-2 font-normal">CONFIRME SEU E-MAIL PARA CONTINUAR</p>
+          <h1 className="text-3xl font-normal text-white uppercase">Cadastro parceiro</h1>
+          <p className="uppercase text-gray-500 text-sm mt-2 font-normal">Confirme seu e-mail para continuar</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="overflow-hidden rounded-custom border border-gray-800 bg-dark-100">
-            <FieldRow label="NOME">
+            <FieldRow label="Nome">
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="NOME PROFISSIONAL"
-                className={`${fieldInputClass} uppercase`}
+                placeholder="Nome profissional"
+                className={`placeholder:uppercase ${fieldInputClass} uppercase`}
                 required
               />
             </FieldRow>
 
-            <FieldRow label="E-MAIL">
+            <FieldRow label="E-mail">
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="SEU E-MAIL"
-                className={`${fieldInputClass} uppercase`}
+                placeholder="Seu e-mail"
+                className={`placeholder:uppercase ${fieldInputClass} uppercase`}
                 required
               />
             </FieldRow>
 
-            <FieldRow label="SENHA" last>
+            <FieldRow label="Senha" last>
               <div className="relative min-w-0">
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="MÍNIMO 7 CARACTERES"
-                  className={`${fieldInputClass} pr-10`}
+                  placeholder="Mínimo 7 caracteres"
+                  className={`placeholder:uppercase ${fieldInputClass} pr-10`}
                   required
                   minLength={7}
                 />
@@ -154,14 +154,14 @@ export default function PartnerSignup() {
               disabled={loading}
               className="w-full py-3 bg-gradient-to-r from-primary to-yellow-600 text-black rounded-button font-normal uppercase disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {loading ? 'ENVIANDO...' : 'CONTINUAR'}
+              {loading ? 'Enviando...' : 'Continuar'}
             </button>
 
             <Link
               to="/login/parceiro"
               className="flex w-full items-center justify-center rounded-button border border-primary/30 bg-transparent py-3 text-sm font-normal uppercase tracking-wider text-primary transition-all hover:border-primary hover:text-yellow-500"
             >
-              FAZER LOGIN
+              Fazer login
             </Link>
           </div>
         </form>

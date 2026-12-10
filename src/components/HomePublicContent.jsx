@@ -52,7 +52,7 @@ export default function HomePublicContent({
         title="Depoimentos sobre a Comvaga"
         reviews={appReviews?.items || []}
         rating={appReviews?.rating}
-        businessNameLabel="COMVAGA"
+        businessNameLabel="Comvaga"
         isLight={false}
         reviewState={appReviews?.form}
         reviewActions={appReviews?.actions}

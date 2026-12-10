@@ -37,16 +37,16 @@ function submitLogin(typeButton) {
     </MemoryRouter>,
   );
   fireEvent.click(screen.getByRole('button', { name: typeButton }));
-  fireEvent.change(screen.getByPlaceholderText('SEU E-MAIL'), { target: { value: 'demo@example.com' } });
+  fireEvent.change(screen.getByPlaceholderText('Seu e-mail'), { target: { value: 'demo@example.com' } });
   fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'test-password' } });
-  fireEvent.click(screen.getByRole('button', { name: 'ENTRAR' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
   return { onLogin, endAuthFlow };
 }
 
 it.each([
-  ['perfil ausente', /CLIENTE/, null, 'login.profile_not_ready'],
-  ['tipo incorreto', /CLIENTE/, { type: 'professional' }, 'login.account_type_mismatch'],
-  ['acesso de parceiro', /PROFISSIONAL/, { type: 'professional', professionalRole: 'partner' }, 'login.partner_use_partner_login'],
+  ['perfil ausente', /Cliente/, null, 'login.profile_not_ready'],
+  ['tipo incorreto', /Cliente/, { type: 'professional' }, 'login.account_type_mismatch'],
+  ['acesso de parceiro', /Profissional/, { type: 'professional', professionalRole: 'partner' }, 'login.partner_use_partner_login'],
 ])('desconecta o usuario e mostra o aviso de %s', async (_case, button, profile, messageKey) => {
   fetchUserAccessProfile.mockResolvedValue(profile);
   const { onLogin, endAuthFlow } = submitLogin(button);
@@ -55,7 +55,7 @@ it.each([
   expect(supabase.auth.signOut).toHaveBeenCalledTimes(1);
   expect(showMessage).toHaveBeenCalledExactlyOnceWith(messageKey);
   expect(onLogin).not.toHaveBeenCalled();
-  expect(screen.getByRole('button', { name: 'ENTRAR' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Entrar' })).toBeEnabled();
 });
 
 it('mantém o aviso de credenciais incorretas quando o login falha', async () => {
@@ -63,7 +63,7 @@ it('mantém o aviso de credenciais incorretas quando o login falha', async () =>
   supabase.auth.signInWithPassword.mockResolvedValue({
     error: new Error('Invalid login credentials'),
   });
-  const { onLogin, endAuthFlow } = submitLogin(/CLIENTE/);
+  const { onLogin, endAuthFlow } = submitLogin(/Cliente/);
 
   await waitFor(() => expect(endAuthFlow).toHaveBeenCalledExactlyOnceWith(1));
   expect(showMessage).toHaveBeenCalledExactlyOnceWith('login.credentials_invalid');
@@ -77,7 +77,7 @@ it('continua o login quando o perfil corresponde ao acesso escolhido', async () 
     type: 'professional', onboardingStatus: 'completed', accessState: 'ready', professionalRole: 'owner',
   };
   fetchUserAccessProfile.mockResolvedValue(profile);
-  const { onLogin, endAuthFlow } = submitLogin(/PROFISSIONAL/);
+  const { onLogin, endAuthFlow } = submitLogin(/Profissional/);
 
   await waitFor(() => expect(endAuthFlow).toHaveBeenCalledExactlyOnceWith(1));
   expect(onLogin).toHaveBeenCalledExactlyOnceWith(

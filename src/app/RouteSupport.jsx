@@ -16,12 +16,12 @@ const PRIVATE_PROFILE_PATHS = new Set([
   '/conta-profissional',
 ]);
 
-export function FullScreenLoading({ text = 'CARREGANDO...' }) {
+export function FullScreenLoading({ text = 'Carregando...' }) {
   return (
     <div className="min-h-screen bg-black flex items-center justify-center">
       <div className="text-center">
         <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-        <div className="text-primary text-xl">{text}</div>
+        <div className="text-primary text-xl uppercase">{text}</div>
       </div>
     </div>
   );
@@ -56,8 +56,8 @@ export function ProfileConfirmationNotice({ error, onRetry }) {
       body: error.message,
       variant: 'warning',
       type: canRetry || needsSupport ? 'confirm' : 'message',
-      buttonText: canRetry ? 'TENTAR CONFIRMAR NOVAMENTE' : needsSupport ? 'FALAR COM SUPORTE' : 'OK',
-      cancelText: 'FECHAR',
+      buttonText: canRetry ? 'Tentar confirmar novamente' : needsSupport ? 'Falar com suporte' : 'OK',
+      cancelText: 'Fechar',
     };
   }, [error, canRetry, needsSupport]);
 
@@ -81,13 +81,13 @@ function FullScreenError({ message, onRetry, supportHref }) {
         <h1 className="text-2xl font-normal text-white mb-2">Algo deu errado</h1>
         <p className="text-gray-400 mb-6 whitespace-pre-wrap">{message}</p>
         {onRetry && (
-          <button onClick={onRetry} className="w-full px-6 py-3 bg-primary/20 border border-primary/50 text-primary rounded-button">
-            TENTAR NOVAMENTE
+          <button onClick={onRetry} className="uppercase w-full px-6 py-3 bg-primary/20 border border-primary/50 text-primary rounded-button">
+            Tentar novamente
           </button>
         )}
         {supportHref && (
-          <a href={supportHref} target="_blank" rel="noreferrer" className="block w-full rounded-button border border-primary/50 bg-primary/20 px-6 py-3 text-primary">
-            FALAR COM SUPORTE
+          <a href={supportHref} target="_blank" rel="noreferrer" className="uppercase block w-full rounded-button border border-primary/50 bg-primary/20 px-6 py-3 text-primary">
+            Falar com suporte
           </a>
         )}
       </div>
@@ -106,7 +106,7 @@ export function ProfileRouteGate({ fatalError, inRecovery, isLoggedIn, userType,
         supportHref={needsProfileSupport(fatalError) ? supportHref : null}
       />
     );
-    if (isLoggedIn && !userType && !inRecovery) return <FullScreenLoading text="CARREGANDO PERFIL..." />;
+    if (isLoggedIn && !userType && !inRecovery) return <FullScreenLoading text="Carregando perfil..." />;
   }
   return children;
 }
@@ -229,7 +229,7 @@ export function SelectBusinessRouteGuard({ user, onLogout, onSessionExpired, pro
   }, [onSessionExpired, professionalRole, retryKey, ownerId]);
 
   if (professionalRole === 'partner') return <Navigate to="/selecionar-negocio-parceiro" replace />;
-  if (businessLoad.status === 'loading') return <FullScreenLoading text="CARREGANDO..." />;
+  if (businessLoad.status === 'loading') return <FullScreenLoading text="Carregando..." />;
   if (businessLoad.status === 'error') return (
     <FullScreenError
       message={ptBR.dashboard.inline_errors.business_selection_load_error}
