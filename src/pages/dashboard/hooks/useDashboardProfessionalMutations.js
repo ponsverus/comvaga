@@ -152,12 +152,12 @@ export function useDashboardProfessionalMutations({
         })),
       };
       if (!payload.name) throw new Error('name_required');
-      if (exceedsFieldLimit(payload.name, FIELD_LIMITS.personName)) {
-        await uiAlert('alerts.text_too_long', 'warning', { field: 'Nome', limit: FIELD_LIMITS.personName });
+      if (exceedsFieldLimit(payload.name, FIELD_LIMITS.professionals_name)) {
+        await uiAlert('alerts.text_too_long', 'warning', { field: 'Nome', limit: FIELD_LIMITS.professionals_name });
         return;
       }
-      if (exceedsFieldLimit(payload.occupation, FIELD_LIMITS.occupation)) {
-        await uiAlert('alerts.text_too_long', 'warning', { field: 'Ocupação', limit: FIELD_LIMITS.occupation });
+      if (exceedsFieldLimit(payload.occupation, FIELD_LIMITS.professionals_occupation)) {
+        await uiAlert('alerts.text_too_long', 'warning', { field: 'Ocupação', limit: FIELD_LIMITS.professionals_occupation });
         return;
       }
       await updateProfessionalWithAvailability(editingProfessionalId, payload);

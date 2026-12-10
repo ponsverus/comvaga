@@ -87,18 +87,18 @@ export function useDashboardBusinessMutations({
         return false;
       }
       const about = String(formInfo.about || '').trim();
-      if (exceedsFieldLimit(about, FIELD_LIMITS.businessAbout)) {
+      if (exceedsFieldLimit(about, FIELD_LIMITS.businesses_about)) {
         await uiAlert('dashboard.business_description_too_long', 'error');
         return false;
       }
       const announcement = String(formInfo.announcement || '').trim().toUpperCase();
-      if (exceedsFieldLimit(announcement, FIELD_LIMITS.businessAnnouncement)) {
+      if (exceedsFieldLimit(announcement, FIELD_LIMITS.businesses_announcement)) {
         await uiAlert('dashboard.business_announcement_too_long', 'error');
         return false;
       }
       const seoTitle = normalizeSeoText(formInfo.meta_title);
       const seoDescription = normalizeSeoText(formInfo.meta_description);
-      if (exceedsFieldLimit(seoTitle, FIELD_LIMITS.seoTitle) || exceedsFieldLimit(seoDescription, FIELD_LIMITS.seoDescription)) {
+      if (exceedsFieldLimit(seoTitle, FIELD_LIMITS.businesses_meta_title) || exceedsFieldLimit(seoDescription, FIELD_LIMITS.businesses_meta_description)) {
         await uiAlert('dashboard.business_seo_too_long', 'error');
         return false;
       }

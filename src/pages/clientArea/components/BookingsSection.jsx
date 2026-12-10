@@ -192,7 +192,7 @@ function BookingGroup({
                           ref={commentInputRef}
                           type="text"
                           value={reviewText}
-                          onChange={(event) => setReviewText(limitFieldText(event.target.value, FIELD_LIMITS.reviewComment))}
+                          onChange={(event) => setReviewText(limitFieldText(event.target.value, FIELD_LIMITS.reviews_comment))}
                           disabled={reviewLoading}
                           className="min-w-0 flex-1 bg-transparent px-0 py-2 text-sm text-white outline-none disabled:opacity-60"
                         />

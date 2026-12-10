@@ -15,8 +15,8 @@ const MAX_SERVICE_DURATION_MINUTES = 600;
 function validateServiceValues(formService) {
   const name = toUpperClean(formService.name);
   if (!name) return { errorKey: 'dashboard.service_name_required' };
-  if (exceedsFieldLimit(name, FIELD_LIMITS.serviceName)) {
-    return { errorKey: 'alerts.text_too_long', params: { field: 'Nome', limit: FIELD_LIMITS.serviceName } };
+  if (exceedsFieldLimit(name, FIELD_LIMITS.services_name)) {
+    return { errorKey: 'alerts.text_too_long', params: { field: 'Nome', limit: FIELD_LIMITS.services_name } };
   }
 
   const durationMinutes = Number(formService.duration_minutes);

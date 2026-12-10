@@ -47,7 +47,7 @@ export default function PartnerSignup() {
     const emailClean = email.trim().toLowerCase();
 
     if (!cleanedName) return showPartnerAlert(msgs.name_required);
-    if (exceedsFieldLimit(cleanedName, FIELD_LIMITS.personName)) {
+    if (exceedsFieldLimit(cleanedName, FIELD_LIMITS.users_name)) {
       feedback.showMessage('signupRequest.name_too_long');
       return;
     }

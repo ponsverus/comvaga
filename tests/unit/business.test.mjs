@@ -70,8 +70,8 @@ test('SEO: compacta caracteres em branco', () => assert.equal(normalizeSeoText('
 test('SEO: usa nome comercial', () => assert.match(buildBusinessSeo({ name: 'Studio X', business_type: 'barbearia', city: 'Campinas' }).title, /Studio X/));
 test('SEO: limita tamanho', () => {
   const { title, description } = buildBusinessSeo({ name: 'A'.repeat(120), about: 'B'.repeat(200) });
-  assert.ok(Array.from(title).length <= FIELD_LIMITS.seoTitle);
-  assert.ok(Array.from(description).length <= FIELD_LIMITS.seoDescription);
+  assert.ok(Array.from(title).length <= FIELD_LIMITS.businesses_meta_title);
+  assert.ok(Array.from(description).length <= FIELD_LIMITS.businesses_meta_description);
   assert.ok(description.startsWith('B'));
 });
 test('Vitrine pública: os dados iniciais e os dados da consulta usam as mesmas chaves', () => {
@@ -125,12 +125,12 @@ test('reviews da Home: limita a 12 e prepara rating', () => {
 });
 
 test('limites de texto contam caracteres como o PostgreSQL', () => {
-  const name = '😀'.repeat(FIELD_LIMITS.businessName);
-  assert.equal(exceedsFieldLimit(name, FIELD_LIMITS.businessName), false);
+  const name = '😀'.repeat(FIELD_LIMITS.businesses_name);
+  assert.equal(exceedsFieldLimit(name, FIELD_LIMITS.businesses_name), false);
   assert.deepEqual(getBusinessTextLimitError({ name: ` ${name} ` }), null);
   assert.deepEqual(getBusinessTextLimitError({ name: `${name}A` }), {
     field: 'Nome do negócio',
-    limit: FIELD_LIMITS.businessName,
+    limit: FIELD_LIMITS.businesses_name,
   });
   assert.equal(limitFieldText('a😀b', 2), 'a😀');
 });

@@ -179,12 +179,12 @@ export default function InfoBusinessSection({
           value={formInfo.announcement || ''}
           onChange={(e) => setFormInfo((prev) => ({
             ...prev,
-            announcement: limitFieldText(e.target.value.toUpperCase(), FIELD_LIMITS.businessAnnouncement),
+            announcement: limitFieldText(e.target.value.toUpperCase(), FIELD_LIMITS.businesses_announcement),
           }))}
           readOnly={!isEditing('announcement')}
           className={`${inputClass} uppercase ${inputStateClass(isEditing('announcement'))}`}
           aria-label="Anúncio da Vitrine"
-          placeholder={`até ${FIELD_LIMITS.businessAnnouncement} caracteres`}
+          placeholder={`até ${FIELD_LIMITS.businesses_announcement} caracteres`}
         />
       </InfoRow>
 
@@ -233,7 +233,7 @@ export default function InfoBusinessSection({
               readOnly={!isEditing('about')}
               rows={4}
               className={`mt-3 max-h-32 w-full resize-none overflow-y-auto bg-transparent py-2 pl-0 pr-6 text-[14px] font-normal leading-5 text-white outline-none [scrollbar-width:none] placeholder-gray-600 focus:text-white sm:pr-0 [&::-webkit-scrollbar]:hidden ${inputStateClass(isEditing('about'))}`}
-              placeholder={`Conte sobre seu negócio, atendimento e diferenciais; até ${FIELD_LIMITS.businessAbout} caracteres.`}
+              placeholder={`Conte sobre seu negócio, atendimento e diferenciais; até ${FIELD_LIMITS.businesses_about} caracteres.`}
             />
 
             <div className="-mx-4 mt-3 border-t border-gray-800 sm:-mx-6">
@@ -296,8 +296,8 @@ export default function InfoBusinessSection({
         {googleExpanded ? (
           <div id="business-google-fields" className="mt-3">
             {[
-              { key: 'meta_title', label: 'Título para o Google', limit: FIELD_LIMITS.seoTitle, rows: 2, placeholder: `Escreva o título para o Google com nome do negócio, especialidade e cidade; até ${FIELD_LIMITS.seoTitle} caracteres.` },
-              { key: 'meta_description', label: 'Meta description', limit: FIELD_LIMITS.seoDescription, rows: 4, placeholder: `Escreva a meta description para o Google sobre o negócio, trabalhos e cidade; até ${FIELD_LIMITS.seoDescription} caracteres.` },
+              { key: 'meta_title', label: 'Título para o Google', limit: FIELD_LIMITS.businesses_meta_title, rows: 2, placeholder: `Escreva o título para o Google com nome do negócio, especialidade e cidade; até ${FIELD_LIMITS.businesses_meta_title} caracteres.` },
+              { key: 'meta_description', label: 'Meta description', limit: FIELD_LIMITS.businesses_meta_description, rows: 4, placeholder: `Escreva a meta description para o Google sobre o negócio, trabalhos e cidade; até ${FIELD_LIMITS.businesses_meta_description} caracteres.` },
             ].map(({ key, label, limit, rows, placeholder }, index) => (
               <div key={key}>
                 {index > 0 ? <div className="-mx-4 my-3 border-t border-gray-800 sm:-mx-6" /> : null}

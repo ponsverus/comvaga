@@ -1,22 +1,25 @@
 export const FIELD_LIMITS = Object.freeze({
-  personName: 80,
-  serviceName: 100,
-  occupation: 80,
-  businessName: 100,
-  businessType: 80,
-  street: 100,
-  complement: 100,
-  neighborhood: 100,
-  city: 100,
-  businessAbout: 150,
-  businessAnnouncement: 30,
-  seoTitle: 50,
-  seoDescription: 130,
-  reviewComment: 1000,
-  addressNumber: 20,
-  socialProfile: 500,
-  slugMin: 3,
-  slugMax: 80,
+  users_name: 80,
+  professionals_name: 80,
+  services_name: 100,
+  professionals_occupation: 80,
+  businesses_name: 100,
+  businesses_business_type: 80,
+  businesses_street: 100,
+  businesses_complement: 100,
+  businesses_neighborhood: 100,
+  businesses_city: 100,
+  businesses_about: 150,
+  businesses_announcement: 30,
+  businesses_meta_title: 50,
+  businesses_meta_description: 130,
+  reviews_comment: 1000,
+  app_reviews_comment: 1000,
+  businesses_number: 20,
+  businesses_instagram: 500,
+  businesses_facebook: 500,
+  businesses_slug_min: 3,
+  businesses_slug_max: 80,
 });
 
 export function exceedsFieldLimit(value, limit) {
@@ -29,15 +32,15 @@ export function limitFieldText(value, limit) {
 
 export function getBusinessTextLimitError(values) {
   const fields = [
-    ['name', 'Nome do negócio', FIELD_LIMITS.businessName],
-    ['business_type', 'Tipo de negócio', FIELD_LIMITS.businessType],
-    ['street', 'Rua', FIELD_LIMITS.street],
-    ['complement', 'Complemento', FIELD_LIMITS.complement],
-    ['neighborhood', 'Bairro', FIELD_LIMITS.neighborhood],
-    ['city', 'Cidade', FIELD_LIMITS.city],
-    ['number', 'Número do endereço', FIELD_LIMITS.addressNumber],
-    ['instagram', 'Instagram', FIELD_LIMITS.socialProfile],
-    ['facebook', 'Facebook', FIELD_LIMITS.socialProfile],
+    ['name', 'Nome do negócio', FIELD_LIMITS.businesses_name],
+    ['business_type', 'Tipo de negócio', FIELD_LIMITS.businesses_business_type],
+    ['street', 'Rua', FIELD_LIMITS.businesses_street],
+    ['complement', 'Complemento', FIELD_LIMITS.businesses_complement],
+    ['neighborhood', 'Bairro', FIELD_LIMITS.businesses_neighborhood],
+    ['city', 'Cidade', FIELD_LIMITS.businesses_city],
+    ['number', 'Número do endereço', FIELD_LIMITS.businesses_number],
+    ['instagram', 'Instagram', FIELD_LIMITS.businesses_instagram],
+    ['facebook', 'Facebook', FIELD_LIMITS.businesses_facebook],
   ];
 
   for (const [key, field, limit] of fields) {
@@ -61,7 +64,7 @@ export function normalizeBusinessAddressFields({ zip_code, state }) {
 
 export function getBusinessFormatError({ slug, zip_code, state }) {
   if (slug !== undefined && (
-    slug.length < FIELD_LIMITS.slugMin || slug.length > FIELD_LIMITS.slugMax || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)
+    slug.length < FIELD_LIMITS.businesses_slug_min || slug.length > FIELD_LIMITS.businesses_slug_max || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)
   )) return 'signupProfessional.business_slug_invalid';
 
   const zip = zip_code?.trim();

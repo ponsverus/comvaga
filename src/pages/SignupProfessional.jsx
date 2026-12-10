@@ -57,7 +57,7 @@ export default function SignupProfessional() {
       saveSelectedPlanIntent(selectedPlanCode);
 
       if (!name) { showMessage('signupProfessional.name_required'); return; }
-      if (exceedsFieldLimit(name, FIELD_LIMITS.personName)) {
+      if (exceedsFieldLimit(name, FIELD_LIMITS.users_name)) {
         showMessage('signupRequest.name_too_long');
         return;
       }

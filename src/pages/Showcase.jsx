@@ -1,3 +1,4 @@
+import { FIELD_LIMITS } from '../utils/fieldLimits.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router';
@@ -412,6 +413,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
       />
 
       <ShowcaseReviewsSection
+        commentLimit={FIELD_LIMITS.reviews_comment}
         isProfessional={isProfessional}
         reviews={reviewsView}
         businessNameLabel={businessNameLabel}

@@ -65,8 +65,8 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
   const saveName = async () => {
     const name = String(profileName || '').trim();
     if (!name) { uiAlert('clientArea.profile_name_required', 'error'); return false; }
-    if (exceedsFieldLimit(name, FIELD_LIMITS.personName)) {
-      uiAlert('alerts.text_too_long', 'warning', { field: 'Nome', limit: FIELD_LIMITS.personName });
+    if (exceedsFieldLimit(name, FIELD_LIMITS.users_name)) {
+      uiAlert('alerts.text_too_long', 'warning', { field: 'Nome', limit: FIELD_LIMITS.users_name });
       return false;
     }
     try {

@@ -189,8 +189,8 @@ export default function SignupProfessionalResume({ user, onLogin }) {
       const isWaitingRoom = !resumeContexts.length;
 
       if (!name) { showMessage('signupProfessional.name_required'); return; }
-      if (exceedsFieldLimit(name, FIELD_LIMITS.personName)) {
-        showMessage('alerts.text_too_long', { field: 'Nome', limit: FIELD_LIMITS.personName });
+      if (exceedsFieldLimit(name, FIELD_LIMITS.users_name)) {
+        showMessage('alerts.text_too_long', { field: 'Nome', limit: FIELD_LIMITS.users_name });
         return;
       }
       if (!rawPhone) { showMessage('signupProfessional.phone_required'); return; }

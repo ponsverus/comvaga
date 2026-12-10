@@ -88,8 +88,8 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
       await uiAlert('clientArea.profile_name_required', 'error');
       return false;
     }
-    if (exceedsFieldLimit(name, FIELD_LIMITS.personName)) {
-      await uiAlert('alerts.text_too_long', 'warning', { field: 'Nome', limit: FIELD_LIMITS.personName });
+    if (exceedsFieldLimit(name, FIELD_LIMITS.users_name)) {
+      await uiAlert('alerts.text_too_long', 'warning', { field: 'Nome', limit: FIELD_LIMITS.users_name });
       return false;
     }
     try {
