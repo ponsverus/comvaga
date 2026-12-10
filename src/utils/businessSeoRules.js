@@ -1,6 +1,6 @@
 import { FIELD_LIMITS } from './fieldLimits.js';
 
-const { seoTitle: SEO_TITLE_LIMIT, seoDescription: SEO_DESCRIPTION_LIMIT } = FIELD_LIMITS;
+const { businesses_meta_title: SEO_TITLE_LIMIT, businesses_meta_description: SEO_DESCRIPTION_LIMIT } = FIELD_LIMITS;
 
 export function normalizeSeoText(value) {
   return String(value ?? '').replace(/\s+/gu, ' ').trim();

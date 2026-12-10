@@ -71,7 +71,7 @@ Deno.test('checa o pedido e respeita a cota sem consultar a conta', async () => 
   assert.equal(oversized.status, 413);
   assert.deepEqual(await oversized.json(), { error: 'signup_request_too_large' });
 
-  const maxName = 'á'.repeat(FIELD_LIMITS.personName);
+  const maxName = 'á'.repeat(FIELD_LIMITS.users_name);
   const longName = await handler(request({ name: maxName + 'a' }));
   assert.equal(longName.status, 400);
   assert.deepEqual(await longName.json(), { error: 'name_too_long' });

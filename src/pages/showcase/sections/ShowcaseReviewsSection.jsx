@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { FIELD_LIMITS, limitFieldText } from '../../../utils/fieldLimits';
+import { limitFieldText } from '../../../utils/fieldLimits';
 import PaginatedReviews from '../components/PaginatedReviews';
 
 function ReviewStar({ active, onClick, label, disabled }) {
@@ -29,6 +29,7 @@ export default function ShowcaseReviewsSection({
   isLight,
   reviewRef,
   reviewState,
+  commentLimit,
   reviewActions,
   pagination,
   title,
@@ -115,7 +116,7 @@ export default function ShowcaseReviewsSection({
                   ref={commentInputRef}
                   type="text"
                   value={reviewState?.text || ''}
-                  onChange={(event) => reviewActions?.setText?.(limitFieldText(event.target.value, FIELD_LIMITS.reviewComment))}
+                  onChange={(event) => reviewActions?.setText?.(limitFieldText(event.target.value, commentLimit))}
                   disabled={disabled}
                   className={`min-w-0 flex-1 bg-transparent px-0 py-2 text-sm outline-none disabled:cursor-not-allowed disabled:opacity-60 ${inputClass}`}
                 />

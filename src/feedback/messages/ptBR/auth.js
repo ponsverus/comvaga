@@ -177,7 +177,7 @@ export const signupRequest = {
   },
   name_too_long: {
     title: 'Limite de caracteres',
-    body: `Reduza o texto do campo “Nome” para até ${FIELD_LIMITS.personName} caracteres.`,
+    body: `Reduza o texto do campo “Nome” para até ${FIELD_LIMITS.users_name} caracteres.`,
     variant: 'warning',
     screen: 'dark',
     buttonText: 'OK',
@@ -267,7 +267,7 @@ export const signupProfessional = {
   },
   business_slug_invalid: {
     title: 'URL inválida',
-    body: `O endereço da vitrine deve ter de ${FIELD_LIMITS.slugMin} a ${FIELD_LIMITS.slugMax} caracteres. Use letras e números, com hífens entre as palavras.`,
+    body: `O endereço da vitrine deve ter de ${FIELD_LIMITS.businesses_slug_min} a ${FIELD_LIMITS.businesses_slug_max} caracteres. Use letras e números, com hífens entre as palavras.`,
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',

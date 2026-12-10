@@ -1,3 +1,4 @@
+import { FIELD_LIMITS } from '../utils/fieldLimits.js';
 import ShowcaseReviewsSection from '../pages/showcase/sections/ShowcaseReviewsSection.jsx';
 import HomeHeader from './home/HomeHeader.jsx';
 import HomeHeroSection from './home/HomeHeroSection.jsx';
@@ -46,6 +47,7 @@ export default function HomePublicContent({
       <HomePlansSection plansSectionRef={plansSectionRef} />
       <HomeFinalCtaSection />
       <ShowcaseReviewsSection
+        commentLimit={FIELD_LIMITS.app_reviews_comment}
         isProfessional={false}
         title="Depoimentos sobre a Comvaga"
         reviews={appReviews?.items || []}

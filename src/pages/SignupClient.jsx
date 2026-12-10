@@ -28,7 +28,7 @@ export default function SignupClient() {
       const password = String(formData.password || '');
 
       if (!name) { showMessage('signupClient.name_required'); return; }
-      if (exceedsFieldLimit(name, FIELD_LIMITS.personName)) {
+      if (exceedsFieldLimit(name, FIELD_LIMITS.users_name)) {
         showMessage('signupRequest.name_too_long');
         return;
       }
