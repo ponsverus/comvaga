@@ -249,7 +249,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   [professionals, user?.id]);
 
   const sectionMessages = ptBR.dashboard.section_load_errors;
-  const serviceMessages = sectionMessages.services[businessGroup || 'services'];
+  const serviceMessages = sectionMessages.services[businessGroup];
   const sectionKey = activeTab === 'business-info' ? 'gallery' : activeTab;
   const teamReady = sections.professionals?.status === 'ready';
   useSectionLoadFeedback(
