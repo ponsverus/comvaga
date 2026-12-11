@@ -5,9 +5,9 @@ import { buildShowcaseProfessionalCard } from '../../src/pages/showcase/hooks/us
 import ShowcaseProfessionalsSection from '../../src/pages/showcase/sections/ShowcaseProfessionalsSection.js';
 
 it.each([
-  ['OPEN', 'ABERTO', 'bg-green-500'],
-  ['BREAK', 'PAUSA', 'bg-yellow-400'],
-  ['CLOSED', 'FECHADO', 'bg-red-500'],
+  ['OPEN', 'Aberto', 'bg-green-500'],
+  ['BREAK', 'Pausa', 'bg-yellow-400'],
+  ['CLOSED', 'Fechado', 'bg-red-500'],
   [undefined, '-', 'bg-gray-500'],
 ])('usa o status_key %s nas duas telas', (statusKey, label, color) => {
   const professional = {
@@ -29,6 +29,7 @@ it.each([
   const labels = screen.getAllByText(label);
   expect(labels).toHaveLength(2);
   for (const element of labels) {
+    expect(element).toHaveClass('uppercase');
     expect(element.previousElementSibling).toHaveClass(color);
   }
 });

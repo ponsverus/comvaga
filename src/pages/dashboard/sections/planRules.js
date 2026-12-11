@@ -49,16 +49,16 @@ export function getAccessEndDate(status) {
 
 export function getAccessDateLabel(status) {
   if (!getAccessEndDate(status)) return '';
-  if (isCancellationScheduled(status)) return 'ACESSO ATÉ';
-  if (SUSPENDED_SUBSCRIPTION_STATUSES.has(String(status?.provider_status || '').toUpperCase())) return 'ACESSO ATÉ';
+  if (isCancellationScheduled(status)) return 'Acesso até';
+  if (SUSPENDED_SUBSCRIPTION_STATUSES.has(String(status?.provider_status || '').toUpperCase())) return 'Acesso até';
 
   const current = String(status?.status || '').toLowerCase();
   const paymentStatus = String(status?.payment_method_status || '').toLowerCase();
 
-  if (current === 'active' && paymentStatus === 'valid') return 'RENOVA';
-  if (current === 'canceled') return 'ENCERRADO';
-  if (['blocked', 'past_due', 'payment_grace'].includes(current)) return 'VENCEU';
-  return 'PERÍODO ATÉ';
+  if (current === 'active' && paymentStatus === 'valid') return 'Renova';
+  if (current === 'canceled') return 'Encerrado';
+  if (['blocked', 'past_due', 'payment_grace'].includes(current)) return 'Venceu';
+  return 'Período até';
 }
 
 export function isCanceledOrCancellationScheduled(status) {

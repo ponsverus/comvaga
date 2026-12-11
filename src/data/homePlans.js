@@ -15,7 +15,7 @@ export const HOME_PLANS = [
     capacity: 'Até 3 profissionais',
     priceCents: 6999,
     oldPriceCents: 9999,
-    badge: 'OFERTA',
+    badge: 'Oferta',
   },
   {
     code: 'premium',

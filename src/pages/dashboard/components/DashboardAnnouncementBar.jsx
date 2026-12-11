@@ -20,7 +20,7 @@ export default function DashboardAnnouncementBar({ announcements }) {
     : announcement.id === 'clock'
       ? 'border-primary/25 bg-[#151106] text-white'
       : 'border-primary/25 bg-[#151106] text-primary';
-  const actionLabel = announcement.actionLabel || 'VER PLANOS';
+  const actionLabel = announcement.actionLabel || 'Ver planos';
   const canAct = typeof announcement.onAction === 'function' && !announcement.hideAction;
 
   return (
@@ -36,7 +36,7 @@ export default function DashboardAnnouncementBar({ announcements }) {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 text-xs sm:text-sm font-normal">
         <div className="flex flex-row flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center">
-          <span>{announcement.text}</span>
+          <span className={announcement.id === 'clock' ? undefined : 'uppercase'}>{announcement.text}</span>
           {canAct ? (
             <button
               type="button"
@@ -44,7 +44,7 @@ export default function DashboardAnnouncementBar({ announcements }) {
               disabled={announcement.actionLoading}
               className="inline-flex items-center justify-center font-normal uppercase text-primary transition-colors hover:text-primary/80 disabled:cursor-wait disabled:opacity-60"
             >
-              {announcement.actionLoading ? 'VERIFICANDO...' : actionLabel}
+              {announcement.actionLoading ? 'Verificando...' : actionLabel}
             </button>
           ) : null}
         </div>

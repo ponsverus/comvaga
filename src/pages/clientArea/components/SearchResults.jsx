@@ -71,8 +71,8 @@ export default function SearchResults({
   return (
     <div className={wrapClass}>
       {searching && (
-        <div className="px-4 py-4 text-sm text-gray-400">
-          BUSCANDO...
+        <div className="uppercase px-4 py-4 text-sm text-gray-400">
+          Buscando...
         </div>
       )}
       {!searching && !searchError && searchRows.length > 0 && (

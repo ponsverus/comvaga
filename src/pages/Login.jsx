@@ -108,8 +108,8 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
     }
   };
   const title = step === 1
-    ? 'BEM-VINDO DE VOLTA'
-    : `${userType === 'client' ? 'CLIENTE' : 'PROFISSIONAL'}`;
+    ? 'Bem-vindo de volta'
+    : `${userType === 'client' ? 'Cliente' : 'Profissional'}`;
 
   return (
     <div className="min-h-screen bg-black text-white flex items-center justify-center p-4 relative overflow-hidden">
@@ -126,7 +126,7 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
           className="inline-flex items-center gap-2 text-gray-400 hover:text-primary mb-12 transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span className="text-sm font-normal tracking-wider">VOLTAR</span>
+          <span className="uppercase text-sm font-normal tracking-wider">Voltar</span>
         </Link>
 
         <div className="flex justify-center mb-8">
@@ -135,7 +135,7 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
 
         <div className="relative">
           <div className="text-center mb-10">
-            <h1 className="text-4xl font-normal mb-3 tracking-wide">{title}</h1>
+            <h1 className="text-4xl font-normal mb-3 tracking-wide uppercase">{title}</h1>
             {step === 1 && (
               <p className="text-gray-500 text-base font-normal">:)</p>
             )}
@@ -151,8 +151,8 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
                     <div className="absolute inset-0 bg-blue-500/0 group-hover:bg-blue-500/5 transition-all" />
                     <div className="relative">
                       <UserIcon className="mx-auto mb-4 text-blue-400 w-10 h-10 group-hover:scale-110 transition-transform" />
-                      <div className="font-normal text-lg tracking-wide mb-1">CLIENTE</div>
-                      <div className="text-xs text-gray-500">AGENDAR TRABALHO</div>
+                      <div className="uppercase font-normal text-lg tracking-wide mb-1">Cliente</div>
+                      <div className="uppercase text-xs text-gray-500">Agendar trabalho</div>
                     </div>
                   </button>
 
@@ -163,8 +163,8 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
                     <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 transition-all" />
                     <div className="relative">
                       <ProfessionalIcon className="mx-auto mb-4 text-primary w-10 h-10 group-hover:scale-110 transition-transform" />
-                      <div className="font-normal text-lg tracking-wide mb-1">PROFISSIONAL</div>
-                      <div className="text-xs text-gray-500">GERENCIAR NEGÓCIO</div>
+                      <div className="uppercase font-normal text-lg tracking-wide mb-1">Profissional</div>
+                      <div className="uppercase text-xs text-gray-500">Gerenciar negócio</div>
                     </div>
                   </button>
                 </div>
@@ -174,10 +174,10 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-primary transition-colors group"
+                      className="uppercase inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-primary transition-colors group"
                     >
                       <ArrowLeft className="w-3 h-3 group-hover:-translate-x-0.5 transition-transform" />
-                      TROCAR TIPO
+                      Trocar tipo
                     </button>
                     <button
                       type="button"
@@ -185,24 +185,24 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
                       disabled={resetLoading}
                       className="inline-flex shrink-0 items-center justify-center rounded-full border border-yellow-500/40 bg-transparent px-4 py-1.5 text-xs font-normal uppercase text-yellow-400 transition-colors hover:border-yellow-500 hover:text-yellow-300 disabled:opacity-50"
                     >
-                      {resetLoading ? 'ENVIANDO...' : 'TROCAR SENHA'}
+                      {resetLoading ? 'Enviando...' : 'Trocar senha'}
                     </button>
                   </div>
 
                   <div className="overflow-hidden rounded-custom border border-gray-800 bg-dark-100/50 backdrop-blur-sm">
                     <div className="flex items-center gap-3 border-b border-gray-800 px-5 py-3">
-                      <label className="w-[76px] shrink-0 text-sm tracking-wide text-white-500">E-MAIL</label>
+                      <label className="uppercase w-[76px] shrink-0 text-sm tracking-wide text-white-500">E-mail</label>
                       <input
                         type="email"
-                        placeholder="SEU E-MAIL"
+                        placeholder="Seu e-mail"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full bg-transparent px-0 py-2 text-sm uppercase text-white placeholder-gray-600 outline-none focus:text-white"
+                        className="placeholder:uppercase w-full bg-transparent px-0 py-2 text-sm uppercase text-white placeholder-gray-600 outline-none focus:text-white"
                         required
                       />
                     </div>
                     <div className="flex items-center gap-3 px-5 py-3">
-                      <label className="w-[76px] shrink-0 text-sm tracking-wide text-white-500">SENHA</label>
+                      <label className="uppercase w-[76px] shrink-0 text-sm tracking-wide text-white-500">Senha</label>
                       <div className="relative min-w-0 flex-1">
                       <input
                         type={showPassword ? 'text' : 'password'}
@@ -226,16 +226,16 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
                   <div className="space-y-2">
                     <button
                       disabled={loading}
-                      className="w-full py-4 bg-gradient-to-r from-primary to-yellow-600 text-black font-normal rounded-button hover:shadow-lg hover:shadow-primary/20 hover:scale-[1.02] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 relative overflow-hidden group"
+                      className="uppercase w-full py-4 bg-gradient-to-r from-primary to-yellow-600 text-black font-normal rounded-button hover:shadow-lg hover:shadow-primary/20 hover:scale-[1.02] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 relative overflow-hidden group"
                     >
                       <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
                       {loading ? (
-                        <span className="flex items-center justify-center gap-2">
+                        <span className="uppercase flex items-center justify-center gap-2">
                           <div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
-                          ENTRANDO...
+                          Entrando...
                         </span>
                       ) : (
-                        'ENTRAR'
+                        'Entrar'
                       )}
                     </button>
 
@@ -244,7 +244,7 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
                       onClick={() => navigate(userType === 'client' ? '/cadastro/cliente' : '/cadastro/profissional')}
                       className="w-full rounded-button border border-primary/30 bg-transparent py-4 text-sm font-normal uppercase text-primary transition-all hover:border-primary hover:text-yellow-500"
                     >
-                      CRIAR CONTA
+                      Criar conta
                     </button>
                   </div>
                 </form>
@@ -253,10 +253,10 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
         </div>
 
         <div className="text-center mt-12">
-          <p className="text-xs text-gray-600 font-normal">
-            AO CONTINUAR, VOCÊ CONCORDA COM NOSSOS{' '}
-            <Link to="/termos" className="text-gray-500 hover:text-primary transition-colors">
-              TERMOS DE USO
+          <p className="uppercase text-xs text-gray-600 font-normal">
+            Ao continuar, você concorda com nossos{' '}
+            <Link to="/termos" className="uppercase text-gray-500 hover:text-primary transition-colors">
+              Termos de uso
             </Link>
           </p>
         </div>

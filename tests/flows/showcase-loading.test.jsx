@@ -105,7 +105,7 @@ it('abre outro aviso se a nova tentativa da galeria falhar após fechar o card',
   fireEvent.click(within(card).getByRole('button', { name: 'Fechar', exact: true }));
   await act(async () => rejectGallery(new Error('indisponível')));
   const result = await screen.findByRole('dialog', { name: 'Galeria indisponível' });
-  expect(within(result).queryByRole('button', { name: 'ANTERIOR' })).not.toBeInTheDocument();
+  expect(within(result).queryByRole('button', { name: 'Anterior' })).not.toBeInTheDocument();
   expect(within(result).getByRole('button', { name: 'Tentar novamente' })).toBeEnabled();
   expect(api.gallery).toHaveBeenCalledTimes(2);
 });
@@ -127,7 +127,7 @@ it('busca galeria e depoimentos antes dos profissionais e só consulta serviços
   const card = await screen.findByRole('dialog', { name: 'Aulas indisponíveis' });
   expect(api.services).toHaveBeenCalledWith('business', ['professional'], expect.any(Object));
   fireEvent.click(within(card).getByRole('button', { name: 'Tentar novamente' }));
-  fireEvent.click(await within(card).findByRole('button', { name: 'PRÓXIMA' }));
+  fireEvent.click(await within(card).findByRole('button', { name: 'Próxima' }));
   expect(screen.getByRole('dialog', { name: 'Aulas atualizadas' })).toBeVisible();
   expect(await screen.findByRole('heading', { name: 'Aulas' })).toBeInTheDocument();
   expect(api.professionals).toHaveBeenCalledTimes(1);
@@ -161,8 +161,8 @@ it('mantém as duas ações disponíveis se a tentativa falhar com o card aberto
   const retry = within(card).getByRole('button', { name: 'Tentar novamente' });
   expect(retry).toHaveClass('bg-gradient-to-r');
   fireEvent.click(retry);
-  fireEvent.click(await within(card).findByRole('button', { name: 'PRÓXIMA' }));
-  expect(within(card).getByRole('button', { name: 'ANTERIOR' })).toBeEnabled();
+  fireEvent.click(await within(card).findByRole('button', { name: 'Próxima' }));
+  expect(within(card).getByRole('button', { name: 'Anterior' })).toBeEnabled();
   expect(within(card).getByRole('button', { name: 'Tentar novamente' })).toBeEnabled();
   expect(within(card).getByRole('button', { name: 'Fechar', exact: true })).toBeEnabled();
   expect(api.gallery).toHaveBeenCalledTimes(2);
@@ -173,7 +173,7 @@ async function publishReview() {
   fireEvent.click(await screen.findByRole('button', { name: '5 estrelas' }));
   fireEvent.click(screen.getByRole('button', { name: /^ENVIAR PARA/ }));
   const consent = await screen.findByRole('dialog', { name: 'Publicar depoimento?' });
-  fireEvent.click(within(consent).getByRole('button', { name: 'AUTORIZAR E PUBLICAR' }));
+  fireEvent.click(within(consent).getByRole('button', { name: 'Autorizar e publicar' }));
 }
 
 const publishedReview = {
@@ -187,7 +187,7 @@ it('confirma o envio antes de atualizar a lista e mantém só o sucesso quando a
   );
   await publishReview();
   const success = await screen.findByRole('dialog', { name: 'Depoimento registrado' });
-  expect(within(success).queryByRole('button', { name: 'PRÓXIMA' })).not.toBeInTheDocument();
+  expect(within(success).queryByRole('button', { name: 'Próxima' })).not.toBeInTheDocument();
   expect(api.publishReview).toHaveBeenCalledOnce();
 
   await act(async () => finishRead([publishedReview]));
@@ -204,10 +204,10 @@ it('pagina o aviso de atualização e tenta de novo só a leitura', async () => 
 
   await publishReview();
   const success = await screen.findByRole('dialog', { name: 'Depoimento registrado' });
-  fireEvent.click(await within(success).findByRole('button', { name: 'PRÓXIMA' }));
+  fireEvent.click(await within(success).findByRole('button', { name: 'Próxima' }));
 
   const warning = await screen.findByRole('dialog', { name: 'Depoimentos desatualizados' });
-  expect(within(warning).getByRole('button', { name: 'ANTERIOR' })).toBeEnabled();
+  expect(within(warning).getByRole('button', { name: 'Anterior' })).toBeEnabled();
   expect(within(warning).getByText(/Seu depoimento foi publicado/)).toBeVisible();
   const retry = within(warning).getByRole('button', { name: 'Tentar novamente' });
   expect(retry).toHaveClass('bg-vprimary');
@@ -217,7 +217,7 @@ it('pagina o aviso de atualização e tenta de novo só a leitura', async () => 
 
   await act(async () => completeRetry([publishedReview]));
   expect(await screen.findByText('Depoimento publicado')).toBeVisible();
-  fireEvent.click(await within(warning).findByRole('button', { name: 'PRÓXIMA' }));
+  fireEvent.click(await within(warning).findByRole('button', { name: 'Próxima' }));
   expect(screen.getByRole('dialog', { name: 'Depoimentos atualizados' })).toBeVisible();
   expect(api.publishReview).toHaveBeenCalledOnce();
   expect(api.reviews).toHaveBeenCalledTimes(3);
@@ -236,7 +236,7 @@ it('abre um card separado se a leitura falhar depois de fechar o sucesso', async
   await act(async () => failRead(new Error('consulta indisponível')));
 
   const warning = await screen.findByRole('dialog', { name: 'Depoimentos desatualizados' });
-  expect(within(warning).queryByRole('button', { name: 'ANTERIOR' })).not.toBeInTheDocument();
+  expect(within(warning).queryByRole('button', { name: 'Anterior' })).not.toBeInTheDocument();
   expect(within(warning).getByRole('button', { name: 'Tentar novamente' })).toBeEnabled();
   expect(api.publishReview).toHaveBeenCalledOnce();
 });

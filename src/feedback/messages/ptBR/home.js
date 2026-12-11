@@ -4,16 +4,16 @@ export const home = {
     body: 'Você precisa ter uma conta e fazer login para deixar seu depoimento sobre a Comvaga. Deseja entrar agora?',
     variant: 'warning',
     screen: 'dark',
-    confirmText: 'IR PARA LOGIN',
-    cancelText: 'MAIS TARDE',
+    confirmText: 'Ir para login',
+    cancelText: 'Mais tarde',
   },
   app_review_publish_confirm: {
     title: 'Publicar depoimento?',
     body: 'Ao prosseguir, você autoriza a Comvaga a exibir seu nome, sua foto de perfil (se houver), sua nota e seu comentário (se houver) publicamente no site, inclusive para leitura por buscadores.',
     variant: 'warning',
     screen: 'dark',
-    confirmText: 'AUTORIZAR E PUBLICAR',
-    cancelText: 'CANCELAR',
+    confirmText: 'Autorizar e publicar',
+    cancelText: 'Cancelar',
   },
   app_review_sent: {
     title: 'Depoimento publicado',
@@ -27,7 +27,7 @@ export const home = {
     body: 'Esta conta já enviou um depoimento sobre a Comvaga.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
   app_review_send_error: {
     title: 'Erro ao enviar depoimento',
@@ -58,6 +58,6 @@ export const home = {
       'Persistindo a dificuldade, utilize o SUPORTE no rodapé da página para falar com a gente.',
     variant: 'warning',
     screen: 'dark',
-    buttonText: 'ENTENDI',
+    buttonText: 'Entendi',
   },
 };

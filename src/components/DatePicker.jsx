@@ -204,7 +204,7 @@ export default function DatePicker({ value, onChange, todayISO }) {
             }}
             className="w-full py-2 rounded-full border border-gray-700 bg-dark-200 text-gray-300 text-sm font-normal uppercase hover:border-gray-500 hover:text-white transition-colors"
           >
-            HOJE
+            Hoje
           </button>
 
         </div>

@@ -46,8 +46,8 @@ export default function SelectBusiness({ onLogout, professionalRole = null, busi
 
         <div className="mx-auto w-full max-w-md">
           <div className="text-center mb-10">
-          <h1 className="text-3xl font-normal mb-2 tracking-wide">QUAL NEGÓCIO?</h1>
-          <p className="text-gray-500 text-sm font-normal">SELECIONE O NEGÓCIO QUE DESEJA GERENCIAR</p>
+          <h1 className="uppercase text-3xl font-normal mb-2 tracking-wide">Qual negócio?</h1>
+          <p className="uppercase text-gray-500 text-sm font-normal">Selecione o negócio que deseja gerenciar</p>
           </div>
 
           <div className="space-y-3 mb-6">
@@ -94,9 +94,9 @@ export default function SelectBusiness({ onLogout, professionalRole = null, busi
               onClick={() => navigate('/criar-negocio')}
               className="flex h-11 flex-1 items-center justify-center rounded-full border border-primary/30 text-[12px] font-normal uppercase leading-none text-primary transition-colors hover:border-primary"
             >
-              <span className="inline-flex items-center justify-center gap-2 leading-none">
+              <span className="uppercase inline-flex items-center justify-center gap-2 leading-none">
                 <Plus className="w-4 h-4" />
-                CRIAR OUTRO
+                Criar outro
               </span>
             </button>
           )}
@@ -105,9 +105,9 @@ export default function SelectBusiness({ onLogout, professionalRole = null, busi
             onClick={() => navigate('/conta-profissional')}
             className="flex h-11 flex-1 items-center justify-center rounded-full border border-gray-700 text-[12px] font-normal uppercase leading-none text-gray-300 transition-colors hover:border-primary hover:text-primary"
           >
-            <span className="inline-flex items-center justify-center gap-2 leading-none">
+            <span className="uppercase inline-flex items-center justify-center gap-2 leading-none">
               <UserIcon className="w-4 h-4" />
-              MINHA CONTA
+              Minha conta
             </span>
           </button>
           </div>

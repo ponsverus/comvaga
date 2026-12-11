@@ -36,10 +36,10 @@ it.each(['/login', '/login/parceiro'])('mostra o perfil indisponível em tela ch
   const dialog = await screen.findByRole('dialog', { name: 'Perfil indisponível' });
   expect(dialog).toHaveAttribute('aria-modal', 'true');
   expect(within(dialog).getByText(/Estamos com dificuldades para confirmar seu perfil/)).toBeVisible();
-  expect(within(dialog).getByRole('link', { name: 'FALAR COM SUPORTE' })).toHaveAttribute('href', getSupportHref());
+  expect(within(dialog).getByRole('link', { name: 'Falar com suporte' })).toHaveAttribute('href', getSupportHref());
   expect(supabase.rpc).toHaveBeenCalledWith('get_user_access_profile');
 
-  fireEvent.click(within(dialog).getByRole('button', { name: 'FECHAR' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.queryByText('Perfil indisponível')).not.toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
@@ -52,7 +52,7 @@ it('permite tentar confirmar o acesso novamente pelo aviso', async () => {
   render(<App />);
 
   const dialog = await screen.findByRole('dialog', { name: 'Acesso ainda por validar' });
-  fireEvent.click(within(dialog).getByRole('button', { name: 'TENTAR CONFIRMAR NOVAMENTE' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Tentar confirmar novamente' }));
 
   expect(await screen.findByRole('dialog', { name: 'Perfil indisponível' })).toBeVisible();
   expect(screen.queryByRole('dialog', { name: 'Acesso ainda por validar' })).not.toBeInTheDocument();

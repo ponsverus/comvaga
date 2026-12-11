@@ -28,22 +28,22 @@ export default function HomeFooter({
           </div>
 
           <div>
-            <h2 className="text-white font-normal mb-4">PARA VOCÊ</h2>
+            <h2 className="uppercase text-white font-normal mb-4">Para você</h2>
             <ul className="space-y-2">
               {isLogged ? (
                 <>
                   <li>
                     <Link
                       to={loggedAreaLink}
-                      className="text-gray-500 hover:text-primary transition-colors text-sm"
+                      className="text-gray-500 hover:text-primary transition-colors text-sm uppercase"
                     >
                       {loggedAreaLabel}
                     </Link>
                   </li>
                   {showProfessionalAccountLink && (
                     <li>
-                      <Link to="/conta-profissional" className="text-gray-500 hover:text-primary transition-colors text-sm">
-                        MINHA CONTA
+                      <Link to="/conta-profissional" className="uppercase text-gray-500 hover:text-primary transition-colors text-sm">
+                        Minha conta
                       </Link>
                     </li>
                   )}
@@ -51,32 +51,32 @@ export default function HomeFooter({
                     <button
                       type="button"
                       onClick={handleLogoutClick}
-                      className="text-gray-500 hover:text-primary transition-colors text-sm"
+                      className="uppercase text-gray-500 hover:text-primary transition-colors text-sm"
                     >
-                      SAIR
+                      Sair
                     </button>
                   </li>
                 </>
               ) : (
                 <>
                   <li>
-                    <Link to="/login" className="text-gray-500 hover:text-primary transition-colors text-sm">
-                      LOGIN
+                    <Link to="/login" className="uppercase text-gray-500 hover:text-primary transition-colors text-sm">
+                      Login
                     </Link>
                   </li>
                   <li>
-                    <Link to="/cadastro" className="text-gray-500 hover:text-primary transition-colors text-sm">
-                      CADASTRAR GRÁTIS
+                    <Link to="/cadastro" className="uppercase text-gray-500 hover:text-primary transition-colors text-sm">
+                      Cadastrar grátis
                     </Link>
                   </li>
                   <li>
-                    <Link to="/login/parceiro" className="text-gray-500 hover:text-primary transition-colors text-sm">
-                      LOGIN PARCEIRO
+                    <Link to="/login/parceiro" className="uppercase text-gray-500 hover:text-primary transition-colors text-sm">
+                      Login parceiro
                     </Link>
                   </li>
                   <li>
-                    <Link to="/cadastro/parceiro" className="text-gray-500 hover:text-primary transition-colors text-sm">
-                      CADASTRO PARCEIRO
+                    <Link to="/cadastro/parceiro" className="uppercase text-gray-500 hover:text-primary transition-colors text-sm">
+                      Cadastro parceiro
                     </Link>
                   </li>
                 </>
@@ -86,41 +86,41 @@ export default function HomeFooter({
                   href={supportHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-gray-500 hover:text-primary transition-colors text-sm"
+                  className="uppercase text-gray-500 hover:text-primary transition-colors text-sm"
                 >
-                  SUPORTE
+                  Suporte
                 </a>
               </li>
             </ul>
           </div>
 
           <div>
-            <h2 className="text-white font-normal mb-4">EMPRESA</h2>
+            <h2 className="uppercase text-white font-normal mb-4">Empresa</h2>
             <ul className="space-y-2">
               <li>
-                <Link to="/sobre" className="text-gray-400 hover:text-primary transition-colors text-sm">
-                  SOBRE
+                <Link to="/sobre" className="uppercase text-gray-400 hover:text-primary transition-colors text-sm">
+                  Sobre
                 </Link>
               </li>
               <li>
-                <Link to="/blog" className="text-gray-400 hover:text-primary transition-colors text-sm">
-                  BLOG
+                <Link to="/blog" className="uppercase text-gray-400 hover:text-primary transition-colors text-sm">
+                  Blog
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h2 className="text-white font-normal mb-4">LEGAL</h2>
+            <h2 className="uppercase text-white font-normal mb-4">Legal</h2>
             <ul className="space-y-2">
               <li>
-                <Link to="/privacidade" className="text-gray-500 hover:text-primary transition-colors text-sm">
-                  PRIVACIDADE
+                <Link to="/privacidade" className="uppercase text-gray-500 hover:text-primary transition-colors text-sm">
+                  Privacidade
                 </Link>
               </li>
               <li>
-                <Link to="/termos" className="text-gray-500 hover:text-primary transition-colors text-sm">
-                  TERMOS
+                <Link to="/termos" className="uppercase text-gray-500 hover:text-primary transition-colors text-sm">
+                  Termos
                 </Link>
               </li>
             </ul>

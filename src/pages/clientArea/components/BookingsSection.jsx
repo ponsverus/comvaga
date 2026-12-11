@@ -81,7 +81,7 @@ function BookingGroup({
                 <div className="flex items-start justify-between gap-4 mb-4">
                   <div className="flex-1 min-w-0">
             <h3 className="text-lg font-normal text-white mb-1">{booking.professionals?.businesses?.name || '—'}</h3>
-            <p className="text-sm text-gray-400 mb-2 uppercase">PROF: {booking.professionals?.name || '—'}</p>
+            <p className="text-sm text-gray-400 mb-2 uppercase">Prof: {booking.professionals?.name || '—'}</p>
             <p className="text-sm text-primary">{booking.services?.name || '—'}</p>
                   </div>
                   <div className={`shrink-0 inline-flex px-3 py-1 rounded-button text-xs border ${getStatusColor(booking.status)}`}>
@@ -90,15 +90,15 @@ function BookingGroup({
                 </div>
                 <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-4">
                   <div>
-                    <div className="text-xs text-gray-500 mb-1">DATA</div>
+                    <div className="uppercase text-xs text-gray-500 mb-1">Data</div>
                     <div className="text-sm text-white">{formatDateBRFromISO(booking.date)}</div>
                   </div>
                   <div>
-              <div className="text-xs text-gray-500 mb-1">{'HORÁRIO'}</div>
+              <div className="uppercase text-xs text-gray-500 mb-1">Horário</div>
               <div className="text-sm text-white">{booking.start_time_label || '—'}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-gray-500 mb-1">VALOR</div>
+                    <div className="uppercase text-xs text-gray-500 mb-1">Valor</div>
                     <div className="text-sm text-white">R$ {formatMoneyBR(getAppointmentPrice(booking))}</div>
                   </div>
                 </div>
@@ -112,7 +112,7 @@ function BookingGroup({
                       }}
                       className="min-w-0 w-full px-2 py-2 bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/50 text-blue-400 rounded-button text-sm transition-all uppercase whitespace-normal break-words"
                     >
-                      DEPOIMENTO
+                      Depoimento
                     </button>
                   )}
                   {canShareBooking && (
@@ -123,15 +123,15 @@ function BookingGroup({
                         className="inline-flex min-w-0 w-full items-center justify-center gap-2 px-2 py-2 bg-primary/20 hover:bg-primary/30 border border-primary/50 text-primary rounded-button text-sm transition-all uppercase disabled:opacity-60 disabled:cursor-not-allowed"
                       >
                         <Share2 size={16} className="shrink-0" aria-hidden="true" />
-                  <span className="min-w-0 whitespace-normal break-words">{shareState.sharingId === booking.id ? 'COMPARTILHANDO...' : shareState.failed ? 'PDF INDISPONÍVEL' : !shareState.ready ? 'PREPARANDO PDF...' : 'COMPARTILHAR'}</span>
+                  <span className="uppercase min-w-0 whitespace-normal break-words">{shareState.sharingId === booking.id ? 'Compartilhando...' : shareState.failed ? 'PDF indisponível' : !shareState.ready ? 'Preparando PDF...' : 'Compartilhar'}</span>
                       </button>
                   )}
                   {canCancel && (
                     <button
                       onClick={() => onCancel(booking.id)}
-                      className="w-full py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 text-red-400 rounded-button text-sm transition-all"
+                      className="uppercase w-full py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 text-red-400 rounded-button text-sm transition-all"
                     >
-                      CANCELAR
+                      Cancelar
                     </button>
                   )}
                   {canRebookAppointment && (
@@ -139,7 +139,7 @@ function BookingGroup({
                       onClick={() => onRebook(booking)}
                       className={`min-w-0 w-full px-2 py-2 bg-transparent hover:bg-green-500/10 border border-green-500/50 text-green-400 rounded-button text-sm transition-all uppercase whitespace-normal break-words ${actionCount === 3 ? 'col-span-2 sm:col-span-1' : ''}`}
                     >
-                      AGENDAR
+                      Agendar
                     </button>
                   )}
                 </div>
@@ -170,7 +170,7 @@ function BookingGroup({
                         aria-expanded={commentOpen}
                         className="w-full rounded-button border border-primary/50 bg-transparent px-4 py-2 text-sm font-normal uppercase text-primary transition-colors hover:border-primary hover:bg-primary/10 disabled:opacity-60 sm:w-auto"
                       >
-                        COMENTAR
+                        Comentar
                       </button>
                       <button
                         type="button"
@@ -179,8 +179,8 @@ function BookingGroup({
                         className="w-full shrink-0 rounded-button border border-primary/50 bg-primary/20 px-4 py-2 text-sm font-normal uppercase text-primary transition-colors hover:border-primary hover:bg-primary/30 disabled:opacity-60 sm:w-auto sm:bg-transparent"
                       >
                         {reviewLoading
-                          ? 'ENVIANDO...'
-                          : `ENVIAR${reviewedProfessionalName ? ` PARA ${reviewedProfessionalName}` : ''}`}
+                          ? 'Enviando...'
+                          : `Enviar${reviewedProfessionalName ? ` para ${reviewedProfessionalName}` : ''}`}
                       </button>
                     </div>
                     {commentOpen && (
@@ -370,7 +370,7 @@ export default function BookingsSection({
       {hasBookings ? (
         <>
           <BookingGroup
-            title="EM ABERTO"
+            title="Em aberto"
             shareState={shareState}
             onShare={onShare}
             items={groups.open}
@@ -388,7 +388,7 @@ export default function BookingsSection({
             onSubmitReview={onSubmitReview}
           />
           <BookingGroup
-          title={'CONCLUÍDOS'}
+          title="Concluídos"
             shareState={shareState}
             onShare={onShare}
             items={groups.completed}
@@ -405,7 +405,7 @@ export default function BookingsSection({
             onSubmitReview={onSubmitReview}
           />
           <BookingGroup
-            title="CANCELADOS"
+            title="Cancelados"
             shareState={shareState}
             onShare={onShare}
             items={groups.canceled}
@@ -425,8 +425,8 @@ export default function BookingsSection({
       ) : (
         <div className="flex flex-col items-center py-12 gap-4">
           <CalendarIcon className="block w-16 h-16 text-gray-500 opacity-40" />
-          <Link to="/" className="inline-block px-6 py-3 bg-gradient-to-r from-primary to-yellow-600 text-black rounded-button hover:shadow-lg transition-all">
-            AGENDAR
+          <Link to="/" className="uppercase inline-block px-6 py-3 bg-gradient-to-r from-primary to-yellow-600 text-black rounded-button hover:shadow-lg transition-all">
+            Agendar
           </Link>
         </div>
       )}
@@ -437,7 +437,7 @@ export default function BookingsSection({
           disabled={loadingMore}
           className="mt-2 w-full py-2 bg-primary/20 hover:bg-primary/30 border border-primary/50 text-primary rounded-button text-sm font-normal uppercase disabled:opacity-60"
         >
-          {loadingMore ? 'CARREGANDO...' : 'CARREGAR MAIS'}
+          {loadingMore ? 'Carregando...' : 'Carregar mais'}
         </button>
       )}
     </div>

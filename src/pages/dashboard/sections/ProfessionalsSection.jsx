@@ -37,7 +37,7 @@ export default function ProfessionalsSection({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-normal">PROFISSIONAIS</h2>
+        <h2 className="uppercase text-2xl font-normal">Profissionais</h2>
         {isOwner && !ownerIsRegisteredAsProfessional && (
           <button
             onClick={registerOwnerAsProfessional}
@@ -45,7 +45,7 @@ export default function ProfessionalsSection({
             className={`flex items-center gap-2 px-4 py-2 rounded-button text-sm font-normal uppercase border transition-all ${submittingAdminProf ? 'bg-gray-900 border-gray-800 text-gray-600 cursor-not-allowed' : 'bg-primary/10 hover:bg-primary/20 border-primary/30 text-primary'}`}
           >
             <Plus className="w-4 h-4" />
-            {submittingAdminProf ? 'CADASTRANDO...' : 'ME CADASTRAR'}
+            {submittingAdminProf ? 'Cadastrando...' : 'Me cadastrar'}
           </button>
         )}
       </div>
@@ -62,8 +62,8 @@ export default function ProfessionalsSection({
           const todayAvailability = getAvailabilityForDay(availability, todayDow);
           const breakStart = todayAvailability?.break_start_time ? String(todayAvailability.break_start_time).slice(0, 5) : null;
           const breakEnd = todayAvailability?.break_end_time ? String(todayAvailability.break_end_time).slice(0, 5) : null;
-          const breakTimeText = breakStart && breakEnd ? `${breakStart} - ${breakEnd}` : 'SEM PAUSA';
-          const breakText = breakStart && breakEnd ? `PAUSA ${breakTimeText}` : breakTimeText;
+          const breakTimeText = breakStart && breakEnd ? `${breakStart} - ${breakEnd}` : 'Sem pausa';
+          const breakText = breakStart && breakEnd ? `Pausa ${breakTimeText}` : breakTimeText;
           const openEditor = () => {
             setEditingProfessionalId(p.id);
             setFormProfessional(buildProfessionalForm(p));
@@ -73,10 +73,10 @@ export default function ProfessionalsSection({
           return (
             <div key={p.id} className={`relative bg-dark-200 border rounded-custom p-5 ${isPending ? 'border-yellow-500/40' : isSelf ? 'border-primary/30' : 'border-gray-800'}`}>
               {isPending && (
-                <div className="absolute top-3 right-3 text-[10px] px-3 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/30 text-yellow-300 font-normal uppercase">AGUARDANDO</div>
+                <div className="absolute top-3 right-3 text-[10px] px-3 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/30 text-yellow-300 font-normal uppercase">Aguardando</div>
               )}
               {!isPending && isInactive && (
-                <span className="absolute top-3 right-3 text-[10px] px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-300 font-normal uppercase">INATIVO</span>
+                <span className="absolute top-3 right-3 text-[10px] px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-300 font-normal uppercase">Inativo</span>
               )}
 
               <div className="flex items-start gap-3 mb-3">
@@ -86,12 +86,12 @@ export default function ProfessionalsSection({
                   {!isInactive && (
                     <div className="flex items-center gap-2 mt-1">
                       <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${statusColor}`} />
-                      <span className={`text-xs ${isPending ? 'text-yellow-400' : 'text-gray-400'}`}>{statusLabel}</span>
+                      <span className={`text-xs uppercase ${isPending ? 'text-yellow-400' : 'text-gray-400'}`}>{statusLabel}</span>
                     </div>
                   )}
                   {p.occupation && <p className="text-xs text-gray-500 mt-1">{p.occupation}</p>}
                   {!isPending && p.years_experience != null && (
-                    <p className="text-xs text-gray-500 mt-1">{p.years_experience} ANOS DE EXPERIÊNCIA</p>
+                    <p className="uppercase text-xs text-gray-500 mt-1">{p.years_experience} Anos de experiência</p>
                   )}
                 </div>
               </div>
@@ -100,7 +100,7 @@ export default function ProfessionalsSection({
                 <>
                   <div className="text-sm text-gray-400 mb-3">{servicesCount} {counterPlural}</div>
                   {todayDow != null && (
-                    <div className="text-xs text-gray-500 mb-3">
+                    <div className="text-xs text-gray-500 mb-3 uppercase">
                       <Clock className="w-4 h-4 inline mr-1" />{breakText}
                     </div>
                   )}
@@ -130,8 +130,8 @@ export default function ProfessionalsSection({
 
               {isPending && isOwner && (
                 <div className="flex gap-2 mt-4">
-                  <button onClick={() => approvePartner(p)} className="flex-1 py-2 bg-green-500/20 hover:bg-green-500/30 border border-green-500/50 text-green-400 rounded-button text-sm font-normal uppercase">APROVAR</button>
-                  <button onClick={() => deleteProfessional(p)} className="flex-1 py-2 bg-red-500/10 border border-red-500/30 text-red-300 rounded-button text-sm font-normal uppercase">EXCLUIR</button>
+                  <button onClick={() => approvePartner(p)} className="flex-1 py-2 bg-green-500/20 hover:bg-green-500/30 border border-green-500/50 text-green-400 rounded-button text-sm font-normal uppercase">Aprovar</button>
+                  <button onClick={() => deleteProfessional(p)} className="flex-1 py-2 bg-red-500/10 border border-red-500/30 text-red-300 rounded-button text-sm font-normal uppercase">Excluir</button>
                 </div>
               )}
 
@@ -141,14 +141,14 @@ export default function ProfessionalsSection({
                     <div className="space-y-2 mt-2">
                       <div className="flex gap-2">
                         <button onClick={() => toggleStatusProfessional(p)} className={`flex-1 py-2 rounded-button text-sm border font-normal uppercase ${isActive ? 'bg-yellow-500/10 border-yellow-500/30 text-yellow-300' : 'bg-green-500/10 border-green-500/30 text-green-300'}`}>
-                          {isActive ? 'INATIVAR' : 'ATIVAR'}
+                          {isActive ? 'Inativar' : 'Ativar'}
                         </button>
-                        <button onClick={() => deleteProfessional(p)} className="flex-1 py-2 bg-red-500/10 border border-red-500/30 text-red-300 rounded-button text-sm font-normal uppercase">EXCLUIR</button>
+                        <button onClick={() => deleteProfessional(p)} className="flex-1 py-2 bg-red-500/10 border border-red-500/30 text-red-300 rounded-button text-sm font-normal uppercase">Excluir</button>
                       </div>
-                      <button onClick={openEditor} className="w-full py-2 bg-blue-500/20 border border-blue-500/50 text-blue-400 rounded-button text-sm font-normal uppercase">EDITAR</button>
+                      <button onClick={openEditor} className="w-full py-2 bg-blue-500/20 border border-blue-500/50 text-blue-400 rounded-button text-sm font-normal uppercase">Editar</button>
                     </div>
                   ) : isSelf ? (
-                    <button onClick={openEditor} className="w-full py-2 bg-blue-500/20 border border-blue-500/50 text-blue-400 rounded-button text-sm font-normal uppercase">EDITAR</button>
+                    <button onClick={openEditor} className="w-full py-2 bg-blue-500/20 border border-blue-500/50 text-blue-400 rounded-button text-sm font-normal uppercase">Editar</button>
                   ) : null}
                 </>
               )}

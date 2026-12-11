@@ -312,14 +312,14 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
             onClick={clearPicker}
             className="cursor-pointer rounded-full border border-[#3a3a3c] bg-transparent px-5 py-2 text-xs font-medium uppercase tracking-[0.06em] text-[#888]"
           >
-            LIMPAR
+            Limpar
           </button>
           <button
             type="button"
             onClick={confirmPicker}
             className="cursor-pointer rounded-full border-0 bg-[#d4a017] px-6 py-2 text-xs font-semibold uppercase tracking-[0.06em] text-black"
           >
-            DEFINIR
+            Definir
           </button>
         </div>
       </div>

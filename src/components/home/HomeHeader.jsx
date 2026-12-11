@@ -23,9 +23,9 @@ export default function HomeHeader({
             >
               {[...Array(14)].map((_, index) => (
                 <div key={index} className="flex items-center">
-                  <span className="text-black font-normal text-sm uppercase mx-4">TESTE 30 DIAS GRÁTIS</span>
+                  <span className="text-black font-normal text-sm uppercase mx-4">Teste 30 dias grátis</span>
                   <span className="text-black mx-4">●</span>
-                  <span className="text-black font-normal text-sm uppercase mx-4">TESTE 30 DIAS GRÁTIS</span>
+                  <span className="text-black font-normal text-sm uppercase mx-4">Teste 30 dias grátis</span>
                   <span className="text-black mx-4">●</span>
                 </div>
               ))}
@@ -43,7 +43,7 @@ export default function HomeHeader({
                 alt="Comvaga"
                 className="h-15 w-auto object-contain sm:h-17"
               />
-              <span className="text-2xl sm:text-3xl font-black">COMVAGA</span>
+              <span className="uppercase text-2xl sm:text-3xl font-black">Comvaga</span>
             </Link>
             <div className="absolute right-0 top-[40%] -translate-y-1/2">
               <SearchBoxComponent

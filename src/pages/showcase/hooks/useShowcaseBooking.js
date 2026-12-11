@@ -82,7 +82,7 @@ export function useShowcaseBooking({
         'schedule_blocked',
         'Agenda indisponível',
         'Este negócio precisa ativar um plano para receber novos agendamentos.',
-        'ENTENDI'
+        'Entendi'
       );
       return false;
     }
@@ -91,8 +91,8 @@ export function useShowcaseBooking({
         'schedule_need_login_confirm',
         'Login necessário',
         'Você precisa fazer login para agendar. Deseja fazer login agora?',
-        'IR PARA LOGIN',
-        'MAIS TARDE'
+        'Ir para login',
+        'Mais tarde'
       );
       if (ok) navigate('/login');
       return false;
@@ -106,7 +106,7 @@ export function useShowcaseBooking({
         'schedule_only_client',
         'Uso restrito',
         'Você está logado como PROFISSIONAL. Para agendar, entre como CLIENTE.',
-        'ENTENDI'
+        'Entendi'
       );
       return false;
     }

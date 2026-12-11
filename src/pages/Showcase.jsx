@@ -164,7 +164,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     showRetryableAlert(showcaseMessages.reviews_load_more_error, retry);
   };
 
-  const confirmKey = useCallback((key, fallbackTitle, fallbackBody, fallbackConfirm = 'CONFIRMAR', fallbackCancel = 'CANCELAR') => {
+  const confirmKey = useCallback((key, fallbackTitle, fallbackBody, fallbackConfirm = 'Confirmar', fallbackCancel = 'Cancelar') => {
     if (!feedbackScopeRef.current) return Promise.resolve(false);
     const m = showcaseMessages?.[key];
     return confirmCustom({
@@ -200,7 +200,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
 
   const toggleFavorite = async () => {
     if (!user) {
-      alertKey('favorite_need_login', 'Login necessário', 'É necessário login para favoritar.', 'ENTENDI');
+      alertKey('favorite_need_login', 'Login necessário', 'É necessário login para favoritar.', 'Entendi');
       return;
     }
     if (!userType) {
@@ -208,11 +208,11 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
       return;
     }
     if (userType !== 'client') {
-      alertKey('favorite_only_client', 'Acesso exclusivo', 'Apenas CLIENTE pode favoritar negócios.', 'ENTENDI');
+      alertKey('favorite_only_client', 'Acesso exclusivo', 'Apenas CLIENTE pode favoritar negócios.', 'Entendi');
       return;
     }
     if (!business?.id) {
-      alertKey('favorite_invalid_business', 'Negócio inválido', 'Negócio inválido.', 'ENTENDI');
+      alertKey('favorite_invalid_business', 'Negócio inválido', 'Negócio inválido.', 'Entendi');
       return;
     }
     try {
@@ -232,8 +232,8 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
         'review_need_login_confirm',
         'Login necessário',
         'Você precisa fazer login para deixar um depoimento. Deseja fazer login agora?',
-        'IR PARA LOGIN',
-        'MAIS TARDE'
+        'Ir para login',
+        'Mais tarde'
       );
       if (ok) navigate('/login');
       return;
@@ -243,7 +243,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
       return;
     }
     if (userType !== 'client') {
-      alertKey('review_only_client', 'Acesso exclusivo', 'Apenas CLIENTE pode deixar depoimentos.', 'ENTENDI');
+      alertKey('review_only_client', 'Acesso exclusivo', 'Apenas CLIENTE pode deixar depoimentos.', 'Entendi');
       return;
     }
     setReviewRating(0);
@@ -257,8 +257,8 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
         'review_need_login_confirm',
         'Login necessário',
         'Você precisa fazer login para deixar um depoimento. Deseja fazer login agora?',
-        'IR PARA LOGIN',
-        'MAIS TARDE'
+        'Ir para login',
+        'Mais tarde'
       );
       if (ok) navigate('/login');
       return;
@@ -268,11 +268,11 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
       return;
     }
     if (userType !== 'client') {
-      alertKey('review_only_client', 'Acesso exclusivo', 'Apenas CLIENTE pode deixar depoimentos.', 'ENTENDI');
+      alertKey('review_only_client', 'Acesso exclusivo', 'Apenas CLIENTE pode deixar depoimentos.', 'Entendi');
       return;
     }
     if (!business?.id) {
-      alertKey('review_invalid_business', 'Negócio inválido', 'Negócio inválido.', 'ENTENDI');
+      alertKey('review_invalid_business', 'Negócio inválido', 'Negócio inválido.', 'Entendi');
       return;
     }
     if (!Number.isInteger(reviewRating) || reviewRating < 1 || reviewRating > 5) return;
@@ -284,14 +284,14 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     } catch (error) {
       if (!isCurrent()) return;
       if (isRateLimitError(error)) {
-        alertKey('review_rate_limit', 'Limite de depoimentos atingido', 'Você já enviou muitos depoimentos hoje. Tente novamente mais tarde.', 'ENTENDI');
+        alertKey('review_rate_limit', 'Limite de depoimentos atingido', 'Você já enviou muitos depoimentos hoje. Tente novamente mais tarde.', 'Entendi');
         return;
       }
       console.error('Showcase review send error:', error);
       openAlert({
         title: getMsg('review_send_error_title', 'Erro ao enviar depoimento'),
         body: getMsg('review_send_error_body', 'Tente novamente em instantes.'),
-        buttonText: getMsg('common_ok', 'ENTENDI'),
+        buttonText: getMsg('common_ok', 'Entendi'),
       });
       return;
     }
@@ -308,7 +308,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     });
   };
 
-  const businessNameLabel = String(business?.name || '').trim() || 'NEGÓCIO';
+  const businessNameLabel = String(business?.name || '').trim() || 'Negócio';
   const {
     flow,
     hasSelectedServices,
@@ -385,7 +385,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
   const feedbackOverlay = <ShowcaseFeedbackOverlay isLight={isLight} />;
 
   if (loading && initial) return <>{feedbackOverlay}<PublicBusinessPreview business={initial} /></>;
-  if (loading) return <>{feedbackOverlay}<div className="min-h-screen bg-black flex items-center justify-center"><div className="text-primary text-2xl font-normal animate-pulse">CARREGANDO...</div></div></>;
+  if (loading) return <>{feedbackOverlay}<div className="min-h-screen bg-black flex items-center justify-center"><div className="uppercase text-primary text-2xl font-normal animate-pulse">Carregando...</div></div></>;
   if (error) return <>{feedbackOverlay}<div className="min-h-screen bg-black flex items-center justify-center p-4"><div className="max-w-md w-full bg-dark-100 border border-red-500/40 rounded-custom p-8 text-center"><AlertCircle className="w-14 h-14 text-red-400 mx-auto mb-4" /><h1 className="text-2xl font-normal text-white mb-2">Houve um erro ao carregar</h1><p className="text-gray-400 mb-6">{error}</p><button type="button" onClick={loadShowcase} className="w-full px-6 py-3 bg-primary/20 border border-primary/50 text-primary rounded-button font-normal uppercase">Tentar novamente</button></div></div></>;
   if (!business) return <>{feedbackOverlay}<NotFound /></>;
   if (!businessGroup) return (

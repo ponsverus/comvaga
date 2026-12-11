@@ -1,6 +1,6 @@
 export const appointments = {
   official_time_unavailable: 'Horário indisponível. Dados de hoje incompletos.',
-  official_time_retry_action: 'TENTAR NOVAMENTE',
+  official_time_retry_action: 'Tentar novamente',
   booking_confirmed: {
     title: 'Concluído',
     body: 'O atendimento foi concluído.',
@@ -27,9 +27,9 @@ export const appointments = {
     body: 'Tem certeza que deseja cancelar este agendamento?',
     variant: 'warning',
     screen: 'dark',
-    confirmText: 'CANCELAR',
-    cancelText: 'VOLTAR',
-    buttonText: 'CANCELAR',
+    confirmText: 'Cancelar',
+    cancelText: 'Voltar',
+    buttonText: 'Cancelar',
   },
   booking_canceled: {
     title: 'Agendamento cancelado',

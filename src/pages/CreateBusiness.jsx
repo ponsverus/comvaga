@@ -15,7 +15,7 @@ function onlyTrim(v) {
 function FieldRow({ label, children, last = false, alignStart = false }) {
   return (
     <div className={`flex ${alignStart ? 'items-start' : 'items-center'} gap-3 px-5 py-3 ${last ? '' : 'border-b border-gray-800'}`}>
-      <label className="w-[96px] shrink-0 text-sm tracking-wide text-white-500">{label}</label>
+      <label className="w-[96px] shrink-0 text-sm tracking-wide text-white-500 uppercase">{label}</label>
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
@@ -32,7 +32,7 @@ function SplitRow({ children, last = false }) {
 function SplitField({ label, children, divider = false }) {
   return (
     <div className={`flex items-center gap-3 px-5 py-3 ${divider ? 'border-r border-gray-800' : ''}`}>
-      <label className="w-[62px] shrink-0 text-sm tracking-wide text-white-500">{label}</label>
+      <label className="w-[62px] shrink-0 text-sm tracking-wide text-white-500 uppercase">{label}</label>
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
@@ -187,7 +187,7 @@ export default function CreateBusiness({ user }) {
           className="inline-flex items-center gap-2 text-gray-400 hover:text-primary mb-12 transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span className="text-sm font-normal tracking-wider">VOLTAR</span>
+          <span className="uppercase text-sm font-normal tracking-wider">Voltar</span>
         </button>
 
         <div className="flex justify-center mb-8">
@@ -195,57 +195,57 @@ export default function CreateBusiness({ user }) {
         </div>
 
         <div className="text-center mb-10">
-          <h1 className="text-4xl font-normal mb-3 tracking-wide">NOVO NEGÓCIO</h1>
+          <h1 className="uppercase text-4xl font-normal mb-3 tracking-wide">Novo negócio</h1>
           <p className="text-gray-500 text-base font-normal">
-            <span>AGORA, PREENCHA OS DADOS DO</span>
-            <span className="block text-primary sm:inline"> PRÓXIMO NEGÓCIO</span>
+            <span className="uppercase">Agora, preencha os dados do</span>
+            <span className="uppercase block text-primary sm:inline"> Próximo negócio</span>
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="overflow-hidden rounded-custom border border-gray-800 bg-dark-100">
-            <FieldRow label="NOME">
+            <FieldRow label="Nome">
               <input
                 type="text"
                 value={formData.businessName}
                 onChange={(e) => handleNameChange(e.target.value)}
-                placeholder="EX: BLACKLINE"
-                className={`${fieldInputClass} uppercase`}
+                placeholder="Ex: Blackline"
+                className={`placeholder:uppercase ${fieldInputClass} uppercase`}
                 required
               />
             </FieldRow>
 
-            <FieldRow label="TELEFONE">
+            <FieldRow label="Telefone">
               <input
                 type="tel"
                 value={formData.phone}
                 onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-                placeholder="WHATSAPP"
-                className={fieldInputClass}
+                placeholder="WhatsApp"
+                className={`placeholder:uppercase ${fieldInputClass}`}
                 required
               />
             </FieldRow>           
 
-            <FieldRow label="TIPO">
+            <FieldRow label="Tipo">
               <input
                 type="text"
                 value={formData.businessType}
                 onChange={(e) => setFormData(prev => ({ ...prev, businessType: e.target.value.toUpperCase() }))}
-                placeholder="ESTÚDIO"
-                className={`${fieldInputClass} uppercase`}
+                placeholder="Estúdio"
+                className={`placeholder:uppercase ${fieldInputClass} uppercase`}
                 required
               />
             </FieldRow>
 
-            <FieldRow label="SUA URL">
+            <FieldRow label="Sua URL">
               <div className="flex min-w-0 items-center gap-2">
                 <span className="shrink-0 text-sm text-gray-600">COMVAGA.COM.BR/V/</span>
                 <input
                   type="text"
                   value={formData.urlBusiness}
                   onChange={(e) => setFormData(prev => ({ ...prev, urlBusiness: generateSlug(e.target.value) }))}
-                  placeholder="BLACKLINE"
-                  className={`${fieldInputClass} uppercase`}
+                  placeholder="Blackline"
+                  className={`placeholder:uppercase ${fieldInputClass} uppercase`}
                   required
                   pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$"
                 />
@@ -263,7 +263,7 @@ export default function CreateBusiness({ user }) {
                 />
               </SplitField>
 
-              <SplitField label="BAIRRO">
+              <SplitField label="Bairro">
                 <input
                   type="text"
                   value={formData.neighborhood}
@@ -275,7 +275,7 @@ export default function CreateBusiness({ user }) {
             </SplitRow>
 
             <SplitRow>
-              <SplitField label="RUA" divider>
+              <SplitField label="Rua" divider>
                 <input
                   type="text"
                   value={formData.street}
@@ -285,7 +285,7 @@ export default function CreateBusiness({ user }) {
                 />
               </SplitField>
 
-              <SplitField label="NÚMERO">
+              <SplitField label="Número">
                 <input
                   type="text"
                   value={formData.number}
@@ -296,18 +296,18 @@ export default function CreateBusiness({ user }) {
               </SplitField>
             </SplitRow>
 
-            <FieldRow label="COMPL.">
+            <FieldRow label="Compl.">
               <input
                 type="text"
                 value={formData.complement}
                 onChange={(e) => setFormData(prev => ({ ...prev, complement: e.target.value }))}
-                className={fieldInputClass}
-                placeholder="OPCIONAL"
+                className={`placeholder:uppercase ${fieldInputClass}`}
+                placeholder="Opcional"
               />
             </FieldRow>
 
             <SplitRow last>
-              <SplitField label="CIDADE" divider>
+              <SplitField label="Cidade" divider>
                 <input
                   type="text"
                   value={formData.city}
@@ -317,13 +317,13 @@ export default function CreateBusiness({ user }) {
                 />
               </SplitField>
 
-              <SplitField label="ESTADO">
+              <SplitField label="Estado">
                 <input
                   type="text"
                   value={formData.state}
                   onChange={(e) => setFormData(prev => ({ ...prev, state: e.target.value }))}
-                  placeholder="EX: MG"
-                  className={fieldInputClass}
+                  placeholder="Ex: MG"
+                  className={`placeholder:uppercase ${fieldInputClass}`}
                   required
                 />
               </SplitField>
@@ -333,9 +333,9 @@ export default function CreateBusiness({ user }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 bg-primary/10 border border-primary/30 hover:border-primary/60 hover:bg-primary/20 text-primary rounded-full font-normal text-sm tracking-wider transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="uppercase w-full py-3 bg-primary/10 border border-primary/30 hover:border-primary/60 hover:bg-primary/20 text-primary rounded-full font-normal text-sm tracking-wider transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {loading ? 'CRIANDO...' : 'CRIAR NEGÓCIO'}
+            {loading ? 'Criando...' : 'Criar negócio'}
           </button>
         </form>
       </div>

@@ -82,7 +82,7 @@ export default function ResetPassword({ defaultRedirect = '/login' }) {
           className="inline-flex items-center gap-2 text-gray-400 hover:text-primary mb-12 transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span className="text-sm font-normal tracking-wider">VOLTAR</span>
+          <span className="uppercase text-sm font-normal tracking-wider">Voltar</span>
         </Link>
 
         <div className="flex justify-center mb-8">
@@ -96,25 +96,25 @@ export default function ResetPassword({ defaultRedirect = '/login' }) {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="overflow-hidden rounded-custom border border-gray-800 bg-dark-100/50 backdrop-blur-sm">
             <div className="flex items-center gap-3 border-b border-gray-800 px-5 py-3">
-              <label className="w-[86px] shrink-0 text-sm tracking-wide text-white-500">SENHA</label>
+              <label className="uppercase w-[86px] shrink-0 text-sm tracking-wide text-white-500">Senha</label>
               <input
                 type="password"
-                placeholder="NOVA SENHA"
+                placeholder="Nova senha"
                 value={newPassword}
                 onChange={(event) => setNewPassword(event.target.value)}
-                className="w-full bg-transparent px-0 py-2 text-sm text-white placeholder-gray-600 outline-none focus:text-white"
+                className="placeholder:uppercase w-full bg-transparent px-0 py-2 text-sm text-white placeholder-gray-600 outline-none focus:text-white"
                 required
               />
             </div>
 
             <div className="flex items-center gap-3 px-5 py-3">
-              <label className="w-[86px] shrink-0 text-sm tracking-wide text-white-500">CONFIRM.</label>
+              <label className="uppercase w-[86px] shrink-0 text-sm tracking-wide text-white-500">Confirm.</label>
               <input
                 type="password"
-                placeholder="REPETIR SENHA"
+                placeholder="Repetir senha"
                 value={newPassword2}
                 onChange={(event) => setNewPassword2(event.target.value)}
-                className="w-full bg-transparent px-0 py-2 text-sm text-white placeholder-gray-600 outline-none focus:text-white"
+                className="placeholder:uppercase w-full bg-transparent px-0 py-2 text-sm text-white placeholder-gray-600 outline-none focus:text-white"
                 required
               />
             </div>
@@ -123,15 +123,15 @@ export default function ResetPassword({ defaultRedirect = '/login' }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 bg-gradient-to-r from-primary to-yellow-600 text-black font-normal rounded-button hover:shadow-lg hover:shadow-primary/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="uppercase w-full py-4 bg-gradient-to-r from-primary to-yellow-600 text-black font-normal rounded-button hover:shadow-lg hover:shadow-primary/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? (
-              <span className="flex items-center justify-center gap-2">
+              <span className="uppercase flex items-center justify-center gap-2">
                 <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
-                SALVANDO...
+                Salvando...
               </span>
             ) : (
-              'SALVAR NOVA SENHA'
+              'Salvar nova senha'
             )}
           </button>
         </form>

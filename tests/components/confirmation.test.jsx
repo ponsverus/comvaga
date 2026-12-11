@@ -18,7 +18,7 @@ describe('BookingConfirmedModal', () => {
   });
   it('apresenta data e hora confirmadas', () => {
     render(<BookingConfirmedModal {...defaultProps} open />);
-    expect(screen.getByText('AGENDADO :)')).toBeInTheDocument();
+    expect(screen.getByText('Agendado :)')).toBeInTheDocument();
     expect(screen.getByText('09:00')).toBeInTheDocument();
     expect(screen.getByText(/16\.11\.2026/)).toBeInTheDocument();
   });

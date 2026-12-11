@@ -3,7 +3,7 @@ export default function ThemeToggle({ value, onChange, loading }) {
 
   return (
     <div className="flex items-center gap-3">
-      <span className={`text-sm font-normal uppercase transition-colors ${!isLight ? 'text-primary' : 'text-gray-600'}`}>DARK</span>
+      <span className={`text-sm font-normal uppercase transition-colors ${!isLight ? 'text-primary' : 'text-gray-600'}`}>Dark</span>
       <button
         type="button"
         disabled={loading}
@@ -13,7 +13,7 @@ export default function ThemeToggle({ value, onChange, loading }) {
       >
         <span className={`inline-block h-5 w-5 rounded-full shadow-md transition-all duration-300 ${isLight ? 'translate-x-7 bg-gray-900' : 'translate-x-1 bg-primary'}`} />
       </button>
-      <span className={`text-xs font-normal uppercase transition-colors ${isLight ? 'text-primary' : 'text-gray-600'}`}>WHITE</span>
+      <span className={`text-xs font-normal uppercase transition-colors ${isLight ? 'text-primary' : 'text-gray-600'}`}>White</span>
     </div>
   );
 }

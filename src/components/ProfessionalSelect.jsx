@@ -63,7 +63,7 @@ export default function ProfessionalSelect({
             </div>
           </>
         ) : (
-          <span className="text-gray-500 flex-1 text-left">{placeholder}</span>
+          <span className="text-gray-500 flex-1 text-left uppercase">{placeholder}</span>
         )}
         <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform shrink-0 ${open ? 'rotate-180' : ''}`} />
       </button>

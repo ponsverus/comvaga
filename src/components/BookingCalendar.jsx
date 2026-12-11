@@ -186,7 +186,7 @@ export default function BookingCalendar({
             <div id={serviceNameId} className={`font-normal truncate ${titleColor}`}>{service?.name}</div>
             <div className={`text-xs mt-0.5 ${subtitleColor}`}>
               <span className="uppercase">{professional?.name}</span>
-              {service?.duration_minutes && <span className={`ml-2 ${subMutedColor}`}>• {service.duration_minutes} MIN</span>}
+              {service?.duration_minutes && <span className={`uppercase ml-2 ${subMutedColor}`}>• {service.duration_minutes} Min</span>}
               <span className="ml-2 text-voferta">• R$ {displayedPrice}</span>
             </div>
           </div>
@@ -283,7 +283,7 @@ export default function BookingCalendar({
               {slotsLoading && (
                 <div className={`flex items-center justify-center py-8 ${loadingColor}`}>
                   <Loader2 className="w-5 h-5 animate-spin mr-2" />
-                  <span className="text-sm">BUSCANDO HORÁRIOS...</span>
+                  <span className="uppercase text-sm">Buscando horários...</span>
                 </div>
               )}
 
@@ -314,7 +314,7 @@ export default function BookingCalendar({
                           </div>
                         )}
                         {showAll && extraSlots.length === 0 && (
-                          <p className={`text-center text-xs mt-3 ${isLight ? 'text-gray-400' : 'text-gray-600'}`}>ESCOLHA ACIMA</p>
+                          <p className={`uppercase text-center text-xs mt-3 ${isLight ? 'text-gray-400' : 'text-gray-600'}`}>Escolha acima</p>
                         )}
                       </>
                     ) : (

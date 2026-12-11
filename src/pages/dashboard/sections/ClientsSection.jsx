@@ -29,17 +29,17 @@ function ClientCard({ client, itemLabelText, onBookForClient }) {
       </div>
 
       <div className="mb-4 space-y-3">
-        <div className="text-xs text-gray-500 uppercase mb-3">ÚLTIMO AGENDAMENTO</div>
+        <div className="text-xs text-gray-500 uppercase mb-3">Último agendamento</div>
         <div className="min-w-0">
           <div className="text-primary text-sm leading-snug break-words">{client.latest_service_name || itemLabelText}</div>
         </div>
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div className="min-w-0">
-            <div className="text-xs text-gray-500 mb-1">DATA</div>
+            <div className="uppercase text-xs text-gray-500 mb-1">Data</div>
             <div className="text-white truncate">{formatDateBRFromISO(client.latest_date)}</div>
           </div>
           <div className="min-w-0">
-            <div className="text-xs text-gray-500 mb-1">VALOR</div>
+            <div className="uppercase text-xs text-gray-500 mb-1">Valor</div>
             <div className="text-white truncate">R$ {formatMoneyBR(client.latest_price)}</div>
           </div>
         </div>
@@ -51,7 +51,7 @@ function ClientCard({ client, itemLabelText, onBookForClient }) {
         className="mt-auto w-full py-2 bg-primary/20 hover:bg-primary/30 border border-primary/50 text-primary rounded-button text-sm font-normal uppercase transition-all flex items-center justify-center gap-2"
       >
         <CalendarIcon className="w-4 h-4" />
-        AGENDAR CLIENTE
+        Agendar cliente
       </button>
     </div>
   );
@@ -122,11 +122,11 @@ export default function ClientsSection({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-normal">CLIENTES</h2>
+        <h2 className="uppercase text-2xl font-normal">Clientes</h2>
       </div>
 
       {clientsLoading ? (
-        <div className="text-gray-500 text-center py-12">CARREGANDO CLIENTES...</div>
+        <div className="uppercase text-gray-500 text-center py-12">Carregando clientes...</div>
       ) : clientsError ? (
         null
       ) : clients.length > 0 ? (

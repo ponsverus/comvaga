@@ -85,7 +85,7 @@ function ProfessionalServicesBlock({
     <div className="bg-dark-200 border border-gray-800 rounded-custom p-6">
       <div className="flex items-center justify-between mb-4">
         <div className="font-normal text-lg uppercase">{professional.name}</div>
-        <div className="text-xs text-gray-500">{totalCount} {totalCount === 1 ? counterSingular : counterPlural}</div>
+        <div className="text-xs text-gray-500 uppercase">{totalCount} {totalCount === 1 ? counterSingular : counterPlural}</div>
       </div>
 
       {totalCount ? (
@@ -102,7 +102,7 @@ function ProfessionalServicesBlock({
                 return (
                   <div key={s.id} className={`relative bg-dark-100 border rounded-custom p-5 ${isInactive ? 'border-gray-700' : 'border-gray-800'}`}>
                     <div className="flex justify-between items-start mb-4">
-                      <span className="inline-flex items-center rounded-full border border-gray-700 bg-transparent px-3 py-1 text-xs text-gray-500">{s.duration_minutes} MIN</span>
+                      <span className="uppercase inline-flex items-center rounded-full border border-gray-700 bg-transparent px-3 py-1 text-xs text-gray-500">{s.duration_minutes} Min</span>
                       {effectivePrice < price ? (
                         <div className="text-xl font-normal text-green-400">R$ {formatMoneyBR(effectivePrice)}</div>
                       ) : (<div className="text-xl font-normal text-primary">R$ {formatMoneyBR(price)}</div>)}
@@ -111,20 +111,20 @@ function ProfessionalServicesBlock({
                       <span>{s.name}</span>
                       {isInactive && <span className="w-2.5 h-2.5 rounded-full bg-gray-500 shrink-0" />}
                     </h3>
-                    <p className="text-xs text-gray-500 mb-4 uppercase">PROF: {professional.name}</p>
+                    <p className="text-xs text-gray-500 mb-4 uppercase">Prof: {professional.name}</p>
                     <div className="space-y-2">
                       <div className="flex gap-2">
                         <button onClick={() => toggleStatusService(s)} className={`flex-1 py-2 rounded-button text-sm border font-normal uppercase ${isInactive ? 'bg-green-500/10 border-green-500/30 text-green-300' : 'bg-yellow-500/10 border-yellow-500/30 text-yellow-300'}`}>
-                          {isInactive ? 'ATIVAR' : 'INATIVAR'}
+                          {isInactive ? 'Ativar' : 'Inativar'}
                         </button>
-                        <button onClick={() => deleteService(s)} className="flex-1 py-2 bg-red-500/10 border border-red-500/30 text-red-300 rounded-button text-sm font-normal uppercase">EXCLUIR</button>
+                        <button onClick={() => deleteService(s)} className="flex-1 py-2 bg-red-500/10 border border-red-500/30 text-red-300 rounded-button text-sm font-normal uppercase">Excluir</button>
                       </div>
                       <button onClick={async () => {
                           if (!await checkProfessionalAccess(s.professional_id)) return;
                           setEditingServiceId(s.id);
                           setFormService({ name: s.name || '', duration_minutes: String(s.duration_minutes ?? ''), price: String(s.price ?? ''), offer_price: String(s.offer_price ?? ''), professional_id: s.professional_id || '' });
                           setShowNewService(true);
-                        }} className="w-full py-2 bg-blue-500/20 border border-blue-500/50 text-blue-400 rounded-button text-sm font-normal uppercase">EDITAR</button>
+                        }} className="w-full py-2 bg-blue-500/20 border border-blue-500/50 text-blue-400 rounded-button text-sm font-normal uppercase">Editar</button>
                     </div>
                   </div>
                 );
@@ -169,6 +169,7 @@ function ProfessionalServicesBlock({
 }
 
 export default function ServicesSection({
+  businessGroup,
   sectionTitle,
   partnerProfessional,
   setShowNewService,
@@ -190,7 +191,7 @@ export default function ServicesSection({
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-normal">{sectionTitle}</h2>
+        <h2 className={businessGroup === 'services' ? 'text-2xl font-normal uppercase' : 'text-2xl font-normal'}>{sectionTitle}</h2>
         <button
           onClick={() => { const profId = partnerProfessional ? partnerProfessional.id : ''; setShowNewService(true); setEditingServiceId(null); setFormService({ ...EMPTY_SERVICE_FORM, professional_id: profId }); }}
           className="flex items-center gap-2 px-5 py-2.5 rounded-button font-normal uppercase border bg-gradient-to-r from-primary to-yellow-600 text-black border-transparent">
