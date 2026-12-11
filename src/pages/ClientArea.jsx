@@ -4,6 +4,9 @@ import { Link, useNavigate } from 'react-router';
 import { LogOut } from 'lucide-react';
 import { SearchIcon, TimePastIcon, UserIcon } from '../components/icons';
 import AppFooter from '../components/AppFooter';
+import SectionLoadStatus from '../components/SectionLoadStatus';
+import { ptBR } from '../feedback/messages/ptBR';
+import { useSectionLoadFeedback } from '../feedback/useSectionLoadFeedback';
 import MobileImagePickerButton from '../components/MobileImagePickerButton';
 import { useFeedback } from '../feedback/useFeedback';
 import { getPublicUrl } from '../utils/storage';
@@ -88,7 +91,8 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     applyProfile,
   } = useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm });
 
-  const [clientId, setClientId] = useState(null);
+  const [clientIdentity, setClientIdentity] = useState(null);
+  const clientId = clientIdentity?.account === account ? clientIdentity.id : null;
   const {
     appointments,
     favorites,
@@ -107,8 +111,11 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     appointmentsByStatus,
     fetchAppointments,
     fetchFavorites,
-    applyInitialRows,
+    applyInitialAppointments,
+    applyInitialFavorites,
     clearActivity,
+    sections,
+    loadSection,
     subscribeRealtime,
     cancelAppointment,
     rebookAppointment,
@@ -119,47 +126,51 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     loadMoreFavorites,
   } = useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navigate });
 
-  const fetchClientId = useCallback(async () => {
-    return fetchCurrentClientId();
-  }, []);
-
   useEffect(() => {
     if (!account.userId) return;
     let active = true;
-    async function loadData() {
+    const isActive = () => active;
+    clearActivity();
+
+    loadSection('account', {
+      isActive,
+      load: () => fetchClientProfile(account.userId),
+      apply: applyProfile,
+    });
+
+    async function loadActivity() {
       try {
-        const [profile, currentClientId] = await Promise.all([
-          fetchClientProfile(account.userId),
-          fetchClientId(),
-        ]);
+        const currentClientId = await fetchCurrentClientId();
         if (!active) return;
-        setClientId(currentClientId);
-        const [appointmentsRows, favoriteRows] = await Promise.all([
-          fetchAppointments({ clientId: currentClientId, limit: PAGE_SIZE + 1 }),
-          fetchFavorites({ clientId: currentClientId, limit: PAGE_SIZE + 1 }),
-        ]);
-        if (!active) return;
-        applyProfile(profile);
-        await applyInitialRows(appointmentsRows, favoriteRows, () => active);
+        if (!currentClientId) throw new Error('Perfil de cliente indisponível');
+        setClientIdentity({ account, id: currentClientId });
+        loadSection('appointments', {
+          isActive,
+          load: () => fetchAppointments({ clientId: currentClientId, limit: PAGE_SIZE + 1 }),
+          apply: applyInitialAppointments,
+        });
+        loadSection('favorites', {
+          isActive,
+          load: () => fetchFavorites({ clientId: currentClientId, limit: PAGE_SIZE + 1 }),
+          apply: applyInitialFavorites,
+        });
       } catch (error) {
         if (!active) return;
         const requestKey = getRequestErrorKey(error);
-        if (requestKey === 'alerts.request_timeout') {
-          uiAlert(requestKey, 'warning');
-        } else if (requestKey === 'alerts.rate_limit_exceeded') {
-          uiAlert(requestKey, 'warning');
-        } else {
-          console.error('Client area load error:', error);
-          uiAlert('clientArea.load_data_error', 'warning');
-        }
-        clearActivity();
+        uiAlert(requestKey || 'clientArea.load_data_error', 'warning');
       } finally {
         if (active) setLoadedAccount(account);
       }
     }
-    void loadData();
+    void loadActivity();
     return () => { active = false; };
-  }, [account, fetchClientId, fetchAppointments, fetchFavorites, applyProfile, applyInitialRows, clearActivity, uiAlert]);
+  }, [account, fetchAppointments, fetchFavorites, applyProfile, applyInitialAppointments,
+    applyInitialFavorites, clearActivity, loadSection, uiAlert]);
+
+  const sectionMessages = ptBR.clientArea.section_load_errors;
+  useSectionLoadFeedback(loading ? undefined : sections[activeTab], sectionMessages[activeTab]);
+  useSectionLoadFeedback(!loading && activeTab === 'appointments' ? sections.reviews : undefined, sectionMessages.reviews);
+  const profileReady = sections.account?.status === 'ready';
 
   useEffect(() => subscribeRealtime(), [subscribeRealtime]);
 
@@ -181,7 +192,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     ) : (
       <button
         type="button"
-        disabled={saving}
+        disabled={saving || (!profileReady && (field === 'name' || field === 'phone'))}
         onClick={() => startAccountEditing(field)}
         className={`uppercase ${dataEditButtonClass}`}
       >
@@ -189,8 +200,8 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
       </button>
     )
   );
-  const avatarUrl      = getPublicUrl('avatars', avatarPath);
-  const clientName  = String(profileName || user?.user_metadata?.name || '—').trim();
+  const avatarUrl = profileReady ? getPublicUrl('avatars', avatarPath) : '';
+  const clientName  = String((profileReady && profileName) || user?.user_metadata?.name || '—').trim();
   const avatarFallback = clientName?.[0]?.toUpperCase() || '?';
   if (loading) {
     return (
@@ -218,11 +229,13 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                   <p className="uppercase text-xs text-blue-400 -mt-1">Cliente</p>
                 </div>
               </Link>
-              <MobileImagePickerButton
-                label="Alterar foto do perfil"
-                uploading={uploadingAvatar}
-                onClick={openFilePicker}
-              />
+              {profileReady && (
+                <MobileImagePickerButton
+                  label="Alterar foto do perfil"
+                  uploading={uploadingAvatar}
+                  onClick={openFilePicker}
+                />
+              )}
             </div>
             <div className="flex items-center gap-2">
               <div ref={desktopSearchRef} className="relative hidden md:block">
@@ -271,7 +284,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                 )}
               </div>
               <input ref={fileInputRef} type="file" accept={IMAGE_ACCEPT} onChange={onPickAvatar} className="hidden" />
-              <button onClick={openFilePicker} disabled={uploadingAvatar} className="hidden h-9 px-5 bg-dark-200 border border-gray-800 hover:border-primary/50 rounded-button text-sm transition-all uppercase focus:outline-none sm:inline-block">
+              <button onClick={openFilePicker} disabled={uploadingAvatar || !profileReady} className="hidden h-9 px-5 bg-dark-200 border border-gray-800 hover:border-primary/50 rounded-button text-sm transition-all uppercase focus:outline-none sm:inline-block">
                 {uploadingAvatar ? 'Enviando...' : 'Foto'}
               </button>
               <button onClick={() => onLogout?.()} className="h-7 sm:h-9 flex items-center gap-2 px-5 max-sm:px-4 md:px-4 bg-red-600 hover:bg-red-700 text-white rounded-button text-sm transition-all uppercase focus:outline-none">
@@ -321,11 +334,11 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8 items-start">
           <button onClick={() => setActiveTab('appointments')} className="bg-dark-100 border border-gray-800 rounded-custom p-6 hover:border-primary/50 transition-all text-left">
             <TimePastIcon className="w-8 h-8 text-blue-400 mb-3" />
-            <h3 className="uppercase text-lg font-normal mb-1">{appointments.length} Agendamentos</h3>
+            <h3 className="uppercase text-lg font-normal mb-1">{sections.appointments?.status === 'ready' ? `${appointments.length} ` : ''}Agendamentos</h3>
           </button>
           <button onClick={() => setActiveTab('favorites')} className="bg-dark-100 border border-gray-800 rounded-custom p-6 hover:border-primary/50 transition-all text-left">
             <Heart filled size={32} className="text-red-500 mb-3" />
-            <h3 className="uppercase text-lg font-normal mb-1">{favorites.length} Favoritos</h3>
+            <h3 className="uppercase text-lg font-normal mb-1">{sections.favorites?.status === 'ready' ? `${favorites.length} ` : ''}Favoritos</h3>
           </button>
           <button onClick={() => setActiveTab('account')} className="bg-dark-100 border border-gray-800 rounded-custom p-6 hover:border-primary/50 transition-all text-left">
             <UserIcon className="w-8 h-8 text-primary mb-3" />
@@ -354,47 +367,56 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
             </h2>
 
             {activeTab === 'appointments' && (
-              <BookingsSection
-                clientName={profileName}
-                groups={appointmentsByStatus}
-                hasMore={appointmentsHasMore}
-                loadingMore={appointmentsLoadingMore}
-                onLoadMore={loadMoreAppointments}
-                onCancel={cancelAppointment}
-                onRebook={rebookAppointment}
-                onOpenReview={openReview}
-                reviewsByBooking={reviewsByAppointment}
-                reviewTarget={reviewTarget}
-                reviewRating={reviewRating}
-                setReviewRating={setReviewRating}
-                reviewText={reviewText}
-                setReviewText={setReviewText}
-                reviewLoading={reviewLoading}
-                onSubmitReview={submitAppointmentReview}
-              />
+              sections.appointments?.status === 'ready' ? (
+                <BookingsSection
+                  clientName={clientName}
+                  groups={appointmentsByStatus}
+                  hasMore={appointmentsHasMore}
+                  loadingMore={appointmentsLoadingMore}
+                  onLoadMore={loadMoreAppointments}
+                  onCancel={cancelAppointment}
+                  onRebook={rebookAppointment}
+                  onOpenReview={openReview}
+                  reviewsByBooking={reviewsByAppointment}
+                  reviewTarget={reviewTarget}
+                  reviewRating={reviewRating}
+                  setReviewRating={setReviewRating}
+                  reviewText={reviewText}
+                  setReviewText={setReviewText}
+                  reviewLoading={reviewLoading}
+                  onSubmitReview={submitAppointmentReview}
+                />
+              ) : <SectionLoadStatus section={sections.appointments || { status: 'failed' }} messages={sectionMessages.appointments} />
             )}
 
             {activeTab === 'favorites' && (
-              <FavoritesSection
-                favorites={favorites}
-                removingFavoriteId={removingFavoriteId}
-                hasMore={favoritesHasMore}
-                loadingMore={favoritesLoadingMore}
-                onRemove={removeFavorite}
-                onLoadMore={loadMoreFavorites}
-              />
+              sections.favorites?.status === 'ready' ? (
+                <FavoritesSection
+                  favorites={favorites}
+                  removingFavoriteId={removingFavoriteId}
+                  hasMore={favoritesHasMore}
+                  loadingMore={favoritesLoadingMore}
+                  onRemove={removeFavorite}
+                  onLoadMore={loadMoreFavorites}
+                />
+              ) : <SectionLoadStatus section={sections.favorites || { status: 'failed' }} messages={sectionMessages.favorites} />
             )}
 
             {activeTab === 'account' && (
               <>
+                {!profileReady && (
+                  <div className="px-4 sm:px-6">
+                    <SectionLoadStatus section={sections.account} messages={sectionMessages.account} />
+                  </div>
+                )}
                 <div className="flex items-start gap-3 border-b border-gray-800 px-4 py-3 sm:px-6">
                   <span className="uppercase w-[74px] shrink-0 py-2 text-[14px] leading-5 text-gray-500">Nome</span>
                   <div className="min-w-0 flex-1">
                     <input
                       type="text"
-                      value={profileName}
+                      value={profileReady ? profileName : ''}
                       onChange={(e) => setProfileName(e.target.value)}
-                      readOnly={!isAccountFieldEditing('name')}
+                      readOnly={!profileReady || !isAccountFieldEditing('name')}
                       className={`placeholder:uppercase ${dataInputClass} uppercase ${accountInputStateClass(isAccountFieldEditing('name'))}`}
                       placeholder="Nome do perfil"
                     />
@@ -422,9 +444,9 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                   <div className="min-w-0 flex-1">
                     <input
                       type="tel"
-                      value={clientPhone}
+                      value={profileReady ? clientPhone : ''}
                       onChange={(e) => setClientPhone(e.target.value)}
-                      readOnly={!isAccountFieldEditing('phone')}
+                      readOnly={!profileReady || !isAccountFieldEditing('phone')}
                       className={`placeholder:uppercase ${dataInputClass} uppercase ${accountInputStateClass(isAccountFieldEditing('phone'))}`}
                       placeholder="WhatsApp"
                     />

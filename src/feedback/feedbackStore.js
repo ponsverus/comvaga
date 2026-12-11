@@ -99,7 +99,7 @@ export async function retryFeedback(payload) {
     publish();
     return;
   }
-  if (!retry.success && getFeedbackState().payload === payload) {
+  if (!retry.success && getFeedbackState().payload === payload && (result !== false || !retry.failure)) {
     if (result === false) publish();
     else dismissFeedback(true);
     return;

@@ -25,6 +25,7 @@ export default function ProfessionalsSection({
   partnerProfessional,
   services,
   servicesCountByProfessional,
+  showServiceCounts = true,
   counterPlural,
   todayDow,
   approvePartner,
@@ -98,7 +99,7 @@ export default function ProfessionalsSection({
 
               {!isPending && (
                 <>
-                  <div className="text-sm text-gray-400 mb-3">{servicesCount} {counterPlural}</div>
+                  {showServiceCounts && <div className="text-sm text-gray-400 mb-3">{servicesCount} {counterPlural}</div>}
                   {todayDow != null && (
                     <div className="text-xs text-gray-500 mb-3 uppercase">
                       <Clock className="w-4 h-4 inline mr-1" />{breakText}

@@ -3,6 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router';
 import { CalendarIcon, ProfessionalIcon, TrendingUpIcon, UsersIcon } from '../components/icons';
 import AppFooter from '../components/AppFooter';
+import SectionLoadStatus from '../components/SectionLoadStatus';
+import { ptBR } from '../feedback/messages/ptBR';
+import { useSectionLoadFeedback } from '../feedback/useSectionLoadFeedback';
 import MobileImagePickerButton from '../components/MobileImagePickerButton';
 import { Eye, LogOut, AlertCircle } from 'lucide-react';
 import { formatPhoneForDisplay } from '../utils/phone';
@@ -80,6 +83,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     galleryLoadingMore,
     ownerBusinessCount,
     bootstrapState,
+    sections,
     error,
     serverNow,
     clockUnavailable,
@@ -244,13 +248,26 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     professionals.some(p => p.user_id === user?.id),
   [professionals, user?.id]);
 
+  const sectionMessages = ptBR.dashboard.section_load_errors;
+  const serviceMessages = sectionMessages.services[businessGroup];
+  const sectionKey = activeTab === 'business-info' ? 'gallery' : activeTab;
+  const teamReady = sections.professionals?.status === 'ready';
+  useSectionLoadFeedback(
+    bootstrapState === 'ready' ? sections[sectionKey] : undefined,
+    sectionKey === 'services' ? serviceMessages : sectionMessages[sectionKey]
+  );
+
+  const refreshReadyAppointments = useCallback((options) => (
+    sections.appointments?.status === 'ready' ? reloadAppointments(options) : true
+  ), [reloadAppointments, sections.appointments?.status]);
+
   useDashboardRealtime({
     activeTab,
     today,
     businessId: business?.id,
     partnerProfessionalId,
     hasProfessionals: professionals.length > 0,
-    refreshAppointments: reloadAppointments,
+    refreshAppointments: refreshReadyAppointments,
     refreshOverview,
     setNotifAppointments,
   });
@@ -631,18 +648,20 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
             )}
 
             {activeTab === 'appointments' && (
-              <AppointmentsSection
-                appointmentsByProfessional={appointmentsByProfessional}
-                today={today}
-                serverNow={serverNow}
-                canSendReminder={isOwner && !clockUnavailable}
-                businessName={business?.name || ''}
-                confirmAppointment={confirmAppointment}
-                cancelAppointment={cancelAppointment}
-                hasMore={appointmentsHasMore}
-                loadingMore={appointmentsLoadingMore}
-                onLoadMore={loadMoreAppointments}
-              />
+              sections.appointments?.status === 'ready' ? (
+                <AppointmentsSection
+                  appointmentsByProfessional={appointmentsByProfessional}
+                  today={today}
+                  serverNow={serverNow}
+                  canSendReminder={isOwner && !clockUnavailable}
+                  businessName={business?.name || ''}
+                  confirmAppointment={confirmAppointment}
+                  cancelAppointment={cancelAppointment}
+                  hasMore={appointmentsHasMore}
+                  loadingMore={appointmentsLoadingMore}
+                  onLoadMore={loadMoreAppointments}
+                />
+              ) : <SectionLoadStatus section={sections.appointments} messages={sectionMessages.appointments} />
             )}
 
             {businessGroup && activeTab === 'history' && (
@@ -674,47 +693,55 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
             )}
 
             {businessGroup && activeTab === 'services' && (
-              <ServicesSection
-                businessGroup={businessGroup}
-                sectionTitle={sectionTitle}
-                partnerProfessional={partnerProfessional}
-                setShowNewService={setShowNewService}
-                setEditingServiceId={setEditingServiceId}
-                setFormService={setFormService}
-                btnAddLabel={btnAddLabel}
-                professionals={professionals}
-                servicesByProfessional={servicesByProfessional}
-                servicePagesByProfessional={servicePagesByProfessional}
-                loadServicesPage={loadServicesPage}
-                onLoadPageError={handleServicesPageError}
-                counterSingular={counterSingular}
-                counterPlural={counterPlural}
-                emptyListMsg={emptyListMsg}
-                checkProfessionalAccess={checkProfessionalAccess}
-                deleteService={deleteService}
-                toggleStatusService={toggleStatusService}
-              />
+              sections.services?.status === 'ready' ? (
+                <ServicesSection
+                  businessGroup={businessGroup}
+                  sectionTitle={sectionTitle}
+                  partnerProfessional={partnerProfessional}
+                  setShowNewService={setShowNewService}
+                  setEditingServiceId={setEditingServiceId}
+                  setFormService={setFormService}
+                  btnAddLabel={btnAddLabel}
+                  professionals={professionals}
+                  servicesByProfessional={servicesByProfessional}
+                  servicePagesByProfessional={servicePagesByProfessional}
+                  loadServicesPage={loadServicesPage}
+                  onLoadPageError={handleServicesPageError}
+                  counterSingular={counterSingular}
+                  counterPlural={counterPlural}
+                  emptyListMsg={emptyListMsg}
+                  checkProfessionalAccess={checkProfessionalAccess}
+                  deleteService={deleteService}
+                  toggleStatusService={toggleStatusService}
+                />
+              ) : <SectionLoadStatus section={sections.services} messages={serviceMessages} />
             )}
 
             {businessGroup && activeTab === 'professionals' && (
-              <ProfessionalsSection
-                isOwner={isOwner}
-                ownerIsRegisteredAsProfessional={ownerIsRegisteredAsProfessional}
-                registerOwnerAsProfessional={registerOwnerAsProfessional}
-                submittingAdminProf={submittingAdminProf}
-              professionals={isOwner ? professionals : teamProfessionals}
-              todayDow={clockUnavailable || !serverNow?.date ? null : serverNow.dow}
-              partnerProfessional={partnerProfessional}
-              services={services}
-              servicesCountByProfessional={servicesCountByProfessional}
-                counterPlural={counterPlural}
-                approvePartner={approvePartner}
-                deleteProfessional={deleteProfessional}
-                toggleStatusProfessional={toggleStatusProfessional}
-                setEditingProfessionalId={setEditingProfessionalId}
-                setFormProfessional={setFormProfessional}
-                setShowEditProfessional={setShowEditProfessional}
-              />
+              <>
+                {!isOwner && !teamReady && (
+                  <SectionLoadStatus section={sections.professionals} messages={sectionMessages.professionals} />
+                )}
+                <ProfessionalsSection
+                  isOwner={isOwner}
+                  ownerIsRegisteredAsProfessional={ownerIsRegisteredAsProfessional}
+                  registerOwnerAsProfessional={registerOwnerAsProfessional}
+                  submittingAdminProf={submittingAdminProf}
+                  professionals={!isOwner && teamReady ? teamProfessionals : professionals}
+                  todayDow={clockUnavailable || !serverNow?.date ? null : serverNow.dow}
+                  partnerProfessional={partnerProfessional}
+                  services={services}
+                  servicesCountByProfessional={servicesCountByProfessional}
+                  showServiceCounts={teamReady || sections.services?.status === 'ready'}
+                  counterPlural={counterPlural}
+                  approvePartner={approvePartner}
+                  deleteProfessional={deleteProfessional}
+                  toggleStatusProfessional={toggleStatusProfessional}
+                  setEditingProfessionalId={setEditingProfessionalId}
+                  setFormProfessional={setFormProfessional}
+                  setShowEditProfessional={setShowEditProfessional}
+                />
+              </>
             )}
 
             {activeTab === 'business-info' && isOwner && (
@@ -728,6 +755,8 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                 galleryUploading={galleryUploading}
                 uploadGallery={uploadGallery}
                 galleryItems={galleryItems}
+                gallerySection={sections.gallery}
+                galleryMessages={sectionMessages.gallery}
                 galleryHasMore={galleryHasMore}
                 galleryLoadingMore={galleryLoadingMore}
                 loadMoreGallery={loadMoreGallery}

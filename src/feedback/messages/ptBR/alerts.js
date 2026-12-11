@@ -29,6 +29,10 @@ export const alerts = {
     variant: 'success',
     screen: 'light',
   },
+  section_loading: 'Carregando dados...',
+  section_refresh_failed: {
+    body: 'Ainda não foi possível atualizar esta seção. Tente novamente.',
+  },
   section_refresh_succeeded: {
     title: 'Seção atualizada',
     body: 'O conteúdo da seção está atualizado.',
