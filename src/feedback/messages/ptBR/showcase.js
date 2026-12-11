@@ -140,7 +140,7 @@ export const showcase = {
   },
 
   reviews_load_more_error: {
-    title: 'Erro ao carregar',
+    title: 'Erro ao carregar depoimentos',
     body: 'Erro ao carregar mais depoimentos. Tente novamente.',
     variant: 'warning',
     screen: 'light',

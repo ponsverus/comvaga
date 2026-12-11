@@ -152,8 +152,15 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     });
   };
 
-  const handleReviewsLoadMoreError = () => {
-    alertKey('reviews_load_more_error', 'Erro ao carregar', 'Erro ao carregar mais depoimentos. Tente novamente.', 'OK');
+  const handleReviewsLoadMoreError = (_error, retry) => {
+    const scope = feedbackScopeRef.current;
+    if (!scope) return;
+    showCustom({
+      ...showcaseMessages.reviews_load_more_error,
+      presentation: 'showcase',
+      sequence: Symbol('showcase-review-page'),
+      retry: { run: retry, isCurrent: () => feedbackScopeRef.current === scope },
+    });
   };
 
   const confirmKey = useCallback((key, fallbackTitle, fallbackBody, fallbackConfirm = 'CONFIRMAR', fallbackCancel = 'CANCELAR') => {

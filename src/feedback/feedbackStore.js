@@ -99,6 +99,15 @@ export async function retryFeedback(payload) {
     publish();
     return;
   }
+  if (!retry.success && getFeedbackState().payload === payload) {
+    if (result === false) publish();
+    else dismissFeedback(true);
+    return;
+  }
+  if (!retry.success && result !== false) {
+    publish();
+    return;
+  }
   const message = result === false ? { ...payload, ...retry.failure?.() } : retry.success;
   enqueueFeedback({ ...message, sequence, presentation, type: 'message' });
 }

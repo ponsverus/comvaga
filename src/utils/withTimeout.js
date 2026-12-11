@@ -12,7 +12,8 @@ function isAbortError(error) {
     || message.includes('signal is aborted');
 }
 
-export function withTimeout(request, ms, label = 'timeout') {
+export function withTimeout(request, ms, label = 'timeout', signal) {
+  if (signal?.aborted) return Promise.reject(signal.reason);
   const controller = typeof AbortController !== 'undefined' && typeof request?.abortSignal === 'function'
     ? new AbortController()
     : null;
@@ -36,5 +37,20 @@ export function withTimeout(request, ms, label = 'timeout') {
     }, ms);
   });
 
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timeoutId));
+  const requests = [promise, timeout];
+  let abort;
+  if (signal) {
+    requests.push(new Promise((_, reject) => {
+      abort = () => {
+        controller?.abort(signal.reason);
+        reject(signal.reason);
+      };
+      signal.addEventListener('abort', abort, { once: true });
+    }));
+  }
+
+  return Promise.race(requests).finally(() => {
+    clearTimeout(timeoutId);
+    if (abort) signal.removeEventListener('abort', abort);
+  });
 }
