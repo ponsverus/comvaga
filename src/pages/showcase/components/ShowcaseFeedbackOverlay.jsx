@@ -1,5 +1,4 @@
 import { retryFeedback } from '../../../feedback/feedbackStore';
-import { ptBR } from '../../../feedback/messages/ptBR';
 import { useFeedback, useFeedbackState } from '../../../feedback/useFeedback';
 import { AlertModal, ConfirmModal } from './ShowcaseOverlays';
 
@@ -14,9 +13,6 @@ export default function ShowcaseFeedbackOverlay({ isLight }) {
     if (state.hasNext) next();
     else close(true);
   };
-
-  const actions = ptBR.alerts.refresh_actions;
-  const retrying = state.isRetrying;
 
   return (
     <div className={isLight ? 'showcase-light' : undefined}>
@@ -45,9 +41,7 @@ export default function ShowcaseFeedbackOverlay({ isLight }) {
           onNext={next}
           onPrevious={previous}
           onRetry={payload.retry ? () => retryFeedback(payload) : undefined}
-          retryText={retrying ? actions.retrying : actions.retry}
-          closeText={actions.close}
-          retrying={retrying}
+          retrying={state.isRetrying}
         />
       )}
     </div>

@@ -14,7 +14,7 @@ function secondaryActionClass(isLight) {
 
 export function AlertModal({
   open, onClose, title, body, buttonText, isLight, isPaged = false, hasNext = false,
-  hasPrevious = false, onNext, onPrevious, onRetry, retryText, closeText, retrying = false,
+  hasPrevious = false, onNext, onPrevious, onRetry, retrying = false,
 }) {
   const titleId = useId();
   const bodyId = useId();
@@ -40,20 +40,16 @@ export function AlertModal({
               hasPrevious={hasPrevious}
               hasNext={hasNext}
               onPrevious={onPrevious}
-              previousDisabled={retrying}
               onNext={onNext}
-              onFinish={onRetry || onClose}
-              finishText={onRetry ? retryText : undefined}
-              finishDisabled={retrying}
+              onFinish={onClose}
+              onRetry={onRetry}
+              onClose={onClose}
+              retrying={retrying}
               primaryButtonRef={primaryRef}
               previousButtonClassName={`flex-1 py-3 border rounded-button uppercase font-normal transition-colors disabled:opacity-60 ${previousCl}`}
               primaryButtonClassName={`flex-1 py-3 rounded-button uppercase font-normal transition-colors disabled:cursor-wait disabled:opacity-60 ${btnCl}`}
+              closeButtonClassName={`w-full py-3 border rounded-button uppercase font-normal transition-colors ${previousCl}`}
             />
-            {onRetry && (
-              <button type="button" onClick={onClose} className={`w-full py-3 border rounded-button uppercase font-normal transition-colors ${previousCl}`}>
-                {closeText}
-              </button>
-            )}
           </div>
         ) : (
           <div className="mt-5">

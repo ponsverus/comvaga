@@ -9,6 +9,10 @@ export const alerts = {
     retrying: 'Carregando...',
     close: 'Fechar',
   },
+  appointment_refresh_targets: {
+    appointments: 'a lista de agendamentos',
+    overview: 'os indicadores do painel',
+  },
   appointment_refresh_failed: {
     title: 'Atualização pendente',
     body: 'A ação foi concluída. Houve um erro ao atualizar {data}.',
