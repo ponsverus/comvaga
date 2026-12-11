@@ -23,7 +23,7 @@ export default function ShowcaseServicesSection({
                 <div key={card.id} className="bg-vcard border border-vborder rounded-custom p-6 hover:border-vprimary/50 transition-all">
                   <div className="flex items-center justify-between mb-4">
                     <div className="font-normal text-lg uppercase">{card.name}</div>
-                    <div className="text-xs text-vmuted font-normal">{card.totalServices} {card.totalServices === 1 ? counterSingular : counterPlural}</div>
+                    <div className="text-xs text-vmuted font-normal uppercase">{card.totalServices} {card.totalServices === 1 ? counterSingular : counterPlural}</div>
                   </div>
                   <ServicesCarousel
                     serviceItems={card.serviceItems}

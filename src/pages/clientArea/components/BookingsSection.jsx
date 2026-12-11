@@ -84,7 +84,7 @@ function BookingGroup({
             <p className="text-sm text-gray-400 mb-2 uppercase">Prof: {booking.professionals?.name || '—'}</p>
             <p className="text-sm text-primary">{booking.services?.name || '—'}</p>
                   </div>
-                  <div className={`shrink-0 inline-flex px-3 py-1 rounded-button text-xs border ${getStatusColor(booking.status)}`}>
+                  <div className={`shrink-0 inline-flex px-3 py-1 rounded-button text-xs border uppercase ${getStatusColor(booking.status)}`}>
                     {getStatusText(booking.status)}
                   </div>
                 </div>
@@ -345,7 +345,7 @@ export default function BookingsSection({
           ['DATA', formatDateBRFromISO(booking.date)],
         ['HORÁRIO', booking.start_time_label],
           ['VALOR', `R$ ${formatMoneyBR(getAppointmentPrice(booking))}`],
-          ['STATUS', getStatusText(booking.status)],
+          ['STATUS', getStatusText(booking.status).toUpperCase()],
         ],
       });
       await shareHistoryPdf(file);

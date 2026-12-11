@@ -28,11 +28,11 @@ export const getStatusColor = (status) => {
 };
 
 export const getStatusText = (status) => ({
-  scheduled:                'AGENDADO',
-  completed:                'CONCLUÍDO',
-  canceled_by_client:       'CANCELADO',
-  canceled_by_professional: 'CANCELADO',
-}[status] || String(status || '').toUpperCase());
+  scheduled:                'Agendado',
+  completed:                'Concluído',
+  canceled_by_client:       'Cancelado',
+  canceled_by_professional: 'Cancelado',
+}[status] || String(status || ''));
 
 export const sortByDateThenTimeDesc = (list) =>
   [...(list || [])].sort((a, b) => {

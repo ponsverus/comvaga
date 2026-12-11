@@ -235,22 +235,22 @@ export function useShowcaseBooking({
   const calendarActionConfig = useMemo(() => {
     if (calendarPlatformMode === 'google-with-fallback') {
       return {
-        primaryLabel: 'ABRIR NO GOOGLE AGENDA',
+        primaryLabel: 'Abrir no Google Agenda',
         primaryAction: openGoogleCalendar,
-        secondaryLabel: 'BAIXAR AGENDAMENTO',
+        secondaryLabel: 'Baixar agendamento',
         secondaryAction: downloadCalendarEvent,
       };
     }
     if (calendarPlatformMode === 'ics') {
       return {
-        primaryLabel: 'BAIXAR EVENTO DO CALENDÁRIO',
+        primaryLabel: 'Baixar evento do calendário',
         primaryAction: downloadCalendarEvent,
         secondaryLabel: '',
         secondaryAction: null,
       };
     }
     return {
-      primaryLabel: 'BAIXAR EVENTO DO CALENDÁRIO',
+      primaryLabel: 'Baixar evento do calendário',
       primaryAction: downloadCalendarEvent,
       secondaryLabel: '',
       secondaryAction: null,

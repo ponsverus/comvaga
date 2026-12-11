@@ -171,7 +171,7 @@ it('mantém as duas ações disponíveis se a tentativa falhar com o card aberto
 async function publishReview() {
   loadStorefront({ user: { id: 'client' }, userType: 'client' });
   fireEvent.click(await screen.findByRole('button', { name: '5 estrelas' }));
-  fireEvent.click(screen.getByRole('button', { name: /^ENVIAR PARA/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Enviar para/ }));
   const consent = await screen.findByRole('dialog', { name: 'Publicar depoimento?' });
   fireEvent.click(within(consent).getByRole('button', { name: 'Autorizar e publicar' }));
 }

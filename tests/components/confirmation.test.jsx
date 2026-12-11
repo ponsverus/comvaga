@@ -5,7 +5,7 @@ import BookingConfirmedModal from '../../src/pages/showcase/components/BookingCo
 const defaultProps = {
   booking: { lastSlot: { label: '09:00', dateISO: '2026-11-16' } },
   styles: { bg: '', title: '', time: '', data: '', box: '', sub: '', hint: '', actionBtn: '', secondaryBtn: '' },
-  calendarActionConfig: { primaryLabel: 'BAIXAR EVENTO', primaryAction: vi.fn(), secondaryLabel: '', secondaryAction: null },
+  calendarActionConfig: { primaryLabel: 'Baixar evento', primaryAction: vi.fn(), secondaryLabel: '', secondaryAction: null },
   formatDateBR: () => '16.11.2026',
   onClose: vi.fn(),
   navigate: vi.fn(),
@@ -25,7 +25,9 @@ describe('BookingConfirmedModal', () => {
   it('executa o download do evento quando solicitado', () => {
     const primaryAction = vi.fn();
     render(<BookingConfirmedModal {...defaultProps} calendarActionConfig={{ ...defaultProps.calendarActionConfig, primaryAction }} open />);
-    fireEvent.click(screen.getByRole('button', { name: 'BAIXAR EVENTO' }));
+    const download = screen.getByRole('button', { name: 'Baixar evento' });
+    expect(download).toHaveClass('uppercase');
+    fireEvent.click(download);
     expect(primaryAction).toHaveBeenCalledOnce();
   });
   it('fecha e retorna ao painel do cliente', () => {
@@ -38,7 +40,7 @@ describe('BookingConfirmedModal', () => {
   it('agendamento assistido volta ao dashboard sem mostrar download do evento', () => {
     const onClose = vi.fn(); const navigate = vi.fn();
     render(<BookingConfirmedModal {...defaultProps} open assistedBooking businessId="n1" onClose={onClose} navigate={navigate} />);
-    expect(screen.queryByRole('button', { name: 'BAIXAR EVENTO' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Baixar evento' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /voltar ao dashboard/i }));
     expect(navigate).toHaveBeenCalledWith('/dashboard', { state: { businessId: 'n1', activeTab: 'clients' } });
   });
