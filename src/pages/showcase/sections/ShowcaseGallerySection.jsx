@@ -10,14 +10,21 @@ export default function ShowcaseGallerySection({ items, hasMore = false, loading
 
   useEffect(() => {
     const node = sentinelRef.current;
-    if (!node || !hasMore || loadingMore || typeof onLoadMore !== 'function') return undefined;
+    if (!node || !hasMore || loadingMore || typeof IntersectionObserver === 'undefined' || typeof onLoadMore !== 'function') return undefined;
 
+    let observing = true;
     const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) onLoadMore();
+      if (!observing || !entries.some((entry) => entry.isIntersecting)) return;
+      observing = false;
+      observer.disconnect();
+      void onLoadMore();
     }, { rootMargin: '600px 0px' });
 
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      observing = false;
+      observer.disconnect();
+    };
   }, [hasMore, loadingMore, onLoadMore]);
 
   if (!items.length) return null;

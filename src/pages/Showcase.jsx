@@ -113,7 +113,9 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
         sequence: Symbol(section),
         retry: {
           run: retry,
-          success: { ...ptBR.alerts.section_refresh_succeeded, title: message.successTitle },
+          success: message.successTitle
+            ? { ...ptBR.alerts.section_refresh_succeeded, title: message.successTitle }
+            : undefined,
         },
       });
     }
@@ -152,8 +154,15 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     });
   };
 
-  const handleReviewsLoadMoreError = () => {
-    alertKey('reviews_load_more_error', 'Erro ao carregar', 'Erro ao carregar mais depoimentos. Tente novamente.', 'OK');
+  const handleReviewsLoadMoreError = (_error, retry) => {
+    const scope = feedbackScopeRef.current;
+    if (!scope) return;
+    showCustom({
+      ...showcaseMessages.reviews_load_more_error,
+      presentation: 'showcase',
+      sequence: Symbol('showcase-review-page'),
+      retry: { run: retry, isCurrent: () => feedbackScopeRef.current === scope },
+    });
   };
 
   const confirmKey = useCallback((key, fallbackTitle, fallbackBody, fallbackConfirm = 'CONFIRMAR', fallbackCancel = 'CANCELAR') => {
@@ -445,7 +454,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
 
       <ShowcaseGallerySection
         items={galleryView}
-        hasMore={galleryHasMore}
+        hasMore={galleryHasMore && !sectionFailures.galleryPage}
         loadingMore={galleryLoadingMore}
         onLoadMore={loadMoreGallery}
       />

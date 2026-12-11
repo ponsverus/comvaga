@@ -17,6 +17,10 @@ export const showcase = {
       successTitle: 'Galeria atualizada',
       body: 'Houve um erro ao carregar as fotos da galeria. Tente novamente.',
     },
+    galleryPage: {
+      title: 'Erro ao carregar mais fotos',
+      body: 'Houve um erro ao carregar mais fotos da galeria. Tente novamente.',
+    },
     reviews: {
       title: 'Depoimentos indisponíveis',
       successTitle: 'Depoimentos atualizados',
@@ -140,7 +144,7 @@ export const showcase = {
   },
 
   reviews_load_more_error: {
-    title: 'Erro ao carregar',
+    title: 'Erro ao carregar depoimentos',
     body: 'Erro ao carregar mais depoimentos. Tente novamente.',
     variant: 'warning',
     screen: 'light',
