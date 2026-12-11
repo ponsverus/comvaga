@@ -231,8 +231,7 @@ export default function ServicesCarousel({
     if (!pages || Object.prototype.hasOwnProperty.call(pages, idx) || typeof onLoadPage !== 'function') return true;
     try {
       setLoadingTargetPage(idx);
-      await onLoadPage(professional.id, idx);
-      return true;
+      return await onLoadPage(professional.id, idx) !== null;
     } catch (error) {
       if (typeof onLoadPageError === 'function') onLoadPageError({ error, professional, page: idx });
       return false;

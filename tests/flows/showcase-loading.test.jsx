@@ -10,6 +10,8 @@ const api = vi.hoisted(() => ({
   reviews: vi.fn(),
   professionals: vi.fn(),
   services: vi.fn(),
+  servicesPage: vi.fn(),
+  metadata: vi.fn(),
   publishReview: vi.fn(),
 }));
 vi.mock('../../src/supabase', () => ({ supabase: {} }));
@@ -22,12 +24,23 @@ vi.mock('../../src/pages/showcase/api/showcaseApi', () => ({
   fetchShowcaseGallery: api.gallery,
   fetchShowcaseReviews: api.reviews,
   fetchBusinessBookingAvailability: async () => ({ booking_allowed: true }),
-  fetchShowcaseServicesPage: vi.fn(),
+  fetchShowcaseServicesPage: api.servicesPage,
   fetchShowcaseServiceById: vi.fn(),
   createBusinessReview: api.publishReview,
   fetchCurrentClientId: async () => 'client-profile',
   fetchBusinessFavorite: async () => false,
 }));
+
+vi.mock('../../src/utils/seoMetadata.js', async (importOriginal) => {
+  const real = await importOriginal();
+  return {
+    ...real,
+    buildBusinessMetadata: (business, services, image) => {
+      api.metadata(business.id, services);
+      return real.buildBusinessMetadata(business, services, image);
+    },
+  };
+});
 
 function loadStorefront({ user, userType } = {}) {
   render(
@@ -404,4 +417,66 @@ it.each([true, false])('ao trocar de Vitrine descarta as fotos ou o erro do lote
   await act(async () => finishOldPage());
   expect(screen.queryByRole('button', { name: 'Ampliar imagem 2 da galeria' })).not.toBeInTheDocument();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+const serviceRows = (businessId, count, totalCount, start = 0) => Array.from({ length: count }, (_, index) => ({
+  id: `${businessId}-${start + index}`,
+  professional_id: `${businessId}-professional`,
+  name: `${businessId} serviço ${start + index}`,
+  total_count: totalCount,
+  duration_minutes: 30,
+  price: 35,
+  effective_price: 35,
+  is_active: true,
+}));
+
+function mockServiceStorefronts() {
+  api.profile.mockImplementation(async (slug) => ({ id: slug, slug, name: slug, theme: 'light' }));
+  api.professionals.mockImplementation(async (id) => [{ id: `${id}-professional`, name: id }]);
+  api.services.mockImplementation(async (id) => serviceRows(id, id === 'teste' ? 6 : 1, id === 'teste' ? 13 : 1));
+}
+
+it.each([true, false])('ao trocar de Vitrine interrompe a paginação de serviços e descarta o retorno anterior (%s)', async (requestSucceeds) => {
+  let finishOldPage;
+  let oldSignal;
+  mockServiceStorefronts();
+  api.servicesPage.mockImplementationOnce((_id, { signal }) => {
+    oldSignal = signal;
+    return new Promise((resolve, reject) => {
+      finishOldPage = () => requestSucceeds
+        ? resolve({ rows: serviceRows('teste', 6, 13, 6), totalCount: 13 })
+        : reject(new Error('consulta da Vitrine anterior'));
+    });
+  });
+  loadStorefront();
+  fireEvent.click(await screen.findByRole('button', { name: 'Página 3' }));
+  expect(oldSignal.aborted).toBe(false);
+
+  fireEvent.click(screen.getByRole('link', { name: 'Abrir outra Vitrine' }));
+  expect(await screen.findByRole('button', { name: 'Agendar outra serviço 0' })).toBeVisible();
+  expect(oldSignal.aborted).toBe(true);
+
+  await act(async () => finishOldPage());
+  expect(api.servicesPage).toHaveBeenCalledTimes(1);
+  const callsForCurrentBusiness = api.metadata.mock.calls.filter(([id]) => id === 'outra');
+  expect(callsForCurrentBusiness.length).toBeGreaterThan(0);
+  expect(callsForCurrentBusiness.at(-1)[1].map(({ id }) => id)).toEqual(['outra-0']);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+it('usa o mesmo sinal para carregar as páginas de serviços em sequência na Vitrine atual', async () => {
+  mockServiceStorefronts();
+  api.servicesPage.mockResolvedValueOnce({ rows: serviceRows('teste', 6, 13, 6), totalCount: 13 })
+    .mockResolvedValueOnce({ rows: serviceRows('teste', 1, 13, 12), totalCount: 13 });
+  loadStorefront();
+  fireEvent.click(await screen.findByRole('button', { name: 'Página 3' }));
+
+  expect(await screen.findByRole('button', { name: 'Agendar teste serviço 12' })).toBeVisible();
+  const [[firstId, firstPage], [secondId, secondPage]] = api.servicesPage.mock.calls;
+  expect(firstId).toBe('teste-professional');
+  expect(secondId).toBe(firstId);
+  expect(firstPage.cursor.id).toBe('teste-5');
+  expect(secondPage.cursor.id).toBe('teste-11');
+  expect(secondPage.signal).toBe(firstPage.signal);
+  expect(secondPage.signal.aborted).toBe(false);
 });

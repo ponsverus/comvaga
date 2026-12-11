@@ -80,7 +80,7 @@ export async function fetchBusinessBookingAvailability(businessId) {
   return data || null;
 }
 
-export async function fetchShowcaseServicesPage(professionalId, { limit = SERVICES_PAGE_SIZE, cursor = null } = {}) {
+export async function fetchShowcaseServicesPage(professionalId, { limit = SERVICES_PAGE_SIZE, cursor = null, signal } = {}) {
   if (!professionalId) return { rows: [], totalCount: 0 };
   const { data, error } = await withPublicAuthRetry(
     () => supabase.rpc('get_showcase_services_page', {
@@ -91,7 +91,8 @@ export async function fetchShowcaseServicesPage(professionalId, { limit = SERVIC
       p_cursor_id: cursor?.id ?? null,
     }),
     7000,
-    'showcase-services-page'
+    'showcase-services-page',
+    signal
   );
   if (error) throw error;
   return {
