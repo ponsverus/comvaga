@@ -47,6 +47,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
   const clockRequestRef = useRef(null);
   const loadRunRef = useRef(0);
   const reviewsRefreshRef = useRef(0);
+  const reviewsPageRequestRef = useRef(null);
 
   const fetchNowFromDb = useCallback(() => {
     if (clockRequestRef.current) return clockRequestRef.current;
@@ -164,6 +165,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
           ...current, preview_rating: profile.preview_rating, professional_ratings: profile.professional_ratings,
         } : current);
       }
+      reviewsPageRequestRef.current?.abort();
       applyReviewsPage(rows);
     } catch (error) {
       if (isCurrent()) throw error;
@@ -206,20 +208,37 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
   }, [applyGalleryPage, galleryHasMore, galleryItems, galleryLoadingMore, business?.id]);
 
   const loadMoreReviews = useCallback(async () => {
-    if (!business?.id || reviewsLoadingMore || !reviewsHasMore) return;
+    if (!business?.id || reviewsPageRequestRef.current || !reviewsHasMore) return null;
+    const runId = loadRunRef.current;
+    const controller = new AbortController();
+    const isCurrent = () => runId === loadRunRef.current && !controller.signal.aborted;
+    reviewsPageRequestRef.current = controller;
 
     try {
       setReviewsLoadingMore(true);
       const rows = await fetchShowcaseReviews(business.id, {
         limit: REVIEWS_PAGE_SIZE + 1,
         cursor: getLastItem(reviews),
+        signal: controller.signal,
       });
+      if (!isCurrent()) return null;
       applyReviewsPage(rows, 'append');
-      return rows.slice(0, REVIEWS_PAGE_SIZE).length > 0;
+      return rows.length > 0;
+    } catch (error) {
+      if (!isCurrent()) return null;
+      throw error;
     } finally {
-      setReviewsLoadingMore(false);
+      if (reviewsPageRequestRef.current === controller) {
+        reviewsPageRequestRef.current = null;
+        if (runId === loadRunRef.current) setReviewsLoadingMore(false);
+      }
     }
-  }, [applyReviewsPage, reviews, reviewsHasMore, reviewsLoadingMore, business?.id]);
+  }, [applyReviewsPage, reviews, reviewsHasMore, business?.id]);
+
+  const abortReviewsPage = useCallback(() => {
+    reviewsPageRequestRef.current?.abort();
+    reviewsPageRequestRef.current = null;
+  }, []);
 
   const resetShowcase = useCallback(() => {
     setBusiness(null);
@@ -341,15 +360,19 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
 
   useEffect(() => {
     void fetchShowcase();
-    return () => { loadRunRef.current += 1; };
-  }, [fetchShowcase]);
+    return () => {
+      loadRunRef.current += 1;
+      abortReviewsPage();
+    };
+  }, [abortReviewsPage, fetchShowcase]);
 
   const loadShowcase = useCallback(() => {
+    abortReviewsPage();
     resetShowcase();
     setLoading(true);
     setError(null);
     return fetchShowcase();
-  }, [fetchShowcase, resetShowcase]);
+  }, [abortReviewsPage, fetchShowcase, resetShowcase]);
 
   useEffect(() => {
     fetchNowFromDb().catch(() => {});
