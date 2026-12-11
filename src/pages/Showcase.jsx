@@ -85,7 +85,6 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
   const counterSingular = ptBR?.showcase?.business?.counter_singular?.[businessGroup] ?? '';
   const counterPlural = ptBR?.showcase?.business?.counter_plural?.[businessGroup] ?? '';
   const emptyListMsg = ptBR?.showcase?.business?.empty_list?.[businessGroup] ?? ':(';
-  const loadMoreErrorMsg = ptBR?.showcase?.business?.load_more_error?.[businessGroup] ?? 'Erro ao carregar mais itens. Tente novamente.';
 
   const { showCustom, confirmCustom, refreshAfterAction } = useFeedback();
   const feedbackScopeRef = useRef(null);
@@ -99,6 +98,24 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     };
   }, [slug, user?.id]);
 
+  const showRetryableAlert = useCallback((message, run) => {
+    const scope = feedbackScopeRef.current;
+    if (!scope) return;
+    const { successTitle, ...alert } = message;
+    showCustom({
+      ...alert,
+      presentation: 'showcase',
+      sequence: Symbol(),
+      retry: {
+        run,
+        isCurrent: () => feedbackScopeRef.current === scope,
+        success: successTitle
+          ? { ...ptBR.alerts.section_refresh_succeeded, title: successTitle }
+          : undefined,
+      },
+    });
+  }, [showCustom]);
+
   useEffect(() => {
     if (loading || !business?.id || !businessGroup) return;
     const messages = showcaseMessages.section_load_errors;
@@ -107,19 +124,9 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
       if (!retry || announcedSectionFailures.current.has(retry)) continue;
       const message = section === 'services' ? messages.services[businessGroup] : messages[section];
       announcedSectionFailures.current.add(retry);
-      showCustom({
-        ...message,
-        presentation: 'showcase',
-        sequence: Symbol(section),
-        retry: {
-          run: retry,
-          success: message.successTitle
-            ? { ...ptBR.alerts.section_refresh_succeeded, title: message.successTitle }
-            : undefined,
-        },
-      });
+      showRetryableAlert(message, retry);
     }
-  }, [business?.id, businessGroup, loading, sectionFailures, showcaseMessages, showCustom]);
+  }, [business?.id, businessGroup, loading, sectionFailures, showcaseMessages, showRetryableAlert]);
 
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewText, setReviewText] = useState('');
@@ -148,21 +155,13 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
 
   const handleServicesPageError = () => {
     openAlert({
-      title: 'Erro ao carregar',
-      body: loadMoreErrorMsg,
-      buttonText: 'OK',
+      title: bizV.load_more_error_title,
+      body: bizV.load_more_error[businessGroup] ?? bizV.load_more_error.fallback,
     });
   };
 
   const handleReviewsLoadMoreError = (_error, retry) => {
-    const scope = feedbackScopeRef.current;
-    if (!scope) return;
-    showCustom({
-      ...showcaseMessages.reviews_load_more_error,
-      presentation: 'showcase',
-      sequence: Symbol('showcase-review-page'),
-      retry: { run: retry, isCurrent: () => feedbackScopeRef.current === scope },
-    });
+    showRetryableAlert(showcaseMessages.reviews_load_more_error, retry);
   };
 
   const confirmKey = useCallback((key, fallbackTitle, fallbackBody, fallbackConfirm = 'CONFIRMAR', fallbackCancel = 'CANCELAR') => {

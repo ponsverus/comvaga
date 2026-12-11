@@ -4,9 +4,13 @@ import {
   completeAppointmentProfessional,
 } from '../api/dashboardApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
+import { ptBR } from '../../../feedback/messages/ptBR';
 import { useDashboardBusinessMutations } from './useDashboardBusinessMutations';
 import { useDashboardServiceMutations } from './useDashboardServiceMutations';
 import { useDashboardProfessionalMutations } from './useDashboardProfessionalMutations';
+
+const refreshTargets = ptBR.alerts.appointment_refresh_targets;
+const formatRefreshTargets = new Intl.ListFormat('pt-BR');
 
 export function useDashboardMutations({
   userId,
@@ -166,15 +170,15 @@ export function useDashboardMutations({
       const changedAt = performance.now();
       applyAppointmentStatus(appointment.id, status);
       let outstanding = [
-        { label: 'a lista de agendamentos', load: () => reloadAppointments({ changedAt, isActive: isCurrent }) },
-        { label: 'os indicadores do painel', load: () => refreshOverview({ isActive: isCurrent }) },
+        { label: refreshTargets.appointments, load: () => reloadAppointments({ changedAt, isActive: isCurrent }) },
+        { label: refreshTargets.overview, load: () => refreshOverview({ isActive: isCurrent }) },
       ];
       await refreshAfterAction({
         successKey,
         errorKey: 'alerts.appointment_refresh_failed',
         refreshSuccessKey: 'alerts.appointment_refresh_succeeded',
         refreshFailureKey: 'alerts.appointment_refresh_retry_failed',
-        params: () => ({ data: outstanding.map(({ label }) => label).join(' e ') }),
+        params: () => ({ data: formatRefreshTargets.format(outstanding.map(({ label }) => label)) }),
         isCurrent,
         refresh: async () => {
           const results = await Promise.allSettled(outstanding.map(({ load }) => load()));

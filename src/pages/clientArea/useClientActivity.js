@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../supabase';
+import { ptBR } from '../../feedback/messages/ptBR';
 import { useReviewPublicationConsent } from '../../feedback/useReviewPublicationConsent';
 import { isRateLimitError } from '../../utils/errorUtils';
 import { setFavorite } from '../../utils/favorites';
@@ -230,7 +231,7 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
         errorKey: 'alerts.appointment_refresh_failed',
         refreshSuccessKey: 'alerts.appointment_refresh_succeeded',
         refreshFailureKey: 'alerts.appointment_refresh_retry_failed',
-        params: { data: 'a lista de agendamentos' },
+        params: { data: ptBR.alerts.appointment_refresh_targets.appointments },
         isCurrent,
         refresh: refreshAppointments,
       });

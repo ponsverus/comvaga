@@ -1,38 +1,51 @@
+import { ptBR } from '../messages/ptBR';
+
 export default function FeedbackPaginationActions({
   hasPrevious = false,
   hasNext = false,
   onPrevious,
   onNext,
   onFinish,
-  finishText = 'OK',
-  finishDisabled = false,
-  previousDisabled = false,
+  onRetry,
+  onClose,
+  retrying = false,
   primaryButtonRef,
-  containerClassName = 'flex gap-3',
   previousButtonClassName = '',
   primaryButtonClassName = '',
+  closeButtonClassName = '',
 }) {
+  const { retry, retrying: retryingText, close } = ptBR.alerts.refresh_actions;
+  const retryButtonText = retrying ? retryingText : retry;
+  const finishText = onRetry ? retryButtonText : 'OK';
+
   return (
-    <div className={containerClassName}>
-      {hasPrevious ? (
+    <>
+      <div className="flex gap-3">
+        {hasPrevious ? (
+          <button
+            type="button"
+            onClick={onPrevious}
+            disabled={retrying}
+            className={previousButtonClassName}
+          >
+            ANTERIOR
+          </button>
+        ) : null}
         <button
+          ref={primaryButtonRef}
           type="button"
-          onClick={onPrevious}
-          disabled={previousDisabled}
-          className={previousButtonClassName}
+          onClick={hasNext ? onNext : onRetry || onFinish}
+          disabled={!hasNext && retrying}
+          className={primaryButtonClassName}
         >
-          ANTERIOR
+          {hasNext ? 'PRÓXIMA' : finishText}
         </button>
-      ) : null}
-      <button
-        ref={primaryButtonRef}
-        type="button"
-        onClick={hasNext ? onNext : onFinish}
-        disabled={!hasNext && finishDisabled}
-        className={primaryButtonClassName}
-      >
-        {hasNext ? 'PRÓXIMA' : finishText}
-      </button>
-    </div>
+      </div>
+      {onRetry && (
+        <button type="button" onClick={onClose} className={closeButtonClassName}>
+          {close}
+        </button>
+      )}
+    </>
   );
 }

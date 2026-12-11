@@ -136,10 +136,12 @@ export const showcase = {
       consultations: 'Sem consultas para este profissional.',
       classes:     'Sem aulas para este profissional.',
     },
+    load_more_error_title: 'Erro ao carregar',
     load_more_error: {
       services:  'Erro ao carregar mais servs. Tente novamente.',
       consultations: 'Erro ao carregar mais consultas. Tente novamente.',
       classes:     'Erro ao carregar mais aulas. Tente novamente.',
+      fallback: 'Erro ao carregar mais itens. Tente novamente.',
     },
   },
 
