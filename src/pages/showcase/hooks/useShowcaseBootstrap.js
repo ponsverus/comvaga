@@ -207,8 +207,9 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
     }
   }, [applyGalleryPage, galleryHasMore, galleryItems, galleryLoadingMore, business?.id]);
 
+  const businessId = business?.id;
   const loadMoreReviews = useCallback(async () => {
-    if (!business?.id || reviewsPageRequestRef.current || !reviewsHasMore) return null;
+    if (!businessId || reviewsPageRequestRef.current || !reviewsHasMore) return null;
     const runId = loadRunRef.current;
     const controller = new AbortController();
     const isCurrent = () => runId === loadRunRef.current && !controller.signal.aborted;
@@ -216,7 +217,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
 
     try {
       setReviewsLoadingMore(true);
-      const rows = await fetchShowcaseReviews(business.id, {
+      const rows = await fetchShowcaseReviews(businessId, {
         limit: REVIEWS_PAGE_SIZE + 1,
         cursor: getLastItem(reviews),
         signal: controller.signal,
@@ -233,7 +234,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
         if (runId === loadRunRef.current) setReviewsLoadingMore(false);
       }
     }
-  }, [applyReviewsPage, reviews, reviewsHasMore, business?.id]);
+  }, [applyReviewsPage, reviews, reviewsHasMore, businessId]);
 
   const abortReviewsPage = useCallback(() => {
     reviewsPageRequestRef.current?.abort();
