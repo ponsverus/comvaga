@@ -2,6 +2,7 @@ const listeners = new Set();
 
 let activeItem = null;
 let pendingItems = [];
+const activeRetries = new Set();
 let state = createSnapshot();
 
 function createSnapshot() {
@@ -17,6 +18,7 @@ function createSnapshot() {
       hasNext: activeItem.index < activeItem.pages.length - 1,
       hasPrevious: activeItem.index > 0,
       isPaged: activeItem.pages.length > 1,
+      isRetrying: activeRetries.has(payload.sequence),
     };
   }
 
@@ -75,6 +77,30 @@ export function enqueueFeedback(payload) {
   }
 
   publish();
+}
+
+export async function retryFeedback(payload) {
+  const { retry, sequence, presentation } = payload;
+  if (!retry || activeRetries.has(sequence) || retry.isCurrent?.() === false) return;
+
+  activeRetries.add(sequence);
+  publish();
+  let result;
+  try {
+    result = await retry.run();
+  } catch (error) {
+    console.warn('Feedback retry failed:', error);
+    result = false;
+  } finally {
+    activeRetries.delete(sequence);
+  }
+
+  if (result === null || retry.isCurrent?.() === false) {
+    publish();
+    return;
+  }
+  const message = result === false ? { ...payload, ...retry.failure?.() } : retry.success;
+  enqueueFeedback({ ...message, sequence, presentation, type: 'message' });
 }
 
 export function navigateFeedback(direction) {

@@ -1,3 +1,4 @@
+import { ptBR } from '../messages/ptBR';
 import { useId, useRef, useState } from 'react';
 import { Info } from 'lucide-react';
 import { AlertIcon } from '../../components/icons';
@@ -53,6 +54,8 @@ export default function FullScreenMessageView({
   hasNext = false,
   hasPrevious = false,
   isPaged = false,
+  retrying = false,
+  onRetry,
   onClose,
   onNext,
   onPrevious,
@@ -96,7 +99,7 @@ export default function FullScreenMessageView({
   };
 
   const dismiss = () => {
-    if (payload.type === 'message' && hasNext) {
+    if (payload.type === 'message' && hasNext && !onRetry) {
       onNext?.();
       return;
     }
@@ -153,17 +156,27 @@ export default function FullScreenMessageView({
           />
         ) : null}
 
-        {isPaged ? (
-          <FeedbackPaginationActions
-            hasPrevious={hasPrevious}
-            hasNext={hasNext}
-            onPrevious={onPrevious}
-            onNext={onNext}
-            onFinish={closeWithPrimary}
-            primaryButtonRef={initialFocusRef}
-            previousButtonClassName={`h-11 flex-1 rounded-button border px-5 text-xs font-normal uppercase opacity-70 transition-colors ${secondaryClass}`}
-            primaryButtonClassName={`h-11 flex-1 rounded-button px-5 text-xs font-normal uppercase ${tone.buttonClass}`}
-          />
+        {isPaged || onRetry ? (
+          <div className="space-y-3">
+            <FeedbackPaginationActions
+              hasPrevious={hasPrevious}
+              hasNext={hasNext}
+              onPrevious={onPrevious}
+              onNext={onNext}
+              onFinish={onRetry || closeWithPrimary}
+              finishText={onRetry ? ptBR.alerts.refresh_actions[retrying ? 'retrying' : 'retry'] : undefined}
+              finishDisabled={retrying}
+              previousDisabled={retrying}
+              primaryButtonRef={initialFocusRef}
+              previousButtonClassName={`h-11 flex-1 rounded-button border px-5 text-xs font-normal uppercase opacity-70 transition-colors disabled:opacity-60 ${secondaryClass}`}
+              primaryButtonClassName={`h-11 flex-1 rounded-button px-5 text-xs font-normal uppercase disabled:cursor-wait disabled:opacity-60 ${tone.buttonClass}`}
+            />
+            {onRetry && (
+              <button type="button" onClick={closeWithCancel} className={`h-11 w-full rounded-button border px-5 text-xs uppercase ${secondaryClass}`}>
+                {ptBR.alerts.refresh_actions.close}
+              </button>
+            )}
+          </div>
         ) : (
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             {(isConfirm || isPrompt) ? (

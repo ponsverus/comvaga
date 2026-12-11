@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   cancelProfessionalAppointment,
   completeAppointmentProfessional,
@@ -17,8 +17,10 @@ export function useDashboardMutations({
   reloadProfessionals,
   reloadServices,
   reloadAppointments,
+  applyAppointmentStatus,
   reloadGallery,
   refreshOverview,
+  refreshAfterAction,
   navigate,
   checkProfessionalAccess,
   uiAlert,
@@ -39,6 +41,12 @@ export function useDashboardMutations({
   setShowEditProfessional,
 }) {
   const actionLocksRef = useRef(new Set());
+  const bookingScopeRef = useRef(null);
+  const businessId = business?.id;
+  useEffect(() => {
+    bookingScopeRef.current = {};
+    return () => { bookingScopeRef.current = null; };
+  }, [businessId, userId, partnerProfessional?.id]);
 
   const lockAction = (key) => {
     if (actionLocksRef.current.has(key)) return false;
@@ -137,54 +145,65 @@ export function useDashboardMutations({
     getBillingErrorKey,
   });
 
-  const confirmAppointment = async (a) => {
-    const lockKey = `appointment-confirm:${a?.id || 'item'}`;
+  const changeAppointment = async (appointment, { status, write, successKey, errorKey, confirmKey }) => {
+    const lockKey = `appointment:${appointment.id}`;
     if (!lockAction(lockKey)) return;
-    if (!await checkProfessionalAccess(a.professional_id)) {
-      unlockAction(lockKey);
-      return;
-    }
+    const scope = bookingScopeRef.current;
+    const isCurrent = () => scope !== null && bookingScopeRef.current === scope;
     try {
-      await completeAppointmentProfessional(a.id);
+      if (!await checkProfessionalAccess(appointment.professional_id)) return;
+      if (confirmKey && !await uiConfirm(confirmKey, 'warning')) return;
+      if (!isCurrent()) return;
+      try {
+        await write(appointment.id);
+      } catch (error) {
+        if (!isCurrent()) return;
+        const requestKey = getRequestErrorKey(error);
+        await uiAlert(requestKey || errorKey, requestKey ? 'warning' : 'error');
+        return;
+      }
+      if (!isCurrent()) return;
       const changedAt = performance.now();
-      await uiAlert('dashboard.booking_confirmed', 'success');
-      await reloadAppointments({ changedAt });
-      await refreshOverview();
-    } catch (error) {
-      const requestKey = getRequestErrorKey(error);
-      if (requestKey) await uiAlert(requestKey, 'warning');
-      else await uiAlert('dashboard.booking_confirm_error', 'error');
+      applyAppointmentStatus(appointment.id, status);
+      let outstanding = [
+        { label: 'a lista de agendamentos', load: () => reloadAppointments({ changedAt, isActive: isCurrent }) },
+        { label: 'os indicadores do painel', load: () => refreshOverview({ isActive: isCurrent }) },
+      ];
+      await refreshAfterAction({
+        successKey,
+        errorKey: 'alerts.appointment_refresh_failed',
+        refreshSuccessKey: 'alerts.appointment_refresh_succeeded',
+        refreshFailureKey: 'alerts.appointment_refresh_retry_failed',
+        params: () => ({ data: outstanding.map(({ label }) => label).join(' e ') }),
+        isCurrent,
+        refresh: async () => {
+          const results = await Promise.allSettled(outstanding.map(({ load }) => load()));
+          outstanding = outstanding.filter((_, index) => {
+            const result = results[index];
+            return result.status === 'rejected' || result.value === false;
+          });
+          return outstanding.length === 0;
+        },
+      });
     } finally {
       unlockAction(lockKey);
     }
   };
 
-  const cancelAppointment = async (a) => {
-    const lockKey = `appointment-cancel:${a?.id || 'item'}`;
-    if (!lockAction(lockKey)) return;
-    if (!await checkProfessionalAccess(a.professional_id)) {
-      unlockAction(lockKey);
-      return;
-    }
-    const ok = await uiConfirm('dashboard.booking_cancel_confirm', 'warning');
-    if (!ok) {
-      unlockAction(lockKey);
-      return;
-    }
-    try {
-      await cancelProfessionalAppointment(a.id);
-      const changedAt = performance.now();
-      await uiAlert('dashboard.booking_canceled', 'error');
-      await reloadAppointments({ changedAt });
-      await refreshOverview();
-    } catch (error) {
-      const requestKey = getRequestErrorKey(error);
-      if (requestKey) await uiAlert(requestKey, 'warning');
-      else await uiAlert('dashboard.booking_cancel_error', 'error');
-    } finally {
-      unlockAction(lockKey);
-    }
-  };
+  const confirmAppointment = (appointment) => changeAppointment(appointment, {
+    status: 'completed',
+    write: completeAppointmentProfessional,
+    successKey: 'dashboard.booking_confirmed',
+    errorKey: 'dashboard.booking_confirm_error',
+  });
+
+  const cancelAppointment = (appointment) => changeAppointment(appointment, {
+    status: 'canceled_by_professional',
+    write: cancelProfessionalAppointment,
+    successKey: 'dashboard.booking_canceled',
+    errorKey: 'dashboard.booking_cancel_error',
+    confirmKey: 'dashboard.booking_cancel_confirm',
+  });
 
   return {
     logoUploading,

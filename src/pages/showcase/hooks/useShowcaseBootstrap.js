@@ -243,21 +243,22 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
 
     const loadSection = (section, request, apply) => {
       const retry = async () => {
-        if (!isCurrent()) return false;
+        if (!isCurrent()) return null;
         try {
           const result = await request();
-          if (!isCurrent()) return false;
+          if (!isCurrent()) return null;
           apply(result);
           setSectionFailures((current) => current[section] ? { ...current, [section]: null } : current);
           return true;
         } catch (error) {
-          if (isCurrent()) console.warn('Showcase section load error:', section, error);
+          if (!isCurrent()) return null;
+          console.warn('Showcase section load error:', section, error);
           return false;
         }
       };
 
       void retry().then((loaded) => {
-        if (!loaded && isCurrent()) setSectionFailures((current) => ({ ...current, [section]: retry }));
+        if (loaded === false && isCurrent()) setSectionFailures((current) => ({ ...current, [section]: retry }));
       });
     };
 

@@ -4,6 +4,32 @@ import { FIELD_LIMITS } from '../../../utils/fieldLimits.js';
 const formatNumber = new Intl.NumberFormat('pt-BR');
 
 export const alerts = {
+  refresh_actions: {
+    retry: 'Tentar novamente',
+    retrying: 'Carregando...',
+    close: 'Fechar',
+  },
+  appointment_refresh_failed: {
+    title: 'Atualização pendente',
+    body: 'A ação foi concluída. Houve um erro ao atualizar {data}.',
+    variant: 'warning',
+  },
+  appointment_refresh_retry_failed: {
+    title: 'Atualização pendente',
+    body: 'Ainda não foi possível atualizar {data}.',
+    variant: 'warning',
+  },
+  appointment_refresh_succeeded: {
+    title: 'Dados atualizados',
+    body: 'A consulta foi concluída e os dados já aparecem na tela.',
+    variant: 'success',
+    screen: 'light',
+  },
+  section_refresh_succeeded: {
+    title: 'Seção atualizada',
+    body: 'O conteúdo da seção está atualizado.',
+    variant: 'success',
+  },
   text_truncated: {
     title: 'Limite de caracteres',
     body: 'O texto foi reduzido para {limit} caracteres. Revise antes de continuar.',

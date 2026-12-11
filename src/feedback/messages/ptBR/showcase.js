@@ -11,35 +11,36 @@ export const showcase = {
   load_timeout: 'A vitrine demorou demais para carregar. Tente novamente.',
   load_error: 'Erro ao carregar a vitrine.',
 
-  section_load_actions: {
-    retry: 'Tentar novamente',
-    retrying: 'Carregando...',
-    close: 'Fechar',
-  },
   section_load_errors: {
     gallery: {
       title: 'Galeria indisponível',
+      successTitle: 'Galeria atualizada',
       body: 'Houve um erro ao carregar as fotos da galeria. Tente novamente.',
     },
     reviews: {
       title: 'Depoimentos indisponíveis',
+      successTitle: 'Depoimentos atualizados',
       body: 'Houve um erro ao carregar os depoimentos. Tente novamente.',
     },
     professionals: {
       title: 'Profissionais indisponíveis',
+      successTitle: 'Profissionais atualizados',
       body: 'Houve um erro ao carregar os profissionais. Tente novamente para continuar com o agendamento.',
     },
     services: {
       services: {
         title: 'Servs indisponíveis',
+        successTitle: 'Servs atualizados',
         body: 'Houve um erro ao carregar os servs. Tente novamente para continuar com o agendamento.',
       },
       consultations: {
         title: 'Consultas indisponíveis',
+        successTitle: 'Consultas atualizadas',
         body: 'Houve um erro ao carregar as consultas. Tente novamente para continuar com o agendamento.',
       },
       classes: {
         title: 'Aulas indisponíveis',
+        successTitle: 'Aulas atualizadas',
         body: 'Houve um erro ao carregar as aulas. Tente novamente para continuar com o agendamento.',
       },
     },
@@ -167,6 +168,11 @@ export const showcase = {
     variant: 'success',
     screen: 'light',
     buttonText: 'OK',
+  },
+  review_refresh_succeeded: {
+    title: 'Depoimentos atualizados',
+    body: 'A lista de depoimentos e as notas estão atualizadas.',
+    variant: 'success',
   },
   review_refresh_error: {
     title: 'Depoimentos desatualizados',
