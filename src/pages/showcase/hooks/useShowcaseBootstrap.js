@@ -68,72 +68,6 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
     return request;
   }, [rpcSequence]);
 
-  const loadServicesPage = useCallback(async (professionalId, page = 0, { force = false } = {}) => {
-    if (!professionalId) return [];
-    const pageIndex = Math.max(0, Number(page) || 0);
-    const currentState = servicePagesByProfessional?.[professionalId] || { pages: {}, totalCount: 0, version: 0 };
-    const cached = currentState.pages?.[pageIndex];
-    if (cached && !force) return cached;
-
-    setServicePagesByProfessional((current) => ({
-      ...current,
-      [professionalId]: {
-        ...(current[professionalId] || { pages: {}, totalCount: 0, version: 0 }),
-        loadingPage: pageIndex,
-      },
-    }));
-
-    try {
-      const pages = force ? {} : { ...(currentState.pages || {}) };
-      let totalCount = force ? 0 : Number(currentState.totalCount || 0);
-
-      for (let index = 0; index <= pageIndex; index += 1) {
-        if (pages[index] && !force) continue;
-
-        const cursor = index === 0 ? null : getServiceCursor(pages[index - 1]);
-        if (index > 0 && !cursor) {
-          pages[index] = [];
-          break;
-        }
-
-        const { rows, totalCount: nextTotalCount } = await fetchShowcaseServicesPage(professionalId, {
-          limit: SERVICES_PAGE_SIZE,
-          cursor,
-        });
-        pages[index] = rows;
-        if (rows.length > 0 || index === 0) totalCount = nextTotalCount;
-      }
-
-      const targetRows = pages[pageIndex] || [];
-      setServicePagesByProfessional((current) => {
-        const previous = current[professionalId] || { pages: {}, totalCount: 0, version: 0 };
-        return {
-          ...current,
-          [professionalId]: {
-            ...previous,
-            pages,
-            totalCount: targetRows.length > 0 || pageIndex === 0 ? totalCount : previous.totalCount,
-            loadingPage: null,
-            version: force ? previous.version + 1 : previous.version,
-          },
-        };
-      });
-      return targetRows;
-    } catch (error) {
-      setServicePagesByProfessional((current) => {
-        const previous = current[professionalId] || { pages: {}, totalCount: 0, version: 0 };
-        return {
-          ...current,
-          [professionalId]: {
-            ...previous,
-            loadingPage: null,
-          },
-        };
-      });
-      throw error;
-    }
-  }, [servicePagesByProfessional]);
-
   const applyReviewsPage = useCallback((rows, mode = 'replace') => {
     const safeRows = rows || [];
     const visibleRows = safeRows.slice(0, REVIEWS_PAGE_SIZE);
@@ -192,29 +126,96 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
     setServicePagesByProfessional((current) => buildServicePagesByProfessional(rows, professionalIds, current));
   }, []);
 
-  const loadPage = useCallback(async ({ section, request, apply, setLoadingMore }) => {
-    if (pageRequestsRef.current[section]) return null;
+  const runPageRequest = useCallback(async ({ key, setLoadingMore, run }) => {
+    if (pageRequestsRef.current[key]) return null;
     const runId = loadRunRef.current;
     const controller = new AbortController();
     const isCurrent = () => runId === loadRunRef.current && !controller.signal.aborted;
-    pageRequestsRef.current[section] = controller;
+    pageRequestsRef.current[key] = controller;
 
     try {
       setLoadingMore(true);
-      const rows = await request(controller.signal);
-      if (!isCurrent()) return null;
-      apply(rows, 'append');
-      return rows.length > 0;
+      return await run(controller.signal, isCurrent);
     } catch (error) {
       if (!isCurrent()) return null;
       throw error;
     } finally {
-      if (pageRequestsRef.current[section] === controller) {
-        delete pageRequestsRef.current[section];
+      if (pageRequestsRef.current[key] === controller) {
+        delete pageRequestsRef.current[key];
         if (runId === loadRunRef.current) setLoadingMore(false);
       }
     }
   }, []);
+
+  const loadPage = useCallback(({ section, request, apply, setLoadingMore }) => runPageRequest({
+    key: section,
+    setLoadingMore,
+    run: async (signal, isCurrent) => {
+      const rows = await request(signal);
+      if (!isCurrent()) return null;
+      apply(rows, 'append');
+      return rows.length > 0;
+    },
+  }), [runPageRequest]);
+
+  const loadServicesPage = useCallback(async (professionalId, page = 0, { force = false } = {}) => {
+    if (!professionalId) return [];
+    const pageIndex = Math.max(0, Number(page) || 0);
+    const currentState = servicePagesByProfessional?.[professionalId] || { pages: {}, totalCount: 0, version: 0 };
+    const cached = currentState.pages?.[pageIndex];
+    if (cached && !force) return cached;
+
+    return runPageRequest({
+      key: `services:${professionalId}`,
+      setLoadingMore: (loading) => {
+        setServicePagesByProfessional((current) => ({
+          ...current,
+          [professionalId]: {
+            ...(current[professionalId] || { pages: {}, totalCount: 0, version: 0 }),
+            loadingPage: loading ? pageIndex : null,
+          },
+        }));
+      },
+      run: async (signal, isCurrent) => {
+        const pages = force ? {} : { ...(currentState.pages || {}) };
+        let totalCount = force ? 0 : Number(currentState.totalCount || 0);
+
+        for (let index = 0; index <= pageIndex; index += 1) {
+          if (pages[index] && !force) continue;
+
+          const cursor = index === 0 ? null : getServiceCursor(pages[index - 1]);
+          if (index > 0 && !cursor) {
+            pages[index] = [];
+            break;
+          }
+
+          const { rows, totalCount: nextTotalCount } = await fetchShowcaseServicesPage(professionalId, {
+            limit: SERVICES_PAGE_SIZE,
+            cursor,
+            signal,
+          });
+          if (!isCurrent()) return null;
+          pages[index] = rows;
+          if (rows.length > 0 || index === 0) totalCount = nextTotalCount;
+        }
+
+        const targetRows = pages[pageIndex] || [];
+        setServicePagesByProfessional((current) => {
+          const previous = current[professionalId] || { pages: {}, totalCount: 0, version: 0 };
+          return {
+            ...current,
+            [professionalId]: {
+              ...previous,
+              pages,
+              totalCount: targetRows.length > 0 || pageIndex === 0 ? totalCount : previous.totalCount,
+              version: force ? previous.version + 1 : previous.version,
+            },
+          };
+        });
+        return targetRows;
+      },
+    });
+  }, [runPageRequest, servicePagesByProfessional]);
 
   const businessId = business?.id;
   const galleryPageFailed = Boolean(sectionFailures.galleryPage);
