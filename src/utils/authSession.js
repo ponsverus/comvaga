@@ -104,11 +104,12 @@ export async function withAuthRetry(requestFactory, ms = 7000, label = 'auth-req
   return result;
 }
 
-export async function withPublicAuthRetry(requestFactory, ms = 7000, label = 'public-request') {
-  const result = await withTimeout(requestFactory(), ms, label);
+export async function withPublicAuthRetry(requestFactory, ms = 7000, label = 'public-request', signal) {
+  const result = await withTimeout(requestFactory(), ms, label, signal);
   if (!isRejectedJwtError(result?.error)) return result;
 
   const session = await getCurrentSession();
+  if (signal?.aborted) throw signal.reason;
   if (session) {
     try {
       await refreshCurrentSession(session);
@@ -118,7 +119,8 @@ export async function withPublicAuthRetry(requestFactory, ms = 7000, label = 'pu
     }
   }
 
-  return withTimeout(requestFactory(), ms, `${label}:auth-retry`);
+  if (signal?.aborted) throw signal.reason;
+  return withTimeout(requestFactory(), ms, `${label}:auth-retry`, signal);
 }
 
 export async function signOutLocalSession() {

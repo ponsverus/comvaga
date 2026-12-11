@@ -148,7 +148,7 @@ export async function fetchShowcaseGallery(businessId, { limit = null, cursor = 
   return data || [];
 }
 
-export async function fetchShowcaseReviews(businessId, { limit = null, cursor = null } = {}) {
+export async function fetchShowcaseReviews(businessId, { limit = null, cursor = null, signal } = {}) {
   const params = { p_business_id: businessId };
   if (limit != null) params.p_limit = Math.max(1, Number(limit) || 1);
   if (cursor?.id) {
@@ -159,7 +159,8 @@ export async function fetchShowcaseReviews(businessId, { limit = null, cursor = 
   const { data, error } = await withPublicAuthRetry(
     () => supabase.rpc('get_showcase_reviews', params),
     7000,
-    'showcase-reviews'
+    'showcase-reviews',
+    signal
   );
   if (error) throw error;
   return (data || []).map((review) => ({

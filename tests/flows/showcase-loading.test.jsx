@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import Showcase from '../../src/pages/Showcase';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
@@ -33,6 +33,8 @@ function loadStorefront({ user, userType } = {}) {
   render(
     <MemoryRouter initialEntries={['/v/teste']}>
       <FeedbackProvider>
+        <Link to="/v/teste">Abrir primeira Vitrine</Link>
+        <Link to="/v/outra">Abrir outra Vitrine</Link>
         <Routes><Route path="/v/:slug" element={<Showcase user={user} userType={userType} />} /></Routes>
       </FeedbackProvider>
     </MemoryRouter>,
@@ -233,4 +235,82 @@ it('mantém o aviso de envio quando a gravação é que falha', async () => {
 
   expect(await screen.findByRole('dialog', { name: 'Erro ao enviar depoimento' })).toBeVisible();
   expect(api.reviews).toHaveBeenCalledOnce();
+});
+
+const reviewRows = (prefix, count) => Array.from({ length: count }, (_, index) => ({
+  id: `${prefix}-${index + 1}`,
+  comment: `${prefix} ${index + 1}`,
+  rating: 5,
+}));
+
+it('oferece Fechar e Tentar novamente na falha da paginação e avança sem aviso se a leitura funcionar', async () => {
+  let finishRetry;
+  api.reviews.mockResolvedValueOnce(reviewRows('Primeira página', 13))
+    .mockRejectedValueOnce(new Error('consulta indisponível'))
+    .mockImplementationOnce(() => new Promise((resolve) => { finishRetry = resolve; }));
+  loadStorefront();
+  fireEvent.click(await screen.findByRole('button', { name: 'Página 2' }));
+
+  const warning = await screen.findByRole('dialog', { name: 'Erro ao carregar depoimentos' });
+  const retry = within(warning).getByRole('button', { name: 'Tentar novamente' });
+  fireEvent.click(retry);
+  const busy = within(warning).getByRole('button', { name: 'Carregando...' });
+  expect(busy).toBeDisabled();
+  expect(within(warning).getByRole('button', { name: 'Fechar', exact: true })).toBeEnabled();
+  fireEvent.click(busy);
+  expect(api.reviews).toHaveBeenCalledTimes(3);
+  expect(api.reviews.mock.calls[1][1].cursor).toEqual(api.reviews.mock.calls[2][1].cursor);
+
+  await act(async () => finishRetry(reviewRows('Segunda página', 1)));
+  expect(await screen.findByText('Segunda página 1')).toBeVisible();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+it.each([true, false])('ao trocar de Vitrine cancela a paginação e descarta o resultado anterior (%s)', async (requestSucceeds) => {
+  let finishOldPage;
+  let oldSignal;
+  api.profile.mockImplementation(async (slug) => ({ id: slug, slug, name: slug, theme: 'light' }));
+  api.reviews.mockImplementation(async (businessId, { cursor, signal }) => {
+    if (businessId === 'teste' && cursor) {
+      oldSignal = signal;
+      return new Promise((resolve, reject) => {
+        finishOldPage = () => requestSucceeds ? resolve(reviewRows('Página antiga', 13)) : reject(new Error('resposta antiga'));
+      });
+    }
+    return reviewRows(businessId, businessId === 'teste' ? 13 : 12);
+  });
+  loadStorefront();
+  fireEvent.click(await screen.findByRole('button', { name: 'Página 2' }));
+  expect(oldSignal.aborted).toBe(false);
+  fireEvent.click(screen.getByRole('link', { name: 'Abrir outra Vitrine' }));
+  expect(await screen.findByText('outra 1')).toBeVisible();
+  expect(oldSignal.aborted).toBe(true);
+
+  await act(async () => finishOldPage());
+  expect(screen.queryByRole('button', { name: 'Página 2' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+it('uma resposta da primeira visita não avança a página ao voltar para a mesma Vitrine', async () => {
+  let finishOldPage;
+  let visits = 0;
+  api.profile.mockImplementation(async (slug) => ({ id: slug, slug, name: slug }));
+  api.reviews.mockImplementation(async (businessId, { cursor }) => {
+    if (businessId === 'outra') return reviewRows('Outra Vitrine', 1);
+    if (!cursor) return reviewRows(`Visita ${++visits}`, 13);
+    if (visits === 1) return new Promise((resolve) => { finishOldPage = resolve; });
+    return reviewRows('Nova segunda página', 1);
+  });
+  loadStorefront();
+  fireEvent.click(await screen.findByRole('button', { name: 'Página 2' }));
+  fireEvent.click(screen.getByRole('link', { name: 'Abrir outra Vitrine' }));
+  expect(await screen.findByText('Outra Vitrine 1')).toBeVisible();
+  fireEvent.click(screen.getByRole('link', { name: 'Abrir primeira Vitrine' }));
+  expect(await screen.findByText('Visita 2 1')).toBeVisible();
+
+  await act(async () => finishOldPage(reviewRows('Página antiga', 1)));
+  expect(screen.getByText('Visita 2 1')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Página 2' }));
+  expect(await screen.findByText('Nova segunda página 1')).toBeVisible();
+  expect(screen.queryByText('Página antiga 1')).not.toBeInTheDocument();
 });

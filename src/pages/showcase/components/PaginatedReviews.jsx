@@ -52,11 +52,15 @@ export default function PaginatedReviews({
       return;
     }
     if (!hasMore || loadingMore || typeof onLoadMore !== 'function') return;
-    try {
+    const loadPage = async () => {
       const didLoad = await onLoadMore();
-      if (didLoad !== false) setPage(safeTarget);
+      if (didLoad !== false && didLoad !== null) setPage(safeTarget);
+      return didLoad === null ? null : true;
+    };
+    try {
+      await loadPage();
     } catch (error) {
-      if (typeof onLoadMoreError === 'function') onLoadMoreError(error);
+      onLoadMoreError?.(error, loadPage);
     }
   };
   const goNext = () => {
