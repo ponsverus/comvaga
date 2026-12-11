@@ -314,3 +314,94 @@ it('uma resposta da primeira visita não avança a página ao voltar para a mesm
   expect(await screen.findByText('Nova segunda página 1')).toBeVisible();
   expect(screen.queryByText('Página antiga 1')).not.toBeInTheDocument();
 });
+
+const galleryRows = (prefix, count) => Array.from({ length: count }, (_, index) => ({
+  id: `${prefix}-${index + 1}`,
+  path: `${prefix}-${index + 1}.webp`,
+  sort_order: index,
+}));
+
+function observeGallery() {
+  const callbacks = [];
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(callback) { callbacks.push(callback); }
+    observe() {}
+    disconnect() {}
+  });
+  return callbacks;
+}
+
+it('pausa a paginação automática da galeria e repete somente o lote que falhou', async () => {
+  const callbacks = observeGallery();
+  let finishRetry;
+  api.gallery.mockResolvedValueOnce(galleryRows('inicio', 13))
+    .mockRejectedValueOnce(new Error('consulta indisponível'))
+    .mockImplementationOnce(() => new Promise((resolve) => { finishRetry = resolve; }))
+    .mockResolvedValueOnce(galleryRows('fim', 1));
+  loadStorefront();
+  await screen.findByRole('button', { name: 'Ampliar imagem 12 da galeria' });
+
+  act(() => callbacks[0]([{ isIntersecting: true }]));
+  const warning = await screen.findByRole('dialog', { name: 'Erro ao carregar mais fotos' });
+  expect(callbacks).toHaveLength(1);
+  expect(screen.getByRole('button', { name: 'Ampliar imagem 12 da galeria' })).toBeVisible();
+  fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
+  expect(within(warning).getByRole('button', { name: 'Carregando...' })).toBeDisabled();
+  expect(within(warning).getByRole('button', { name: 'Fechar', exact: true })).toBeEnabled();
+  expect(api.gallery.mock.calls[2][1].cursor).toEqual(api.gallery.mock.calls[1][1].cursor);
+
+  await act(async () => finishRetry(galleryRows('mais-fotos', 13)));
+  expect(await screen.findByRole('button', { name: 'Ampliar imagem 24 da galeria' })).toBeVisible();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(api.gallery).toHaveBeenCalledTimes(3);
+  expect(callbacks).toHaveLength(2);
+  act(() => callbacks[1]([{ isIntersecting: true }]));
+  expect(await screen.findByRole('button', { name: 'Ampliar imagem 25 da galeria' })).toBeVisible();
+  expect(api.gallery).toHaveBeenCalledTimes(4);
+});
+
+it('fechar o aviso da galeria mantém a pausa e as fotos que já chegaram', async () => {
+  const callbacks = observeGallery();
+  api.gallery.mockResolvedValueOnce(galleryRows('inicio', 13))
+    .mockRejectedValueOnce(new Error('consulta indisponível'));
+  loadStorefront();
+  await screen.findByRole('button', { name: 'Ampliar imagem 12 da galeria' });
+
+  act(() => callbacks[0]([{ isIntersecting: true }]));
+  const warning = await screen.findByRole('dialog', { name: 'Erro ao carregar mais fotos' });
+  fireEvent.click(within(warning).getByRole('button', { name: 'Fechar', exact: true }));
+  act(() => callbacks[0]([{ isIntersecting: true }]));
+
+  expect(callbacks).toHaveLength(1);
+  expect(api.gallery).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Ampliar imagem 12 da galeria' })).toBeVisible();
+});
+
+it.each([true, false])('ao trocar de Vitrine descarta as fotos ou o erro do lote anterior (%s)', async (requestSucceeds) => {
+  const callbacks = observeGallery();
+  let finishOldPage;
+  let oldSignal;
+  api.profile.mockImplementation(async (slug) => ({ id: slug, slug, name: slug }));
+  api.gallery.mockImplementation(async (businessId, { cursor, signal }) => {
+    if (businessId === 'teste' && cursor) {
+      oldSignal = signal;
+      return new Promise((resolve, reject) => {
+        finishOldPage = () => requestSucceeds ? resolve(galleryRows('fotos-antigas', 1)) : reject(new Error('consulta antiga'));
+      });
+    }
+    return galleryRows(businessId, businessId === 'teste' ? 13 : 1);
+  });
+  loadStorefront();
+  await screen.findByRole('button', { name: 'Ampliar imagem 12 da galeria' });
+  act(() => callbacks[0]([{ isIntersecting: true }]));
+
+  fireEvent.click(screen.getByRole('link', { name: 'Abrir outra Vitrine' }));
+  const newPhoto = await screen.findByRole('button', { name: 'Ampliar imagem 1 da galeria' });
+  expect(newPhoto.querySelector('img')).toHaveAttribute('src', 'https://comvaga.test/outra-1.webp');
+  expect(oldSignal.aborted).toBe(true);
+
+  await act(async () => finishOldPage());
+  expect(screen.queryByRole('button', { name: 'Ampliar imagem 2 da galeria' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});

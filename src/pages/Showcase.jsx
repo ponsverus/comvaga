@@ -113,7 +113,9 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
         sequence: Symbol(section),
         retry: {
           run: retry,
-          success: { ...ptBR.alerts.section_refresh_succeeded, title: message.successTitle },
+          success: message.successTitle
+            ? { ...ptBR.alerts.section_refresh_succeeded, title: message.successTitle }
+            : undefined,
         },
       });
     }
@@ -452,7 +454,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
 
       <ShowcaseGallerySection
         items={galleryView}
-        hasMore={galleryHasMore}
+        hasMore={galleryHasMore && !sectionFailures.galleryPage}
         loadingMore={galleryLoadingMore}
         onLoadMore={loadMoreGallery}
       />

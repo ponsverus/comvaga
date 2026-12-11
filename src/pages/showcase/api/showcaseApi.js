@@ -132,7 +132,7 @@ export async function fetchShowcaseServiceById({ serviceId, professionalId }) {
   return { ...service, effective_price: getEffectiveServicePrice(service) };
 }
 
-export async function fetchShowcaseGallery(businessId, { limit = null, cursor = null } = {}) {
+export async function fetchShowcaseGallery(businessId, { limit = null, cursor = null, signal } = {}) {
   const { data, error } = await withPublicAuthRetry(
     () => supabase.rpc('get_gallery_images', {
       p_business_id: businessId,
@@ -142,7 +142,8 @@ export async function fetchShowcaseGallery(businessId, { limit = null, cursor = 
       p_cursor_id: cursor?.id ?? null,
     }),
     7000,
-    'showcase-gallery'
+    'showcase-gallery',
+    signal
   );
   if (error) throw error;
   return data || [];
