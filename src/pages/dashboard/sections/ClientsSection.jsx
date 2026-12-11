@@ -9,7 +9,7 @@ import { formatMoneyBR } from '../../../utils/money';
 
 const CLIENTS_PER_PAGE = 6;
 
-function ClientCard({ client, itemLabelText, onBookForClient }) {
+function ClientCard({ client, itemLabel, onBookForClient }) {
   const avatarUrl = getPublicUrl('avatars', client.client_avatar_path);
   const name = String(client.client_name || 'Cliente').trim();
 
@@ -31,7 +31,7 @@ function ClientCard({ client, itemLabelText, onBookForClient }) {
       <div className="mb-4 space-y-3">
         <div className="text-xs text-gray-500 uppercase mb-3">Último agendamento</div>
         <div className="min-w-0">
-          <div className="text-primary text-sm leading-snug break-words">{client.latest_service_name || itemLabelText}</div>
+          <div className="text-primary text-sm leading-snug break-words">{client.latest_service_name || <span className="uppercase">{itemLabel || 'Serv'}</span>}</div>
         </div>
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div className="min-w-0">
@@ -65,9 +65,8 @@ export default function ClientsSection({
   clientsLoadingMore,
   loadMoreClients,
   onBookForClient,
-  itemLabel = 'SERV',
+  itemLabel,
 }) {
-  const itemLabelText = String(itemLabel || 'SERV').toUpperCase();
   const [page, setPage] = useState(0);
   const feedback = useFeedback();
 
@@ -137,7 +136,7 @@ export default function ClientsSection({
             onTouchEnd={handleTouchEnd}
           >
             {visibleClients.map((client) => (
-              <ClientCard key={client.client_id} client={client} itemLabelText={itemLabelText} onBookForClient={onBookForClient} />
+              <ClientCard key={client.client_id} client={client} itemLabel={itemLabel} onBookForClient={onBookForClient} />
             ))}
           </div>
 

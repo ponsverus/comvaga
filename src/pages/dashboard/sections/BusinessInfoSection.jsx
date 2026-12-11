@@ -328,7 +328,7 @@ export default function InfoBusinessSection({
           onChange={(e) => setFormInfo((prev) => ({ ...prev, instagram: e.target.value }))}
           readOnly={!isEditing('instagram')}
           className={`${inputClass} uppercase ${inputStateClass(isEditing('instagram'))}`}
-          placeholder="@BARBEARIATORRES"
+          placeholder="@barbeariatorres"
         />
       </InfoRow>
 
@@ -339,7 +339,7 @@ export default function InfoBusinessSection({
           onChange={(e) => setFormInfo((prev) => ({ ...prev, facebook: e.target.value }))}
           readOnly={!isEditing('facebook')}
           className={`${inputClass} uppercase ${inputStateClass(isEditing('facebook'))}`}
-          placeholder="BARBEARIA-TORRES"
+          placeholder="barbearia-torres"
         />
       </InfoRow>
 

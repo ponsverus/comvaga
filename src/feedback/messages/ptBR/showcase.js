@@ -122,14 +122,14 @@ export const showcase = {
       classes:     'Aulas',
     },
     counter_singular: {
-      services:  'SERV.',
-      consultations: 'CONSULTA',
-      classes:     'AULA',
+      services:  'serv.',
+      consultations: 'consulta',
+      classes:     'aula',
     },
     counter_plural: {
-      services:  'SERVS',
-      consultations: 'CONSULTAS',
-      classes:     'AULAS',
+      services:  'servs',
+      consultations: 'consultas',
+      classes:     'aulas',
     },
     empty_list: {
       services:  ':(',

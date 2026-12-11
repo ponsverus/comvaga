@@ -183,7 +183,7 @@ export default function BookingCalendar({
         <div className={`flex items-center justify-between px-6 pt-6 pb-4 border-b ${headerBorder}`}>
           <div className="min-w-0">
             <h2 id={titleId} className={`text-xs uppercase tracking-wide ${labelColor}`}>Agendamento</h2>
-            <div id={serviceNameId} className={`font-normal truncate ${titleColor}`}>{service?.name}</div>
+            <div id={serviceNameId} className={`font-normal truncate ${titleColor}${service?.service_ids?.length > 1 ? ' uppercase' : ''}`}>{service?.name}</div>
             <div className={`text-xs mt-0.5 ${subtitleColor}`}>
               <span className="uppercase">{professional?.name}</span>
               {service?.duration_minutes && <span className={`uppercase ml-2 ${subMutedColor}`}>• {service.duration_minutes} Min</span>}

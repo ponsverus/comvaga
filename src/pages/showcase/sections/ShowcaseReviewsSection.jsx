@@ -55,7 +55,7 @@ export default function ShowcaseReviewsSection({
   const selectedNote = Number(reviewState?.nota);
   const sendDisabled = disabled || !Number.isInteger(selectedNote) || selectedNote < 1 || selectedNote > 5;
   const destinationName = String(businessNameLabel || '').trim();
-  const sendLabel = `ENVIAR${destinationName ? ` PARA ${destinationName}` : ''}`;
+  const sendLabel = `Enviar${destinationName ? ` para ${destinationName}` : ''}`;
 
   return (
     <section className="py-12 px-4 sm:px-6 lg:px-8 bg-vcard2">

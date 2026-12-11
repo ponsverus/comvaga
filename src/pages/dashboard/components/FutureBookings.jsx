@@ -76,7 +76,7 @@ export default function FutureBookings({
             renderItem={(item) => (
               <>
                 <div className="uppercase text-xs text-gray-500 mb-1">Profissional</div>
-                <div className="font-normal text-white uppercase">{String(item?.name || 'PROFISSIONAL')}</div>
+                <div className="font-normal text-white uppercase">{String(item?.name || 'Profissional')}</div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <ProfessionalInfoPill value={formatCurrency(item?.projected_revenue)} tone="text-primary" border="border-primary/30" bg="bg-primary/10" />
                   <ProfessionalInfoPill label="Agendam." value={Number(item?.total_appointments || 0)} />

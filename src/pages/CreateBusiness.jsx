@@ -239,7 +239,7 @@ export default function CreateBusiness({ user }) {
 
             <FieldRow label="Sua URL">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="shrink-0 text-sm text-gray-600">COMVAGA.COM.BR/V/</span>
+                <span className="shrink-0 text-sm text-gray-600 uppercase">comvaga.com.br/v/</span>
                 <input
                   type="text"
                   value={formData.urlBusiness}
