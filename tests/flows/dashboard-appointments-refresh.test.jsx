@@ -7,6 +7,7 @@ import {
   fetchOfficialDate,
   fetchProfessionalsWithStatus,
   fetchServicesFirstPages,
+  fetchTeamProfessionals,
 } from '../../src/pages/dashboard/api/dashboardApi';
 import { useDashboardBootstrap } from '../../src/pages/dashboard/hooks/useDashboardBootstrap';
 
@@ -25,8 +26,12 @@ vi.mock('../../src/pages/dashboard/api/dashboardApi', () => ({
   fetchTeamProfessionals: vi.fn(),
 }));
 
+const noop = () => {};
+const clockSequence = ['now_sp'];
+
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
   fetchBusinessById.mockResolvedValue({ id: 'business', owner_id: 'owner' });
   fetchGallery.mockResolvedValue({ data: [] });
   fetchOfficialDate.mockResolvedValue({ date: '2026-12-05', ts: '2026-12-05T10:00:00' });
@@ -117,4 +122,62 @@ it('mantém na agenda os dias atuais após a virada mesmo se a recarga falhar', 
   fetchAppointmentsBusiness.mockResolvedValueOnce([updated, tomorrow]);
   await act(async () => { await result.current.reloadAppointments(); });
   expect(result.current.appointments).toEqual([updated, tomorrow]);
+});
+
+it('isola duas falhas de carga e recupera apenas a seção pedida', async () => {
+  const failure = new Error('Consulta indisponível');
+  fetchServicesFirstPages.mockRejectedValueOnce(failure).mockResolvedValueOnce([]);
+  fetchAppointmentsBusiness.mockRejectedValueOnce(failure);
+  fetchGallery.mockResolvedValueOnce({ data: [{ id: 'photo' }] });
+  const { result } = renderHook(() => useDashboardBootstrap({
+    userId: 'owner', professionalRole: 'owner', locationBusinessId: 'business',
+    navigate: noop, rpcSequence: clockSequence, uiAlert: noop,
+  }));
+
+  await waitFor(() => expect(result.current.sections.appointments?.status).toBe('failed'));
+  expect(result.current.bootstrapState).toBe('ready');
+  expect(result.current.sections.services.status).toBe('failed');
+  expect(result.current.galleryItems).toEqual([{ id: 'photo' }]);
+
+  await act(async () => { await result.current.sections.services.retry(); });
+  expect(result.current.sections.services.status).toBe('ready');
+  expect(result.current.sections.appointments.status).toBe('failed');
+  expect(fetchAppointmentsBusiness).toHaveBeenCalledOnce();
+  expect(fetchGallery).toHaveBeenCalledOnce();
+});
+
+it.each(['error', 'rejection'])('isola falha na galeria (%s) mantendo a agenda', async (mode) => {
+  const failure = new Error('Galeria indisponível');
+  if (mode === 'error') fetchGallery.mockResolvedValueOnce({ data: [], error: failure });
+  else fetchGallery.mockRejectedValueOnce(failure);
+  fetchGallery.mockResolvedValueOnce({ data: [{ id: 'recovered' }] });
+  const { result } = await renderDashboard([{ id: 'booking' }]);
+
+  expect(result.current.sections.gallery.status).toBe('failed');
+  expect(result.current.appointments).toEqual([{ id: 'booking' }]);
+  await act(async () => { await result.current.sections.gallery.retry(); });
+  expect(result.current.galleryItems).toEqual([{ id: 'recovered' }]);
+  expect(fetchAppointmentsBusiness).toHaveBeenCalledOnce();
+});
+
+it('isola a consulta da equipe sem perder o vínculo ou a agenda do parceiro', async () => {
+  fetchProfessionalsWithStatus.mockResolvedValueOnce([
+    { id: 'partner-profile', user_id: 'partner', status: 'active' },
+  ]);
+  fetchTeamProfessionals.mockRejectedValueOnce(new Error('Equipe indisponível'))
+    .mockResolvedValueOnce([{ id: 'colleague' }]);
+  fetchAppointmentsBusiness.mockResolvedValueOnce([{ id: 'booking' }]);
+  const { result } = renderHook(() => useDashboardBootstrap({
+    userId: 'partner', professionalRole: 'partner', locationBusinessId: 'business',
+    navigate: noop, rpcSequence: clockSequence, uiAlert: noop,
+  }));
+  await waitFor(() => expect(result.current.sections.professionals?.status).toBe('failed'));
+
+  expect(result.current.bootstrapState).toBe('ready');
+  expect(result.current.partnerProfessional.id).toBe('partner-profile');
+  expect(result.current.appointments).toEqual([{ id: 'booking' }]);
+  await act(async () => { await result.current.sections.professionals.retry(); });
+  expect(result.current.teamProfessionals).toEqual([{ id: 'colleague' }]);
+  expect(fetchAppointmentsBusiness).toHaveBeenCalledOnce();
+  expect(fetchGallery).not.toHaveBeenCalled();
 });

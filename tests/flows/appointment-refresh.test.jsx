@@ -44,7 +44,7 @@ it.each([true, false])('mantém o cancelamento e mostra o resultado da nova leit
     return useClientActivity({ clientId: 'client', feedback, uiConfirm: proceed, uiAlert: noop });
   }, { wrapper: FeedbackProvider });
 
-  await act(() => result.current.applyInitialRows([appointment], [], () => true));
+  await act(() => result.current.applyInitialAppointments([appointment]));
   await act(() => result.current.cancelAppointment(appointment.id));
   expect(result.current.appointmentsByStatus.open).toEqual([]);
   expect(result.current.appointmentsByStatus.canceled[0].status).toBe('canceled_by_client');

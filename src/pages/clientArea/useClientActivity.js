@@ -5,6 +5,7 @@ import { useReviewPublicationConsent } from '../../feedback/useReviewPublication
 import { isRateLimitError } from '../../utils/errorUtils';
 import { setFavorite } from '../../utils/favorites';
 import { getRequestErrorKey } from '../../utils/requestError';
+import { useSectionLoads } from '../../hooks/useSectionLoads';
 import {
   cancelClientAppointment,
   createBookingReview,
@@ -15,6 +16,11 @@ import {
 import { PAGE_SIZE, mergeById, sortByDateThenTimeDesc } from './utils';
 
 export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navigate }) {
+  const { sections, loadSection, resetSections } = useSectionLoads();
+  const activityScope = useRef({});
+  const completedRows = useRef([]);
+  const reviewCheckFailed = useRef(false);
+  useEffect(() => () => { activityScope.current = null; }, []);
   const [appointments, setAppointments] = useState([]);
   const [favorites, setFavorites] = useState([]);
   const [appointmentsPage, setAppointmentsPage] = useState(0);
@@ -36,7 +42,7 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
   const getVisiblePageRows = useCallback((rows, limit = PAGE_SIZE) => (rows || []).slice(0, limit), []);
   const getHasMoreRows = useCallback((rows, limit = PAGE_SIZE) => (rows || []).length > limit, []);
 
-  const fetchAppointments = useCallback(async ({ cursor = null, limit = PAGE_SIZE, clientId: clientIdParam = clientId } = {}) => {
+  const fetchAppointments = useCallback(async ({ cursor = null, limit = PAGE_SIZE, clientId: clientIdParam } = {}) => {
     const data = await fetchClientAppointments({
       clientId: clientIdParam,
       limit,
@@ -62,9 +68,9 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
         },
       },
     }));
-  }, [clientId]);
+  }, []);
 
-  const fetchFavorites = useCallback(async ({ cursor = null, limit = PAGE_SIZE, clientId: clientIdParam = clientId } = {}) => {
+  const fetchFavorites = useCallback(async ({ cursor = null, limit = PAGE_SIZE, clientId: clientIdParam } = {}) => {
     const data = await fetchClientFavorites({
       clientId: clientIdParam,
       limit,
@@ -82,43 +88,58 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
         ? { name: f.professional_name, businesses: f.professional_business_slug ? { slug: f.professional_business_slug } : null }
         : null,
     }));
-  }, [clientId]);
-
-  const syncCompletedAppointmentReviews = useCallback(async (appointmentsRows, isCurrent = () => true) => {
-    const completedIds = (appointmentsRows || [])
-      .filter((item) => String(item?.status || '') === 'completed')
-      .map((item) => item?.id)
-      .filter(Boolean);
-
-    if (!completedIds.length) {
-      setReviewsByAppointment({});
-      return;
-    }
-
-    const reviews = await fetchReviewedBookings(completedIds);
-    if (!isCurrent()) return;
-    const nextMap = {};
-    for (const review of reviews) {
-      if (!review?.booking_id) continue;
-      nextMap[review.booking_id] = review.id;
-    }
-    setReviewsByAppointment(nextMap);
   }, []);
 
-  const applyInitialRows = useCallback(async (appointmentsRows, favoriteRows, isCurrent) => {
-    const visibleAppointments = getVisiblePageRows(appointmentsRows);
-    const visibleFavorites = getVisiblePageRows(favoriteRows);
-    setAppointments(visibleAppointments);
-    setFavorites(visibleFavorites);
-    await syncCompletedAppointmentReviews(visibleAppointments, isCurrent);
-    if (!isCurrent()) return;
+  const checkAppointmentReviews = useCallback((rows) => {
+    completedRows.current = rows.filter(({ status, id }) => status === 'completed' && id);
+    if (reviewCheckFailed.current) return;
+    const scope = activityScope.current;
+    loadSection('reviews', {
+      isActive: () => activityScope.current === scope,
+      load: async () => {
+        const ids = completedRows.current.map(({ id }) => id);
+        const reviews = ids.length ? await fetchReviewedBookings(ids) : [];
+        return { ids, reviews };
+      },
+      apply: ({ ids, reviews }) => {
+        reviewCheckFailed.current = false;
+        const checked = Object.fromEntries(ids.map((id) => [id, false]));
+        for (const review of reviews) {
+          if (review.booking_id) checked[review.booking_id] = review.id || true;
+        }
+        setReviewsByAppointment((current) => {
+          for (const id of ids) {
+            if (current[id] && !checked[id]) checked[id] = current[id];
+          }
+          return { ...current, ...checked };
+        });
+      },
+      handleError: () => {
+        reviewCheckFailed.current = true;
+        return false;
+      },
+    });
+  }, [loadSection]);
+
+  const applyInitialAppointments = useCallback((rows) => {
+    const visibleRows = getVisiblePageRows(rows);
+    setAppointments(visibleRows);
     setAppointmentsPage(0);
+    setAppointmentsHasMore(getHasMoreRows(rows));
+    checkAppointmentReviews(visibleRows);
+  }, [checkAppointmentReviews, getHasMoreRows, getVisiblePageRows]);
+
+  const applyInitialFavorites = useCallback((rows) => {
+    setFavorites(getVisiblePageRows(rows));
     setFavoritesPage(0);
-    setAppointmentsHasMore(getHasMoreRows(appointmentsRows));
-    setFavoritesHasMore(getHasMoreRows(favoriteRows));
-  }, [getHasMoreRows, getVisiblePageRows, syncCompletedAppointmentReviews]);
+    setFavoritesHasMore(getHasMoreRows(rows));
+  }, [getHasMoreRows, getVisiblePageRows]);
 
   const clearActivity = useCallback(() => {
+    activityScope.current = {};
+    completedRows.current = [];
+    reviewCheckFailed.current = false;
+    resetSections();
     setAppointments([]);
     setFavorites([]);
     setAppointmentsPage(0);
@@ -126,10 +147,11 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
     setAppointmentsHasMore(false);
     setFavoritesHasMore(false);
     setReviewsByAppointment({});
-  }, []);
+    setReviewTarget(null);
+  }, [resetSections]);
 
-  const fetchAppointmentsRef = useRef(fetchAppointments);
-  useEffect(() => { fetchAppointmentsRef.current = fetchAppointments; }, [fetchAppointments]);
+  const clientIdRef = useRef(clientId);
+  useEffect(() => { clientIdRef.current = clientId; }, [clientId]);
 
   const appointmentsPageRef = useRef(appointmentsPage);
   useEffect(() => { appointmentsPageRef.current = appointmentsPage; }, [appointmentsPage]);
@@ -157,24 +179,22 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
     const canApply = () => scope !== null && scope === appointmentScopeRef.current
       && version === appointmentReadVersion.current;
     const limit = (appointmentsPageRef.current + 1) * PAGE_SIZE;
-    const promise = fetchAppointmentsRef.current({ limit: limit + 1 }).then((rows) => {
+    const promise = fetchAppointments({ clientId: clientIdRef.current, limit: limit + 1 }).then((rows) => {
       if (!canApply()) return null;
       const visibleRows = getVisiblePageRows(rows, limit);
       setAppointments(visibleRows);
       setAppointmentsHasMore(getHasMoreRows(rows, limit));
-      void syncCompletedAppointmentReviews(visibleRows, canApply).catch((error) => {
-        if (canApply()) console.warn('Falha ao atualizar avaliações dos agendamentos.', error);
-      });
+      checkAppointmentReviews(visibleRows);
       return true;
     }).finally(() => {
       if (appointmentReadRef.current?.promise === promise) appointmentReadRef.current = null;
     });
     appointmentReadRef.current = { scope, version, promise };
     return promise;
-  }, [getHasMoreRows, getVisiblePageRows, syncCompletedAppointmentReviews]);
+  }, [checkAppointmentReviews, fetchAppointments, getHasMoreRows, getVisiblePageRows]);
 
   const subscribeRealtime = useCallback(() => {
-    if (!clientId) return undefined;
+    if (!clientId || sections.appointments?.status !== 'ready') return undefined;
     let active = true;
     const scheduleRefresh = () => {
       if (realtimeRefreshTimerRef.current) window.clearTimeout(realtimeRefreshTimerRef.current);
@@ -202,7 +222,7 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
       }
       supabase.removeChannel(channel);
     };
-  }, [clientId, refreshAppointments]);
+  }, [clientId, refreshAppointments, sections.appointments?.status]);
 
   const cancelAppointment = async (appointmentId) => {
     const locks = cancelLocks.current;
@@ -337,13 +357,12 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
       setAppointmentsLoadingMore(true);
       const nextPage = appointmentsPage + 1;
       const cursor = appointments.length ? appointments[appointments.length - 1] : null;
-      const rows = await fetchAppointments({ cursor, limit: PAGE_SIZE + 1 });
+      const rows = await fetchAppointments({ clientId, cursor, limit: PAGE_SIZE + 1 });
       if (!isCurrent()) return;
       const visibleRows = getVisiblePageRows(rows);
       const merged = mergeById(appointments, visibleRows);
       setAppointments(merged);
-      await syncCompletedAppointmentReviews(merged, isCurrent);
-      if (!isCurrent()) return;
+      checkAppointmentReviews(merged);
       setAppointmentsPage(nextPage);
       setAppointmentsHasMore(getHasMoreRows(rows));
     } catch {
@@ -359,7 +378,7 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
       setFavoritesLoadingMore(true);
       const nextPage = favoritesPage + 1;
       const cursor = favorites.length ? favorites[favorites.length - 1] : null;
-      const rows = await fetchFavorites({ cursor, limit: PAGE_SIZE + 1 });
+      const rows = await fetchFavorites({ clientId, cursor, limit: PAGE_SIZE + 1 });
       setFavorites(prev => mergeById(prev, getVisiblePageRows(rows)));
       setFavoritesPage(nextPage);
       setFavoritesHasMore(getHasMoreRows(rows));
@@ -403,8 +422,11 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
     appointmentsByStatus,
     fetchAppointments,
     fetchFavorites,
-    applyInitialRows,
+    applyInitialAppointments,
+    applyInitialFavorites,
     clearActivity,
+    sections,
+    loadSection,
     subscribeRealtime,
     cancelAppointment,
     rebookAppointment,

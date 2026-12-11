@@ -199,16 +199,6 @@ export const business = {
     screen: 'dark',
     buttonText: 'OK',
   },
-  gallery_load_warning: {
-    title: 'Galeria indisponível no momento',
-    body:
-      'Erro ao carregar as imagens da galeria agora.\n' +
-      'O restante do painel continua disponível.\n' +
-      'Tente novamente em instantes.',
-    variant: 'warning',
-    screen: 'dark',
-    buttonText: 'Entendi',
-  },
   gallery_delete_confirm: {
     title: 'Excluir imagem?',
     body: 'Tem certeza que deseja excluir esta imagem da galeria?',

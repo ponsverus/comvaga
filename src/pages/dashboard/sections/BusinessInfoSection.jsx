@@ -1,3 +1,4 @@
+import SectionLoadStatus from '../../../components/SectionLoadStatus';
 import { IMAGE_ACCEPT } from '../../../utils/media';
 import { useEffect, useRef, useState } from 'react';
 import { useFeedback } from '../../../feedback/useFeedback';
@@ -62,6 +63,8 @@ export default function InfoBusinessSection({
   galleryUploading,
   uploadGallery,
   galleryItems,
+  gallerySection,
+  galleryMessages,
   galleryHasMore,
   galleryLoadingMore,
   loadMoreGallery,
@@ -81,6 +84,7 @@ export default function InfoBusinessSection({
   const [fieldBaselines, setFieldBaselines] = useState({});
   const [savingBusinessField, setSavingBusinessField] = useState(null);
   const gallerySentinelRef = useRef(null);
+  const galleryDisabled = galleryUploading || gallerySection?.status !== 'ready';
   const feedback = useFeedback();
 
   const updateLimitedField = (field, text, limit) => {
@@ -347,14 +351,15 @@ export default function InfoBusinessSection({
         <div className="mb-4 flex items-center justify-between gap-4">
           <span className="uppercase text-[14px] text-gray-400">Galeria</span>
           <label>
-            <input type="file" accept={IMAGE_ACCEPT} multiple className="hidden" onChange={(e) => uploadGallery(e.target.files)} disabled={galleryUploading} />
-            <span className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-[12px] uppercase ${galleryUploading ? 'border-gray-800 text-gray-600' : 'border-primary/30 text-primary'}`}>
+            <input type="file" accept={IMAGE_ACCEPT} multiple className="hidden" onChange={(e) => uploadGallery(e.target.files)} disabled={galleryDisabled} />
+            <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[12px] uppercase ${galleryDisabled ? 'cursor-not-allowed border-gray-800 text-gray-600' : 'cursor-pointer border-primary/30 text-primary'}`}>
               <Plus className="h-3.5 w-3.5" />
               {galleryUploading ? 'Enviando' : 'Adicionar'}
             </span>
           </label>
         </div>
 
+        <SectionLoadStatus section={gallerySection} messages={galleryMessages} />
         {galleryItems.length > 0 ? (
           <>
             <div className="columns-2 gap-px lg:columns-3">

@@ -66,7 +66,7 @@ function BookingGroup({
             !!booking.service_id;
           const canSubmitReview =
             String(booking.status || '') === 'completed' &&
-            !reviewsByBooking[booking.id];
+            reviewsByBooking[booking.id] === false;
           const reviewOpen = canSubmitReview && reviewTarget?.id === booking.id;
           const commentOpen = commentOpenFor === booking.id;
           const canShareBooking = booking.status === 'completed' || String(booking.status || '').includes('canceled');

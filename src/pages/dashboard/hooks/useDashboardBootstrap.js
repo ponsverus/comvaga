@@ -17,6 +17,7 @@ import { isAuthSessionError, signOutLocalSession } from '../../../utils/authSess
 import { buildServicePagesByProfessional, flattenServicePages, SERVICES_PAGE_SIZE } from '../../../utils/services';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { getAppointmentDate } from '../utils';
+import { useSectionLoads } from '../../../hooks/useSectionLoads';
 import { useDashboardDayRollover } from './useDashboardDayRollover';
 
 const APPOINTMENTS_PAGE_SIZE = 50;
@@ -86,6 +87,7 @@ export function useDashboardBootstrap({
   const [galleryLoadingMore, setGalleryLoadingMore] = useState(false);
   const [ownerBusinessCount, setOwnerBusinessCount] = useState(0);
   const [bootstrapState, setBootstrapState] = useState('loading');
+  const { sections, loadSection, resetSections } = useSectionLoads();
   const [error, setError] = useState(null);
   const [serverNow, setServerNow] = useState(() => ({ ts: null, dow: 0, date: '', source: 'db', minutes: 0 }));
   const [clockUnavailable, setClockUnavailable] = useState(false);
@@ -94,6 +96,7 @@ export function useDashboardBootstrap({
   const todayRef = useRef('');
   const clockRequestRef = useRef(null);
   const loadDataRunRef = useRef(0);
+  const professionalIdsRef = useRef([]);
   const appointmentScopeRef = useRef(null);
   const appointmentRequestRef = useRef(null);
   const appointmentRequestVersion = useRef(0);
@@ -175,11 +178,13 @@ export function useDashboardBootstrap({
   const reloadProfessionals = useCallback(async (businessId, businessOwnerId = business?.owner_id) => {
     const id = businessId || business?.id;
     if (!id) return;
+    const runId = loadDataRunRef.current;
     const [allProfessionals, equipe] = await Promise.all([
       fetchProfessionalsWithStatus(id),
       businessOwnerId === userId ? Promise.resolve([]) : fetchTeamProfessionals(id),
     ]);
     const { scoped, partner } = scopeProfessionals(allProfessionals, businessOwnerId);
+    if (runId === loadDataRunRef.current) professionalIdsRef.current = scoped.map(({ id }) => id);
     setProfessionals(scoped);
     setTeamProfessionals(partner ? equipe : []);
     setPartnerProfessional(partner);
@@ -422,10 +427,20 @@ export function useDashboardBootstrap({
     }
 
     const runId = ++loadDataRunRef.current;
-    const isCurrentRun = () => loadDataRunRef.current === runId;
+    let sessionLost = false;
+    const isCurrentRun = () => loadDataRunRef.current === runId && !sessionLost;
+    const handleSectionError = (error) => {
+      if (!isAuthSessionError(error)) return false;
+      sessionLost = true;
+      void handleAuthSessionLost();
+      return true;
+    };
+    const loadOptions = { isActive: isCurrentRun, handleError: handleSectionError };
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
     setBootstrapState('loading');
+    resetSections();
+    professionalIdsRef.current = [];
     appointmentRequestRef.current = null;
     setLoadingAppointmentPage(null);
     setError(null);
@@ -495,10 +510,7 @@ export function useDashboardBootstrap({
       }
 
       const isBusinessOwner = businessData.owner_id === userId;
-      const [allProfessionals, equipe] = await Promise.all([
-        fetchProfessionalsWithStatus(businessData.id),
-        isBusinessOwner ? Promise.resolve([]) : fetchTeamProfessionals(businessData.id),
-      ]);
+      const allProfessionals = await fetchProfessionalsWithStatus(businessData.id);
       if (!isCurrentRun()) return;
 
       const { scoped: scopedProfs, partner: currentProfessional } = scopeProfessionals(allProfessionals, businessData.owner_id);
@@ -520,44 +532,58 @@ export function useDashboardBootstrap({
 
       setBusiness(businessData);
       setPartnerProfessional(currentProfessional);
+      professionalIdsRef.current = scopedProfs.map(({ id }) => id);
       setProfessionals(scopedProfs);
-      setTeamProfessionals(equipe);
-
-      const galleryResult = await fetchGallery(businessData.id, { limit: GALLERY_PAGE_SIZE + 1, cursor: null });
-      if (!isCurrentRun()) return;
-      if (galleryResult.error) {
-        await uiAlert('dashboard.gallery_load_warning', 'warning');
+      if (isBusinessOwner) {
+        loadSection('gallery', {
+          ...loadOptions,
+          load: async () => {
+            const { data, error } = await fetchGallery(businessData.id, { limit: GALLERY_PAGE_SIZE + 1, cursor: null });
+            if (error) throw error;
+            return data;
+          },
+          apply: applyGalleryPage,
+        });
+      } else {
+        loadSection('professionals', {
+          ...loadOptions,
+          load: () => fetchTeamProfessionals(businessData.id),
+          apply: setTeamProfessionals,
+        });
       }
-      applyGalleryPage(galleryResult.data || []);
 
-      if (!scopedProfs.length) {
-        setServicePagesByProfessional({});
-        setAppointmentPage(EMPTY_APPOINTMENT_PAGE);
-        setBootstrapState('ready');
-        return;
-      }
-
-      const ids = scopedProfs.map((item) => item.id);
-      const todayDate = (typeof dataRef === 'string' && dataRef) ? dataRef : todayRef.current;
-      const appointmentVersion = ++appointmentRequestVersion.current;
-      const [serviceRows, appointmentRows] = await Promise.all([
-        fetchServicesFirstPages({
-          businessId: businessData.id,
-          professionalIds: ids,
-          limit: SERVICES_PAGE_SIZE,
-        }),
-        todayDate ? fetchAppointmentsBusiness({
-          businessId: businessData.id,
-          professionalIds: ids,
-          startDate: todayDate,
-          limit: APPOINTMENTS_PAGE_SIZE + 1,
-          cursor: null,
-        }) : Promise.resolve([]),
-      ]);
-
-      if (!isCurrentRun()) return;
-      applyServiceFirstPages(serviceRows, ids);
-      if (todayDate === todayRef.current) applyAppointmentsFirstPage(appointmentRows, todayDate, appointmentVersion);
+      loadSection('services', {
+        ...loadOptions,
+        load: async () => {
+          const ids = professionalIdsRef.current;
+          const rows = ids.length ? await fetchServicesFirstPages({
+            businessId: businessData.id,
+            professionalIds: ids,
+            limit: SERVICES_PAGE_SIZE,
+          }) : [];
+          return { rows, ids };
+        },
+        apply: ({ rows, ids }) => applyServiceFirstPages(rows, ids),
+      });
+      loadSection('appointments', {
+        ...loadOptions,
+        load: async () => {
+          const date = todayRef.current || (typeof dataRef === 'string' ? dataRef : '');
+          const version = ++appointmentRequestVersion.current;
+          const ids = professionalIdsRef.current;
+          const rows = date && ids.length ? await fetchAppointmentsBusiness({
+            businessId: businessData.id,
+            professionalIds: ids,
+            startDate: date,
+            limit: APPOINTMENTS_PAGE_SIZE + 1,
+            cursor: null,
+          }) : [];
+          return { rows, date, version };
+        },
+        apply: ({ rows, date, version }) => {
+          if (date === todayRef.current) applyAppointmentsFirstPage(rows, date, version);
+        },
+      });
       setBootstrapState('ready');
     } catch (e) {
       if (!isCurrentRun()) return;
@@ -579,7 +605,7 @@ export function useDashboardBootstrap({
       }
       setBootstrapState('error');
     }
-  }, [applyAppointmentsFirstPage, applyServiceFirstPages, applyGalleryPage, handleAuthSessionLost, locationBusinessId, navigate, professionalRole, scopeProfessionals, uiAlert, userId]);
+  }, [applyAppointmentsFirstPage, applyServiceFirstPages, applyGalleryPage, handleAuthSessionLost, loadSection, locationBusinessId, navigate, professionalRole, resetSections, scopeProfessionals, uiAlert, userId]);
 
   const reloadFull = useCallback(async () => {
     try {
@@ -614,6 +640,7 @@ export function useDashboardBootstrap({
 
     return () => {
       active = false;
+      loadDataRunRef.current += 1;
     };
   }, [userId, fetchNowFromDb, handleAuthSessionLost, loadData]);
 
@@ -636,6 +663,7 @@ export function useDashboardBootstrap({
     galleryLoadingMore,
     ownerBusinessCount,
     bootstrapState,
+    sections,
     error,
     serverNow,
     clockUnavailable,

@@ -5,6 +5,40 @@ import { appointments } from './appointments.js';
 import { overview } from './overview.js';
 
 export const dashboard = {
+  section_load_errors: {
+    appointments: {
+      title: 'Agendamentos indisponíveis',
+      body: 'Houve um erro ao buscar os agendamentos do painel. Tente novamente.',
+      successTitle: 'Agendamentos atualizados',
+    },
+    professionals: {
+      title: 'Equipe indisponível',
+      body: 'Houve um erro ao buscar os profissionais da equipe. Tente novamente.',
+      successTitle: 'Equipe atualizada',
+    },
+    gallery: {
+      title: 'Galeria indisponível',
+      body: 'Houve um erro ao buscar as fotos da galeria. Tente novamente.',
+      successTitle: 'Galeria atualizada',
+    },
+    services: {
+      services: {
+        title: 'Servs indisponíveis',
+        body: 'Houve um erro ao buscar os servs cadastrados. Tente novamente.',
+        successTitle: 'Servs atualizados',
+      },
+      consultations: {
+        title: 'Consultas indisponíveis',
+        body: 'Houve um erro ao buscar as consultas cadastradas. Tente novamente.',
+        successTitle: 'Consultas atualizadas',
+      },
+      classes: {
+        title: 'Aulas indisponíveis',
+        body: 'Houve um erro ao buscar as aulas cadastradas. Tente novamente.',
+        successTitle: 'Aulas atualizadas',
+      },
+    },
+  },
   inline_errors: overview.inline_errors,
   official_time_unavailable: appointments.official_time_unavailable,
   official_time_retry_action: appointments.official_time_retry_action,
@@ -103,7 +137,6 @@ export const dashboard = {
   gallery_daily_limit_reached_with_count: business.gallery_daily_limit_reached_with_count,
   gallery_no_images_added: business.gallery_no_images_added,
   gallery_update_error: business.gallery_update_error,
-  gallery_load_warning: business.gallery_load_warning,
   history_load_error: overview.history_load_error,
   gallery_delete_confirm: business.gallery_delete_confirm,
   gallery_image_deleted: business.gallery_image_deleted,

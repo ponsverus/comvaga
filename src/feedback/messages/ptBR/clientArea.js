@@ -1,4 +1,25 @@
 export const clientArea = {
+  section_load_errors: {
+    appointments: {
+      title: 'Agendamentos indisponíveis',
+      body: 'Houve um erro ao buscar seus agendamentos. Tente novamente.',
+      successTitle: 'Agendamentos atualizados',
+    },
+    favorites: {
+      title: 'Favoritos indisponíveis',
+      body: 'Houve um erro ao buscar seus favoritos. Tente novamente.',
+      successTitle: 'Favoritos atualizados',
+    },
+    reviews: {
+      title: 'Avaliações indisponíveis',
+      body: 'Houve um erro ao conferir quais atendimentos você já avaliou. Tente novamente.',
+    },
+    account: {
+      title: 'Dados do perfil indisponíveis',
+      body: 'Houve um erro ao buscar o nome, a foto e o telefone do seu perfil. Tente novamente.',
+      successTitle: 'Dados do perfil atualizados',
+    },
+  },
   search_error: {
     title: 'Erro na busca',
     body: 'Houve um erro ao realizar a busca agora.',
