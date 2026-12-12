@@ -105,6 +105,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     showSectionFailure(message, {
       presentation: 'showcase',
       sequence: section?.sequence,
+      useDefaultFailureMessage: Boolean(section),
       retry: {
         run,
         isCurrent: () => feedbackScopeRef.current === scope && (section?.isCurrent() ?? true),

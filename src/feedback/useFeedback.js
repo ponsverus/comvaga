@@ -130,13 +130,16 @@ export function useFeedback() {
     enqueueFeedback({ ...payload, type: payload?.type || 'message' });
   }, []);
 
-  const showSectionFailure = useCallback((message, { retry, sequence = Symbol(), presentation }) => {
+  const showSectionFailure = useCallback((message, {
+    retry, sequence = Symbol(), presentation, useDefaultFailureMessage = true,
+  }) => {
     const { successTitle, ...alert } = message;
     showCustom({
       ...alert,
       sequence,
       presentation,
       retry: {
+        failure: useDefaultFailureMessage ? () => ptBR.alerts.section_refresh_failed : undefined,
         ...retry,
         success: successTitle ? { ...ptBR.alerts.section_refresh_succeeded, title: successTitle } : undefined,
       },
