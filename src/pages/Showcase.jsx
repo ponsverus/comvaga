@@ -47,7 +47,8 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
 
   const {
     business,
-    sectionFailures,
+    sections,
+    galleryPageRetry,
     servicesReady,
     reviewsReady,
     professionals,
@@ -98,17 +99,17 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     };
   }, [slug, user?.id]);
 
-  const showRetryableAlert = useCallback((message, run) => {
+  const showRetryableAlert = useCallback((message, run, section) => {
     const scope = feedbackScopeRef.current;
     if (!scope) return;
     const { successTitle, ...alert } = message;
     showCustom({
       ...alert,
       presentation: 'showcase',
-      sequence: Symbol(),
+      sequence: section?.sequence ?? Symbol(),
       retry: {
         run,
-        isCurrent: () => feedbackScopeRef.current === scope,
+        isCurrent: () => feedbackScopeRef.current === scope && (section?.isCurrent() ?? true),
         success: successTitle
           ? { ...ptBR.alerts.section_refresh_succeeded, title: successTitle }
           : undefined,
@@ -120,13 +121,19 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     if (loading || !business?.id || !businessGroup) return;
     const messages = showcaseMessages.section_load_errors;
 
-    for (const [section, retry] of Object.entries(sectionFailures)) {
-      if (!retry || announcedSectionFailures.current.has(retry)) continue;
-      const message = section === 'services' ? messages.services[businessGroup] : messages[section];
+    const announce = (message, retry, section) => {
+      if (announcedSectionFailures.current.has(retry)) return;
       announcedSectionFailures.current.add(retry);
-      showRetryableAlert(message, retry);
+      showRetryableAlert(message, retry, section);
+    };
+
+    for (const [key, section] of Object.entries(sections)) {
+      if (section.status !== 'failed' || !section.isCurrent()) continue;
+      const message = key === 'services' ? messages.services[businessGroup] : messages[key];
+      announce(message, section.retry, section);
     }
-  }, [business?.id, businessGroup, loading, sectionFailures, showcaseMessages, showRetryableAlert]);
+    if (galleryPageRetry) announce(messages.galleryPage, galleryPageRetry);
+  }, [business?.id, businessGroup, galleryPageRetry, loading, sections, showcaseMessages, showRetryableAlert]);
 
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewText, setReviewText] = useState('');
@@ -453,7 +460,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
 
       <ShowcaseGallerySection
         items={galleryView}
-        hasMore={galleryHasMore && !sectionFailures.galleryPage}
+        hasMore={galleryHasMore && !galleryPageRetry}
         loadingMore={galleryLoadingMore}
         onLoadMore={loadMoreGallery}
       />

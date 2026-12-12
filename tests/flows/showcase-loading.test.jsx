@@ -42,13 +42,13 @@ vi.mock('../../src/utils/seoMetadata.js', async (importOriginal) => {
   };
 });
 
-function loadStorefront({ user, userType } = {}) {
+function loadStorefront({ user, userType, initialBusiness } = {}) {
   render(
     <MemoryRouter initialEntries={['/v/teste']}>
       <FeedbackProvider>
         <Link to="/v/teste">Abrir primeira Vitrine</Link>
         <Link to="/v/outra">Abrir outra Vitrine</Link>
-        <Routes><Route path="/v/:slug" element={<Showcase user={user} userType={userType} />} /></Routes>
+        <Routes><Route path="/v/:slug" element={<Showcase user={user} userType={userType} initialBusiness={initialBusiness} />} /></Routes>
       </FeedbackProvider>
     </MemoryRouter>,
   );
@@ -66,6 +66,45 @@ beforeEach(() => {
   api.gallery.mockResolvedValue([]);
   api.reviews.mockResolvedValue([]);
   api.publishReview.mockResolvedValue(undefined);
+});
+
+it('usa o perfil inicial da URL e carrega as seções enquanto atualiza o perfil em segundo plano', async () => {
+  const profileRefresh = Promise.withResolvers();
+  const initialBusiness = {
+    id: 'business', slug: 'teste', name: 'Vitrine Inicial', theme: 'light',
+    business_type: 'Educação', business_group: 'classes',
+  };
+  api.profile.mockReturnValueOnce(profileRefresh.promise);
+  api.gallery.mockResolvedValueOnce([{ id: 'photo', path: 'foto.webp' }]);
+  loadStorefront({ initialBusiness });
+
+  expect(await screen.findByRole('button', { name: 'Ampliar imagem 1 da galeria' })).toBeVisible();
+  expect(api.gallery).toHaveBeenCalledWith('business', expect.any(Object));
+  expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://comvaga.com.br/v/teste');
+
+  await act(async () => profileRefresh.resolve({ ...initialBusiness, name: 'Vitrine Atualizada' }));
+  expect(await screen.findByRole('heading', { name: 'Vitrine Atualizada' })).toBeVisible();
+  expect(api.gallery).toHaveBeenCalledOnce();
+});
+
+it('descarta uma falha da carga inicial depois de trocar de Vitrine', async () => {
+  const firstGallery = Promise.withResolvers();
+  api.gallery.mockReturnValueOnce(firstGallery.promise);
+  api.profile.mockImplementation(async (slug) => ({
+    id: slug, slug, name: slug === 'teste' ? 'Vitrine Teste' : 'Vitrine Outra', theme: 'light',
+    business_type: 'Educação', business_group: 'classes',
+  }));
+  loadStorefront();
+  await screen.findByRole('heading', { name: 'Vitrine Teste' });
+  expect(api.gallery).toHaveBeenCalledWith('teste', expect.any(Object));
+
+  fireEvent.click(screen.getByRole('link', { name: 'Abrir outra Vitrine' }));
+  await screen.findByRole('heading', { name: 'Vitrine Outra' });
+  expect(api.gallery).toHaveBeenCalledWith('outra', expect.any(Object));
+
+  await act(async () => firstGallery.reject(new Error('Resposta fora de contexto')));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://comvaga.com.br/v/outra');
 });
 
 it('abre o card no tema da Vitrine e carrega as fotos se a nova tentativa terminar após fechar', async () => {
