@@ -4,6 +4,7 @@ import {
   dismissFeedback,
   enqueueFeedback,
   getFeedbackState,
+  navigateFeedback,
   retryFeedback,
 } from '../../src/feedback/feedbackStore.js';
 
@@ -90,4 +91,90 @@ test('mantém a fila de resultados válidos quando outro card está aberto', asy
   assert.equal(getFeedbackState().hasNext, false);
   dismissFeedback();
   assert.equal(getFeedbackState().payload.title, 'Primeira seção atualizada');
+});
+
+test('mantém uma única página por falha repetida e acrescenta a recuperação', async () => {
+  const saved = message('Salvo');
+  const recurringFailure = { title: 'Atualização pendente', body: 'Ainda não foi possível atualizar.' };
+  let result = false;
+  let calls = 0;
+  message('Atualização pendente', {
+    sequence: saved.sequence,
+    body: 'Houve um erro ao atualizar.',
+    retry: {
+      run: () => { calls += 1; return result; },
+      failure: () => recurringFailure,
+      success: { title: 'Dados atualizados' },
+    },
+  });
+
+  navigateFeedback('next');
+  assert.equal(getFeedbackState().payload.body, 'Houve um erro ao atualizar.');
+  await retryFeedback(getFeedbackState().payload);
+  navigateFeedback('next');
+  const failurePage = getFeedbackState().payload;
+  assert.equal(failurePage.body, recurringFailure.body);
+  assert.equal(getFeedbackState().hasNext, false);
+
+  const duplicate = Promise.withResolvers();
+  result = duplicate.promise;
+  const attempt = retryFeedback(failurePage);
+  assert.equal(getFeedbackState().isRetrying, true);
+  await retryFeedback(failurePage);
+  assert.equal(calls, 2);
+  duplicate.resolve(false);
+  await attempt;
+
+  assert.equal(getFeedbackState().payload, failurePage);
+  assert.equal(getFeedbackState().hasNext, false);
+  assert.equal(getFeedbackState().isRetrying, false);
+
+  result = true;
+  await retryFeedback(failurePage);
+  assert.equal(getFeedbackState().hasNext, true);
+  navigateFeedback('next');
+  assert.equal(getFeedbackState().payload.title, 'Dados atualizados');
+  navigateFeedback('previous');
+  assert.equal(getFeedbackState().payload, failurePage);
+  navigateFeedback('previous');
+  assert.equal(getFeedbackState().payload.body, 'Houve um erro ao atualizar.');
+  navigateFeedback('previous');
+  assert.equal(getFeedbackState().payload, saved);
+});
+
+test('acrescenta a falha quando a nova tentativa muda os dados pendentes', async () => {
+  const initial = message('Atualização pendente', {
+    body: 'Ainda não foi possível atualizar os agendamentos e os indicadores.',
+    retry: {
+      run: () => false,
+      failure: () => ({ body: 'Ainda não foi possível atualizar os indicadores.' }),
+    },
+  });
+  await retryFeedback(initial);
+  assert.equal(getFeedbackState().hasNext, true);
+  navigateFeedback('next');
+  assert.equal(getFeedbackState().payload.body, 'Ainda não foi possível atualizar os indicadores.');
+  assert.equal(getFeedbackState().hasNext, false);
+});
+
+test('exibe a mesma falha em outro card quando a tentativa termina depois do fechamento', async () => {
+  const result = Promise.withResolvers();
+  const failure = { title: 'Atualização pendente', body: 'Ainda não foi possível atualizar.' };
+  const first = message(failure.title, {
+    body: failure.body,
+    retry: { run: () => result.promise, failure: () => failure },
+  });
+  const attempt = retryFeedback(first);
+  dismissFeedback();
+
+  const second = message(failure.title, { body: failure.body });
+  result.resolve(false);
+  await attempt;
+
+  assert.equal(getFeedbackState().payload, second);
+  assert.equal(getFeedbackState().hasNext, false);
+  dismissFeedback();
+  assert.equal(getFeedbackState().payload.sequence, first.sequence);
+  assert.equal(getFeedbackState().payload.body, failure.body);
+  assert.equal(getFeedbackState().isRetrying, false);
 });
