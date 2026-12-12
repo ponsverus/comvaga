@@ -10,6 +10,7 @@ import {
   fetchShowcaseProfessionals,
 } from '../api/showcaseApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
+import { useSectionLoads } from '../../../hooks/useSectionLoads';
 import { buildServicePagesByProfessional, flattenServicePages, SERVICES_PAGE_SIZE } from '../../../utils/services';
 
 const EMPTY_NOW = { ts: null, dow: 0, date: '', source: 'db', minutes: 0 };
@@ -29,9 +30,8 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
   const [business, setBusiness] = useState(initialBusiness);
   const initialBusinessRef = useRef(initialBusiness);
   const [professionals, setProfessionals] = useState([]);
-  const [sectionFailures, setSectionFailures] = useState({});
-  const [servicesReady, setServicesReady] = useState(false);
-  const [reviewsReady, setReviewsReady] = useState(false);
+  const { sections, loadSection, resetSections } = useSectionLoads();
+  const [galleryPageRetry, setGalleryPageRetry] = useState(null);
   const [servicePagesByProfessional, setServicePagesByProfessional] = useState({});
   const services = useMemo(() => flattenServicePages(servicePagesByProfessional), [servicePagesByProfessional]);
   const [reviews, setReviews] = useState([]);
@@ -218,9 +218,8 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
   }, [runPageRequest, servicePagesByProfessional]);
 
   const businessId = business?.id;
-  const galleryPageFailed = Boolean(sectionFailures.galleryPage);
   const loadMoreGallery = useCallback(async () => {
-    if (!businessId || !galleryHasMore || galleryPageFailed) return;
+    if (!businessId || !galleryHasMore || galleryPageRetry) return;
     const runId = loadRunRef.current;
     const retry = async () => {
       if (runId !== loadRunRef.current) return null;
@@ -233,7 +232,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
         }),
         apply: (rows) => {
           applyGalleryPage(rows, 'append');
-          setSectionFailures((current) => current.galleryPage ? { ...current, galleryPage: null } : current);
+          setGalleryPageRetry(null);
         },
         setLoadingMore: setGalleryLoadingMore,
       });
@@ -245,9 +244,9 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
     } catch (error) {
       if (runId !== loadRunRef.current) return;
       console.warn('Showcase gallery page load error:', error);
-      setSectionFailures((current) => ({ ...current, galleryPage: retry }));
+      setGalleryPageRetry(() => retry);
     }
-  }, [applyGalleryPage, businessId, galleryHasMore, galleryItems, galleryPageFailed, loadPage]);
+  }, [applyGalleryPage, businessId, galleryHasMore, galleryItems, galleryPageRetry, loadPage]);
 
   const loadMoreReviews = useCallback(async () => {
     if (!businessId || !reviewsHasMore) return null;
@@ -272,42 +271,21 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
     setBusiness(null);
     setProfessionals([]);
     setServicePagesByProfessional({});
-    setServicesReady(false);
     setReviews([]);
-    setReviewsReady(false);
     setReviewsHasMore(false);
     setReviewsLoadingMore(false);
     setGalleryItems([]);
     setGalleryHasMore(false);
     setGalleryLoadingMore(false);
     setBillingStatus(null);
-    setSectionFailures({});
+    setGalleryPageRetry(null);
   }, []);
 
   const fetchShowcase = useCallback(async () => {
     const runId = ++loadRunRef.current;
     const isCurrent = () => loadRunRef.current === runId;
 
-    const loadSection = (section, request, apply) => {
-      const retry = async () => {
-        if (!isCurrent()) return null;
-        try {
-          const result = await request();
-          if (!isCurrent()) return null;
-          apply(result);
-          setSectionFailures((current) => current[section] ? { ...current, [section]: null } : current);
-          return true;
-        } catch (error) {
-          if (!isCurrent()) return null;
-          console.warn('Showcase section load error:', section, error);
-          return false;
-        }
-      };
-
-      void retry().then((loaded) => {
-        if (loaded === false && isCurrent()) setSectionFailures((current) => ({ ...current, [section]: retry }));
-      });
-    };
+    resetSections();
 
     const watchdog = setTimeout(() => {
       if (!isCurrent()) return;
@@ -339,31 +317,31 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
           .catch(() => { if (isCurrent()) setBillingStatus(null); });
       }
 
-      loadSection('gallery',
-        () => fetchShowcaseGallery(businessId, { limit: GALLERY_PAGE_SIZE + 1, cursor: null }),
-        applyGalleryPage);
-      loadSection('reviews',
-        () => fetchShowcaseReviews(businessId, { limit: REVIEWS_PAGE_SIZE + 1, cursor: null }),
-        (rows) => {
-          applyReviewsPage(rows);
-          setReviewsReady(true);
-        });
-      loadSection('professionals',
-        () => fetchShowcaseProfessionals(businessId),
-        (rows) => {
+      loadSection('gallery', {
+        isActive: isCurrent,
+        load: () => fetchShowcaseGallery(businessId, { limit: GALLERY_PAGE_SIZE + 1, cursor: null }),
+        apply: applyGalleryPage,
+      });
+      loadSection('reviews', {
+        isActive: isCurrent,
+        load: () => fetchShowcaseReviews(businessId, { limit: REVIEWS_PAGE_SIZE + 1, cursor: null }),
+        apply: applyReviewsPage,
+      });
+      loadSection('professionals', {
+        isActive: isCurrent,
+        load: () => fetchShowcaseProfessionals(businessId),
+        apply: (rows) => {
           setProfessionals(rows);
           const professionalIds = rows.map(({ id }) => id).filter(Boolean);
-          if (!professionalIds.length) {
-            setServicesReady(true);
-            return;
-          }
-          loadSection('services',
-            () => fetchShowcaseServicesFirstPages(businessId, professionalIds, { limit: SERVICES_PAGE_SIZE }),
-            (serviceRows) => {
-              applyServiceFirstPages(serviceRows, professionalIds);
-              setServicesReady(true);
-            });
-        });
+          loadSection('services', {
+            isActive: isCurrent,
+            load: () => professionalIds.length
+              ? fetchShowcaseServicesFirstPages(businessId, professionalIds, { limit: SERVICES_PAGE_SIZE })
+              : [],
+            apply: (serviceRows) => applyServiceFirstPages(serviceRows, professionalIds),
+          });
+        },
+      });
     } catch (error) {
       if (!isCurrent()) return;
       if (getRequestErrorKey(error) === 'alerts.request_timeout') {
@@ -376,7 +354,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
       clearTimeout(watchdog);
       if (isCurrent()) setLoading(false);
     }
-  }, [applyReviewsPage, applyServiceFirstPages, applyGalleryPage, authUserId, getMsg, slug]);
+  }, [applyReviewsPage, applyServiceFirstPages, applyGalleryPage, authUserId, getMsg, loadSection, resetSections, slug]);
 
   const [previousSource, setPreviousSource] = useState({ slug, authUserId });
   if (previousSource.slug !== slug || previousSource.authUserId !== authUserId) {
@@ -414,9 +392,10 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
 
   return {
     business,
-    sectionFailures,
-    servicesReady,
-    reviewsReady,
+    sections,
+    galleryPageRetry,
+    servicesReady: sections.services?.status === 'ready',
+    reviewsReady: sections.reviews?.status === 'ready',
     professionals,
     services,
     servicePagesByProfessional,
