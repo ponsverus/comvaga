@@ -267,10 +267,10 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
         ? { ...row, status: 'canceled_by_client' } : row));
       await feedback.refreshAfterAction({
         successKey: 'clientArea.booking_canceled',
-        errorKey: 'alerts.appointment_refresh_failed',
-        refreshSuccessKey: 'alerts.appointment_refresh_succeeded',
-        refreshFailureKey: 'alerts.appointment_refresh_retry_failed',
-        params: { data: ptBR.alerts.appointment_refresh_targets.appointments },
+        errorKey: 'alerts.action_refresh_failed',
+        refreshSuccessKey: 'alerts.action_refresh_succeeded',
+        refreshFailureKey: 'alerts.action_refresh_retry_failed',
+        params: { data: ptBR.alerts.action_refresh_targets.appointments },
         isCurrent,
         refresh: refreshAppointments,
       });

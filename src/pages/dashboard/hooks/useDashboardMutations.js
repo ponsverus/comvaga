@@ -9,7 +9,7 @@ import { useDashboardBusinessMutations } from './useDashboardBusinessMutations';
 import { useDashboardServiceMutations } from './useDashboardServiceMutations';
 import { useDashboardProfessionalMutations } from './useDashboardProfessionalMutations';
 
-const refreshTargets = ptBR.alerts.appointment_refresh_targets;
+const refreshTargets = ptBR.alerts.action_refresh_targets;
 const formatRefreshTargets = new Intl.ListFormat('pt-BR');
 
 export function useDashboardMutations({
@@ -45,11 +45,12 @@ export function useDashboardMutations({
   setShowEditProfessional,
 }) {
   const actionLocksRef = useRef(new Set());
-  const bookingScopeRef = useRef(null);
+  const mutationScopeRef = useRef(null);
   const businessId = business?.id;
+  const catalogLabel = refreshTargets.catalog[businessGroup] || refreshTargets.catalog.services;
   useEffect(() => {
-    bookingScopeRef.current = {};
-    return () => { bookingScopeRef.current = null; };
+    mutationScopeRef.current = {};
+    return () => { mutationScopeRef.current = null; };
   }, [businessId, userId, partnerProfessional?.id]);
 
   const lockAction = (key) => {
@@ -61,6 +62,24 @@ export function useDashboardMutations({
   const unlockAction = (key) => {
     actionLocksRef.current.delete(key);
   };
+
+  const getActionScope = () => {
+    const scope = mutationScopeRef.current;
+    return () => scope !== null && mutationScopeRef.current === scope;
+  };
+
+  const refreshSavedAction = ({ successKey, successParams, label, refresh, isCurrent }) => (
+    refreshAfterAction({
+      successKey,
+      successParams,
+      errorKey: 'alerts.action_refresh_failed',
+      refreshSuccessKey: 'alerts.action_refresh_succeeded',
+      refreshFailureKey: 'alerts.action_refresh_retry_failed',
+      params: () => ({ data: typeof label === 'function' ? label() : label }),
+      refresh,
+      isCurrent,
+    })
+  );
 
   const getBillingErrorKey = (error) => {
     const raw = `${error?.code || ''} ${error?.message || ''} ${error?.details || ''}`.toLowerCase();
@@ -83,6 +102,8 @@ export function useDashboardMutations({
     uploadGallery,
     deleteGalleryImage,
   } = useDashboardBusinessMutations({
+    getActionScope,
+    refreshSavedAction,
     userId,
     business,
     partnerProfessional,
@@ -106,8 +127,11 @@ export function useDashboardMutations({
     deleteService,
     toggleStatusService,
   } = useDashboardServiceMutations({
+    getActionScope,
+    refreshSavedAction,
     business,
     businessGroup,
+    catalogLabel,
     reloadServices,
     checkProfessionalAccess,
     uiAlert,
@@ -132,9 +156,12 @@ export function useDashboardMutations({
     updateProfessional,
     approvePartner,
   } = useDashboardProfessionalMutations({
+    getActionScope,
+    refreshSavedAction,
     userId,
     business,
     partnerProfessional,
+    catalogLabel,
     reloadProfessionals,
     reloadServices,
     checkProfessionalAccess,
@@ -152,8 +179,7 @@ export function useDashboardMutations({
   const changeAppointment = async (appointment, { status, write, successKey, errorKey, confirmKey }) => {
     const lockKey = `appointment:${appointment.id}`;
     if (!lockAction(lockKey)) return;
-    const scope = bookingScopeRef.current;
-    const isCurrent = () => scope !== null && bookingScopeRef.current === scope;
+    const isCurrent = getActionScope();
     try {
       if (!await checkProfessionalAccess(appointment.professional_id)) return;
       if (confirmKey && !await uiConfirm(confirmKey, 'warning')) return;
@@ -173,12 +199,9 @@ export function useDashboardMutations({
         { label: refreshTargets.appointments, load: () => reloadAppointments({ changedAt, isActive: isCurrent }) },
         { label: refreshTargets.overview, load: () => refreshOverview({ isActive: isCurrent }) },
       ];
-      await refreshAfterAction({
+      await refreshSavedAction({
         successKey,
-        errorKey: 'alerts.appointment_refresh_failed',
-        refreshSuccessKey: 'alerts.appointment_refresh_succeeded',
-        refreshFailureKey: 'alerts.appointment_refresh_retry_failed',
-        params: () => ({ data: formatRefreshTargets.format(outstanding.map(({ label }) => label)) }),
+        label: () => formatRefreshTargets.format(outstanding.map(({ label }) => label)),
         isCurrent,
         refresh: async () => {
           const results = await Promise.allSettled(outstanding.map(({ load }) => load()));

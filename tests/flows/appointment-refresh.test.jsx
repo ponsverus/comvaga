@@ -8,6 +8,7 @@ import { useDashboardMutations } from '../../src/pages/dashboard/hooks/useDashbo
 const clientApi = vi.hoisted(() => ({ cancelClientAppointment: vi.fn(), fetchClientAppointments: vi.fn() }));
 const dashboardApi = vi.hoisted(() => ({
   cancelProfessionalAppointment: vi.fn(), completeAppointmentProfessional: vi.fn(),
+  insertService: vi.fn(), deletePartnerProfessional: vi.fn(), updateBusinessInfo: vi.fn(),
 }));
 
 vi.mock('../../src/supabase', () => ({ supabase: {} }));
@@ -96,5 +97,89 @@ it.each([
   expect(dashboardApi[write]).toHaveBeenCalledOnce();
   expect(reloadAppointments).toHaveBeenCalledTimes(2);
   expect(refreshOverview).toHaveBeenCalledOnce();
+  fireEvent.click(within(success).getByRole('button', { name: 'OK' }));
+});
+
+function renderDashboardMutations(config) {
+  return renderHook(() => {
+    const feedback = useFeedback();
+    return useDashboardMutations({
+      userId: 'owner',
+      business: { id: 'business', owner_id: 'owner' },
+      businessGroup: 'classes',
+      refreshAfterAction: feedback.refreshAfterAction,
+      uiConfirm: proceed,
+      uiAlert: (key, _, params) => feedback.showMessage(key, params),
+      checkProfessionalAccess: proceed,
+      setShowNewService: noop,
+      setEditingServiceId: noop,
+      setFormService: noop,
+      ...config,
+    });
+  }, { wrapper: FeedbackProvider });
+}
+
+it.each(['written and loaded', 'written but not loaded', 'rejected'])(
+  'distingue o resultado da criação de uma aula da recarga (%s)', async (outcome) => {
+    if (outcome === 'rejected') dashboardApi.insertService.mockRejectedValueOnce(new Error('Falha na gravação'));
+    const reloadServices = vi.fn().mockResolvedValue([]);
+    if (outcome === 'written but not loaded') reloadServices.mockRejectedValueOnce(new Error('Falha na consulta'));
+    const { result } = renderDashboardMutations({
+      reloadServices,
+      formService: { name: 'Piano', duration_minutes: '30', price: '50', professional_id: 'p1' },
+    });
+    await act(() => result.current.createService({ preventDefault: noop }));
+
+    if (outcome === 'written but not loaded') {
+      const warning = await showRefreshWarning('Aula criada');
+      expect(within(warning).getByText(/atualizar a lista de aulas/)).toBeVisible();
+      fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
+      fireEvent.click(await within(warning).findByRole('button', { name: 'Próxima' }));
+      expect(await screen.findByRole('dialog', { name: 'Dados atualizados' })).toBeVisible();
+      expect(reloadServices).toHaveBeenCalledTimes(2);
+    } else {
+      const dialog = await screen.findByRole('dialog', { name: outcome === 'rejected' ? /Erro/ : 'Aula criada' });
+      expect(within(dialog).queryByRole('button', { name: 'Próxima' })).not.toBeInTheDocument();
+      expect(reloadServices).toHaveBeenCalledTimes(outcome === 'rejected' ? 0 : 1);
+    }
+
+    expect(dashboardApi.insertService).toHaveBeenCalledOnce();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'OK' }));
+  },
+);
+
+it('repete só a recarga que falhou após excluir um profissional', async () => {
+  const reloadProfessionals = vi.fn().mockResolvedValue([{ id: 'remaining' }]);
+  const reloadServices = vi.fn().mockRejectedValueOnce(new Error('Falha na consulta')).mockResolvedValue([]);
+  const { result } = renderDashboardMutations({ reloadProfessionals, reloadServices });
+  await act(() => result.current.deleteProfessional({ id: 'removed' }));
+
+  const warning = await showRefreshWarning('Profissional excluído');
+  expect(within(warning).getByText(/atualizar a lista de aulas/)).toBeVisible();
+  fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
+  fireEvent.click(await within(warning).findByRole('button', { name: 'Próxima' }));
+  const success = await screen.findByRole('dialog', { name: 'Dados atualizados' });
+  expect(dashboardApi.deletePartnerProfessional).toHaveBeenCalledOnce();
+  expect(reloadProfessionals).toHaveBeenCalledOnce();
+  expect(reloadServices).toHaveBeenCalledTimes(2);
+  expect(reloadServices).toHaveBeenLastCalledWith('business', ['remaining'], expect.any(Function));
+  fireEvent.click(within(success).getByRole('button', { name: 'OK' }));
+});
+
+it('mantém o retorno de salvamento ao fechar o formulário de dados do negócio', async () => {
+  const reloadBusiness = vi.fn().mockResolvedValueOnce(null).mockResolvedValue({ id: 'business' });
+  const { result } = renderDashboardMutations({
+    reloadBusiness,
+    formInfo: { name: 'Negócio', phone: '' },
+  });
+  await act(async () => expect(await result.current.saveBusinessInfo()).toBe(true));
+
+  const warning = await showRefreshWarning('Salvo');
+  expect(within(warning).getByText(/atualizar os dados do negócio/)).toBeVisible();
+  fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
+  fireEvent.click(await within(warning).findByRole('button', { name: 'Próxima' }));
+  const success = await screen.findByRole('dialog', { name: 'Dados atualizados' });
+  expect(dashboardApi.updateBusinessInfo).toHaveBeenCalledOnce();
+  expect(reloadBusiness).toHaveBeenCalledTimes(2);
   fireEvent.click(within(success).getByRole('button', { name: 'OK' }));
 });

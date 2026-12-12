@@ -281,3 +281,14 @@ it('isola a consulta da equipe sem perder o vínculo ou a agenda do parceiro', a
   expect(fetchAppointmentsBusiness).toHaveBeenCalledOnce();
   expect(fetchGallery).not.toHaveBeenCalled();
 });
+
+it('mantém a galeria da tela quando a recarga pós-upload retorna um erro', async () => {
+  const photo = { id: 'saved', path: 'existing.webp' };
+  fetchGallery.mockResolvedValueOnce({ data: [photo] });
+  const { result } = await renderDashboard();
+  await waitFor(() => expect(result.current.galleryItems).toEqual([photo]));
+  const error = new Error('Falha na consulta');
+  fetchGallery.mockResolvedValueOnce({ data: [], error });
+  await act(async () => { await expect(result.current.reloadGallery('business')).rejects.toBe(error); });
+  expect(result.current.galleryItems).toEqual([photo]);
+});

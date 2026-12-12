@@ -1,10 +1,11 @@
 import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError } from '../utils/fieldLimits';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { setBusinessPlan } from '../api/businessesApi';
 import { completeOwnerBusinessOnboarding, fetchOwnerResumeData } from './api/createBusinessApi';
 import { useFeedback } from '../feedback/useFeedback';
+import { ptBR } from '../feedback/messages/ptBR';
 import { ProfessionalIcon } from '../components/icons';
 import { DEFAULT_PLAN_CODE, clearSelectedPlanIntent, getSelectedPlanIntent, normalizePlanCode } from '../utils/plans';
 import { formatPhoneForDisplay, normalizeBrazilPhone } from '../utils/phone';
@@ -59,7 +60,10 @@ const fieldInputClass = 'w-full bg-transparent px-0 py-2 text-sm text-white plac
 
 export default function SignupProfessionalResume({ user, onLogin }) {
   const navigate = useNavigate();
-  const { showMessage } = useFeedback();
+  const { showMessage, showSectionFailure } = useFeedback();
+  const accessScopeRef = useRef(null);
+  const [savedBusiness, setSavedBusiness] = useState(null);
+  const awaitingAccess = savedBusiness?.userId === user?.id && Boolean(savedBusiness);
 
   const [loading, setLoading] = useState(false);
   const [booting, setBooting] = useState(true);
@@ -124,6 +128,11 @@ export default function SignupProfessionalResume({ user, onLogin }) {
     return () => { active = false; };
   }, [showMessage, user?.id, user?.user_metadata?.name]);
 
+  useEffect(() => {
+    accessScopeRef.current = { reading: false };
+    return () => { accessScopeRef.current = null; };
+  }, [user?.id]);
+
   const selectBusiness = (businessId) => {
     setSelectedBusinessId(businessId);
     const selectedContext = resumeContexts.find((item) => item.business.id === businessId);
@@ -172,13 +181,58 @@ export default function SignupProfessionalResume({ user, onLogin }) {
     return null;
   };
 
+  const loadSavedAccess = async (businessId, isCurrent) => {
+    let profile;
+    try {
+      profile = await fetchUserAccessProfile();
+    } catch (error) {
+      if (isCurrent()) console.warn('Access profile refresh failed:', error);
+      return false;
+    }
+    if (!isCurrent()) return null;
+    if (!profile) return false;
+    onLogin(user, profile.type, profile.onboardingStatus, profile.accessState, profile.professionalRole);
+    navigate('/dashboard', { state: { businessId } });
+    return true;
+  };
+
+  const continueToDashboard = async (businessId, scope) => {
+    const isCurrent = () => accessScopeRef.current === scope;
+    if (!isCurrent()) return;
+    if (await loadSavedAccess(businessId, isCurrent) !== false || !isCurrent()) return;
+
+    setSavedBusiness({ userId: user.id, id: businessId });
+    showSectionFailure(ptBR.signupProfessional.access_refresh_failed, {
+      retry: {
+        isCurrent,
+        failure: () => ptBR.alerts.section_refresh_failed,
+        run: async () => {
+          if (!isCurrent() || scope.reading) return null;
+          scope.reading = true;
+          setLoading(true);
+          try {
+            return await loadSavedAccess(businessId, isCurrent);
+          } finally {
+            scope.reading = false;
+            if (isCurrent()) setLoading(false);
+          }
+        },
+      },
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (loading) return;
-
+    const scope = accessScopeRef.current;
+    if (loading || !scope || scope.reading) return;
+    scope.reading = true;
     setLoading(true);
 
     try {
+      if (awaitingAccess) {
+        await continueToDashboard(savedBusiness.id, scope);
+        return;
+      }
       const name = onlyTrim(profileName || user?.user_metadata?.name);
       const businessId = String(selectedBusinessId || '').trim();
       const businessName = onlyTrim(formData.businessName);
@@ -218,6 +272,7 @@ export default function SignupProfessionalResume({ user, onLogin }) {
         formatted_address: formData,
       });
 
+      if (accessScopeRef.current !== scope) return;
       if (error) {
         const constraintAlert = getBusinessConstraintAlert(error);
         if (constraintAlert) {
@@ -262,25 +317,20 @@ export default function SignupProfessionalResume({ user, onLogin }) {
         || DEFAULT_PLAN_CODE;
       try {
         await setBusinessPlan(data.business_id, selectedPlanCode, 'resume-set-plan');
-        clearSelectedPlanIntent();
+        if (accessScopeRef.current === scope) clearSelectedPlanIntent();
       } catch (planError) {
         console.warn('set_business_plan error:', planError);
-        showMessage('signupProfessional.plan_selection_failed');
+        if (accessScopeRef.current === scope) showMessage('signupProfessional.plan_selection_failed');
       }
 
-      const profile = await fetchUserAccessProfile(user?.id);
-      if (!profile) {
-        showMessage('signupProfessional.profile_not_created');
-        return;
-      }
-
-      onLogin(user, profile.type, profile.onboardingStatus, profile.accessState, profile.professionalRole);
-      navigate('/dashboard', { state: { businessId: data.business_id } });
+      await continueToDashboard(data.business_id, scope);
     } catch (err) {
+      if (accessScopeRef.current !== scope) return;
       console.error('SignupProfessionalResume error:', err);
       showMessage('signupProfessional.resume_error');
     } finally {
-      setLoading(false);
+      scope.reading = false;
+      if (accessScopeRef.current === scope) setLoading(false);
     }
   };
 
@@ -299,6 +349,13 @@ export default function SignupProfessionalResume({ user, onLogin }) {
   const labelClass = 'block text-sm text-gray-400 mb-2 tracking-wide';
   const isWaitingRoom = !resumeContexts.length;
   const hasMultipleContexts = resumeContexts.length > 1;
+  const resumeTitle = isWaitingRoom ? 'Criar vitrine' : 'Retomar vitrine';
+  const resumeDescription = isWaitingRoom
+    ? 'Finalize os dados do seu negócio para liberar o dashboard.'
+    : 'Seu cadastro ficou incompleto. Finalize os dados para liberar o dashboard.';
+  const submitLabel = awaitingAccess
+    ? ptBR.signupProfessional.continue_to_dashboard
+    : isWaitingRoom ? 'Criar vitrine' : 'Finalizar cadastro';
 
   return (
     <div className="min-h-screen bg-black text-white py-8 px-4 relative overflow-hidden">
@@ -322,174 +379,176 @@ export default function SignupProfessionalResume({ user, onLogin }) {
 
         <div className="text-center mb-10">
           <ProfessionalIcon className="mx-auto mb-4 text-primary w-12 h-12" />
-          <h1 className="uppercase text-4xl font-normal mb-3 tracking-wide">{isWaitingRoom ? 'Criar vitrine' : 'Retomar vitrine'}</h1>
+          <h1 className="uppercase text-4xl font-normal mb-3 tracking-wide">{awaitingAccess ? ptBR.signupProfessional.access_refresh_failed.title : resumeTitle}</h1>
           <p className="uppercase text-gray-500 text-base font-normal">
-            {isWaitingRoom ? 'Finalize os dados do seu negócio para liberar o dashboard.' : 'Seu cadastro ficou incompleto. finalize os dados para liberar o dashboard.'}
+            {awaitingAccess ? ptBR.signupProfessional.access_refresh_failed.body : resumeDescription}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          {hasMultipleContexts && (
-            <div>
-              <label className={`uppercase ${labelClass}`}>Qual negócio deseja retomar?</label>
-              <select
-                value={selectedBusinessId}
-                onChange={(e) => selectBusiness(e.target.value)}
-                className={selectClass}
-                required
-              >
-                {resumeContexts.map((context) => (
-                  <option key={context.business.id} value={context.business.id}>
-                    {context.business.name || context.business.slug || context.business.id}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          <div className="overflow-hidden rounded-custom border border-gray-800/50 bg-dark-100/40 backdrop-blur-sm">
-            <ResumeFieldRow label="Seu nome">
-              <input
-                type="text"
-                value={profileName}
-                onChange={(e) => setProfileName(e.target.value)}
-                className={`placeholder:uppercase ${fieldInputClass} uppercase`}
-                placeholder="Nome completo"
-                required
-              />
-            </ResumeFieldRow>
-
-            <ResumeFieldRow label="Nome">
-              <input
-                type="text"
-                value={formData.businessName}
-                onChange={(e) => handleBusinessNameChange(e.target.value)}
-                className={`placeholder:uppercase ${fieldInputClass} uppercase`}
-                required
-                placeholder="Nome do negócio"
-              />
-            </ResumeFieldRow>
-
-            <ResumeFieldRow label="Telefone">
-              <input
-                type="tel"
-                value={formData.phone}
-                onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
-                placeholder="WhatsApp"
-                className={`placeholder:uppercase ${fieldInputClass}`}
-                required
-              />
-            </ResumeFieldRow>
-
-            <ResumeFieldRow label="Tipo">
-              <input
-                type="text"
-                value={formData.businessType}
-                onChange={(e) => setFormData((prev) => ({ ...prev, businessType: e.target.value.toUpperCase() }))}
-                className={`placeholder:uppercase ${fieldInputClass} uppercase`}
-                required
-                placeholder="Ex: barbearia, clínica..."
-              />
-            </ResumeFieldRow>
-
-            <ResumeFieldRow label="Sua URL">
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="shrink-0 text-sm text-gray-600 uppercase">comvaga.com.br/v/</span>
-                <input
-                  type="text"
-                  value={formData.urlBusiness}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, urlBusiness: generateSlug(e.target.value) }))}
-                  className={`${fieldInputClass} uppercase`}
+          <fieldset hidden={awaitingAccess} disabled={awaitingAccess} className="space-y-5">
+            {hasMultipleContexts && (
+              <div>
+                <label className={`uppercase ${labelClass}`}>Qual negócio deseja retomar?</label>
+                <select
+                  value={selectedBusinessId}
+                  onChange={(e) => selectBusiness(e.target.value)}
+                  className={selectClass}
                   required
-                  pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$"
-                />
+                >
+                  {resumeContexts.map((context) => (
+                    <option key={context.business.id} value={context.business.id}>
+                      {context.business.name || context.business.slug || context.business.id}
+                    </option>
+                  ))}
+                </select>
               </div>
-            </ResumeFieldRow>
+            )}
 
-            <ResumeSplitRow>
-              <ResumeSplitField label="CEP" divider>
+            <div className="overflow-hidden rounded-custom border border-gray-800/50 bg-dark-100/40 backdrop-blur-sm">
+              <ResumeFieldRow label="Seu nome">
                 <input
                   type="text"
-                  value={formData.zip_code}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, zip_code: e.target.value }))}
-                  className={fieldInputClass}
+                  value={profileName}
+                  onChange={(e) => setProfileName(e.target.value)}
+                  className={`placeholder:uppercase ${fieldInputClass} uppercase`}
+                  placeholder="Nome completo"
                   required
                 />
-              </ResumeSplitField>
+              </ResumeFieldRow>
 
-              <ResumeSplitField label="Bairro">
+              <ResumeFieldRow label="Nome">
                 <input
                   type="text"
-                  value={formData.neighborhood}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, neighborhood: e.target.value }))}
-                  className={fieldInputClass}
+                  value={formData.businessName}
+                  onChange={(e) => handleBusinessNameChange(e.target.value)}
+                  className={`placeholder:uppercase ${fieldInputClass} uppercase`}
                   required
+                  placeholder="Nome do negócio"
                 />
-              </ResumeSplitField>
-            </ResumeSplitRow>
+              </ResumeFieldRow>
 
-            <ResumeSplitRow>
-              <ResumeSplitField label="Rua" divider>
+              <ResumeFieldRow label="Telefone">
                 <input
-                  type="text"
-                  value={formData.street}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, street: e.target.value }))}
-                  className={fieldInputClass}
-                  required
-                />
-              </ResumeSplitField>
-
-              <ResumeSplitField label="Núm.">
-                <input
-                  type="text"
-                  value={formData.number}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, number: e.target.value }))}
-                  className={fieldInputClass}
-                  required
-                />
-              </ResumeSplitField>
-            </ResumeSplitRow>
-
-            <ResumeFieldRow label="Compl.">
-              <input
-                type="text"
-                value={formData.complement}
-                onChange={(e) => setFormData((prev) => ({ ...prev, complement: e.target.value }))}
-                className={`placeholder:uppercase ${fieldInputClass}`}
-                placeholder="Opcional"
-              />
-            </ResumeFieldRow>
-
-            <ResumeSplitRow last>
-              <ResumeSplitField label="Cidade" divider>
-                <input
-                  type="text"
-                  value={formData.city}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))}
-                  className={fieldInputClass}
-                  required
-                />
-              </ResumeSplitField>
-
-              <ResumeSplitField label="Estado">
-                <input
-                  type="text"
-                  value={formData.state}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, state: e.target.value }))}
-                  placeholder="Ex: MG"
+                  type="tel"
+                  value={formData.phone}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
+                  placeholder="WhatsApp"
                   className={`placeholder:uppercase ${fieldInputClass}`}
                   required
                 />
-              </ResumeSplitField>
-            </ResumeSplitRow>
-          </div>
+              </ResumeFieldRow>
+
+              <ResumeFieldRow label="Tipo">
+                <input
+                  type="text"
+                  value={formData.businessType}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, businessType: e.target.value.toUpperCase() }))}
+                  className={`placeholder:uppercase ${fieldInputClass} uppercase`}
+                  required
+                  placeholder="Ex: barbearia, clínica..."
+                />
+              </ResumeFieldRow>
+
+              <ResumeFieldRow label="Sua URL">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="shrink-0 text-sm text-gray-600 uppercase">comvaga.com.br/v/</span>
+                  <input
+                    type="text"
+                    value={formData.urlBusiness}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, urlBusiness: generateSlug(e.target.value) }))}
+                    className={`${fieldInputClass} uppercase`}
+                    required
+                    pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  />
+                </div>
+              </ResumeFieldRow>
+
+              <ResumeSplitRow>
+                <ResumeSplitField label="CEP" divider>
+                  <input
+                    type="text"
+                    value={formData.zip_code}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, zip_code: e.target.value }))}
+                    className={fieldInputClass}
+                    required
+                  />
+                </ResumeSplitField>
+
+                <ResumeSplitField label="Bairro">
+                  <input
+                    type="text"
+                    value={formData.neighborhood}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, neighborhood: e.target.value }))}
+                    className={fieldInputClass}
+                    required
+                  />
+                </ResumeSplitField>
+              </ResumeSplitRow>
+
+              <ResumeSplitRow>
+                <ResumeSplitField label="Rua" divider>
+                  <input
+                    type="text"
+                    value={formData.street}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, street: e.target.value }))}
+                    className={fieldInputClass}
+                    required
+                  />
+                </ResumeSplitField>
+
+                <ResumeSplitField label="Núm.">
+                  <input
+                    type="text"
+                    value={formData.number}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, number: e.target.value }))}
+                    className={fieldInputClass}
+                    required
+                  />
+                </ResumeSplitField>
+              </ResumeSplitRow>
+
+              <ResumeFieldRow label="Compl.">
+                <input
+                  type="text"
+                  value={formData.complement}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, complement: e.target.value }))}
+                  className={`placeholder:uppercase ${fieldInputClass}`}
+                  placeholder="Opcional"
+                />
+              </ResumeFieldRow>
+
+              <ResumeSplitRow last>
+                <ResumeSplitField label="Cidade" divider>
+                  <input
+                    type="text"
+                    value={formData.city}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, city: e.target.value }))}
+                    className={fieldInputClass}
+                    required
+                  />
+                </ResumeSplitField>
+
+                <ResumeSplitField label="Estado">
+                  <input
+                    type="text"
+                    value={formData.state}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, state: e.target.value }))}
+                    placeholder="Ex: MG"
+                    className={`placeholder:uppercase ${fieldInputClass}`}
+                    required
+                  />
+                </ResumeSplitField>
+              </ResumeSplitRow>
+            </div>
+          </fieldset>
 
           <button
             type="submit"
             disabled={loading}
             className="uppercase w-full py-3 bg-primary/10 border border-primary/30 hover:border-primary/60 hover:bg-primary/20 text-primary rounded-full font-normal text-sm tracking-wider transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {loading ? 'Finalizando...' : isWaitingRoom ? 'Criar vitrine' : 'Finalizar cadastro'}
+            {loading ? 'Finalizando...' : submitLabel}
           </button>
         </form>
       </div>

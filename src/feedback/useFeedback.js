@@ -58,12 +58,12 @@ export function useFeedback() {
   }, []);
 
   const refreshAfterAction = useCallback(async ({
-    successKey, errorKey, refreshSuccessKey, refreshFailureKey, refresh, isCurrent, presentation, params,
+    successKey, errorKey, refreshSuccessKey, refreshFailureKey, refresh, isCurrent, presentation, params, successParams,
   }) => {
     if (!isCurrent()) return;
     const sequence = Symbol(successKey);
     const getParams = typeof params === 'function' ? params : () => params;
-    showMessage(successKey, getParams(), { sequence, presentation });
+    showMessage(successKey, successParams ?? getParams(), { sequence, presentation });
 
     const run = async () => {
       if (!isCurrent()) return null;
