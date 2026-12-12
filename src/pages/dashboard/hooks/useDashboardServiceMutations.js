@@ -42,6 +42,9 @@ function validateServiceValues(formService) {
 export function useDashboardServiceMutations({
   business,
   businessGroup,
+  catalogLabel,
+  getActionScope,
+  refreshSavedAction,
   reloadServices,
   checkProfessionalAccess,
   uiAlert,
@@ -71,113 +74,102 @@ export function useDashboardServiceMutations({
     setFormService(EMPTY_SERVICE_FORM);
   };
 
-  const createService = async (e) => {
+  const refreshCatalog = (successKey, professionalIds, isCurrent) => refreshSavedAction({
+    successKey: `dashboard.business.${businessGroup}.${successKey}`,
+    label: catalogLabel,
+    refresh: () => reloadServices(business.id, professionalIds, isCurrent),
+    isCurrent,
+  });
+
+  const saveService = async (e, serviceId) => {
     e.preventDefault();
     if (submittingService || !businessGroup) return;
+    const isCurrent = getActionScope();
+    const profId = formService.professional_id;
+    const currentService = serviceId ? (services || []).find((item) => item.id === serviceId) : null;
+    const professionalChanged = currentService?.professional_id && currentService.professional_id !== profId;
+
+    setSubmittingService(true);
     try {
-      setSubmittingService(true);
-      if (!business?.id) throw new Error('Erro ao carregar o negocio');
-      const profId = formService.professional_id;
-      if (!await checkProfessionalAccess(profId)) return;
-      if (!profId) {
-        await uiAlert(`dashboard.business.${businessGroup}.service_professional_required`, 'error');
+      try {
+        if (!business?.id) throw new Error('Erro ao carregar o negocio');
+        if (!await checkProfessionalAccess(profId) || !isCurrent()) return;
+        if (!profId) {
+          await uiAlert(`dashboard.business.${businessGroup}.service_professional_required`, 'error');
+          return;
+        }
+        const { values, errorKey, params } = validateServiceValues(formService);
+        if (errorKey) {
+          if (params) await uiAlert(errorKey, 'warning', params);
+          else await uiAlert(errorKey, 'error');
+          return;
+        }
+        const payload = { professional_id: profId, ...values };
+        if (!serviceId || professionalChanged) {
+          await insertService({ ...payload, is_active: true, business_id: business.id });
+        } else {
+          await updateServiceById(serviceId, business.id, payload);
+        }
+      } catch (error) {
+        if (!isCurrent()) return;
+        const billingKey = getBillingErrorKey(error);
+        if (billingKey) await uiAlert(billingKey, 'warning');
+        else if (isServiceDuplicateNameError(error)) await uiAlert(`dashboard.business.${businessGroup}.service_duplicate_name`, 'warning');
+        else {
+          const key = serviceId ? 'service_update_error' : 'service_create_error';
+          await uiAlert(`dashboard.business.${businessGroup}.${key}`, 'error');
+        }
         return;
       }
-      const { values, errorKey, params } = validateServiceValues(formService);
-      if (errorKey) {
-        if (params) await uiAlert(errorKey, 'warning', params);
-        else await uiAlert(errorKey, 'error');
-        return;
-      }
-      const payload = {
-        professional_id: profId,
-        ...values,
-        is_active: true,
-        business_id: business.id,
-      };
-      await insertService(payload);
-      await uiAlert(`dashboard.business.${businessGroup}.service_created`, 'success');
+
+      if (!isCurrent()) return;
       resetServiceForm();
-      await reloadServices(business.id, [profId]);
-    } catch (e2) {
-      const billingKey = getBillingErrorKey(e2);
-      if (billingKey) await uiAlert(billingKey, 'warning');
-      else if (isServiceDuplicateNameError(e2)) await uiAlert(`dashboard.business.${businessGroup}.service_duplicate_name`, 'warning');
-      else await uiAlert(`dashboard.business.${businessGroup}.service_create_error`, 'error');
+      await refreshCatalog(
+        !serviceId || professionalChanged ? 'service_created' : 'service_updated',
+        professionalChanged ? [currentService.professional_id, profId] : [profId],
+        isCurrent,
+      );
     } finally {
       setSubmittingService(false);
     }
   };
 
-  const updateService = async (e) => {
-    e.preventDefault();
-    if (submittingService || !businessGroup) return;
-    try {
-      setSubmittingService(true);
-      const profId = formService.professional_id;
-      if (!await checkProfessionalAccess(profId)) return;
-      if (!profId) {
-        await uiAlert(`dashboard.business.${businessGroup}.service_professional_required`, 'error');
-        return;
-      }
-      const { values, errorKey, params } = validateServiceValues(formService);
-      if (errorKey) {
-        if (params) await uiAlert(errorKey, 'warning', params);
-        else await uiAlert(errorKey, 'error');
-        return;
-      }
-      const payload = {
-        professional_id: profId,
-        ...values,
-      };
-      const currentService = (services || []).find((item) => item.id === editingServiceId);
-      const professionalChanged = currentService?.professional_id && currentService.professional_id !== profId;
-
-      if (professionalChanged) {
-        await insertService({ ...payload, is_active: true, business_id: business.id });
-        await uiAlert(`dashboard.business.${businessGroup}.service_created`, 'success');
-      } else {
-        await updateServiceById(editingServiceId, business.id, payload);
-        await uiAlert(`dashboard.business.${businessGroup}.service_updated`, 'success');
-      }
-      resetServiceForm();
-      await reloadServices(
-        business.id,
-        professionalChanged ? [currentService.professional_id, profId].filter(Boolean) : [profId]
-      );
-    } catch (e2) {
-      const billingKey = getBillingErrorKey(e2);
-      if (billingKey) await uiAlert(billingKey, 'warning');
-      else if (isServiceDuplicateNameError(e2)) await uiAlert(`dashboard.business.${businessGroup}.service_duplicate_name`, 'warning');
-      else await uiAlert(`dashboard.business.${businessGroup}.service_update_error`, 'error');
-    } finally {
-      setSubmittingService(false);
+  const createService = (e) => saveService(e, null);
+  const updateService = (e) => {
+    if (!editingServiceId) {
+      e.preventDefault();
+      return;
     }
+    return saveService(e, editingServiceId);
   };
 
   const deleteService = async (service) => {
     if (!businessGroup) return;
     const lockKey = `service-delete:${service?.id || 'item'}`;
     if (!lockAction(lockKey)) return;
-    if (!await checkProfessionalAccess(service.professional_id)) {
+    const isCurrent = getActionScope();
+    if (!await checkProfessionalAccess(service.professional_id) || !isCurrent()) {
       unlockAction(lockKey);
       return;
     }
     const ok = await uiConfirm(`dashboard.business.${businessGroup}.service_delete_confirm`, 'warning');
-    if (!ok) {
+    if (!ok || !isCurrent()) {
       unlockAction(lockKey);
       return;
     }
     try {
-      await deleteServiceSafely(service.id);
-      await uiAlert(`dashboard.business.${businessGroup}.service_deleted`, 'success');
-      await reloadServices(business.id, [service.professional_id]);
-    } catch (error) {
-      const requestKey = getRequestErrorKey(error, {
-        serviceFutureBookingsKey: `dashboard.business.${businessGroup}.service_future_bookings_blocked`,
-      });
-      if (requestKey) await uiAlert(requestKey, 'warning');
-      else await uiAlert(`dashboard.business.${businessGroup}.service_delete_error`, 'error');
+      try {
+        await deleteServiceSafely(service.id);
+      } catch (error) {
+        if (!isCurrent()) return;
+        const requestKey = getRequestErrorKey(error, {
+          serviceFutureBookingsKey: `dashboard.business.${businessGroup}.service_future_bookings_blocked`,
+        });
+        if (requestKey) await uiAlert(requestKey, 'warning');
+        else await uiAlert(`dashboard.business.${businessGroup}.service_delete_error`, 'error');
+        return;
+      }
+      await refreshCatalog('service_deleted', [service.professional_id], isCurrent);
     } finally {
       unlockAction(lockKey);
     }
@@ -187,25 +179,32 @@ export function useDashboardServiceMutations({
     if (!businessGroup) return;
     const lockKey = `service-status:${service?.id || 'item'}`;
     if (!lockAction(lockKey)) return;
-    if (!await checkProfessionalAccess(service.professional_id)) {
+    const isCurrent = getActionScope();
+    if (!await checkProfessionalAccess(service.professional_id) || !isCurrent()) {
       unlockAction(lockKey);
       return;
     }
     try {
-      if (service.is_active) {
-        await deactivateService(service.id);
-        await uiAlert(`dashboard.business.${businessGroup}.service_deactivated`, 'success');
-      } else {
-        await activateService(service.id);
-        await uiAlert(`dashboard.business.${businessGroup}.service_activated`, 'success');
+      try {
+        if (service.is_active) {
+          await deactivateService(service.id);
+        } else {
+          await activateService(service.id);
+        }
+      } catch (error) {
+        if (!isCurrent()) return;
+        const requestKey = getRequestErrorKey(error, {
+          serviceFutureBookingsKey: `dashboard.business.${businessGroup}.service_future_bookings_blocked`,
+        });
+        if (requestKey) await uiAlert(requestKey, 'warning');
+        else await uiAlert(`dashboard.business.${businessGroup}.service_toggle_error`, 'error');
+        return;
       }
-      await reloadServices(business.id, [service.professional_id]);
-    } catch (error) {
-      const requestKey = getRequestErrorKey(error, {
-        serviceFutureBookingsKey: `dashboard.business.${businessGroup}.service_future_bookings_blocked`,
-      });
-      if (requestKey) await uiAlert(requestKey, 'warning');
-      else await uiAlert(`dashboard.business.${businessGroup}.service_toggle_error`, 'error');
+      await refreshCatalog(
+        service.is_active ? 'service_deactivated' : 'service_activated',
+        [service.professional_id],
+        isCurrent,
+      );
     } finally {
       unlockAction(lockKey);
     }

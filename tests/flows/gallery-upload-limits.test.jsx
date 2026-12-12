@@ -17,6 +17,21 @@ vi.mock('../../src/utils/media.js', () => ({
 
 vi.mock('../../src/utils/uploadMedia.js', () => ({ uploadMedia: vi.fn() }));
 
+const getActionScope = () => () => true;
+
+function useUploadGallery(config) {
+  return useDashboardBusinessMutations({
+    ...config,
+    getActionScope,
+    refreshSavedAction: async ({ successKey, successParams, refresh }) => {
+      const variant = successKey === 'dashboard.gallery_updated' ? 'success' : 'warning';
+      if (successParams) config.uiAlert(successKey, variant, successParams);
+      else config.uiAlert(successKey, variant);
+      await refresh();
+    },
+  });
+}
+
 it.each([
   ['gallery_daily_limit_reached', 0, undefined, 'dashboard.gallery_daily_limit_reached', 'warning'],
   ['gallery_daily_limit_reached', 1, undefined, 'dashboard.gallery_daily_limit_reached', 'warning'],
@@ -32,7 +47,7 @@ it.each([
   uploadMedia.mockReset();
   if (published) uploadMedia.mockResolvedValueOnce('gallery-1');
   uploadMedia.mockRejectedValueOnce(Object.assign(new Error(code), { code, dailyLimit }));
-  const { result } = renderHook(() => useDashboardBusinessMutations({ business, reloadGallery, uiAlert }));
+  const { result } = renderHook(() => useUploadGallery({ business, reloadGallery, uiAlert }));
 
   await act(() => result.current.uploadGallery(files));
 
@@ -66,7 +81,7 @@ it.each([
       uploadMedia.mockResolvedValueOnce('gallery-1');
     }
   }
-  const { result } = renderHook(() => useDashboardBusinessMutations({ business, reloadGallery, uiAlert }));
+  const { result } = renderHook(() => useUploadGallery({ business, reloadGallery, uiAlert }));
 
   await act(() => result.current.uploadGallery(files));
 

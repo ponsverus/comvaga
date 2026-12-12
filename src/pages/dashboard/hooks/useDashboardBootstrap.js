@@ -155,11 +155,11 @@ export function useDashboardBootstrap({
 
   useDashboardDayRollover({ serverNow, enabled: bootstrapState === 'ready', refreshClock });
 
-  const reloadBusiness = useCallback(async (businessId) => {
+  const reloadBusiness = useCallback(async (businessId, isActive) => {
     const id = businessId || business?.id;
     if (!id) return null;
     const data = await fetchBusinessById(id);
-    if (!data) return null;
+    if (!data || isActive?.() === false) return null;
     setBusiness(data);
     return data;
   }, [business?.id]);
@@ -175,7 +175,7 @@ export function useDashboardBootstrap({
     };
   }, [userId]);
 
-  const reloadProfessionals = useCallback(async (businessId, businessOwnerId = business?.owner_id) => {
+  const reloadProfessionals = useCallback(async (businessId, businessOwnerId = business?.owner_id, isActive) => {
     const id = businessId || business?.id;
     if (!id) return;
     const runId = loadDataRunRef.current;
@@ -183,6 +183,7 @@ export function useDashboardBootstrap({
       fetchProfessionalsWithStatus(id),
       businessOwnerId === userId ? Promise.resolve([]) : fetchTeamProfessionals(id),
     ]);
+    if (isActive?.() === false) return;
     const { scoped, partner } = scopeProfessionals(allProfessionals, businessOwnerId);
     if (runId === loadDataRunRef.current) professionalIdsRef.current = scoped.map(({ id }) => id);
     setProfessionals(scoped);
@@ -260,7 +261,8 @@ export function useDashboardBootstrap({
     }
   }, [servicePagesByProfessional, business?.id]);
 
-  const reloadServices = useCallback(async (businessId, professionalIds) => {
+  const reloadServices = useCallback(async (businessId, professionalIds, isActive) => {
+    if (isActive?.() === false) return;
     const id = businessId || business?.id;
     const ids = professionalIds || professionals.map((item) => item.id);
     if (!id || !ids?.length) {
@@ -272,6 +274,7 @@ export function useDashboardBootstrap({
       professionalIds: ids,
       limit: SERVICES_PAGE_SIZE,
     });
+    if (isActive?.() === false) return;
     setServicePagesByProfessional((current) => {
       const next = { ...current, ...buildServicePagesByProfessional(rows, ids, current) };
       return next;
@@ -395,10 +398,12 @@ export function useDashboardBootstrap({
     setGalleryItems(visibleRows);
   }, []);
 
-  const reloadGallery = useCallback(async (businessId) => {
+  const reloadGallery = useCallback(async (businessId, isActive) => {
     const id = businessId || business?.id;
     if (!id) return;
-    const { data } = await fetchGallery(id, { limit: GALLERY_PAGE_SIZE + 1, cursor: null });
+    const { data, error } = await fetchGallery(id, { limit: GALLERY_PAGE_SIZE + 1, cursor: null });
+    if (error) throw error;
+    if (isActive?.() === false) return;
     applyGalleryPage(data || []);
     return (data || []).slice(0, GALLERY_PAGE_SIZE);
   }, [applyGalleryPage, business?.id]);

@@ -216,6 +216,13 @@ export const signupClient = {
 };
 
 export const signupProfessional = {
+  continue_to_dashboard: 'Acessar o painel',
+  access_refresh_failed: {
+    title: 'Dados do negócio salvos',
+    body: 'Os dados foram salvos. Ainda não foi possível verificar seu acesso ao painel.',
+    variant: 'warning',
+    screen: 'dark',
+  },
   name_required: {
     title: 'Nome obrigatório',
     body: 'Informe seu nome para continuar.',

@@ -9,21 +9,29 @@ export const alerts = {
     retrying: 'Carregando...',
     close: 'Fechar',
   },
-  appointment_refresh_targets: {
+  action_refresh_targets: {
     appointments: 'a lista de agendamentos',
     overview: 'os indicadores do painel',
+    business: 'os dados do negócio',
+    gallery: 'a galeria',
+    professionals: 'a lista de profissionais',
+    catalog: {
+      services: 'a lista de servs',
+      consultations: 'a lista de consultas',
+      classes: 'a lista de aulas',
+    },
   },
-  appointment_refresh_failed: {
+  action_refresh_failed: {
     title: 'Atualização pendente',
     body: 'A ação foi concluída. Houve um erro ao atualizar {data}.',
     variant: 'warning',
   },
-  appointment_refresh_retry_failed: {
+  action_refresh_retry_failed: {
     title: 'Atualização pendente',
     body: 'Ainda não foi possível atualizar {data}.',
     variant: 'warning',
   },
-  appointment_refresh_succeeded: {
+  action_refresh_succeeded: {
     title: 'Dados atualizados',
     body: 'A consulta foi concluída e os dados já aparecem na tela.',
     variant: 'success',

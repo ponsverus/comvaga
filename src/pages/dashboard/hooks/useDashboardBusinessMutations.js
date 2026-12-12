@@ -1,3 +1,4 @@
+import { ptBR } from '../../../feedback/messages/ptBR';
 import { useState } from 'react';
 import { normalizeSeoText } from '../../../utils/businessSeoRules';
 import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError, hasBusinessAnnouncementControlCharacters, normalizeBusinessAddressFields } from '../../../utils/fieldLimits';
@@ -17,6 +18,8 @@ export function useDashboardBusinessMutations({
   userId,
   business,
   partnerProfessional,
+  getActionScope,
+  refreshSavedAction,
   reloadBusiness,
   reloadGallery,
   navigate,
@@ -49,28 +52,41 @@ export function useDashboardBusinessMutations({
     return true;
   };
 
+  const { business: businessLabel, gallery: galleryLabel } = ptBR.alerts.action_refresh_targets;
+  const refreshBusiness = (successKey, isCurrent) => refreshSavedAction({
+    successKey,
+    label: businessLabel,
+    refresh: async () => Boolean(await reloadBusiness(business.id, isCurrent)),
+    isCurrent,
+  });
+
   const uploadLogoBusiness = async (file) => {
     if (!file || !userId || logoUploading) return;
+    const isCurrent = getActionScope();
     if (!(await ensureOwnerAction())) return false;
     try {
       setLogoUploading(true);
-      if (file.size > MEDIA_LIMITS.logoInputBytes) {
-        await uiAlert('dashboard.logo_too_large', 'error');
-        return false;
+      try {
+        if (file.size > MEDIA_LIMITS.logoInputBytes) {
+          await uiAlert('dashboard.logo_too_large', 'error');
+          return false;
+        }
+        const convertedFile = await convertImageToWebp(file, { maxDimension: MEDIA_LIMITS.logoMaxDimension });
+        if (!isCurrent()) return;
+        await uploadMedia('logo', convertedFile, business.id);
+      } catch (error) {
+        if (!isCurrent()) return;
+        const alertKey = {
+          invalid_image: 'dashboard.logo_invalid_format',
+          image_too_large: 'dashboard.logo_too_large',
+          image_dimensions_too_large: 'alerts.image_dimensions_too_large',
+          rate_limit_exceeded: 'alerts.rate_limit_exceeded',
+        }[error?.code] || 'dashboard.logo_update_error';
+        await uiAlert(alertKey, 'error');
+        return;
       }
-      const convertedFile = await convertImageToWebp(file, { maxDimension: MEDIA_LIMITS.logoMaxDimension });
-      await uploadMedia('logo', convertedFile, business.id);
-      await uiAlert('dashboard.logo_updated', 'success');
-      await reloadBusiness();
+      await refreshBusiness('dashboard.logo_updated', isCurrent);
       return true;
-    } catch (error) {
-      const alertKey = {
-        invalid_image: 'dashboard.logo_invalid_format',
-        image_too_large: 'dashboard.logo_too_large',
-        image_dimensions_too_large: 'alerts.image_dimensions_too_large',
-        rate_limit_exceeded: 'alerts.rate_limit_exceeded',
-      }[error?.code] || 'dashboard.logo_update_error';
-      await uiAlert(alertKey, 'error');
     } finally {
       setLogoUploading(false);
     }
@@ -78,73 +94,77 @@ export function useDashboardBusinessMutations({
 
   const saveBusinessInfo = async () => {
     if (infoSaving) return false;
+    const isCurrent = getActionScope();
     if (!(await ensureOwnerAction())) return false;
     try {
       setInfoSaving(true);
-      const phone = normalizeBrazilPhone(formInfo.phone);
-      if (phone === null) {
-        await uiAlert('dashboard.business_phone_invalid', 'error');
+      try {
+        const phone = normalizeBrazilPhone(formInfo.phone);
+        if (phone === null) {
+          await uiAlert('dashboard.business_phone_invalid', 'error');
+          return false;
+        }
+        const about = String(formInfo.about || '').trim();
+        if (exceedsFieldLimit(about, FIELD_LIMITS.businesses_about)) {
+          await uiAlert('dashboard.business_description_too_long', 'error');
+          return false;
+        }
+        const announcement = String(formInfo.announcement || '').trim().toUpperCase();
+        if (exceedsFieldLimit(announcement, FIELD_LIMITS.businesses_announcement)) {
+          await uiAlert('dashboard.business_announcement_too_long', 'error');
+          return false;
+        }
+        if (hasBusinessAnnouncementControlCharacters(announcement)) {
+          await uiAlert('alerts.business_announcement_invalid', 'warning');
+          return false;
+        }
+        const seoTitle = normalizeSeoText(formInfo.meta_title);
+        const seoDescription = normalizeSeoText(formInfo.meta_description);
+        if (exceedsFieldLimit(seoTitle, FIELD_LIMITS.businesses_meta_title) || exceedsFieldLimit(seoDescription, FIELD_LIMITS.businesses_meta_description)) {
+          await uiAlert('dashboard.business_seo_too_long', 'error');
+          return false;
+        }
+        const formatError = getBusinessFormatError(formInfo);
+        if (formatError) {
+          await uiAlert(formatError, 'warning');
+          return false;
+        }
+        const address = normalizeBusinessAddressFields(formInfo);
+        const payload = {
+          ...address,
+          name: toUpperClean(formInfo.name),
+          meta_title: seoTitle || null,
+          meta_description: seoDescription || null,
+          about,
+          announcement: announcement || null,
+          phone: phone || null,
+          street: cleanText(formInfo.street) || null,
+          number: cleanText(formInfo.number) || null,
+          complement: cleanText(formInfo.complement) || null,
+          neighborhood: cleanText(formInfo.neighborhood) || null,
+          city: cleanText(formInfo.city) || null,
+          instagram: String(formInfo.instagram || '').trim() || null,
+          facebook: String(formInfo.facebook || '').trim() || null,
+        };
+        const limitError = getBusinessTextLimitError(payload);
+        if (limitError) {
+          await uiAlert('alerts.text_too_long', 'warning', limitError);
+          return false;
+        }
+        if (!isCurrent()) return false;
+        await updateBusinessInfo(business.id, userId, payload);
+      } catch (error) {
+        if (!isCurrent()) return false;
+        const constraintAlert = getBusinessConstraintAlert(error, 'dashboard.business_phone_invalid');
+        if (constraintAlert) {
+          await uiAlert(constraintAlert.key, 'warning', constraintAlert.params);
+        } else {
+          await uiAlert('dashboard.business_info_update_error', 'error');
+        }
         return false;
       }
-      const about = String(formInfo.about || '').trim();
-      if (exceedsFieldLimit(about, FIELD_LIMITS.businesses_about)) {
-        await uiAlert('dashboard.business_description_too_long', 'error');
-        return false;
-      }
-      const announcement = String(formInfo.announcement || '').trim().toUpperCase();
-      if (exceedsFieldLimit(announcement, FIELD_LIMITS.businesses_announcement)) {
-        await uiAlert('dashboard.business_announcement_too_long', 'error');
-        return false;
-      }
-      if (hasBusinessAnnouncementControlCharacters(announcement)) {
-        await uiAlert('alerts.business_announcement_invalid', 'warning');
-        return false;
-      }
-      const seoTitle = normalizeSeoText(formInfo.meta_title);
-      const seoDescription = normalizeSeoText(formInfo.meta_description);
-      if (exceedsFieldLimit(seoTitle, FIELD_LIMITS.businesses_meta_title) || exceedsFieldLimit(seoDescription, FIELD_LIMITS.businesses_meta_description)) {
-        await uiAlert('dashboard.business_seo_too_long', 'error');
-        return false;
-      }
-      const formatError = getBusinessFormatError(formInfo);
-      if (formatError) {
-        await uiAlert(formatError, 'warning');
-        return false;
-      }
-      const address = normalizeBusinessAddressFields(formInfo);
-      const payload = {
-        ...address,
-        name: toUpperClean(formInfo.name),
-        meta_title: seoTitle || null,
-        meta_description: seoDescription || null,
-        about,
-        announcement: announcement || null,
-        phone: phone || null,
-        street: cleanText(formInfo.street) || null,
-        number: cleanText(formInfo.number) || null,
-        complement: cleanText(formInfo.complement) || null,
-        neighborhood: cleanText(formInfo.neighborhood) || null,
-        city: cleanText(formInfo.city) || null,
-        instagram: String(formInfo.instagram || '').trim() || null,
-        facebook: String(formInfo.facebook || '').trim() || null,
-      };
-      const limitError = getBusinessTextLimitError(payload);
-      if (limitError) {
-        await uiAlert('alerts.text_too_long', 'warning', limitError);
-        return false;
-      }
-      await updateBusinessInfo(business.id, userId, payload);
-      await uiAlert('dashboard.business_info_updated', 'success');
-      await reloadBusiness();
+      await refreshBusiness('dashboard.business_info_updated', isCurrent);
       return true;
-    } catch (error) {
-      const constraintAlert = getBusinessConstraintAlert(error, 'dashboard.business_phone_invalid');
-      if (constraintAlert) {
-        await uiAlert(constraintAlert.key, 'warning', constraintAlert.params);
-      } else {
-        await uiAlert('dashboard.business_info_update_error', 'error');
-      }
-      return false;
     } finally {
       setInfoSaving(false);
     }
@@ -211,6 +231,7 @@ export function useDashboardBusinessMutations({
 
   const uploadGallery = async (files) => {
     if (!files?.length || galleryUploading) return;
+    const isCurrent = getActionScope();
     if (!(await ensureOwnerAction())) return false;
     try {
       setGalleryUploading(true);
@@ -227,6 +248,7 @@ export function useDashboardBusinessMutations({
 
         try {
           const convertedFile = await convertImageToWebp(file, { maxDimension: MEDIA_LIMITS.galleryMaxDimension });
+          if (!isCurrent()) return;
           await uploadMedia('gallery', convertedFile, business.id);
           addedCount += 1;
         } catch (error) {
@@ -240,22 +262,34 @@ export function useDashboardBusinessMutations({
         }
       }
 
-      if (addedCount > 0) await reloadGallery();
+      if (!isCurrent()) return;
+      const reportUpload = (key, variant, params) => {
+        if (addedCount > 0) {
+          return refreshSavedAction({
+            successKey: key,
+            successParams: params,
+            label: galleryLabel,
+            refresh: () => reloadGallery(business.id, isCurrent),
+            isCurrent,
+          });
+        }
+        return params ? uiAlert(key, variant, params) : uiAlert(key, variant);
+      };
 
       if (failures.includes('gallery_daily_limit_reached')) {
         if (Number.isInteger(dailyLimit) && dailyLimit > 0) {
-          await uiAlert('dashboard.gallery_daily_limit_reached_with_count', 'warning', { dailyLimit });
+          await reportUpload('dashboard.gallery_daily_limit_reached_with_count', 'warning', { dailyLimit });
         } else {
-          await uiAlert('dashboard.gallery_daily_limit_reached', 'warning');
+          await reportUpload('dashboard.gallery_daily_limit_reached', 'warning');
         }
         return;
       }
 
       if (failures.includes('rate_limit_exceeded')) {
         if (addedCount > 0) {
-          await uiAlert('dashboard.gallery_partial_rate_limit', 'warning');
+          await reportUpload('dashboard.gallery_partial_rate_limit', 'warning');
         } else {
-          await uiAlert('alerts.rate_limit_exceeded', 'error');
+          await reportUpload('alerts.rate_limit_exceeded', 'error');
         }
         return;
       }
@@ -266,13 +300,13 @@ export function useDashboardBusinessMutations({
         const alertKey = failures.includes('gallery_upload_pending')
           ? 'dashboard.gallery_upload_pending'
           : 'dashboard.gallery_upload_expired';
-        await uiAlert(alertKey, 'warning');
+        await reportUpload(alertKey, 'warning');
         return;
       }
 
       if (addedCount > 0) {
         const alertKey = failures.length > 0 ? 'dashboard.gallery_partial_upload' : 'dashboard.gallery_updated';
-        await uiAlert(alertKey, failures.length > 0 ? 'warning' : 'success');
+        await reportUpload(alertKey, failures.length > 0 ? 'warning' : 'success');
       } else {
         const [firstFailure] = failures;
         const alertKey = {
@@ -281,7 +315,7 @@ export function useDashboardBusinessMutations({
           image_dimensions_too_large: 'alerts.image_dimensions_too_large',
           gallery_upload_error: 'dashboard.gallery_upload_error',
         }[firstFailure] || 'dashboard.gallery_upload_error';
-        await uiAlert(
+        await reportUpload(
           failures.every((failure) => failure === firstFailure)
             ? alertKey
             : 'dashboard.gallery_no_images_added',
@@ -289,7 +323,7 @@ export function useDashboardBusinessMutations({
         );
       }
     } catch {
-      await uiAlert('dashboard.gallery_update_error', 'error');
+      if (isCurrent()) await uiAlert('dashboard.gallery_update_error', 'error');
     } finally {
       setGalleryUploading(false);
     }

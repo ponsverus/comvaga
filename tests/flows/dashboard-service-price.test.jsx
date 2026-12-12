@@ -16,6 +16,8 @@ function props() {
   return {
     business: { id: 'n1' },
     businessGroup: 'services',
+    getActionScope: () => () => true,
+    refreshSavedAction: vi.fn(),
     reloadServices: vi.fn(),
     checkProfessionalAccess: vi.fn().mockResolvedValue(true),
     uiAlert: vi.fn().mockResolvedValue(undefined),
@@ -76,10 +78,9 @@ describe.each(['createService', 'updateService'])('%s', (action) => {
       price: 0,
       offer_price: null,
     });
-    expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith(
-      isCreate ? 'dashboard.business.services.service_created' : 'dashboard.business.services.service_updated',
-      'success',
-    );
+    expect(config.refreshSavedAction).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      successKey: isCreate ? 'dashboard.business.services.service_created' : 'dashboard.business.services.service_updated',
+    }));
   });
 
   it('usa o alerta genérico quando uma falha de salvamento menciona a oferta', async () => {
@@ -145,5 +146,7 @@ it('envia ao banco o valor e o tempo nos campos esperados', async () => {
     is_active: true,
     business_id: 'n1',
   });
-  expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.business.services.service_created', 'success');
+  expect(config.refreshSavedAction).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+    successKey: 'dashboard.business.services.service_created',
+  }));
 });
