@@ -152,6 +152,13 @@ export const business = {
     screen: 'dark',
     buttonText: 'OK',
   },
+  gallery_upload_interrupted: {
+    title: 'Envio interrompido',
+    body: 'Você saiu do painel deste negócio durante o envio. As fotos já publicadas continuam na galeria, e a que estava em envio ainda pode aparecer. Volte à galeria desse negócio e reenvie apenas as fotos que estiverem faltando.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'Entendi',
+  },
   gallery_upload_expired: {
     title: 'Envio incompleto',
     body: 'Verifique a galeria e reenvie somente as imagens ausentes.',

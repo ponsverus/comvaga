@@ -129,6 +129,7 @@ export const dashboard = {
   gallery_too_large: business.gallery_too_large,
   gallery_upload_error: business.gallery_upload_error,
   gallery_upload_pending: business.gallery_upload_pending,
+  gallery_upload_interrupted: business.gallery_upload_interrupted,
   gallery_upload_expired: business.gallery_upload_expired,
   gallery_updated: business.gallery_updated,
   gallery_partial_upload: business.gallery_partial_upload,

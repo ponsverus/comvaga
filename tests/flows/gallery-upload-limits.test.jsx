@@ -1,7 +1,13 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { useDashboardBusinessMutations } from '../../src/pages/dashboard/hooks/useDashboardBusinessMutations.js';
 import { uploadMedia } from '../../src/utils/uploadMedia.js';
+import { getCurrentSession } from '../../src/utils/authSession.js';
+import { useDashboardMutations } from '../../src/pages/dashboard/hooks/useDashboardMutations.js';
+import FeedbackProvider from '../../src/feedback/FeedbackProvider.jsx';
+import { useFeedback } from '../../src/feedback/useFeedback.js';
+
+vi.mock('../../src/utils/authSession.js', () => ({ getCurrentSession: vi.fn() }));
 
 vi.mock('../../src/pages/dashboard/api/dashboardApi.js', () => ({
   deleteBusinessSafely: vi.fn(),
@@ -89,4 +95,51 @@ it.each([
   expect(reloadGallery).toHaveBeenCalledTimes(results.includes(null) ? 1 : 0);
   expect(uiAlert).toHaveBeenCalledExactlyOnceWith(messageKey, 'warning');
   expect(result.current.galleryUploading).toBe(false);
+});
+
+it.each([
+  ['troca de negócio', 'owner', 3, true],
+  ['saída do painel', 'owner', 3, true],
+  ['saída do painel', 'other-user', 3, false],
+  ['troca de negócio', 'owner', 2, false],
+])('trata o lote pendente na %s (sessão %s, %i fotos)', async (mode, sessionUserId, fileCount, showWarning) => {
+  const inFlight = Promise.withResolvers();
+  const files = Array.from({ length: fileCount }, (_, index) => new File(['image'], `foto-${index}.webp`));
+  uploadMedia.mockReset().mockResolvedValueOnce('first-photo').mockReturnValueOnce(inFlight.promise);
+  getCurrentSession.mockClear().mockResolvedValue({ user: { id: sessionUserId } });
+  const reloadGallery = vi.fn();
+
+  render(<FeedbackProvider />);
+  const { result, rerender, unmount } = renderHook(({ businessId }) => {
+    const { showMessage, refreshAfterAction } = useFeedback();
+    return useDashboardMutations({
+      userId: 'owner',
+      business: { id: businessId, owner_id: 'owner' },
+      uiAlert: (key) => showMessage(key),
+      refreshAfterAction,
+      reloadGallery,
+    });
+  }, { initialProps: { businessId: 'old' } });
+
+  let upload;
+  await act(async () => { upload = result.current.uploadGallery(files); });
+  await waitFor(() => expect(uploadMedia).toHaveBeenCalledTimes(2));
+  if (mode === 'saída do painel') unmount();
+  else rerender({ businessId: 'new' });
+  await act(async () => {
+    inFlight.resolve('second-photo');
+    await upload;
+  });
+
+  expect(uploadMedia.mock.calls).toEqual([
+    ['gallery', files[0], 'old'],
+    ['gallery', files[1], 'old'],
+  ]);
+  expect(reloadGallery).not.toHaveBeenCalled();
+  if (showWarning) {
+    const card = await screen.findByRole('dialog', { name: 'Envio interrompido' });
+    expect(within(card).getByText(/reenvie apenas as fotos que estiverem faltando/)).toBeVisible();
+    fireEvent.click(within(card).getByRole('button', { name: 'Entendi' }));
+  }
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
