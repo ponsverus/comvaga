@@ -1,5 +1,8 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
+import FeedbackProvider from '../../src/feedback/FeedbackProvider';
+import { ptBR } from '../../src/feedback/messages/ptBR';
+import { useSectionLoadFeedback } from '../../src/feedback/useSectionLoadFeedback';
 import {
   fetchAppointmentsBusiness,
   fetchBusinessById,
@@ -7,6 +10,7 @@ import {
   fetchOfficialDate,
   fetchProfessionalsWithStatus,
   fetchServicesFirstPages,
+  fetchServicesPage,
   fetchTeamProfessionals,
 } from '../../src/pages/dashboard/api/dashboardApi';
 import { useDashboardBootstrap } from '../../src/pages/dashboard/hooks/useDashboardBootstrap';
@@ -45,9 +49,9 @@ async function renderDashboard(firstPage = []) {
     navigate: vi.fn(), rpcSequence: ['now_sp'], uiAlert: vi.fn(),
   };
   fetchAppointmentsBusiness.mockResolvedValueOnce(firstPage);
-  const hook = renderHook(() => useDashboardBootstrap(props));
+  const hook = renderHook((input) => useDashboardBootstrap(input), { initialProps: props });
   await waitFor(() => expect(hook.result.current.bootstrapState).toBe('ready'));
-  return hook;
+  return { ...hook, props };
 }
 
 it('impede que uma recarga mais antiga sobrescreva a agenda após uma ação', async () => {
@@ -80,6 +84,102 @@ it('reaproveita a consulta iniciada depois que a ação foi salva', async () => 
 
   expect(result.current.appointments).toEqual([{ id: 'latest' }]);
   expect(fetchAppointmentsBusiness).toHaveBeenCalledTimes(2);
+});
+
+const galleryPage = (prefix) => Array.from({ length: 13 }, (_, index) => ({ id: `${prefix}-${index}` }));
+const serviceRow = (prefix, professionalId) => ({
+  id: `${prefix}-service`, professional_id: professionalId, total_count: 12,
+});
+
+it('descarta páginas de galeria e serviços atrasadas após trocar de negócio', async () => {
+  const olderGallery = Promise.withResolvers();
+  const olderServices = Promise.withResolvers();
+  fetchBusinessById.mockImplementation(async (id) => ({ id, owner_id: 'owner' }));
+  fetchProfessionalsWithStatus.mockImplementation(async (id) => [{ id: `${id}-professional` }]);
+  fetchGallery.mockResolvedValueOnce({ data: galleryPage('old') }).mockReturnValueOnce(olderGallery.promise)
+    .mockResolvedValueOnce({ data: [{ id: 'new-photo' }] });
+  fetchServicesFirstPages
+    .mockResolvedValueOnce([serviceRow('old', 'business-professional')])
+    .mockResolvedValueOnce([serviceRow('new', 'other-professional')]);
+  fetchServicesPage.mockReturnValueOnce(olderServices.promise);
+  const { props, result, rerender } = await renderDashboard();
+  await waitFor(() => expect(result.current.sections.gallery?.status).toBe('ready'));
+  act(() => {
+    void result.current.loadMoreGallery();
+    void result.current.loadServicesPage('business-professional', 1);
+    void result.current.loadServicesPage('business-professional', 1);
+  });
+  const gallerySignal = fetchGallery.mock.calls.at(-1)[1].signal;
+  const servicesSignal = fetchServicesPage.mock.calls.at(-1)[0].signal;
+  expect(fetchServicesPage).toHaveBeenCalledOnce();
+
+  rerender({ ...props, locationBusinessId: 'other' });
+  await waitFor(() => expect(result.current.galleryItems).toEqual([{ id: 'new-photo' }]));
+  expect(gallerySignal.aborted).toBe(true);
+  expect(servicesSignal.aborted).toBe(true);
+
+  await act(async () => {
+    olderGallery.resolve({ data: galleryPage('stale') });
+    olderServices.resolve({ rows: [serviceRow('stale', 'business-professional')], totalCount: 12 });
+  });
+  expect(result.current.galleryItems).toEqual([{ id: 'new-photo' }]);
+  expect(result.current.galleryHasMore).toBe(false);
+  expect(result.current.galleryLoadingMore).toBe(false);
+  expect(result.current.galleryPageFailure).toBeNull();
+  expect(result.current.services.map(({ id }) => id)).toEqual(['new-service']);
+  expect(Object.keys(result.current.servicePagesByProfessional)).toEqual(['other-professional']);
+});
+
+it('cancela a página antiga de serviços ao substituir a primeira página do catálogo', async () => {
+  const olderServices = Promise.withResolvers();
+  fetchServicesFirstPages.mockResolvedValueOnce([serviceRow('old', 'professional')])
+    .mockResolvedValueOnce([serviceRow('new', 'professional')]);
+  fetchServicesPage.mockReturnValueOnce(olderServices.promise);
+  const { result } = await renderDashboard();
+  act(() => { void result.current.loadServicesPage('professional', 1); });
+  await act(() => result.current.reloadServices('business', ['professional']));
+  expect(fetchServicesPage.mock.calls[0][0].signal.aborted).toBe(true);
+  await act(async () => olderServices.resolve({ rows: [serviceRow('stale', 'professional')], totalCount: 12 }));
+  expect(result.current.services.map(({ id }) => id)).toEqual(['new-service']);
+  expect(result.current.servicePagesByProfessional.professional.loadingPage).toBeNull();
+});
+
+it.each(['retorno com erro', 'timeout'])('mantém as fotos e repete o cursor após %s', async (failure) => {
+  const pendingRetry = Promise.withResolvers();
+  const firstPage = galleryPage('photo');
+  const error = Object.assign(new Error('Consulta indisponível'), { code: 'REQUEST_TIMEOUT' });
+  fetchGallery.mockResolvedValueOnce({ data: firstPage });
+  if (failure === 'timeout') fetchGallery.mockRejectedValueOnce(error);
+  else fetchGallery.mockResolvedValueOnce({ data: [{ id: 'invalid' }], error });
+  fetchGallery.mockReturnValueOnce(pendingRetry.promise);
+  fetchAppointmentsBusiness.mockResolvedValueOnce([]);
+
+  const { result } = renderHook(() => {
+    const dashboard = useDashboardBootstrap({
+      userId: 'owner', professionalRole: 'owner', locationBusinessId: 'business',
+      navigate: noop, rpcSequence: clockSequence, uiAlert: noop,
+    });
+    useSectionLoadFeedback(dashboard.galleryPageFailure, ptBR.alerts.gallery_page_failed);
+    return dashboard;
+  }, { wrapper: FeedbackProvider });
+  await waitFor(() => expect(result.current.galleryHasMore).toBe(true));
+
+  await act(() => result.current.loadMoreGallery());
+  expect(result.current.galleryItems).toEqual(firstPage.slice(0, 12));
+  expect(result.current.galleryHasMore).toBe(true);
+  await act(() => result.current.loadMoreGallery());
+  expect(fetchGallery).toHaveBeenCalledTimes(2);
+
+  const card = await screen.findByRole('dialog', { name: 'Erro ao carregar mais fotos' });
+  expect(within(card).getByRole('button', { name: 'Fechar', exact: true })).toBeVisible();
+  fireEvent.click(within(card).getByRole('button', { name: 'Tentar novamente' }));
+  expect(within(card).getByRole('button', { name: 'Carregando...' })).toBeDisabled();
+  expect(fetchGallery.mock.calls[2][1].cursor).toEqual(fetchGallery.mock.calls[1][1].cursor);
+  await act(async () => pendingRetry.resolve({ data: [{ id: 'recovered' }] }));
+  expect(result.current.galleryItems.at(-1)).toEqual({ id: 'recovered' });
+  expect(result.current.galleryHasMore).toBe(false);
+  expect(result.current.galleryPageFailure).toBeNull();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
 it('ignora uma página antiga da agenda quando a primeira página já foi atualizada', async () => {

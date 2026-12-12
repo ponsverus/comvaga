@@ -5,6 +5,7 @@ import { useReviewPublicationConsent } from '../../feedback/useReviewPublication
 import { isRateLimitError } from '../../utils/errorUtils';
 import { setFavorite } from '../../utils/favorites';
 import { getRequestErrorKey } from '../../utils/requestError';
+import { usePageRequests } from '../../hooks/usePageRequests';
 import { useSectionLoads } from '../../hooks/useSectionLoads';
 import {
   cancelClientAppointment,
@@ -24,11 +25,14 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
   const [appointments, setAppointments] = useState([]);
   const [favorites, setFavorites] = useState([]);
   const [appointmentsPage, setAppointmentsPage] = useState(0);
-  const [favoritesPage, setFavoritesPage] = useState(0);
   const [appointmentsHasMore, setAppointmentsHasMore] = useState(false);
   const [favoritesHasMore, setFavoritesHasMore] = useState(false);
   const [appointmentsLoadingMore, setAppointmentsLoadingMore] = useState(false);
-  const [favoritesLoadingMore, setFavoritesLoadingMore] = useState(false);
+  const [favoritesLoadingClient, setFavoritesLoadingClient] = useState(null);
+  const favoritesLoadingMore = Boolean(clientId && favoritesLoadingClient === clientId);
+  const [favoritesPageFailure, setFavoritesPageFailure] = useState(null);
+  const favoritesPageVersion = useRef(0);
+  const { runPageRequest, abortPages } = usePageRequests();
   const [removingFavoriteId, setRemovingFavoriteId] = useState(null);
   const removingFavoriteRef = useRef(false);
   const [reviewsByAppointment, setReviewsByAppointment] = useState({});
@@ -70,11 +74,12 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
     }));
   }, []);
 
-  const fetchFavorites = useCallback(async ({ cursor = null, limit = PAGE_SIZE, clientId: clientIdParam } = {}) => {
+  const fetchFavorites = useCallback(async ({ cursor = null, limit = PAGE_SIZE, clientId: clientIdParam, signal } = {}) => {
     const data = await fetchClientFavorites({
       clientId: clientIdParam,
       limit,
       cursor,
+      signal,
     });
     return (data || []).map(f => ({
       id: f.id,
@@ -129,29 +134,43 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
     checkAppointmentReviews(visibleRows);
   }, [checkAppointmentReviews, getHasMoreRows, getVisiblePageRows]);
 
+  const resetFavoritePagination = useCallback(() => {
+    favoritesPageVersion.current += 1;
+    abortPages();
+    setFavoritesLoadingClient(null);
+    setFavoritesPageFailure(null);
+  }, [abortPages]);
+
   const applyInitialFavorites = useCallback((rows) => {
+    resetFavoritePagination();
     setFavorites(getVisiblePageRows(rows));
-    setFavoritesPage(0);
     setFavoritesHasMore(getHasMoreRows(rows));
-  }, [getHasMoreRows, getVisiblePageRows]);
+  }, [getHasMoreRows, getVisiblePageRows, resetFavoritePagination]);
 
   const clearActivity = useCallback(() => {
     activityScope.current = {};
+    resetFavoritePagination();
     completedRows.current = [];
     reviewCheckFailed.current = false;
     resetSections();
     setAppointments([]);
     setFavorites([]);
     setAppointmentsPage(0);
-    setFavoritesPage(0);
     setAppointmentsHasMore(false);
     setFavoritesHasMore(false);
     setReviewsByAppointment({});
     setReviewTarget(null);
-  }, [resetSections]);
+  }, [resetFavoritePagination, resetSections]);
 
   const clientIdRef = useRef(clientId);
-  useEffect(() => { clientIdRef.current = clientId; }, [clientId]);
+  useEffect(() => {
+    clientIdRef.current = clientId;
+    return () => {
+      clientIdRef.current = null;
+      favoritesPageVersion.current += 1;
+      abortPages();
+    };
+  }, [abortPages, clientId]);
 
   const appointmentsPageRef = useRef(appointmentsPage);
   useEffect(() => { appointmentsPageRef.current = appointmentsPage; }, [appointmentsPage]);
@@ -373,19 +392,29 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
   };
 
   const loadMoreFavorites = async () => {
-    if (favoritesLoadingMore || !favoritesHasMore) return;
+    if (!clientId || !favoritesHasMore) return;
+
+    const version = favoritesPageVersion.current;
+    const isCurrent = () => clientIdRef.current === clientId && version === favoritesPageVersion.current;
+    const cursor = favorites.at(-1);
+    const retry = () => runPageRequest({
+      key: 'favorites',
+      isActive: isCurrent,
+      setLoadingMore: (loading) => setFavoritesLoadingClient(loading ? clientId : null),
+      run: async (signal, isCurrentRequest) => {
+        const rows = await fetchFavorites({ clientId, cursor, limit: PAGE_SIZE + 1, signal });
+        if (!isCurrentRequest()) return null;
+        setFavorites((current) => mergeById(current, getVisiblePageRows(rows)));
+        setFavoritesHasMore(getHasMoreRows(rows));
+        setFavoritesPageFailure(null);
+        return true;
+      },
+    });
+
     try {
-      setFavoritesLoadingMore(true);
-      const nextPage = favoritesPage + 1;
-      const cursor = favorites.length ? favorites[favorites.length - 1] : null;
-      const rows = await fetchFavorites({ clientId, cursor, limit: PAGE_SIZE + 1 });
-      setFavorites(prev => mergeById(prev, getVisiblePageRows(rows)));
-      setFavoritesPage(nextPage);
-      setFavoritesHasMore(getHasMoreRows(rows));
+      await retry();
     } catch {
-      uiAlert('clientArea.load_more_favorites_error', 'warning');
-    } finally {
-      setFavoritesLoadingMore(false);
+      if (isCurrent()) setFavoritesPageFailure({ status: 'failed', sequence: Symbol(), retry, isCurrent });
     }
   };
 
@@ -411,6 +440,7 @@ export function useClientActivity({ clientId, uiAlert, uiConfirm, feedback, navi
     favoritesHasMore,
     appointmentsLoadingMore,
     favoritesLoadingMore,
+    favoritesPageFailure,
     removingFavoriteId,
     reviewsByAppointment,
     reviewLoading,

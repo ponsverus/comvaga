@@ -144,6 +144,7 @@ it('abre outro aviso se a nova tentativa da galeria falhar após fechar o card',
   fireEvent.click(within(card).getByRole('button', { name: 'Fechar', exact: true }));
   await act(async () => rejectGallery(new Error('indisponível')));
   const result = await screen.findByRole('dialog', { name: 'Galeria indisponível' });
+  expect(within(result).getByText('Ainda não foi possível atualizar esta seção. Tente novamente.')).toBeVisible();
   expect(within(result).queryByRole('button', { name: 'Anterior' })).not.toBeInTheDocument();
   expect(within(result).getByRole('button', { name: 'Tentar novamente' })).toBeEnabled();
   expect(api.gallery).toHaveBeenCalledTimes(2);
@@ -200,7 +201,12 @@ it('mantém as duas ações disponíveis se a tentativa falhar com o card aberto
   const retry = within(card).getByRole('button', { name: 'Tentar novamente' });
   expect(retry).toHaveClass('bg-gradient-to-r');
   fireEvent.click(retry);
-  fireEvent.click(await within(card).findByRole('button', { name: 'Próxima' }));
+  const next = await within(card).findByRole('button', { name: 'Próxima' });
+  expect(within(card).getByText('Houve um erro ao carregar as fotos da galeria. Tente novamente.')).toBeVisible();
+  expect(within(card).getByRole('button', { name: 'Fechar', exact: true })).toBeEnabled();
+  expect(within(card).queryByRole('button', { name: 'Tentar novamente' })).not.toBeInTheDocument();
+  fireEvent.click(next);
+  expect(within(card).getByText('Ainda não foi possível atualizar esta seção. Tente novamente.')).toBeVisible();
   expect(within(card).getByRole('button', { name: 'Anterior' })).toBeEnabled();
   expect(within(card).getByRole('button', { name: 'Tentar novamente' })).toBeEnabled();
   expect(within(card).getByRole('button', { name: 'Fechar', exact: true })).toBeEnabled();
@@ -385,10 +391,12 @@ function observeGallery() {
 
 it('pausa a paginação automática da galeria e repete somente o lote que falhou', async () => {
   const callbacks = observeGallery();
-  let finishRetry;
+  const failedRetry = Promise.withResolvers();
+  const successfulRetry = Promise.withResolvers();
   api.gallery.mockResolvedValueOnce(galleryRows('inicio', 13))
     .mockRejectedValueOnce(new Error('consulta indisponível'))
-    .mockImplementationOnce(() => new Promise((resolve) => { finishRetry = resolve; }))
+    .mockReturnValueOnce(failedRetry.promise)
+    .mockReturnValueOnce(successfulRetry.promise)
     .mockResolvedValueOnce(galleryRows('fim', 1));
   loadStorefront();
   await screen.findByRole('button', { name: 'Ampliar imagem 12 da galeria' });
@@ -402,14 +410,21 @@ it('pausa a paginação automática da galeria e repete somente o lote que falho
   expect(within(warning).getByRole('button', { name: 'Fechar', exact: true })).toBeEnabled();
   expect(api.gallery.mock.calls[2][1].cursor).toEqual(api.gallery.mock.calls[1][1].cursor);
 
-  await act(async () => finishRetry(galleryRows('mais-fotos', 13)));
+  await act(async () => failedRetry.reject(new Error('consulta ainda indisponível')));
+  expect(within(warning).getByRole('button', { name: 'Tentar novamente' })).toBeEnabled();
+  expect(within(warning).queryByRole('button', { name: 'Próxima' })).not.toBeInTheDocument();
+  expect(within(warning).getByText('Houve um erro ao carregar mais fotos da galeria. Tente novamente.')).toBeVisible();
+
+  fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
+  expect(api.gallery.mock.calls[3][1].cursor).toEqual(api.gallery.mock.calls[1][1].cursor);
+  await act(async () => successfulRetry.resolve(galleryRows('mais-fotos', 13)));
   expect(await screen.findByRole('button', { name: 'Ampliar imagem 24 da galeria' })).toBeVisible();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  expect(api.gallery).toHaveBeenCalledTimes(3);
+  expect(api.gallery).toHaveBeenCalledTimes(4);
   expect(callbacks).toHaveLength(2);
   act(() => callbacks[1]([{ isIntersecting: true }]));
   expect(await screen.findByRole('button', { name: 'Ampliar imagem 25 da galeria' })).toBeVisible();
-  expect(api.gallery).toHaveBeenCalledTimes(4);
+  expect(api.gallery).toHaveBeenCalledTimes(5);
 });
 
 it('fechar o aviso da galeria mantém a pausa e as fotos que já chegaram', async () => {

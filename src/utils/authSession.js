@@ -95,13 +95,15 @@ export async function refreshCurrentSession(currentSession = null) {
   }
 }
 
-export async function withAuthRetry(requestFactory, ms = 7000, label = 'auth-request') {
-  let result = await withTimeout(requestFactory(), ms, label);
+export async function withAuthRetry(requestFactory, ms = 7000, label = 'auth-request', signal) {
+  if (signal?.aborted) throw signal.reason;
+  const result = await withTimeout(requestFactory(), ms, label, signal);
   if (!isAuthSessionError(result?.error)) return result;
 
+  if (signal?.aborted) throw signal.reason;
   await refreshCurrentSession();
-  result = await withTimeout(requestFactory(), ms, `${label}:auth-retry`);
-  return result;
+  if (signal?.aborted) throw signal.reason;
+  return withTimeout(requestFactory(), ms, `${label}:auth-retry`, signal);
 }
 
 export async function withPublicAuthRetry(requestFactory, ms = 7000, label = 'public-request', signal) {

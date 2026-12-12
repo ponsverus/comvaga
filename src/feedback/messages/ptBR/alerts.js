@@ -37,6 +37,10 @@ export const alerts = {
     variant: 'success',
     screen: 'light',
   },
+  gallery_page_failed: {
+    title: 'Erro ao carregar mais fotos',
+    body: 'Houve um erro ao carregar mais fotos da galeria. Tente novamente.',
+  },
   section_loading: 'Carregando dados...',
   section_refresh_failed: {
     body: 'Ainda não foi possível atualizar esta seção. Tente novamente.',

@@ -81,6 +81,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     setGalleryItems,
     galleryHasMore,
     galleryLoadingMore,
+    galleryPageFailure,
     ownerBusinessCount,
     bootstrapState,
     sections,
@@ -255,6 +256,11 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   useSectionLoadFeedback(
     bootstrapState === 'ready' ? sections[sectionKey] : undefined,
     sectionKey === 'services' ? serviceMessages : sectionMessages[sectionKey]
+  );
+
+  useSectionLoadFeedback(
+    bootstrapState === 'ready' && sectionKey === 'gallery' ? galleryPageFailure : undefined,
+    ptBR.alerts.gallery_page_failed,
   );
 
   const refreshReadyAppointments = useCallback((options) => (
@@ -757,7 +763,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                 galleryItems={galleryItems}
                 gallerySection={sections.gallery}
                 galleryMessages={sectionMessages.gallery}
-                galleryHasMore={galleryHasMore}
+                galleryHasMore={galleryHasMore && !galleryPageFailure}
                 galleryLoadingMore={galleryLoadingMore}
                 loadMoreGallery={loadMoreGallery}
                 getPublicUrl={getPublicUrl}
