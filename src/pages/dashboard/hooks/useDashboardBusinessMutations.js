@@ -235,10 +235,10 @@ export function useDashboardBusinessMutations({
     const isCurrent = getActionScope();
     if (!(await ensureOwnerAction())) return false;
 
-    const reportInterruptedUpload = async () => {
+    const reportUploadAfterLeaving = async (key = 'dashboard.gallery_upload_interrupted') => {
       const session = await getCurrentSession().catch(() => null);
       if (userId && session?.user?.id === userId) {
-        await uiAlert('dashboard.gallery_upload_interrupted', 'warning');
+        await uiAlert(key, 'warning');
       }
     };
     try {
@@ -248,19 +248,25 @@ export function useDashboardBusinessMutations({
       let dailyLimit = null;
       const failures = [];
 
-      for (const file of selectedFiles) {
-        if (!isCurrent()) return reportInterruptedUpload();
+      for (const [index, file] of selectedFiles.entries()) {
+        if (!isCurrent()) return reportUploadAfterLeaving();
         if (file.size > MEDIA_LIMITS.galleryInputBytes) {
           failures.push('image_too_large');
           continue;
         }
 
+        let uploadStarted = false;
         try {
           const convertedFile = await convertImageToWebp(file, { maxDimension: MEDIA_LIMITS.galleryMaxDimension });
-          if (!isCurrent()) return reportInterruptedUpload();
+          if (!isCurrent()) return reportUploadAfterLeaving();
+          uploadStarted = true;
           await uploadMedia('gallery', convertedFile, business.id);
           addedCount += 1;
         } catch (error) {
+          if (!isCurrent()) {
+            const lastUpload = uploadStarted && index === selectedFiles.length - 1;
+            return reportUploadAfterLeaving(lastUpload ? 'dashboard.gallery_last_upload_unconfirmed' : undefined);
+          }
           const code = error?.code || 'gallery_upload_error';
           failures.push(code);
           if (code === 'gallery_daily_limit_reached') {

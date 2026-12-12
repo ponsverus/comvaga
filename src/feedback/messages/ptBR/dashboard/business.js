@@ -159,6 +159,13 @@ export const business = {
     screen: 'dark',
     buttonText: 'Entendi',
   },
+  gallery_last_upload_unconfirmed: {
+    title: 'Confira o envio da última foto',
+    body: 'O envio da última foto ficou sem confirmação. Volte à galeria do negócio original e reenvie a foto apenas se ela estiver faltando.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'Entendi',
+  },
   gallery_upload_expired: {
     title: 'Envio incompleto',
     body: 'Verifique a galeria e reenvie somente as imagens ausentes.',
