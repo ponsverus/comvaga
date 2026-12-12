@@ -101,6 +101,7 @@ export function useDashboardBootstrap({
   const todayRef = useRef('');
   const clockRequestRef = useRef(null);
   const loadDataRunRef = useRef(0);
+  const reloadVersionsRef = useRef({ business: 0, gallery: 0 });
   const professionalIdsRef = useRef([]);
   const appointmentScopeRef = useRef(null);
   const appointmentRequestRef = useRef(null);
@@ -160,14 +161,35 @@ export function useDashboardBootstrap({
 
   useDashboardDayRollover({ serverNow, enabled: bootstrapState === 'ready', refreshClock });
 
+  const reloadLatest = useCallback(async (section, { isActive, read, apply }) => {
+    if (isActive?.() === false) return null;
+    const runId = loadDataRunRef.current;
+    const version = ++reloadVersionsRef.current[section];
+    const isCurrent = () => runId === loadDataRunRef.current
+      && version === reloadVersionsRef.current[section] && isActive?.() !== false;
+
+    // null discards a superseded read without showing a Feedback result.
+    try {
+      const data = await read();
+      if (!isCurrent()) return null;
+      if (data == null) return false;
+      apply(data);
+      return true;
+    } catch (error) {
+      if (!isCurrent()) return null;
+      throw error;
+    }
+  }, []);
+
   const reloadBusiness = useCallback(async (businessId, isActive) => {
     const id = businessId || business?.id;
-    if (!id) return null;
-    const data = await fetchBusinessById(id);
-    if (!data || isActive?.() === false) return null;
-    setBusiness(data);
-    return data;
-  }, [business?.id]);
+    if (!id) return false;
+    return reloadLatest('business', {
+      isActive,
+      read: () => fetchBusinessById(id),
+      apply: setBusiness,
+    });
+  }, [business?.id, reloadLatest]);
 
   const scopeProfessionals = useCallback((allProfessionals, businessOwnerId) => {
     const ownerContext = businessOwnerId === userId;
@@ -399,21 +421,25 @@ export function useDashboardBootstrap({
       return;
     }
 
-    galleryPageVersion.current += 1;
     abortPage('gallery');
+    galleryPageVersion.current += 1;
     setGalleryPageFailure(null);
     setGalleryItems(visibleRows);
   }, [abortPage]);
 
   const reloadGallery = useCallback(async (businessId, isActive) => {
     const id = businessId || business?.id;
-    if (!id) return;
-    const { data, error } = await fetchGallery(id, { limit: GALLERY_PAGE_SIZE + 1, cursor: null });
-    if (error) throw error;
-    if (isActive?.() === false) return;
-    applyGalleryPage(data || []);
-    return (data || []).slice(0, GALLERY_PAGE_SIZE);
-  }, [applyGalleryPage, business?.id]);
+    if (!id) return false;
+    return reloadLatest('gallery', {
+      isActive,
+      read: async () => {
+        const { data, error } = await fetchGallery(id, { limit: GALLERY_PAGE_SIZE + 1, cursor: null });
+        if (error) throw error;
+        return data || [];
+      },
+      apply: applyGalleryPage,
+    });
+  }, [applyGalleryPage, business?.id, reloadLatest]);
 
   const loadMoreGallery = useCallback(async () => {
     const id = business?.id;

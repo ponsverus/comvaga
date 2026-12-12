@@ -57,7 +57,7 @@ export function useDashboardBusinessMutations({
   const refreshBusiness = (successKey, isCurrent) => refreshSavedAction({
     successKey,
     label: businessLabel,
-    refresh: async () => Boolean(await reloadBusiness(business.id, isCurrent)),
+    refresh: () => reloadBusiness(business.id, isCurrent),
     isCurrent,
   });
 

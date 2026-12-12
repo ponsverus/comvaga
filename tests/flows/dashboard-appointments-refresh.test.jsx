@@ -292,3 +292,87 @@ it('mantém a galeria da tela quando a recarga pós-upload retorna um erro', asy
   await act(async () => { await expect(result.current.reloadGallery('business')).rejects.toBe(error); });
   expect(result.current.galleryItems).toEqual([photo]);
 });
+
+it('preserva nome e logo quando uma recarga anterior do negócio termina por último', async () => {
+  const { result } = await renderDashboard();
+  const stale = Promise.withResolvers();
+  const latest = { id: 'business', owner_id: 'owner', name: 'Nome novo', logo_path: 'logo-nova.webp' };
+  fetchBusinessById.mockReturnValueOnce(stale.promise).mockResolvedValueOnce(latest);
+
+  let oldReload;
+  act(() => { oldReload = result.current.reloadBusiness('business'); });
+  await act(async () => { expect(await result.current.reloadBusiness('business')).toBe(true); });
+  await act(async () => {
+    stale.resolve({ ...latest, name: 'Nome antigo' });
+    expect(await oldReload).toBeNull();
+  });
+  expect(result.current.business).toEqual(latest);
+});
+
+it('só a primeira página mais recente da galeria substitui as fotos e invalida a paginação', async () => {
+  const olderReload = Promise.withResolvers();
+  const olderPage = Promise.withResolvers();
+  const initialPhotos = galleryPage('original');
+  const latestPhotos = galleryPage('atual');
+  fetchGallery.mockResolvedValueOnce({ data: initialPhotos });
+  const { result } = await renderDashboard();
+  await waitFor(() => expect(result.current.galleryHasMore).toBe(true));
+
+  fetchGallery.mockReturnValueOnce(olderPage.promise)
+    .mockReturnValueOnce(olderReload.promise)
+    .mockResolvedValueOnce({ data: latestPhotos });
+
+  let oldReload;
+  act(() => {
+    void result.current.loadMoreGallery();
+    oldReload = result.current.reloadGallery('business');
+  });
+  const pageSignal = fetchGallery.mock.calls[1][1].signal;
+  await act(async () => { expect(await result.current.reloadGallery('business')).toBe(true); });
+  expect(pageSignal.aborted).toBe(true);
+  await act(async () => {
+    olderReload.resolve({ data: [{ id: 'foto-antiga' }] });
+    olderPage.resolve({ data: [{ id: 'pagina-antiga' }] });
+    expect(await oldReload).toBeNull();
+  });
+  expect(result.current.galleryItems).toEqual(latestPhotos.slice(0, 12));
+  expect(result.current.galleryHasMore).toBe(true);
+  expect(result.current.galleryLoadingMore).toBe(false);
+});
+
+it.each(['sucesso', 'falha'])('uma falha na recarga atual mantém o perfil e descarta o resultado anterior (%s)', async (outcome) => {
+  const profile = { id: 'business', owner_id: 'owner', name: 'Na tela' };
+  fetchBusinessById.mockResolvedValueOnce(profile);
+  const { result } = await renderDashboard();
+  const stale = Promise.withResolvers();
+  const error = new Error('Falha atual');
+  fetchBusinessById.mockReturnValueOnce(stale.promise).mockRejectedValueOnce(error);
+
+  let oldReload;
+  act(() => { oldReload = result.current.reloadBusiness('business'); });
+  await act(async () => { await expect(result.current.reloadBusiness('business')).rejects.toBe(error); });
+  await act(async () => {
+    if (outcome === 'sucesso') stale.resolve({ ...profile, name: 'Resposta antiga' });
+    else stale.reject(new Error('Falha antiga'));
+    expect(await oldReload).toBeNull();
+  });
+  expect(result.current.business).toEqual(profile);
+});
+
+it('mantém independentes as recargas do negócio e da galeria', async () => {
+  const pendingBusiness = Promise.withResolvers();
+  const profile = { id: 'business', owner_id: 'owner', name: 'Atualizado' };
+  const { result } = await renderDashboard();
+  fetchBusinessById.mockReturnValueOnce(pendingBusiness.promise);
+  fetchGallery.mockResolvedValueOnce({ data: [{ id: 'foto' }] });
+
+  let businessReload;
+  act(() => { businessReload = result.current.reloadBusiness('business'); });
+  await act(async () => { expect(await result.current.reloadGallery('business')).toBe(true); });
+  await act(async () => {
+    pendingBusiness.resolve(profile);
+    expect(await businessReload).toBe(true);
+  });
+  expect(result.current.business).toEqual(profile);
+  expect(result.current.galleryItems).toEqual([{ id: 'foto' }]);
+});

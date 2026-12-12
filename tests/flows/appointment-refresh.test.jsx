@@ -167,7 +167,7 @@ it('repete só a recarga que falhou após excluir um profissional', async () => 
 });
 
 it('mantém o retorno de salvamento ao fechar o formulário de dados do negócio', async () => {
-  const reloadBusiness = vi.fn().mockResolvedValueOnce(null).mockResolvedValue({ id: 'business' });
+  const reloadBusiness = vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true);
   const { result } = renderDashboardMutations({
     reloadBusiness,
     formInfo: { name: 'Negócio', phone: '' },
@@ -182,4 +182,19 @@ it('mantém o retorno de salvamento ao fechar o formulário de dados do negócio
   expect(dashboardApi.updateBusinessInfo).toHaveBeenCalledOnce();
   expect(reloadBusiness).toHaveBeenCalledTimes(2);
   fireEvent.click(within(success).getByRole('button', { name: 'OK' }));
+});
+
+it('mantém em silêncio a nova tentativa descartada de atualizar os dados do negócio', async () => {
+  const staleRetry = Promise.withResolvers();
+  const reloadBusiness = vi.fn().mockResolvedValueOnce(false).mockReturnValueOnce(staleRetry.promise);
+  const { result } = renderDashboardMutations({ reloadBusiness, formInfo: { name: 'Negócio', phone: '' } });
+  await act(async () => expect(await result.current.saveBusinessInfo()).toBe(true));
+
+  const warning = await showRefreshWarning('Salvo');
+  fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
+  fireEvent.click(within(warning).getByRole('button', { name: 'Fechar', exact: true }));
+  await act(async () => staleRetry.resolve(null));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(dashboardApi.updateBusinessInfo).toHaveBeenCalledOnce();
+  expect(reloadBusiness).toHaveBeenCalledTimes(2);
 });
