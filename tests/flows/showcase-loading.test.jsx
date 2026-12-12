@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import Showcase from '../../src/pages/Showcase';
@@ -548,7 +548,7 @@ it.each([true, false])('ao trocar de Vitrine descarta as fotos ou o erro do lote
     return galleryRows(businessId, businessId === 'teste' ? 13 : 1);
   });
   loadStorefront();
-  await screen.findByRole('button', { name: 'Ampliar imagem 12 da galeria' });
+  await waitFor(() => expect(callbacks).toHaveLength(1));
   act(() => callbacks[0]([{ isIntersecting: true }]));
 
   fireEvent.click(screen.getByRole('link', { name: 'Abrir outra Vitrine' }));
