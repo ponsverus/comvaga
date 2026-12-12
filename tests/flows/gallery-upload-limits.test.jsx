@@ -98,11 +98,16 @@ it.each([
 });
 
 it.each([
-  ['troca de negócio', 'owner', 3, true],
-  ['saída do painel', 'owner', 3, true],
-  ['saída do painel', 'other-user', 3, false],
-  ['troca de negócio', 'owner', 2, false],
-])('trata o lote pendente na %s (sessão %s, %i fotos)', async (mode, sessionUserId, fileCount, showWarning) => {
+  ['troca de negócio', 'owner', 3, 'confirmado', 'Envio interrompido'],
+  ['saída do painel', 'owner', 3, 'confirmado', 'Envio interrompido'],
+  ['saída do painel', 'other-user', 3, 'confirmado', null],
+  ['troca de negócio', 'owner', 3, 'REQUEST_TIMEOUT', 'Envio interrompido'],
+  ['troca de negócio', 'owner', 2, 'confirmado', null],
+  ['troca de negócio', 'owner', 2, 'gallery_upload_error', 'Confira o envio da última foto'],
+  ['saída do painel', 'owner', 2, 'REQUEST_TIMEOUT', 'Confira o envio da última foto'],
+  ['troca de negócio', 'owner', 2, 'gallery_upload_pending', 'Confira o envio da última foto'],
+  ['saída do painel', 'other-user', 2, 'REQUEST_TIMEOUT', null],
+])('trata o lote na %s (sessão %s, %i fotos, resultado %s)', async (mode, sessionUserId, fileCount, outcome, warningTitle) => {
   const inFlight = Promise.withResolvers();
   const files = Array.from({ length: fileCount }, (_, index) => new File(['image'], `foto-${index}.webp`));
   uploadMedia.mockReset().mockResolvedValueOnce('first-photo').mockReturnValueOnce(inFlight.promise);
@@ -127,7 +132,8 @@ it.each([
   if (mode === 'saída do painel') unmount();
   else rerender({ businessId: 'new' });
   await act(async () => {
-    inFlight.resolve('second-photo');
+    if (outcome === 'confirmado') inFlight.resolve('second-photo');
+    else inFlight.reject(Object.assign(new Error(outcome), { code: outcome }));
     await upload;
   });
 
@@ -136,9 +142,9 @@ it.each([
     ['gallery', files[1], 'old'],
   ]);
   expect(reloadGallery).not.toHaveBeenCalled();
-  if (showWarning) {
-    const card = await screen.findByRole('dialog', { name: 'Envio interrompido' });
-    expect(within(card).getByText(/reenvie apenas as fotos que estiverem faltando/)).toBeVisible();
+  if (warningTitle) {
+    const card = await screen.findByRole('dialog', { name: warningTitle });
+    expect(within(card).getByText(/reenvie .*faltando/)).toBeVisible();
     fireEvent.click(within(card).getByRole('button', { name: 'Entendi' }));
   }
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
