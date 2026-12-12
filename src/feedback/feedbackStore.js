@@ -62,6 +62,13 @@ function findMessageGroup(payload) {
   return matches(adjacent) ? adjacent : null;
 }
 
+function repeatsLastPage(payload) {
+  const lastPage = findMessageGroup(payload)?.pages.at(-1);
+  const entries = Object.entries(payload);
+  return lastPage && Object.keys(lastPage).length === entries.length
+    && entries.every(([key, value]) => Object.hasOwn(lastPage, key) && Object.is(lastPage[key], value));
+}
+
 export function getFeedbackState() {
   return state;
 }
@@ -116,7 +123,12 @@ export async function retryFeedback(payload) {
     return;
   }
   const message = result === false ? { ...payload, ...retry.failure?.() } : retry.success;
-  enqueueFeedback({ ...message, sequence, presentation, type: 'message' });
+  const nextPage = { ...message, sequence, presentation, type: 'message' };
+  if (result === false && repeatsLastPage(nextPage)) {
+    publish();
+    return;
+  }
+  enqueueFeedback(nextPage);
 }
 
 export function navigateFeedback(direction) {
