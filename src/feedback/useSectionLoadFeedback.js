@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { useFeedback } from './useFeedback';
-import { ptBR } from './messages/ptBR';
 
 export function useSectionLoadFeedback(section, messages) {
   const { showSectionFailure } = useFeedback();
@@ -18,7 +17,6 @@ export function useSectionLoadFeedback(section, messages) {
       retry: {
         run: section.retry,
         isCurrent: section.isCurrent,
-        failure: () => ({ body: ptBR.alerts.section_refresh_failed.body }),
       },
     });
   }, [messages, section, showSectionFailure]);
