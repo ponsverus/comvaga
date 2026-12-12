@@ -27,6 +27,10 @@ function getServiceCursor(rows) {
   return last ? { effective_price: last.effective_price, name: last.name, id: last.id } : null;
 }
 
+function getBusinessRatings({ preview_rating, professional_ratings }) {
+  return { preview_rating, professional_ratings };
+}
+
 export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = null, initialBusiness = null }) {
   const [business, setBusiness] = useState(initialBusiness);
   const initialBusinessRef = useRef(initialBusiness);
@@ -48,6 +52,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
   const clockRequestRef = useRef(null);
   const loadRunRef = useRef(0);
   const reviewsRefreshRef = useRef(0);
+  const appliedRatingsRequestRef = useRef(0);
   const { runPageRequest, abortPage, abortPages } = usePageRequests();
 
   const fetchNowFromDb = useCallback(() => {
@@ -94,16 +99,19 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
         fetchShowcaseReviews(businessId, { limit: REVIEWS_PAGE_SIZE + 1, cursor: null }),
         fetchShowcaseBusinessBySlug(slug),
       ]);
-      if (!isCurrent()) return;
-      if (profile?.id === businessId) {
-        setBusiness((current) => current?.id === businessId ? {
-          ...current, preview_rating: profile.preview_rating, professional_ratings: profile.professional_ratings,
-        } : current);
-      }
+      if (!isCurrent()) return null;
+      if (profile?.id !== businessId) return false;
+
+      appliedRatingsRequestRef.current = requestId;
+      setBusiness((current) => current?.id === businessId ? {
+        ...current, ...getBusinessRatings(profile),
+      } : current);
       abortPage('reviews');
       applyReviewsPage(rows);
+      return true;
     } catch (error) {
-      if (isCurrent()) throw error;
+      if (!isCurrent()) return null;
+      throw error;
     }
   }, [abortPage, applyReviewsPage, slug]);
 
@@ -283,9 +291,15 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
 
       setBusiness(businessData);
       if (hasInitialProfile) {
+        const reviewsRequestAtStart = reviewsRefreshRef.current;
         fetchShowcaseBusinessBySlug(slug)
           .then((freshProfile) => {
-            if (isCurrent() && freshProfile?.id === businessData.id) setBusiness(freshProfile);
+            if (!isCurrent() || freshProfile?.id !== businessData.id) return;
+
+            const keepCurrentRatings = appliedRatingsRequestRef.current > reviewsRequestAtStart;
+            setBusiness((current) => keepCurrentRatings && current?.id === freshProfile.id ? {
+              ...freshProfile, ...getBusinessRatings(current),
+            } : freshProfile);
           })
           .catch(() => {});
       }

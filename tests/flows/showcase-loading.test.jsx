@@ -213,12 +213,16 @@ it('mantém as duas ações disponíveis se a tentativa falhar com o card aberto
   expect(api.gallery).toHaveBeenCalledTimes(2);
 });
 
-async function publishReview() {
-  loadStorefront({ user: { id: 'client' }, userType: 'client' });
-  fireEvent.click(await screen.findByRole('button', { name: '5 estrelas' }));
+async function authorizeReviewPublication(rating = 5) {
+  fireEvent.click(await screen.findByRole('button', { name: `${rating} estrelas` }));
   fireEvent.click(screen.getByRole('button', { name: /^Enviar para/ }));
   const consent = await screen.findByRole('dialog', { name: 'Publicar depoimento?' });
   fireEvent.click(within(consent).getByRole('button', { name: 'Autorizar e publicar' }));
+}
+
+async function publishReview() {
+  loadStorefront({ user: { id: 'client' }, userType: 'client' });
+  await authorizeReviewPublication();
 }
 
 const publishedReview = {
@@ -267,6 +271,90 @@ it('pagina o aviso de atualização e tenta de novo só a leitura', async () => 
   expect(api.publishReview).toHaveBeenCalledOnce();
   expect(api.reviews).toHaveBeenCalledTimes(3);
   expect(api.profile).toHaveBeenCalledTimes(3);
+});
+
+it.each(['sucesso', 'falha'])('descarta em silêncio a tentativa anterior de atualizar depoimentos (%s)', async (outcome) => {
+  const olderRetry = Promise.withResolvers();
+  const newerRefresh = Promise.withResolvers();
+  const original = { ...publishedReview, comment: 'Depoimento que já estava na tela' };
+  api.reviews.mockResolvedValueOnce([original])
+    .mockRejectedValueOnce(new Error('Falha da primeira recarga'))
+    .mockReturnValueOnce(olderRetry.promise)
+    .mockReturnValueOnce(newerRefresh.promise);
+
+  await publishReview();
+  const firstSuccess = await screen.findByRole('dialog', { name: 'Depoimento registrado' });
+  fireEvent.click(await within(firstSuccess).findByRole('button', { name: 'Próxima' }));
+  const warning = await screen.findByRole('dialog', { name: 'Depoimentos desatualizados' });
+  fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
+  fireEvent.click(within(warning).getByRole('button', { name: 'Fechar', exact: true }));
+
+  await authorizeReviewPublication(4);
+  const secondSuccess = await screen.findByRole('dialog', { name: 'Depoimento registrado' });
+  fireEvent.click(within(secondSuccess).getByRole('button', { name: 'OK' }));
+  expect(api.reviews).toHaveBeenCalledTimes(4);
+
+  await act(async () => {
+    if (outcome === 'sucesso') olderRetry.resolve([publishedReview]);
+    else olderRetry.reject(new Error('Falha da tentativa antiga'));
+  });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByText(original.comment)).toBeVisible();
+  expect(screen.queryByText(publishedReview.comment)).not.toBeInTheDocument();
+
+  await act(async () => newerRefresh.reject(new Error('Falha da recarga mais recente')));
+  expect(await screen.findByRole('dialog', { name: 'Depoimentos desatualizados' })).toBeVisible();
+  expect(api.publishReview).toHaveBeenCalledTimes(2);
+});
+
+it('preserva as notas atualizadas quando o perfil inicial termina depois do depoimento', async () => {
+  const backgroundProfile = Promise.withResolvers();
+  const initialBusiness = {
+    id: 'business', slug: 'teste', name: 'Vitrine Inicial', theme: 'light',
+    business_type: 'Educação', business_group: 'classes', preview_rating: 3,
+    professional_ratings: [{ id: 'professional', rating: 2.5, count: 1 }],
+  };
+  api.profile.mockReturnValueOnce(backgroundProfile.promise)
+    .mockResolvedValueOnce({
+      ...initialBusiness, preview_rating: 4,
+      professional_ratings: [{ id: 'professional', rating: 4.5, count: 2 }],
+    });
+  api.reviews.mockResolvedValueOnce([]).mockResolvedValueOnce([publishedReview]);
+  loadStorefront({ initialBusiness, user: { id: 'client' }, userType: 'client' });
+  await authorizeReviewPublication();
+
+  expect(await screen.findByText(publishedReview.comment)).toBeVisible();
+  expect(screen.getByText('4.0')).toBeVisible();
+  expect(screen.getByText('4.5')).toBeVisible();
+
+  await act(async () => backgroundProfile.resolve({ ...initialBusiness, name: 'Vitrine com perfil atualizado' }));
+  expect(screen.getByRole('heading', { name: 'Vitrine com perfil atualizado' })).toBeVisible();
+  expect(screen.getByText('4.0')).toBeVisible();
+  expect(screen.getByText('4.5')).toBeVisible();
+  expect(screen.getByText(publishedReview.comment)).toBeVisible();
+  expect(screen.queryByText('3.0')).not.toBeInTheDocument();
+  expect(screen.queryByText('2.5')).not.toBeInTheDocument();
+});
+
+it('mantém a atualização pendente se a consulta não trouxer o perfil da Vitrine', async () => {
+  const profile = {
+    id: 'business', slug: 'teste', name: 'Vitrine Teste', theme: 'light',
+    business_type: 'Educação', business_group: 'classes',
+  };
+  api.profile.mockResolvedValueOnce(profile).mockResolvedValueOnce(null).mockResolvedValueOnce(profile);
+  api.reviews.mockResolvedValueOnce([]).mockResolvedValue([publishedReview]);
+
+  await publishReview();
+  const success = await screen.findByRole('dialog', { name: 'Depoimento registrado' });
+  fireEvent.click(await within(success).findByRole('button', { name: 'Próxima' }));
+  const warning = await screen.findByRole('dialog', { name: 'Depoimentos desatualizados' });
+  expect(screen.queryByText(publishedReview.comment)).not.toBeInTheDocument();
+
+  fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
+  expect(await screen.findByText(publishedReview.comment)).toBeVisible();
+  fireEvent.click(await within(warning).findByRole('button', { name: 'Próxima' }));
+  expect(await screen.findByRole('dialog', { name: 'Depoimentos atualizados' })).toBeVisible();
+  expect(api.publishReview).toHaveBeenCalledOnce();
 });
 
 it('abre um card separado se a leitura falhar depois de fechar o sucesso', async () => {
