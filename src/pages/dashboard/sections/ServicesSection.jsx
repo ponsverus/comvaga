@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { formatMoneyBR, getEffectiveServicePrice } from '../../../utils/money';
 import { SERVICES_PAGE_SIZE } from '../../../utils/services';
@@ -21,6 +21,11 @@ function ProfessionalServicesBlock({
   setShowNewService,
 }) {
   const [page, setPage] = useState(0);
+  const activeRef = useRef(false);
+  useEffect(() => {
+    activeRef.current = true;
+    return () => { activeRef.current = false; };
+  }, []);
   const totalCount = Number.isFinite(Number(pageState?.totalCount)) ? Number(pageState.totalCount) : serviceItems.length;
   const pageCount = Math.max(1, Math.ceil(totalCount / SERVICES_PAGE_SIZE));
   const currentPage = Math.min(page, pageCount - 1);
@@ -50,9 +55,10 @@ function ProfessionalServicesBlock({
     const pages = pageState?.pages || {};
     if (!Object.prototype.hasOwnProperty.call(pages, nextPage) && typeof onLoadPage === 'function') {
       try {
-        await onLoadPage(professional.id, nextPage);
+        const rows = await onLoadPage(professional.id, nextPage);
+        if (rows === null || !activeRef.current) return;
       } catch (error) {
-        if (typeof onLoadPageError === 'function') onLoadPageError({ error, professional, page: nextPage });
+        if (activeRef.current && typeof onLoadPageError === 'function') onLoadPageError({ error, professional, page: nextPage });
         return;
       }
     }
@@ -149,6 +155,7 @@ function ProfessionalServicesBlock({
                   onClick={() => goToPage(index)}
                   className={['rounded-full transition-all duration-300', index === currentPage ? 'w-4 h-2 bg-primary' : 'w-2 h-2 bg-gray-600 hover:bg-gray-400'].join(' ')}
                   aria-label={`Ir para página ${index + 1}`}
+                  disabled={loadingPage !== null}
                 />
               ))}
 

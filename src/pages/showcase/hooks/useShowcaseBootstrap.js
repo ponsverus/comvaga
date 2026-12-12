@@ -10,6 +10,7 @@ import {
   fetchShowcaseProfessionals,
 } from '../api/showcaseApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
+import { usePageRequests } from '../../../hooks/usePageRequests';
 import { useSectionLoads } from '../../../hooks/useSectionLoads';
 import { buildServicePagesByProfessional, flattenServicePages, SERVICES_PAGE_SIZE } from '../../../utils/services';
 
@@ -47,7 +48,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
   const clockRequestRef = useRef(null);
   const loadRunRef = useRef(0);
   const reviewsRefreshRef = useRef(0);
-  const pageRequestsRef = useRef({});
+  const { runPageRequest, abortPage, abortPages } = usePageRequests();
 
   const fetchNowFromDb = useCallback(() => {
     if (clockRequestRef.current) return clockRequestRef.current;
@@ -99,12 +100,12 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
           ...current, preview_rating: profile.preview_rating, professional_ratings: profile.professional_ratings,
         } : current);
       }
-      pageRequestsRef.current.reviews?.abort();
+      abortPage('reviews');
       applyReviewsPage(rows);
     } catch (error) {
       if (isCurrent()) throw error;
     }
-  }, [applyReviewsPage, slug]);
+  }, [abortPage, applyReviewsPage, slug]);
 
   const applyGalleryPage = useCallback((rows, mode = 'replace') => {
     const safeRows = rows || [];
@@ -126,28 +127,12 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
     setServicePagesByProfessional((current) => buildServicePagesByProfessional(rows, professionalIds, current));
   }, []);
 
-  const runPageRequest = useCallback(async ({ key, setLoadingMore, run }) => {
-    if (pageRequestsRef.current[key]) return null;
+  const runShowcasePage = useCallback((options) => {
     const runId = loadRunRef.current;
-    const controller = new AbortController();
-    const isCurrent = () => runId === loadRunRef.current && !controller.signal.aborted;
-    pageRequestsRef.current[key] = controller;
+    return runPageRequest({ ...options, isActive: () => runId === loadRunRef.current });
+  }, [runPageRequest]);
 
-    try {
-      setLoadingMore(true);
-      return await run(controller.signal, isCurrent);
-    } catch (error) {
-      if (!isCurrent()) return null;
-      throw error;
-    } finally {
-      if (pageRequestsRef.current[key] === controller) {
-        delete pageRequestsRef.current[key];
-        if (runId === loadRunRef.current) setLoadingMore(false);
-      }
-    }
-  }, []);
-
-  const loadPage = useCallback(({ section, request, apply, setLoadingMore }) => runPageRequest({
+  const loadPage = useCallback(({ section, request, apply, setLoadingMore }) => runShowcasePage({
     key: section,
     setLoadingMore,
     run: async (signal, isCurrent) => {
@@ -156,7 +141,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
       apply(rows, 'append');
       return rows.length > 0;
     },
-  }), [runPageRequest]);
+  }), [runShowcasePage]);
 
   const loadServicesPage = useCallback(async (professionalId, page = 0, { force = false } = {}) => {
     if (!professionalId) return [];
@@ -165,7 +150,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
     const cached = currentState.pages?.[pageIndex];
     if (cached && !force) return cached;
 
-    return runPageRequest({
+    return runShowcasePage({
       key: `services:${professionalId}`,
       setLoadingMore: (loading) => {
         setServicePagesByProfessional((current) => ({
@@ -215,7 +200,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
         return targetRows;
       },
     });
-  }, [runPageRequest, servicePagesByProfessional]);
+  }, [runShowcasePage, servicePagesByProfessional]);
 
   const businessId = business?.id;
   const loadMoreGallery = useCallback(async () => {
@@ -261,11 +246,6 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
       setLoadingMore: setReviewsLoadingMore,
     });
   }, [applyReviewsPage, businessId, loadPage, reviews, reviewsHasMore]);
-
-  const abortPages = useCallback(() => {
-    for (const controller of Object.values(pageRequestsRef.current)) controller.abort();
-    pageRequestsRef.current = {};
-  }, []);
 
   const resetShowcase = useCallback(() => {
     setBusiness(null);

@@ -97,7 +97,9 @@ export default function InfoBusinessSection({
     if (!node || !galleryHasMore || galleryLoadingMore || typeof loadMoreGallery !== 'function') return undefined;
 
     const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) loadMoreGallery();
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      void loadMoreGallery();
     }, { rootMargin: '600px 0px' });
 
     observer.observe(node);

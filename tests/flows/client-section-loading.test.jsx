@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import ClientArea from '../../src/pages/ClientArea';
+import { PAGE_SIZE } from '../../src/pages/clientArea/utils';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
 import { dismissFeedback, getFeedbackState } from '../../src/feedback/feedbackStore';
 
@@ -28,14 +29,18 @@ const booking = { id: 'booking', status: 'completed', date: '2026-12-08', busine
 const favorite = { id: 'favorite', favorite_type: 'business', business_name: 'Favorito de teste', business_slug: 'teste' };
 const unavailable = new Error('Consulta indisponível');
 
-function renderClient() {
-  return render(
+function clientView(userId) {
+  return (
     <MemoryRouter>
       <FeedbackProvider>
-        <ClientArea user={{ id: 'user' }} />
+        <ClientArea user={{ id: userId }} />
       </FeedbackProvider>
     </MemoryRouter>
   );
+}
+
+function renderClient() {
+  return render(clientView('user'));
 }
 
 function closeWarning(dialog) {
@@ -116,4 +121,50 @@ it('carrega a agenda mesmo sem os dados editáveis do perfil', async () => {
   await waitFor(() => expect(screen.getByPlaceholderText('Nome do perfil')).toHaveValue('Cliente de teste'));
   expect(api.fetchClientAppointments).toHaveBeenCalledOnce();
   expect(api.fetchClientProfile).toHaveBeenCalledTimes(2);
+});
+
+const favoritePage = Array.from({ length: PAGE_SIZE + 1 }, (_, index) => ({
+  ...favorite, id: `favorite-${index}`, business_name: `Favorito inicial ${index}`,
+}));
+
+it('descarta a página de favoritos da conta anterior e permite carregar na conta atual', async () => {
+  const olderPage = Promise.withResolvers();
+  api.fetchCurrentClientId.mockResolvedValueOnce('client').mockResolvedValueOnce('new-client');
+  api.fetchClientFavorites.mockResolvedValueOnce(favoritePage).mockReturnValueOnce(olderPage.promise)
+    .mockResolvedValueOnce(favoritePage.map((row) => ({ ...row, business_name: 'Favorito da conta atual' })))
+    .mockResolvedValueOnce([{ ...favorite, business_name: 'Próximo da conta atual' }]);
+
+  const { rerender } = renderClient();
+  await screen.findByText('Agenda de teste');
+  fireEvent.click(screen.getAllByRole('button', { name: 'Favoritos' }).at(-1));
+  fireEvent.click(await screen.findByRole('button', { name: 'Carregar mais' }));
+  const olderSignal = api.fetchClientFavorites.mock.calls[1][0].signal;
+
+  rerender(clientView('new-user'));
+  await screen.findAllByText('Favorito da conta atual');
+  expect(olderSignal.aborted).toBe(true);
+  await act(async () => olderPage.resolve([{ ...favorite, business_name: 'Resposta antiga' }]));
+  expect(screen.queryByText('Resposta antiga')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Carregar mais' }));
+  expect(await screen.findByText('Próximo da conta atual')).toBeVisible();
+});
+
+it('mantém os favoritos visíveis e repete a mesma página pelo Feedback', async () => {
+  const retry = Promise.withResolvers();
+  api.fetchClientFavorites.mockResolvedValueOnce(favoritePage)
+    .mockRejectedValueOnce(unavailable).mockReturnValueOnce(retry.promise);
+  renderClient();
+
+  await screen.findByText('Agenda de teste');
+  fireEvent.click(screen.getAllByRole('button', { name: 'Favoritos' }).at(-1));
+  fireEvent.click(await screen.findByRole('button', { name: 'Carregar mais' }));
+  const card = await screen.findByRole('dialog', { name: 'Erro ao carregar mais favoritos' });
+  expect(screen.getByText('Favorito inicial 0')).toBeVisible();
+
+  fireEvent.click(within(card).getByRole('button', { name: 'Tentar novamente' }));
+  expect(within(card).getByRole('button', { name: 'Carregando...' })).toBeDisabled();
+  expect(api.fetchClientFavorites.mock.calls[2][0].cursor).toEqual(api.fetchClientFavorites.mock.calls[1][0].cursor);
+  await act(async () => retry.resolve([favorite]));
+  expect(screen.getByText('Favorito de teste')).toBeVisible();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });

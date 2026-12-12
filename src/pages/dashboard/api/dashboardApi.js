@@ -437,7 +437,7 @@ export async function fetchPartnerBusinessIds(userId) {
   return [...new Set((data || []).map((item) => item.business_id).filter(Boolean))];
 }
 
-export async function fetchGallery(businessId, { limit = null, cursor = null } = {}) {
+export async function fetchGallery(businessId, { limit = null, cursor = null, signal } = {}) {
   const buildGalleryQuery = () => {
     let query = supabase
       .from('galleries')
@@ -459,7 +459,7 @@ export async function fetchGallery(businessId, { limit = null, cursor = null } =
     return query;
   };
 
-  const { data, error } = await withAuthRetry(() => buildGalleryQuery(), 6000, 'dashboard-gallery');
+  const { data, error } = await withAuthRetry(() => buildGalleryQuery(), 6000, 'dashboard-gallery', signal);
 
   return { data: data || [], error };
 }
@@ -597,6 +597,7 @@ export async function fetchServicesPage({
   professionalId,
   limit = SERVICES_PAGE_SIZE,
   cursor = null,
+  signal,
 }) {
   if (!businessId || !professionalId) return { rows: [], totalCount: 0 };
   const { data, error } = await withAuthRetry(
@@ -609,7 +610,8 @@ export async function fetchServicesPage({
       p_cursor_id: cursor?.id ?? null,
     }),
     7000,
-    'dashboard-services-page'
+    'dashboard-services-page',
+    signal
   );
 
   if (error) throw error;
