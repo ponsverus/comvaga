@@ -100,6 +100,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
     favoritesHasMore,
     appointmentsLoadingMore,
     favoritesLoadingMore,
+    favoritesPageFailure,
     removingFavoriteId,
     reviewsByAppointment,
     reviewLoading,
@@ -170,6 +171,10 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
   const sectionMessages = ptBR.clientArea.section_load_errors;
   useSectionLoadFeedback(loading ? undefined : sections[activeTab], sectionMessages[activeTab]);
   useSectionLoadFeedback(!loading && activeTab === 'appointments' ? sections.reviews : undefined, sectionMessages.reviews);
+  useSectionLoadFeedback(
+    !loading && activeTab === 'favorites' ? favoritesPageFailure : undefined,
+    ptBR.clientArea.load_more_favorites_error,
+  );
   const profileReady = sections.account?.status === 'ready';
 
   useEffect(() => subscribeRealtime(), [subscribeRealtime]);

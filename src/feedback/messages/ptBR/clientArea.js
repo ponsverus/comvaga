@@ -46,13 +46,8 @@ export const clientArea = {
     buttonText: 'Entendi',
   },
   load_more_favorites_error: {
-    title: 'Erro ao carregar favoritos',
-    body:
-      'O carregamento da lista de favoritos falhou agora.\n' +
-      'Tente novamente em instantes.',
-    variant: 'warning',
-    screen: 'dark',
-    buttonText: 'Entendi',
+    title: 'Erro ao carregar mais favoritos',
+    body: 'Houve um erro ao buscar os próximos favoritos. Os itens já carregados continuam disponíveis.',
   },
   rebook_unavailable: {
     title: 'Reagendamento indisponível',

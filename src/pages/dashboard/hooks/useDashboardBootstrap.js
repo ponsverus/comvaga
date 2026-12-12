@@ -17,12 +17,14 @@ import { isAuthSessionError, signOutLocalSession } from '../../../utils/authSess
 import { buildServicePagesByProfessional, flattenServicePages, SERVICES_PAGE_SIZE } from '../../../utils/services';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { getAppointmentDate } from '../utils';
+import { usePageRequests } from '../../../hooks/usePageRequests';
 import { useSectionLoads } from '../../../hooks/useSectionLoads';
 import { useDashboardDayRollover } from './useDashboardDayRollover';
 
 const APPOINTMENTS_PAGE_SIZE = 50;
 const EMPTY_APPOINTMENT_PAGE = { rows: [], hasMore: false, date: '', version: 0 };
 const GALLERY_PAGE_SIZE = 12;
+const isServicePageKey = (key) => key.startsWith('services:');
 const PARTNER_DASHBOARD_ACCESS_ERROR = {
   type: 'partner_dashboard_access_inactive',
   title: ptBR.dashboard.partner_dashboard_access_inactive.title,
@@ -85,6 +87,9 @@ export function useDashboardBootstrap({
   const [galleryItems, setGalleryItems] = useState([]);
   const [galleryHasMore, setGalleryHasMore] = useState(false);
   const [galleryLoadingMore, setGalleryLoadingMore] = useState(false);
+  const [galleryPageFailure, setGalleryPageFailure] = useState(null);
+  const galleryPageVersion = useRef(0);
+  const { runPageRequest, abortPage, abortPages } = usePageRequests();
   const [ownerBusinessCount, setOwnerBusinessCount] = useState(0);
   const [bootstrapState, setBootstrapState] = useState('loading');
   const { sections, loadSection, resetSections } = useSectionLoads();
@@ -199,71 +204,68 @@ export function useDashboardBootstrap({
     const cached = currentState.pages?.[pageIndex];
     if (cached && !force) return cached;
 
-    setServicePagesByProfessional((current) => ({
-      ...current,
-      [professionalId]: {
-        ...(current[professionalId] || { pages: {}, totalCount: 0, version: 0 }),
-        loadingPage: pageIndex,
+    const runId = loadDataRunRef.current;
+    return runPageRequest({
+      key: `services:${professionalId}`,
+      isActive: () => runId === loadDataRunRef.current,
+      setLoadingMore: (loading) => {
+        setServicePagesByProfessional((current) => ({
+          ...current,
+          [professionalId]: {
+            ...(current[professionalId] || { pages: {}, totalCount: 0, version: 0 }),
+            loadingPage: loading ? pageIndex : null,
+          },
+        }));
       },
-    }));
+      run: async (signal, isCurrent) => {
+        const pages = force ? {} : { ...(currentState.pages || {}) };
+        let totalCount = force ? 0 : Number(currentState.totalCount || 0);
 
-    try {
-      const pages = force ? {} : { ...(currentState.pages || {}) };
-      let totalCount = force ? 0 : Number(currentState.totalCount || 0);
+        for (let index = 0; index <= pageIndex; index += 1) {
+          if (pages[index] && !force) continue;
 
-      for (let index = 0; index <= pageIndex; index += 1) {
-        if (pages[index] && !force) continue;
+          const cursor = index === 0 ? null : getServiceCursor(pages[index - 1]);
+          if (index > 0 && !cursor) {
+            pages[index] = [];
+            break;
+          }
 
-        const cursor = index === 0 ? null : getServiceCursor(pages[index - 1]);
-        if (index > 0 && !cursor) {
-          pages[index] = [];
-          break;
+          const { rows, totalCount: nextTotalCount } = await fetchServicesPage({
+            businessId: id,
+            professionalId,
+            limit: SERVICES_PAGE_SIZE,
+            cursor,
+            signal,
+          });
+          if (!isCurrent()) return null;
+          pages[index] = rows;
+          if (rows.length > 0 || index === 0) totalCount = nextTotalCount;
         }
 
-        const { rows, totalCount: nextTotalCount } = await fetchServicesPage({
-          businessId: id,
-          professionalId,
-          limit: SERVICES_PAGE_SIZE,
-          cursor,
+        const targetRows = pages[pageIndex] || [];
+        setServicePagesByProfessional((current) => {
+          const previous = current[professionalId] || { pages: {}, totalCount: 0, version: 0 };
+          return {
+            ...current,
+            [professionalId]: {
+              ...previous,
+              pages,
+              totalCount: targetRows.length > 0 || pageIndex === 0 ? totalCount : previous.totalCount,
+              loadingPage: null,
+              version: force ? previous.version + 1 : previous.version,
+            },
+          };
         });
-        pages[index] = rows;
-        if (rows.length > 0 || index === 0) totalCount = nextTotalCount;
-      }
-
-      const targetRows = pages[pageIndex] || [];
-      setServicePagesByProfessional((current) => {
-        const previous = current[professionalId] || { pages: {}, totalCount: 0, version: 0 };
-        return {
-          ...current,
-          [professionalId]: {
-            ...previous,
-            pages,
-            totalCount: targetRows.length > 0 || pageIndex === 0 ? totalCount : previous.totalCount,
-            loadingPage: null,
-            version: force ? previous.version + 1 : previous.version,
-          },
-        };
-      });
-      return targetRows;
-    } catch (error) {
-      setServicePagesByProfessional((current) => {
-        const previous = current[professionalId] || { pages: {}, totalCount: 0, version: 0 };
-        return {
-          ...current,
-          [professionalId]: {
-            ...previous,
-            loadingPage: null,
-          },
-        };
-      });
-      throw error;
-    }
-  }, [servicePagesByProfessional, business?.id]);
+        return targetRows;
+      },
+    });
+  }, [runPageRequest, servicePagesByProfessional, business?.id]);
 
   const reloadServices = useCallback(async (businessId, professionalIds) => {
     const id = businessId || business?.id;
     const ids = professionalIds || professionals.map((item) => item.id);
     if (!id || !ids?.length) {
+      abortPages(isServicePageKey);
       setServicePagesByProfessional({});
       return [];
     }
@@ -276,19 +278,21 @@ export function useDashboardBootstrap({
       const next = { ...current, ...buildServicePagesByProfessional(rows, ids, current) };
       return next;
     });
+    for (const professionalId of ids) abortPage(`services:${professionalId}`);
     return rows.map((row) => {
       const normalized = { ...row };
       delete normalized.total_count;
       return normalized;
     });
-  }, [business?.id, professionals]);
+  }, [abortPage, abortPages, business?.id, professionals]);
 
   const applyServiceFirstPages = useCallback((rows, professionalIds) => {
+    abortPages(isServicePageKey);
     setServicePagesByProfessional((current) => {
       const next = buildServicePagesByProfessional(rows, professionalIds, current);
       return next;
     });
-  }, []);
+  }, [abortPages]);
 
   const applyAppointmentsFirstPage = useCallback((rows, date, version) => {
     if (version < appointmentPageVersion.current) return true;
@@ -392,8 +396,11 @@ export function useDashboardBootstrap({
       return;
     }
 
+    galleryPageVersion.current += 1;
+    abortPage('gallery');
+    setGalleryPageFailure(null);
     setGalleryItems(visibleRows);
-  }, []);
+  }, [abortPage]);
 
   const reloadGallery = useCallback(async (businessId) => {
     const id = businessId || business?.id;
@@ -405,19 +412,36 @@ export function useDashboardBootstrap({
 
   const loadMoreGallery = useCallback(async () => {
     const id = business?.id;
-    if (galleryLoadingMore || !galleryHasMore || !id) return;
+    if (!galleryHasMore || galleryPageFailure || !id) return;
+
+    const runId = loadDataRunRef.current;
+    const version = galleryPageVersion.current;
+    const isCurrent = () => runId === loadDataRunRef.current && version === galleryPageVersion.current;
+    const cursor = getLastItem(galleryItems);
+    const retry = () => runPageRequest({
+      key: 'gallery',
+      isActive: isCurrent,
+      setLoadingMore: setGalleryLoadingMore,
+      run: async (signal, isCurrentRequest) => {
+        const { data, error } = await fetchGallery(id, {
+          limit: GALLERY_PAGE_SIZE + 1,
+          cursor,
+          signal,
+        });
+        if (!isCurrentRequest()) return null;
+        if (error) throw error;
+        applyGalleryPage(data, 'append');
+        setGalleryPageFailure(null);
+        return true;
+      },
+    });
 
     try {
-      setGalleryLoadingMore(true);
-      const { data } = await fetchGallery(id, {
-        limit: GALLERY_PAGE_SIZE + 1,
-        cursor: getLastItem(galleryItems),
-      });
-      applyGalleryPage(data || [], 'append');
-    } finally {
-      setGalleryLoadingMore(false);
+      await retry();
+    } catch {
+      if (isCurrent()) setGalleryPageFailure({ status: 'failed', sequence: Symbol(), retry, isCurrent });
     }
-  }, [applyGalleryPage, galleryHasMore, galleryItems, galleryLoadingMore, business?.id]);
+  }, [applyGalleryPage, galleryHasMore, galleryItems, galleryPageFailure, business?.id, runPageRequest]);
 
   const loadData = useCallback(async (dataRef) => {
     if (!userId) {
@@ -427,6 +451,7 @@ export function useDashboardBootstrap({
     }
 
     const runId = ++loadDataRunRef.current;
+    abortPages();
     let sessionLost = false;
     const isCurrentRun = () => loadDataRunRef.current === runId && !sessionLost;
     const handleSectionError = (error) => {
@@ -453,6 +478,7 @@ export function useDashboardBootstrap({
     setGalleryItems([]);
     setGalleryHasMore(false);
     setGalleryLoadingMore(false);
+    setGalleryPageFailure(null);
 
     try {
       const totalOwnerBusinesses = await fetchOwnerBusinessCount(userId);
@@ -605,7 +631,7 @@ export function useDashboardBootstrap({
       }
       setBootstrapState('error');
     }
-  }, [applyAppointmentsFirstPage, applyServiceFirstPages, applyGalleryPage, handleAuthSessionLost, loadSection, locationBusinessId, navigate, professionalRole, resetSections, scopeProfessionals, uiAlert, userId]);
+  }, [abortPages, applyAppointmentsFirstPage, applyServiceFirstPages, applyGalleryPage, handleAuthSessionLost, loadSection, locationBusinessId, navigate, professionalRole, resetSections, scopeProfessionals, uiAlert, userId]);
 
   const reloadFull = useCallback(async () => {
     try {
@@ -641,8 +667,9 @@ export function useDashboardBootstrap({
     return () => {
       active = false;
       loadDataRunRef.current += 1;
+      abortPages();
     };
-  }, [userId, fetchNowFromDb, handleAuthSessionLost, loadData]);
+  }, [abortPages, userId, fetchNowFromDb, handleAuthSessionLost, loadData]);
 
   return {
     partnerProfessional,
@@ -661,6 +688,7 @@ export function useDashboardBootstrap({
     setGalleryItems,
     galleryHasMore,
     galleryLoadingMore,
+    galleryPageFailure,
     ownerBusinessCount,
     bootstrapState,
     sections,

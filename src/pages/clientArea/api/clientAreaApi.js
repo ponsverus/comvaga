@@ -70,7 +70,7 @@ export async function fetchClientAppointments({ clientId, limit, cursor = null }
   }));
 }
 
-export async function fetchClientFavorites({ clientId, limit, cursor = null }) {
+export async function fetchClientFavorites({ clientId, limit, cursor = null, signal }) {
   const { data, error } = await withAuthRetry(
     () => supabase.rpc('get_client_favorites', {
       p_client_id: clientId,
@@ -79,7 +79,8 @@ export async function fetchClientFavorites({ clientId, limit, cursor = null }) {
       p_cursor_id: cursor?.id ?? null,
     }),
     7000,
-    'client-favorites'
+    'client-favorites',
+    signal
   );
 
   if (error) throw error;

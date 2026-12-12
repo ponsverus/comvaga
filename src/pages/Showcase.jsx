@@ -128,7 +128,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
       const message = key === 'services' ? messages.services[businessGroup] : messages[key];
       announce(message, section.retry, section);
     }
-    if (galleryPageRetry) announce(messages.galleryPage, galleryPageRetry);
+    if (galleryPageRetry) announce(ptBR.alerts.gallery_page_failed, galleryPageRetry);
   }, [business?.id, businessGroup, galleryPageRetry, loading, sections, showcaseMessages, showRetryableAlert]);
 
   const [reviewRating, setReviewRating] = useState(0);
