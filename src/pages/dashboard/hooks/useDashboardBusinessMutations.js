@@ -11,6 +11,7 @@ import {
 } from '../api/dashboardApi';
 import { convertImageToWebp, MEDIA_LIMITS } from '../../../utils/media';
 import { uploadMedia } from '../../../utils/uploadMedia';
+import { getCurrentSession } from '../../../utils/authSession';
 import { normalizeBrazilPhone } from '../../../utils/phone';
 import { getRequestErrorKey } from '../../../utils/requestError';
 
@@ -233,6 +234,13 @@ export function useDashboardBusinessMutations({
     if (!files?.length || galleryUploading) return;
     const isCurrent = getActionScope();
     if (!(await ensureOwnerAction())) return false;
+
+    const reportInterruptedUpload = async () => {
+      const session = await getCurrentSession().catch(() => null);
+      if (userId && session?.user?.id === userId) {
+        await uiAlert('dashboard.gallery_upload_interrupted', 'warning');
+      }
+    };
     try {
       setGalleryUploading(true);
       const selectedFiles = Array.from(files);
@@ -241,6 +249,7 @@ export function useDashboardBusinessMutations({
       const failures = [];
 
       for (const file of selectedFiles) {
+        if (!isCurrent()) return reportInterruptedUpload();
         if (file.size > MEDIA_LIMITS.galleryInputBytes) {
           failures.push('image_too_large');
           continue;
@@ -248,7 +257,7 @@ export function useDashboardBusinessMutations({
 
         try {
           const convertedFile = await convertImageToWebp(file, { maxDimension: MEDIA_LIMITS.galleryMaxDimension });
-          if (!isCurrent()) return;
+          if (!isCurrent()) return reportInterruptedUpload();
           await uploadMedia('gallery', convertedFile, business.id);
           addedCount += 1;
         } catch (error) {
