@@ -87,7 +87,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
   const counterPlural = ptBR?.showcase?.business?.counter_plural?.[businessGroup] ?? '';
   const emptyListMsg = ptBR?.showcase?.business?.empty_list?.[businessGroup] ?? ':(';
 
-  const { showCustom, confirmCustom, refreshAfterAction } = useFeedback();
+  const { showCustom, showSectionFailure, confirmCustom, refreshAfterAction } = useFeedback();
   const feedbackScopeRef = useRef(null);
   const announcedSectionFailures = useRef(new WeakSet());
 
@@ -102,20 +102,15 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
   const showRetryableAlert = useCallback((message, run, section) => {
     const scope = feedbackScopeRef.current;
     if (!scope) return;
-    const { successTitle, ...alert } = message;
-    showCustom({
-      ...alert,
+    showSectionFailure(message, {
       presentation: 'showcase',
-      sequence: section?.sequence ?? Symbol(),
+      sequence: section?.sequence,
       retry: {
         run,
         isCurrent: () => feedbackScopeRef.current === scope && (section?.isCurrent() ?? true),
-        success: successTitle
-          ? { ...ptBR.alerts.section_refresh_succeeded, title: successTitle }
-          : undefined,
       },
     });
-  }, [showCustom]);
+  }, [showSectionFailure]);
 
   useEffect(() => {
     if (loading || !business?.id || !businessGroup) return;

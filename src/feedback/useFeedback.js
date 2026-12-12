@@ -130,6 +130,19 @@ export function useFeedback() {
     enqueueFeedback({ ...payload, type: payload?.type || 'message' });
   }, []);
 
+  const showSectionFailure = useCallback((message, { retry, sequence = Symbol(), presentation }) => {
+    const { successTitle, ...alert } = message;
+    showCustom({
+      ...alert,
+      sequence,
+      presentation,
+      retry: {
+        ...retry,
+        success: successTitle ? { ...ptBR.alerts.section_refresh_succeeded, title: successTitle } : undefined,
+      },
+    });
+  }, [showCustom]);
+
   const confirmCustom = useCallback((payload) => new Promise((resolve) => {
     enqueueFeedback({
       ...payload,
@@ -146,7 +159,7 @@ export function useFeedback() {
   }, []);
 
   return useMemo(
-    () => ({ showMessage, refreshAfterAction, limitTextWithNotice, confirm, confirmCustom, prompt, showCustom, close, next, previous }),
-    [showMessage, refreshAfterAction, limitTextWithNotice, confirm, confirmCustom, prompt, showCustom, close, next, previous]
+    () => ({ showMessage, refreshAfterAction, limitTextWithNotice, confirm, confirmCustom, prompt, showCustom, showSectionFailure, close, next, previous }),
+    [showMessage, refreshAfterAction, limitTextWithNotice, confirm, confirmCustom, prompt, showCustom, showSectionFailure, close, next, previous]
   );
 }
