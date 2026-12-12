@@ -31,9 +31,12 @@ function createSnapshot() {
   };
 }
 
-function publish() {
+function publish(discarded = []) {
+  const obsolete = removeFeedbackItems((item) => item.kind === 'messages'
+    && item.pages.some(({ retry }) => retry?.isCurrent?.() === false));
   state = createSnapshot();
   listeners.forEach((listener) => listener(state));
+  notifyDiscarded([...discarded, ...obsolete]);
 }
 
 function createItem(payload) {
@@ -81,7 +84,11 @@ export function enqueueFeedback(payload) {
 
 export async function retryFeedback(payload) {
   const { retry, sequence, presentation } = payload;
-  if (!retry || activeRetries.has(sequence) || retry.isCurrent?.() === false) return;
+  if (!retry || activeRetries.has(sequence)) return;
+  if (retry.isCurrent?.() === false) {
+    publish();
+    return;
+  }
 
   activeRetries.add(sequence);
   publish();
@@ -143,24 +150,23 @@ export function subscribeFeedback(listener) {
   return () => listeners.delete(listener);
 }
 
-export function discardFeedbackByPresentation(presentation) {
-  if (!presentation) return;
-
+function removeFeedbackItems(matches) {
   const discarded = [];
-  const removeActive = activeItem && getItemPresentation(activeItem) === presentation;
+  const removeActive = activeItem && matches(activeItem);
   if (removeActive) discarded.push(activeItem);
 
   const survivors = pendingItems.filter((item) => {
-    if (getItemPresentation(item) !== presentation) return true;
+    if (!matches(item)) return true;
     discarded.push(item);
     return false;
   });
 
   if (removeActive) activeItem = survivors.shift() || null;
   pendingItems = survivors;
+  return discarded;
+}
 
-  if (!discarded.length) return;
-  publish();
+function notifyDiscarded(discarded) {
   for (const item of discarded) {
     const payloads = item.kind === 'messages' ? item.pages : [item.payload];
     for (const payload of payloads) {
@@ -168,4 +174,10 @@ export function discardFeedbackByPresentation(presentation) {
       if (typeof payload?.onClose === 'function') payload.onClose();
     }
   }
+}
+
+export function discardFeedbackByPresentation(presentation) {
+  if (!presentation) return;
+  const discarded = removeFeedbackItems((item) => getItemPresentation(item) === presentation);
+  if (discarded.length) publish(discarded);
 }
