@@ -66,6 +66,13 @@ export const business = {
     screen: 'dark',
     buttonText: 'OK',
   },
+  logo_upload_unconfirmed: {
+    title: 'Confira o envio da logo',
+    body: 'O envio da logo ficou sem confirmação. Volte ao painel do negócio original e confira qual logo está aparecendo. Reenvie a nova logo apenas se a troca ainda não aparecer.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'Entendi',
+  },
   logo_invalid_format: {
     title: 'Formato inválido',
     body: 'Envie uma imagem em PNG, JPG ou WebP.',

@@ -2,6 +2,7 @@ import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@te
 import { expect, it, vi } from 'vitest';
 import { useDashboardBusinessMutations } from '../../src/pages/dashboard/hooks/useDashboardBusinessMutations.js';
 import { uploadMedia } from '../../src/utils/uploadMedia.js';
+import { convertImageToWebp } from '../../src/utils/media.js';
 import { getCurrentSession } from '../../src/utils/authSession.js';
 import { useDashboardMutations } from '../../src/pages/dashboard/hooks/useDashboardMutations.js';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider.jsx';
@@ -17,7 +18,7 @@ vi.mock('../../src/pages/dashboard/api/dashboardApi.js', () => ({
 }));
 
 vi.mock('../../src/utils/media.js', () => ({
-  MEDIA_LIMITS: { galleryInputBytes: 1024, galleryMaxDimension: 1600 },
+  MEDIA_LIMITS: { galleryInputBytes: 1024, galleryMaxDimension: 1600, logoInputBytes: 1024, logoMaxDimension: 512 },
   convertImageToWebp: vi.fn((file) => Promise.resolve(file)),
 }));
 
@@ -97,6 +98,20 @@ it.each([
   expect(result.current.galleryUploading).toBe(false);
 });
 
+function renderDashboardMedia(config) {
+  render(<FeedbackProvider />);
+  return renderHook(({ businessId }) => {
+    const { showMessage, refreshAfterAction } = useFeedback();
+    return useDashboardMutations({
+      userId: 'owner',
+      business: { id: businessId, owner_id: 'owner' },
+      uiAlert: (key) => showMessage(key),
+      refreshAfterAction,
+      ...config,
+    });
+  }, { initialProps: { businessId: 'old' } });
+}
+
 it.each([
   ['troca de negócio', 'owner', 3, 'confirmado', 'Envio interrompido'],
   ['saída do painel', 'owner', 3, 'confirmado', 'Envio interrompido'],
@@ -114,17 +129,7 @@ it.each([
   getCurrentSession.mockClear().mockResolvedValue({ user: { id: sessionUserId } });
   const reloadGallery = vi.fn();
 
-  render(<FeedbackProvider />);
-  const { result, rerender, unmount } = renderHook(({ businessId }) => {
-    const { showMessage, refreshAfterAction } = useFeedback();
-    return useDashboardMutations({
-      userId: 'owner',
-      business: { id: businessId, owner_id: 'owner' },
-      uiAlert: (key) => showMessage(key),
-      refreshAfterAction,
-      reloadGallery,
-    });
-  }, { initialProps: { businessId: 'old' } });
+  const { result, rerender, unmount } = renderDashboardMedia({ reloadGallery });
 
   let upload;
   await act(async () => { upload = result.current.uploadGallery(files); });
@@ -148,4 +153,81 @@ it.each([
     fireEvent.click(within(card).getByRole('button', { name: 'Entendi' }));
   }
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+it.each([
+  ['troca de negócio', 'owner', 'REQUEST_TIMEOUT', 'Confira o envio da logo'],
+  ['saída do painel', 'owner', 'upload_error', 'Confira o envio da logo'],
+  ['saída do painel', 'other-user', 'REQUEST_TIMEOUT', null],
+  ['troca de negócio', 'owner', 'confirmado', null],
+  ['mesmo negócio', 'owner', 'REQUEST_TIMEOUT', 'Erro ao atualizar logo'],
+])('trata o resultado da logo na %s (sessão %s, resultado %s)', async (mode, sessionUserId, outcome, title) => {
+  const inFlight = Promise.withResolvers();
+  const file = new File(['image'], 'logo.webp');
+  uploadMedia.mockReset().mockReturnValueOnce(inFlight.promise);
+  getCurrentSession.mockClear().mockResolvedValue({ user: { id: sessionUserId } });
+  const reloadBusiness = vi.fn();
+  const { result, rerender, unmount } = renderDashboardMedia({ reloadBusiness });
+
+  let upload;
+  await act(async () => { upload = result.current.uploadLogoBusiness(file); });
+  await waitFor(() => expect(uploadMedia).toHaveBeenCalledExactlyOnceWith('logo', file, 'old'));
+  if (mode === 'saída do painel') unmount();
+  if (mode === 'troca de negócio') rerender({ businessId: 'new' });
+  await act(async () => {
+    if (outcome === 'confirmado') inFlight.resolve('logo.webp');
+    else inFlight.reject(Object.assign(new Error(outcome), { code: outcome }));
+    await upload;
+  });
+
+  expect(reloadBusiness).not.toHaveBeenCalled();
+  if (title) {
+    const card = await screen.findByRole('dialog', { name: title });
+    if (mode !== 'mesmo negócio') {
+      expect(within(card).getByText(/Reenvie a nova logo apenas se a troca ainda não aparecer/)).toBeVisible();
+    }
+    fireEvent.click(within(card).getByRole('button', { name: mode === 'mesmo negócio' ? 'OK' : 'Entendi' }));
+  }
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+it('sai durante a preparação da logo sem iniciar o envio ou apresentar aviso tardio', async () => {
+  const conversion = Promise.withResolvers();
+  const file = new File(['image'], 'logo.webp');
+  uploadMedia.mockReset();
+  convertImageToWebp.mockClear().mockReturnValueOnce(conversion.promise);
+  getCurrentSession.mockClear();
+  const { result, rerender } = renderDashboardMedia({});
+
+  let upload;
+  await act(async () => { upload = result.current.uploadLogoBusiness(file); });
+  await waitFor(() => expect(convertImageToWebp).toHaveBeenCalledOnce());
+  rerender({ businessId: 'new' });
+  await act(async () => {
+    conversion.reject(new Error('Conversão não concluída'));
+    await upload;
+  });
+
+  expect(uploadMedia).not.toHaveBeenCalled();
+  expect(getCurrentSession).not.toHaveBeenCalled();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+it('repete só a consulta quando a logo foi salva e a recarga falhou', async () => {
+  const file = new File(['image'], 'logo.webp');
+  uploadMedia.mockReset().mockResolvedValueOnce('logo.webp');
+  const reloadBusiness = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  const { result } = renderDashboardMedia({ reloadBusiness });
+  await act(() => result.current.uploadLogoBusiness(file));
+
+  const success = await screen.findByRole('dialog', { name: 'Logo atualizada' });
+  fireEvent.click(within(success).getByRole('button', { name: 'Próxima' }));
+  const pending = await screen.findByRole('dialog', { name: 'Atualização pendente' });
+  fireEvent.click(within(pending).getByRole('button', { name: 'Tentar novamente' }));
+  fireEvent.click(await within(pending).findByRole('button', { name: 'Próxima' }));
+  const updated = await screen.findByRole('dialog', { name: 'Dados atualizados' });
+
+  expect(uploadMedia).toHaveBeenCalledOnce();
+  expect(reloadBusiness).toHaveBeenCalledTimes(2);
+  fireEvent.click(within(updated).getByRole('button', { name: 'OK' }));
 });

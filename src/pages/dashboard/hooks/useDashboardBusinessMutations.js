@@ -61,12 +61,20 @@ export function useDashboardBusinessMutations({
     isCurrent,
   });
 
+  const reportUploadAfterLeaving = async (key) => {
+    const session = await getCurrentSession().catch(() => null);
+    if (userId && session?.user?.id === userId) {
+      await uiAlert(key, 'warning');
+    }
+  };
+
   const uploadLogoBusiness = async (file) => {
     if (!file || !userId || logoUploading) return;
     const isCurrent = getActionScope();
     if (!(await ensureOwnerAction())) return false;
     try {
       setLogoUploading(true);
+      let uploadStarted = false;
       try {
         if (file.size > MEDIA_LIMITS.logoInputBytes) {
           await uiAlert('dashboard.logo_too_large', 'error');
@@ -74,9 +82,13 @@ export function useDashboardBusinessMutations({
         }
         const convertedFile = await convertImageToWebp(file, { maxDimension: MEDIA_LIMITS.logoMaxDimension });
         if (!isCurrent()) return;
+        uploadStarted = true;
         await uploadMedia('logo', convertedFile, business.id);
       } catch (error) {
-        if (!isCurrent()) return;
+        if (!isCurrent()) {
+          if (uploadStarted) await reportUploadAfterLeaving('dashboard.logo_upload_unconfirmed');
+          return;
+        }
         const alertKey = {
           invalid_image: 'dashboard.logo_invalid_format',
           image_too_large: 'dashboard.logo_too_large',
@@ -234,22 +246,16 @@ export function useDashboardBusinessMutations({
     if (!files?.length || galleryUploading) return;
     const isCurrent = getActionScope();
     if (!(await ensureOwnerAction())) return false;
-
-    const reportUploadAfterLeaving = async (key = 'dashboard.gallery_upload_interrupted') => {
-      const session = await getCurrentSession().catch(() => null);
-      if (userId && session?.user?.id === userId) {
-        await uiAlert(key, 'warning');
-      }
-    };
     try {
       setGalleryUploading(true);
       const selectedFiles = Array.from(files);
+      const interruptedKey = 'dashboard.gallery_upload_interrupted';
       let addedCount = 0;
       let dailyLimit = null;
       const failures = [];
 
       for (const [index, file] of selectedFiles.entries()) {
-        if (!isCurrent()) return reportUploadAfterLeaving();
+        if (!isCurrent()) return reportUploadAfterLeaving(interruptedKey);
         if (file.size > MEDIA_LIMITS.galleryInputBytes) {
           failures.push('image_too_large');
           continue;
@@ -258,14 +264,14 @@ export function useDashboardBusinessMutations({
         let uploadStarted = false;
         try {
           const convertedFile = await convertImageToWebp(file, { maxDimension: MEDIA_LIMITS.galleryMaxDimension });
-          if (!isCurrent()) return reportUploadAfterLeaving();
+          if (!isCurrent()) return reportUploadAfterLeaving(interruptedKey);
           uploadStarted = true;
           await uploadMedia('gallery', convertedFile, business.id);
           addedCount += 1;
         } catch (error) {
           if (!isCurrent()) {
             const lastUpload = uploadStarted && index === selectedFiles.length - 1;
-            return reportUploadAfterLeaving(lastUpload ? 'dashboard.gallery_last_upload_unconfirmed' : undefined);
+            return reportUploadAfterLeaving(lastUpload ? 'dashboard.gallery_last_upload_unconfirmed' : interruptedKey);
           }
           const code = error?.code || 'gallery_upload_error';
           failures.push(code);
