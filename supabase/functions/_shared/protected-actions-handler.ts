@@ -10,6 +10,105 @@ type Dependencies = {
 };
 
 const maxBodyBytes = 32768;
+const rateLimitError = {
+  code: 'RATE_LIMIT_EXCEEDED',
+  message: 'Too many attempts. Wait a minute and try again.',
+};
+const actionUnavailable = {
+  code: 'protected_action_unavailable',
+  message: 'Action temporarily unavailable. Try again.',
+};
+
+// These messages are part of the client contract. Never forward arbitrary database text.
+const businessErrorMessages = new Set([
+  'access_denied',
+  'access_denied: only the owner can approve partners for this business',
+  'access_inactive: professional is inactive',
+  'account_delete_owned_businesses_blocked',
+  'auth_required',
+  'blocked: active subscription or payment method required for new bookings',
+  'booking_client_cancel_window_closed',
+  'booking_conflicts_with_break',
+  'booking_date_outside_window',
+  'booking_does_not_belong_to_client',
+  'booking_not_completed',
+  'booking_not_found',
+  'booking_not_started',
+  'booking_professional_cancel_window_closed',
+  'booking_slot_expired',
+  'business_future_bookings_blocked',
+  'business_not_found',
+  'business_subscription_active',
+  'cannot cancel (not found, not yours, inactive link, or status not allowed)',
+  'cannot cancel (not found, not yours, or status not allowed)',
+  'cannot conclude (not found, not yours, inactive link, or status not allowed)',
+  'client_future_bookings_blocked',
+  'client_not_found',
+  'client_outside_portfolio',
+  'consent_required',
+  'day_off_schedule',
+  'deleted_service_cannot_be_activated',
+  'deleted_service_cannot_be_deactivated',
+  'empty_services',
+  'forbidden',
+  'future_plan_professional_limit_reached: scheduled plan professional limit reached',
+  'invalid_action_parameters',
+  'invalid_business',
+  'invalid_client',
+  'invalid_parameters: professional_id and business_id are required',
+  'invalid_rating',
+  'invalid_rating: rating must be between 1 and 5',
+  'invalid_service',
+  'not_allowed',
+  'not_authenticated',
+  'not_authenticated: user not authenticated',
+  'not_client',
+  'partner_not_pending: partner is not pending',
+  'plan_professional_limit_reached: plan professional limit reached',
+  'professional_future_bookings_blocked',
+  'professional_inactive',
+  'professional_not_found',
+  'professional_not_found: professional not found in this business',
+  'review_already_exists',
+  'service_future_bookings_blocked',
+  'service_not_found',
+  'slot_outside_working_hours',
+  'subscription_active_before_business_delete',
+  'subscription_not_found: business subscription not found',
+  'unsupported_protected_action',
+  'user_delete_owned_business_exists',
+]);
+
+const publicDatabaseErrorMessages: Record<string, string> = {
+  '23P01': 'slot_conflict',
+  '23505': 'duplicate_record',
+  '57014': 'request_timeout',
+};
+const businessSqlStates = new Set(['P0001', '22023', '23503', '23514', '42501']);
+
+function isDatabaseRateLimit(error: DatabaseError) {
+  if (error.code === rateLimitError.code) return true;
+  if (error.code !== 'PGRST') return false;
+  try {
+    return JSON.parse(error.message)?.code === rateLimitError.code
+      && JSON.parse(error.details || '{}')?.status === 429;
+  } catch {
+    return false;
+  }
+}
+
+function databaseErrorResponse(error: DatabaseError, req: Request) {
+  if (isDatabaseRateLimit(error)) return jsonResponse(rateLimitError, 429, req);
+  const { code = '', message } = error;
+
+  const publicMessage = businessSqlStates.has(code) && businessErrorMessages.has(message)
+    ? message
+    : Object.hasOwn(publicDatabaseErrorMessages, code) ? publicDatabaseErrorMessages[code] : null;
+  if (!publicMessage) return null;
+
+  const status = code === '42501' ? 403 : code === '57014' ? 503 : 400;
+  return jsonResponse({ code, message: publicMessage }, status, req);
+}
 
 async function readBody(req: Request) {
   const reader = req.body?.getReader();
@@ -60,13 +159,11 @@ export function createProtectedActionHandler(domain: ProtectedDomain, deps: Depe
 
       const attempt = await deps.consume(actor, domain, action);
       if (attempt.error || !attempt.data) {
+        console.error('Protected action attempt limiter unavailable', { domain, error: attempt.error });
         return jsonResponse({ code: 'attempt_counter_unavailable', message: 'Attempt limiter temporarily unavailable. Try again.' }, 503, req);
       }
       if (!attempt.data.allowed) {
-        const response = jsonResponse({
-          code: 'RATE_LIMIT_EXCEEDED',
-          message: 'Too many attempts. Wait a minute and try again.',
-        }, 429, req);
+        const response = jsonResponse(rateLimitError, 429, req);
         response.headers.set('Retry-After', String(attempt.data.retry_after));
         return response;
       }
@@ -82,22 +179,16 @@ export function createProtectedActionHandler(domain: ProtectedDomain, deps: Depe
 
       const result = await deps.execute(actor, action, params);
       if (result.error) {
-        const error = result.error;
-        let status = error.code === 'RATE_LIMIT_EXCEEDED' ? 429 : error.code === '42501' ? 403 : 400;
-        if (error.code === 'PGRST') {
-          try {
-            const structured = JSON.parse(error.message);
-            const detail = JSON.parse(error.details || '{}');
-            if (detail.status === 429) return jsonResponse(structured, 429, req);
-          } catch {
-            status = 400;
-          }
+        const response = databaseErrorResponse(result.error, req);
+        if (!response || response.status >= 500) {
+          console.error('Protected action database error', { domain, action, error: result.error });
         }
-        return jsonResponse(error, status, req);
+        return response ?? jsonResponse(actionUnavailable, 503, req);
       }
       return jsonResponse(result.data, 200, req);
-    } catch {
-      return jsonResponse({ code: 'protected_action_unavailable', message: 'Action temporarily unavailable. Try again.' }, 503, req);
+    } catch (error) {
+      console.error('Protected action failed', { domain, message: error instanceof Error ? error.message : undefined });
+      return jsonResponse(actionUnavailable, 503, req);
     }
   };
 }
