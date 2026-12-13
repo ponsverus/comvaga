@@ -602,15 +602,17 @@ Deno.serve(async (req) => {
       summary[outcome.outcome] += 1;
     } catch (error) {
       const message = errorMessage(error);
-      console.error(`billing event ${String(event.id || '')} failed:`, error);
       const { data: retryResult, error: retryError } = await admin.rpc('retry_billing_event', {
         p_event_id: event.id,
         p_error: message,
+        p_worker_id: workerId,
       });
       if (retryError) {
-        console.error(`billing event ${String(event.id || '')} retry scheduling failed:`, retryError);
+        console.error(`billing event ${String(event.id || '')} retry scheduling failed:`, retryError, error);
         continue;
       }
+      if (retryResult?.applied !== true) continue;
+      console.error(`billing event ${String(event.id || '')} failed:`, error);
       if (retryResult?.processing_status === 'dead_letter') summary.dead_letter += 1;
       else summary.retryable += 1;
     }
