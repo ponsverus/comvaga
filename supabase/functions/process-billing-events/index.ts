@@ -591,12 +591,14 @@ Deno.serve(async (req) => {
           },
         );
       }
-      const { error: finishError } = await admin.rpc('finish_billing_event', {
+      const { data: finishResult, error: finishError } = await admin.rpc('finish_billing_event', {
         p_event_id: event.id,
         p_outcome: outcome.outcome,
         p_note: outcome.note || null,
+        p_worker_id: workerId,
       });
       if (finishError) throw finishError;
+      if (finishResult?.applied !== true) continue;
       summary[outcome.outcome] += 1;
     } catch (error) {
       const message = errorMessage(error);
