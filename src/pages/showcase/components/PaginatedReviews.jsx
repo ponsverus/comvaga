@@ -54,8 +54,8 @@ export default function PaginatedReviews({
     if (!hasMore || loadingMore || typeof onLoadMore !== 'function') return;
     const loadPage = async () => {
       const didLoad = await onLoadMore();
-      if (didLoad !== false && didLoad !== null) setPage(safeTarget);
-      return didLoad === null ? null : true;
+      if (didLoad === true) setPage(safeTarget);
+      return didLoad === false ? true : didLoad;
     };
     try {
       await loadPage();

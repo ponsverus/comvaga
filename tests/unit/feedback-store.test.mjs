@@ -178,3 +178,34 @@ test('exibe a mesma falha em outro card quando a tentativa termina depois do fec
   assert.equal(getFeedbackState().payload.body, failure.body);
   assert.equal(getFeedbackState().isRetrying, false);
 });
+
+for (const success of [undefined, { title: 'Dados atualizados' }]) {
+  test(`retorno ausente mantém a recuperação disponível (${success ? 'com aviso de sucesso' : 'sem aviso de sucesso'})`, async () => {
+    let result;
+    const original = message('Erro ao consultar', {
+      retry: { run: () => result, success },
+    });
+
+    await retryFeedback(original);
+    assert.equal(getFeedbackState().open, true);
+    assert.equal(getFeedbackState().hasNext, true);
+    navigateFeedback('next');
+    const warning = getFeedbackState().payload;
+    assert.equal(warning.title, 'Atualização pendente');
+    assert.match(warning.body, /Não foi possível confirmar a atualização da tela/);
+    assert.equal(getFeedbackState().isRetrying, false);
+
+    await retryFeedback(warning);
+    assert.equal(getFeedbackState().payload, warning);
+    assert.equal(getFeedbackState().hasNext, false);
+
+    result = true;
+    await retryFeedback(warning);
+    if (success) {
+      navigateFeedback('next');
+      assert.equal(getFeedbackState().payload.title, success.title);
+    } else {
+      assert.equal(getFeedbackState().open, false);
+    }
+  });
+}

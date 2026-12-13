@@ -122,7 +122,7 @@ function renderDashboardMutations(config) {
 it.each(['written and loaded', 'written but not loaded', 'rejected'])(
   'distingue o resultado da criação de uma aula da recarga (%s)', async (outcome) => {
     if (outcome === 'rejected') dashboardApi.insertService.mockRejectedValueOnce(new Error('Falha na gravação'));
-    const reloadServices = vi.fn().mockResolvedValue([]);
+    const reloadServices = vi.fn().mockResolvedValue(true);
     if (outcome === 'written but not loaded') reloadServices.mockRejectedValueOnce(new Error('Falha na consulta'));
     const { result } = renderDashboardMutations({
       reloadServices,
@@ -150,7 +150,7 @@ it.each(['written and loaded', 'written but not loaded', 'rejected'])(
 
 it('repete só a recarga que falhou após excluir um profissional', async () => {
   const reloadProfessionals = vi.fn().mockResolvedValue([{ id: 'remaining' }]);
-  const reloadServices = vi.fn().mockRejectedValueOnce(new Error('Falha na consulta')).mockResolvedValue([]);
+  const reloadServices = vi.fn().mockRejectedValueOnce(new Error('Falha na consulta')).mockResolvedValue(true);
   const { result } = renderDashboardMutations({ reloadProfessionals, reloadServices });
   await act(() => result.current.deleteProfessional({ id: 'removed' }));
 
@@ -197,4 +197,19 @@ it('mantém em silêncio a nova tentativa descartada de atualizar os dados do ne
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(dashboardApi.updateBusinessInfo).toHaveBeenCalledOnce();
   expect(reloadBusiness).toHaveBeenCalledTimes(2);
+});
+
+it('pede nova consulta quando o salvamento foi confirmado mas a recarga não informa o resultado', async () => {
+  const reloadBusiness = vi.fn().mockResolvedValueOnce(undefined).mockResolvedValueOnce(true);
+  const { result } = renderDashboardMutations({ reloadBusiness, formInfo: { name: 'Negócio', phone: '' } });
+  await act(async () => expect(await result.current.saveBusinessInfo()).toBe(true));
+
+  const warning = await showRefreshWarning('Salvo');
+  expect(within(warning).getByText(/Não foi possível confirmar a atualização da tela/)).toBeVisible();
+  fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
+  fireEvent.click(await within(warning).findByRole('button', { name: 'Próxima' }));
+  const success = await screen.findByRole('dialog', { name: 'Dados atualizados' });
+  expect(dashboardApi.updateBusinessInfo).toHaveBeenCalledOnce();
+  expect(reloadBusiness).toHaveBeenCalledTimes(2);
+  fireEvent.click(within(success).getByRole('button', { name: 'OK' }));
 });

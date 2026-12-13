@@ -207,7 +207,7 @@ export function useDashboardMutations({
           const results = await Promise.allSettled(outstanding.map(({ load }) => load()));
           outstanding = outstanding.filter((_, index) => {
             const result = results[index];
-            return result.status === 'rejected' || result.value === false;
+            return result.status === 'rejected' || result.value !== true;
           });
           return outstanding.length === 0;
         },

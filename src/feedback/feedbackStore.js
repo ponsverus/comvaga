@@ -1,3 +1,5 @@
+import { alerts } from './messages/ptBR/alerts.js';
+
 const listeners = new Set();
 
 let activeItem = null;
@@ -113,18 +115,24 @@ export async function retryFeedback(payload) {
     publish();
     return;
   }
-  if (!retry.success && getFeedbackState().payload === payload && (result !== false || !retry.failure)) {
-    if (result === false) publish();
-    else dismissFeedback(true);
+  const isDisplayed = getFeedbackState().payload === payload;
+  const succeeded = result === true;
+  if (succeeded && !retry.success) {
+    if (isDisplayed) dismissFeedback(true);
+    else publish();
     return;
   }
-  if (!retry.success && result !== false) {
+  if (result === false && !retry.success && !retry.failure && isDisplayed) {
     publish();
     return;
   }
-  const message = result === false ? { ...payload, ...retry.failure?.() } : retry.success;
+
+  const message = succeeded ? retry.success : {
+    ...payload,
+    ...(result === false ? retry.failure?.() : alerts.refresh_unconfirmed),
+  };
   const nextPage = { ...message, sequence, presentation, type: 'message' };
-  if (result === false && repeatsLastPage(nextPage)) {
+  if (!succeeded && repeatsLastPage(nextPage)) {
     publish();
     return;
   }

@@ -204,15 +204,16 @@ export function useDashboardBootstrap({
 
   const reloadProfessionals = useCallback(async (businessId, businessOwnerId = business?.owner_id, isActive) => {
     const id = businessId || business?.id;
-    if (!id) return;
+    if (!id) return false;
+    if (isActive?.() === false) return null;
     const runId = loadDataRunRef.current;
     const [allProfessionals, equipe] = await Promise.all([
       fetchProfessionalsWithStatus(id),
       businessOwnerId === userId ? Promise.resolve([]) : fetchTeamProfessionals(id),
     ]);
-    if (isActive?.() === false) return;
+    if (runId !== loadDataRunRef.current || isActive?.() === false) return null;
     const { scoped, partner } = scopeProfessionals(allProfessionals, businessOwnerId);
-    if (runId === loadDataRunRef.current) professionalIdsRef.current = scoped.map(({ id }) => id);
+    professionalIdsRef.current = scoped.map(({ id }) => id);
     setProfessionals(scoped);
     setTeamProfessionals(partner ? equipe : []);
     setPartnerProfessional(partner);
@@ -285,30 +286,28 @@ export function useDashboardBootstrap({
   }, [runPageRequest, servicePagesByProfessional, business?.id]);
 
   const reloadServices = useCallback(async (businessId, professionalIds, isActive) => {
-    if (isActive?.() === false) return;
+    if (isActive?.() === false) return null;
     const id = businessId || business?.id;
     const ids = professionalIds || professionals.map((item) => item.id);
-    if (!id || !ids?.length) {
+    if (!id) return false;
+    if (!ids.length) {
       abortPages(isServicePageKey);
       setServicePagesByProfessional({});
-      return [];
+      return true;
     }
+    const runId = loadDataRunRef.current;
     const rows = await fetchServicesFirstPages({
       businessId: id,
       professionalIds: ids,
       limit: SERVICES_PAGE_SIZE,
     });
-    if (isActive?.() === false) return;
+    if (runId !== loadDataRunRef.current || isActive?.() === false) return null;
     setServicePagesByProfessional((current) => {
       const next = { ...current, ...buildServicePagesByProfessional(rows, ids, current) };
       return next;
     });
     for (const professionalId of ids) abortPage(`services:${professionalId}`);
-    return rows.map((row) => {
-      const normalized = { ...row };
-      delete normalized.total_count;
-      return normalized;
-    });
+    return true;
   }, [abortPage, abortPages, business?.id, professionals]);
 
   const applyServiceFirstPages = useCallback((rows, professionalIds) => {
