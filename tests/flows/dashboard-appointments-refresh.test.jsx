@@ -376,3 +376,11 @@ it('mantém independentes as recargas do negócio e da galeria', async () => {
   expect(result.current.business).toEqual(profile);
   expect(result.current.galleryItems).toEqual([{ id: 'foto' }]);
 });
+
+it('confirma a recarga quando o catálogo passa a ter zero serviços', async () => {
+  fetchServicesFirstPages.mockResolvedValueOnce([serviceRow('old', 'professional')]).mockResolvedValueOnce([]);
+  const { result } = await renderDashboard();
+  await waitFor(() => expect(result.current.services.map(({ id }) => id)).toEqual(['old-service']));
+  await act(async () => expect(await result.current.reloadServices('business', ['professional'])).toBe(true));
+  expect(result.current.services).toEqual([]);
+});

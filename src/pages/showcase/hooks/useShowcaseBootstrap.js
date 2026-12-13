@@ -229,7 +229,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
         },
         setLoadingMore: setGalleryLoadingMore,
       });
-      return loaded === null ? null : true;
+      return loaded === false ? true : loaded;
     };
 
     try {

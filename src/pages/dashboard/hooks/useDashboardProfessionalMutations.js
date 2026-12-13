@@ -40,7 +40,10 @@ export function useDashboardProfessionalMutations({
   const refreshTeam = (successKey, isCurrent) => refreshSavedAction({
     successKey,
     label: professionalsLabel,
-    refresh: () => loadProfessionals(isCurrent),
+    refresh: async () => {
+      const professionals = await loadProfessionals(isCurrent);
+      return Array.isArray(professionals) ? true : professionals;
+    },
     isCurrent,
   });
 
@@ -148,7 +151,8 @@ export function useDashboardProfessionalMutations({
         refresh: async () => {
           if (!professionalIds) {
             const professionals = await loadProfessionals(isCurrent);
-            if (!isCurrent()) return;
+            if (!isCurrent()) return null;
+            if (!Array.isArray(professionals)) return professionals;
             professionalIds = professionals.map(({ id }) => id);
           }
           return reloadServices(business.id, professionalIds, isCurrent);

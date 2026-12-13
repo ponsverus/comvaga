@@ -74,9 +74,10 @@ export function useFeedback() {
         return false;
       }
     };
-    if (await run() !== false || !isCurrent()) return;
+    const result = await run();
+    if (result === true || result === null || !isCurrent()) return;
 
-    showMessage(errorKey, getParams(), {
+    showMessage(result === false ? errorKey : 'alerts.refresh_unconfirmed', getParams(), {
       sequence,
       presentation,
       retry: {

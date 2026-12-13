@@ -26,6 +26,11 @@ export const alerts = {
     body: 'A ação foi concluída. Houve um erro ao atualizar {data}.',
     variant: 'warning',
   },
+  refresh_unconfirmed: {
+    title: 'Atualização pendente',
+    body: 'Não foi possível confirmar a atualização da tela. Tente atualizar novamente.',
+    variant: 'warning',
+  },
   action_refresh_retry_failed: {
     title: 'Atualização pendente',
     body: 'Ainda não foi possível atualizar {data}.',
