@@ -28,7 +28,7 @@ it.each(['retry', 'after closing'])('retoma só a consulta de acesso ao painel (
     businessRows: [{
       id: 'business', name: 'Escola Comvaga', slug: 'escola-comvaga', business_type: 'Escola',
       phone: '11912345678', zip_code: '01234-567', street: 'Rua Um', number: '22',
-      neighborhood: 'Centro', city: 'São Paulo', state: 'SP',
+      neighborhood: 'Centro', city: 'Campinas', state: 'SP',
     }],
   });
   completeOwnerBusinessOnboarding.mockResolvedValue({ data: { business_id: 'business' }, error: null });
