@@ -1,6 +1,7 @@
 import { emailConfirmationRecoveryHint } from './auth.js';
 
 export const partnerSignup = {
+  alert_title: 'Cadastro parceiro',
   name_required:        { body: 'Informe seu nome para continuar.', variant: 'danger' },
   email_invalid:        { body: 'Informe um e-mail válido para continuar.', variant: 'danger' },
   password_too_short:      { body: 'A senha deve ter pelo menos 7 caracteres.', variant: 'danger' },
@@ -8,6 +9,7 @@ export const partnerSignup = {
 };
 
 export const partnerLogin = {
+  alert_title: 'Login parceiro',
   email_invalid:                  { body: 'Informe um e-mail válido para continuar.', variant: 'danger' },
   password_too_short:                { body: 'A senha deve ter pelo menos 7 caracteres.', variant: 'danger' },
   credentials_invalid:            { body: 'E-mail ou senha incorretos.', variant: 'danger' },
@@ -34,6 +36,9 @@ export const partnerLogin = {
 };
 
 export const partnerBusinessCenter = {
+  request_title: 'Acesso solicitado',
+  load_error_title: 'Central de negócios',
+  search_error_title: 'Erro na busca',
   load_error: 'Erro ao carregar seus negócios.',
   search_error: 'Erro ao pesquisar negócios.',
   request_pending_approval: 'Pedido enviado. Aguarde o aval do responsável pelo negócio.',

@@ -219,7 +219,7 @@ export const signupProfessional = {
   continue_to_dashboard: 'Acessar o painel',
   access_refresh_failed: {
     title: 'Dados do negócio salvos',
-    body: 'Os dados foram salvos. Ainda não foi possível verificar seu acesso ao painel.',
+    body: 'Os dados foram salvos, mas ainda sem conseguir verificar seu acesso ao painel.',
     variant: 'warning',
     screen: 'dark',
   },
@@ -267,7 +267,7 @@ export const signupProfessional = {
   },
   business_slug_invalid: {
     title: 'URL inválida',
-    body: `O endereço da vitrine deve ter de ${FIELD_LIMITS.businesses_slug_min} a ${FIELD_LIMITS.businesses_slug_max} caracteres. Use letras e números, com hífens entre as palavras.`,
+    body: `O link da vitrine deve ter de ${FIELD_LIMITS.businesses_slug_min} a ${FIELD_LIMITS.businesses_slug_max} caracteres. Use letras e números, com hífens entre as palavras.`,
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',

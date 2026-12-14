@@ -1,6 +1,5 @@
 export const showcase = {
   generic_title: 'Aviso',
-  common_ok: 'Entendi',
 
   profile_unconfirmed: {
     title: 'Perfil pendente',
@@ -173,7 +172,7 @@ export const showcase = {
   },
   review_refresh_succeeded: {
     title: 'Depoimentos atualizados',
-    body: 'A lista de depoimentos e as notas estão atualizadas.',
+    body: 'A lista de depoimentos e as notas foram atualizadas.',
     variant: 'success',
   },
   review_refresh_error: {
@@ -185,6 +184,9 @@ export const showcase = {
     body: 'Você já enviou muitos depoimentos hoje. Tente novamente mais tarde.',
     buttonText: 'Entendi',
   },
-  review_send_error_title: 'Erro ao enviar depoimento',
-  review_send_error_body: 'Erro ao enviar seu depoimento agora. Tente novamente em instantes.',
+  review_send_error: {
+    title: 'Erro ao enviar depoimento',
+    body: 'Erro ao enviar seu depoimento agora. Tente novamente em instantes.',
+    buttonText: 'Entendi',
+  },
 };

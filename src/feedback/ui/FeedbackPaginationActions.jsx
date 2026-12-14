@@ -14,9 +14,9 @@ export default function FeedbackPaginationActions({
   primaryButtonClassName = '',
   closeButtonClassName = '',
 }) {
-  const { retry, retrying: retryingText, close } = ptBR.alerts.refresh_actions;
+  const { retry, retrying: retryingText, close, previous, next, ok } = ptBR.alerts.actions;
   const retryButtonText = retrying ? retryingText : retry;
-  const finishText = onRetry ? retryButtonText : 'OK';
+  const finishText = onRetry ? retryButtonText : ok;
 
   return (
     <>
@@ -28,7 +28,7 @@ export default function FeedbackPaginationActions({
             disabled={retrying}
             className={`uppercase ${previousButtonClassName}`}
           >
-            Anterior
+            {previous}
           </button>
         ) : null}
         <button
@@ -38,7 +38,7 @@ export default function FeedbackPaginationActions({
           disabled={!hasNext && retrying}
           className={`uppercase ${primaryButtonClassName}`}
         >
-          {hasNext ? 'Próxima' : finishText}
+          {hasNext ? next : finishText}
         </button>
       </div>
       {onRetry && (

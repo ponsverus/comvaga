@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useFeedback } from '../../../feedback/useFeedback';
+import { ptBR } from '../../../feedback/messages/ptBR';
 import InitialAvatar from '../../../components/InitialAvatar';
 import { UsersIcon, CalendarIcon } from '../../../components/icons';
 import { formatDateBRFromISO } from '../utils';
@@ -72,7 +73,7 @@ export default function ClientsSection({
 
   useEffect(() => {
     if (!clientsError) return;
-    feedback.showCustom({ title: 'Clientes', body: clientsError, variant: 'danger', screen: 'dark', buttonText: 'OK' });
+    feedback.showCustom({ title: ptBR.dashboard.alert_titles.clients, body: clientsError, variant: 'danger', screen: 'dark', buttonText: ptBR.alerts.actions.ok });
   }, [clientsError, feedback]);
 
   const pageCount = Math.max(1, Math.ceil(clients.length / CLIENTS_PER_PAGE));

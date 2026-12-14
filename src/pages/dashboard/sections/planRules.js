@@ -25,18 +25,21 @@ export function messageBody(key, params) {
 }
 
 export function billingRateLimitMessage(error) {
+  const messages = ptBR.dashboard.billing_rate_limit;
   const seconds = Number(error?.payload?.retry_after_seconds);
-  if (!Number.isFinite(seconds) || seconds <= 0) {
-    return 'Houve muitas tentativas. Aguarde antes de tentar novamente.';
-  }
+  if (!Number.isFinite(seconds) || seconds <= 0) return messages.unspecified;
   if (seconds <= 60) return messageBody('alerts.rate_limit_exceeded');
   const minutes = Math.ceil(seconds / 60);
-  if (minutes < 60) return `Muitas tentativas. Tente novamente em cerca de ${minutes} minutos.`;
+  if (minutes < 60) return interpolateMessage(messages.minutes, { minutes });
+
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = minutes % 60;
-  const duration = `${hours} ${hours === 1 ? 'hora' : 'horas'}`
-    + (remainingMinutes ? ` e ${remainingMinutes} ${remainingMinutes === 1 ? 'minuto' : 'minutos'}` : '');
-  return `Muitas tentativas. Tente novamente em cerca de ${duration}.`;
+  const hoursLabel = `${hours} ${hours === 1 ? messages.hours_label.singular : messages.hours_label.plural}`;
+  const minutesLabel = `${remainingMinutes} ${remainingMinutes === 1 ? messages.minutes_label.singular : messages.minutes_label.plural}`;
+  const duration = remainingMinutes
+    ? interpolateMessage(messages.hours_and_minutes, { hours: hoursLabel, minutes: minutesLabel })
+    : hoursLabel;
+  return interpolateMessage(messages.duration, { duration });
 }
 
 export function formatCurrencyFromCents(value) {

@@ -1,4 +1,5 @@
 export const clientArea = {
+  bookings_title: 'Agendamentos',
   section_load_errors: {
     appointments: {
       title: 'Agendamentos indisponíveis',
@@ -11,8 +12,8 @@ export const clientArea = {
       successTitle: 'Favoritos atualizados',
     },
     reviews: {
-      title: 'Avaliações indisponíveis',
-      body: 'Houve um erro ao conferir quais atendimentos você já avaliou. Tente novamente.',
+      title: 'Notas e depoimentos indisponíveis',
+      body: 'Houve um erro ao conferir quais atendimentos já receberam nota ou depoimento. Tente novamente.',
     },
     account: {
       title: 'Dados do perfil indisponíveis',
@@ -232,7 +233,7 @@ export const clientArea = {
   },
   booking_cancel_window_closed: {
     title: 'Prazo de cancelamento encerrado',
-    body: 'O horário do agendamento já começou. O cancelamento fica disponível até o início.',
+    body: 'O agendamento já teve início. O cancelamento vale apenas antes do horário marcado.',
     variant: 'warning',
     screen: 'dark',
     buttonText: 'OK',

@@ -31,11 +31,9 @@ function buildPayloadFromKey(key, params) {
   const base = getByPath(ptBR, key);
   if (!base) {
     return {
-      title: 'Aviso',
-      body: `Mensagem inexistente: ${key}`,
-      variant: 'danger',
-      screen: 'dark',
-      buttonText: 'OK',
+      ...ptBR.alerts.missing_message,
+      body: interpolate(ptBR.alerts.missing_message.body, { key }),
+      buttonText: ptBR.alerts.actions.ok,
     };
   }
 
@@ -103,8 +101,8 @@ export function useFeedback() {
         ...payload,
         type: 'confirm',
         variant: variant || payload.variant || 'warning',
-        confirmText: payload.confirmText || payload.buttonText || 'OK',
-        cancelText: payload.cancelText || 'Cancelar',
+        confirmText: payload.confirmText || payload.buttonText || ptBR.alerts.actions.ok,
+        cancelText: payload.cancelText || ptBR.alerts.actions.cancel,
         __resolve: resolve,
       });
     });
@@ -120,8 +118,8 @@ export function useFeedback() {
         variant: variant || payload.variant || 'warning',
         placeholder: payload.placeholder || placeholder,
         initialValue: payload.initialValue ?? initialValue,
-        confirmText: payload.confirmText || payload.buttonText || 'OK',
-        cancelText: payload.cancelText || 'Cancelar',
+        confirmText: payload.confirmText || payload.buttonText || ptBR.alerts.actions.ok,
+        cancelText: payload.cancelText || ptBR.alerts.actions.cancel,
         __resolve: resolve,
       });
     });

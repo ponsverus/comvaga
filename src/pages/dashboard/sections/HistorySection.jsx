@@ -42,13 +42,7 @@ export default function HistorySection({
       console.error('Falha ao preparar o PDF do historico.', { name: error?.name, message: error?.message });
       if (active) {
         setPdfPreparationError(true);
-        feedback.showCustom({
-          title: 'Histórico',
-          body: 'Falha ao preparar o PDF. Recarregue a página e tente novamente.',
-          variant: 'danger',
-          screen: 'dark',
-          buttonText: 'OK',
-        });
+        feedback.showMessage('alerts.pdf_prepare_error', { section: ptBR.dashboard.alert_titles.history });
       }
     });
     return () => { active = false; };
@@ -88,13 +82,7 @@ export default function HistorySection({
         secureContext: window.isSecureContext,
         nativeShareAvailable: typeof navigator.share === 'function',
       });
-      feedback.showCustom({
-        title: 'Compartilhamento',
-        body: 'Falha ao compartilhar. Tente novamente.',
-        variant: 'danger',
-        screen: 'dark',
-        buttonText: 'OK',
-      });
+      feedback.showMessage('alerts.pdf_share_error');
     } finally {
       shareLock.current = false;
       setSharingId(null);

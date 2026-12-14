@@ -271,6 +271,14 @@ export const plans = {
   billing_trial_active_header: {
     body: 'Teste grátis ativo. Faltam {days} {dayLabel}{total}.',
   },
+  billing_rate_limit: {
+    unspecified: 'Houve muitas tentativas. Aguarde antes de tentar novamente.',
+    minutes: 'Muitas tentativas. Tente novamente em cerca de {minutes} minutos.',
+    duration: 'Muitas tentativas. Tente novamente em cerca de {duration}.',
+    hours_label: { singular: 'hora', plural: 'horas' },
+    minutes_label: { singular: 'minuto', plural: 'minutos' },
+    hours_and_minutes: '{hours} e {minutes}',
+  },
   billing_plans_load_error: {
     title: 'Erro ao carregar planos',
     body: 'Erro ao carregar os planos agora.',

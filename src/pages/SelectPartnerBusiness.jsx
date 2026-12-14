@@ -102,7 +102,7 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
   const searchResultsRef = useRef(null);
 
   const showRequestAlert = (message, variant = 'warning') => {
-    feedback.showCustom({ title: 'Acesso solicitado', body: message, variant, screen: variant === 'success' ? 'light' : 'dark', buttonText: 'OK' });
+    feedback.showCustom({ title: msgs.request_title, body: message, variant, screen: variant === 'success' ? 'light' : 'dark', buttonText: ptBR.alerts.actions.ok });
   };
 
   useEffect(() => {
@@ -138,7 +138,7 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
           ? previous
           : { request: centerRequest, rows: [] });
         console.error('Partner business center load error:', error);
-        feedback.showCustom({ title: 'Central de negócios', body: msgs.load_error, variant: 'danger', screen: 'dark', buttonText: 'OK' });
+        feedback.showCustom({ title: msgs.load_error_title, body: msgs.load_error, variant: 'danger', screen: 'dark', buttonText: ptBR.alerts.actions.ok });
       })
       .finally(() => {
         if (isCurrent()) setRefreshing(false);
@@ -201,7 +201,7 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
           if (cancelled) return;
           console.error('Partner business search error:', error);
           setSearchResult({ request: searchRequest, rows: [], failed: true });
-          feedback.showCustom({ title: 'Erro na busca', body: msgs.search_error, variant: 'danger', screen: 'dark', buttonText: 'OK' });
+          feedback.showCustom({ title: msgs.search_error_title, body: msgs.search_error, variant: 'danger', screen: 'dark', buttonText: ptBR.alerts.actions.ok });
         }
       };
       search();
