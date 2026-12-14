@@ -77,10 +77,10 @@ Deno.serve(createMediaHandler({
 
         try {
           const result = kind === 'avatar'
-            ? await client.from('clients').update({ avatar_path: path })
+            ? await admin.from('clients').update({ avatar_path: path })
               .eq('user_id', id).eq('status', 'active').select('id').maybeSingle()
-            : await client.from('businesses').update({ logo_path: path })
-              .eq('id', id).select('id').maybeSingle();
+            : await admin.from('businesses').update({ logo_path: path })
+              .eq('id', id).eq('owner_id', actorId).select('id').maybeSingle();
           if (result.error) throw result.error;
           if (!result.data) throw new Error('media_target_missing');
           return path;
