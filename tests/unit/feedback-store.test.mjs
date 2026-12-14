@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
+import { ptBR } from '../../src/feedback/messages/ptBR.js';
 import {
   dismissFeedback,
   enqueueFeedback,
@@ -191,8 +192,8 @@ for (const success of [undefined, { title: 'Dados atualizados' }]) {
     assert.equal(getFeedbackState().hasNext, true);
     navigateFeedback('next');
     const warning = getFeedbackState().payload;
-    assert.equal(warning.title, 'Atualização pendente');
-    assert.match(warning.body, /Não foi possível confirmar a atualização da tela/);
+    assert.equal(warning.title, ptBR.alerts.refresh_unconfirmed.title);
+    assert.equal(warning.body, ptBR.alerts.refresh_unconfirmed.body);
     assert.equal(getFeedbackState().isRetrying, false);
 
     await retryFeedback(warning);

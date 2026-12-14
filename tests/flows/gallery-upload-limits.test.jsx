@@ -6,6 +6,7 @@ import { convertImageToWebp } from '../../src/utils/media.js';
 import { getCurrentSession } from '../../src/utils/authSession.js';
 import { useDashboardMutations } from '../../src/pages/dashboard/hooks/useDashboardMutations.js';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider.jsx';
+import { ptBR } from '../../src/feedback/messages/ptBR.js';
 import { useFeedback } from '../../src/feedback/useFeedback.js';
 
 vi.mock('../../src/utils/authSession.js', () => ({ getCurrentSession: vi.fn() }));
@@ -222,7 +223,7 @@ it('repete só a consulta quando a logo foi salva e a recarga falhou', async () 
 
   const success = await screen.findByRole('dialog', { name: 'Logo atualizada' });
   fireEvent.click(within(success).getByRole('button', { name: 'Próxima' }));
-  const pending = await screen.findByRole('dialog', { name: 'Atualização pendente' });
+  const pending = await screen.findByRole('dialog', { name: ptBR.alerts.action_refresh_failed.title });
   fireEvent.click(within(pending).getByRole('button', { name: 'Tentar novamente' }));
   fireEvent.click(await within(pending).findByRole('button', { name: 'Próxima' }));
   const updated = await screen.findByRole('dialog', { name: 'Dados atualizados' });
