@@ -10,6 +10,7 @@ import { useBookingSlots } from './booking/useBookingSlots.js';
 import { useBookingConfirmation } from './booking/useBookingConfirmation.js';
 import ModalDialog from './ModalDialog.jsx';
 import { formatMoneyBR, getEffectiveServicePrice } from '../utils/money';
+import { CALENDAR_WEEKDAYS_SHORT, formatCalendarDay, formatCalendarMonth } from '../utils/calendarLabels.js';
 
 function parseISO(iso) {
   if (!iso) return null;
@@ -35,10 +36,6 @@ function getWorkingDays(professional) {
   }
   return [1, 2, 3, 4, 5];
 }
-
-const MONTH_NAMES   = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-const WEEKDAY_SHORT = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-const WEEKDAY_NAMES = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 
 export default function BookingCalendar({
   professional,
@@ -222,7 +219,7 @@ export default function BookingCalendar({
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <span className={`text-sm font-normal uppercase tracking-wide select-none ${monthColor}`}>
-                {MONTH_NAMES[viewMonth - 1]} {viewYear}
+                {formatCalendarMonth(viewYear, viewMonth)}
               </span>
               <button
                 type="button"
@@ -235,7 +232,7 @@ export default function BookingCalendar({
             </div>
 
             <div className="grid grid-cols-7 mb-1">
-              {WEEKDAY_SHORT.map((l, i) => (
+              {CALENDAR_WEEKDAYS_SHORT.map((l, i) => (
                 <div key={i} className={`text-center text-[10px] uppercase py-1 select-none ${weekdayColor}`}>{l}</div>
               ))}
             </div>
@@ -256,7 +253,7 @@ export default function BookingCalendar({
                     type="button"
                     disabled={isDisabled}
                     onClick={() => !isDisabled && handleSelectDay(iso)}
-                    aria-label={`${WEEKDAY_NAMES[dow]}, ${day} de ${MONTH_NAMES[viewMonth - 1]} de ${viewYear}`}
+                    aria-label={formatCalendarDay(iso)}
                     aria-pressed={Boolean(isSelected)}
                     aria-current={isToday ? 'date' : undefined}
                     className={[

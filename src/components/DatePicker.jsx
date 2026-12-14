@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { CALENDAR_WEEKDAYS_SHORT, formatCalendarMonth } from '../utils/calendarLabels.js';
 
 function parseISO(iso) {
   if (!iso) return null;
@@ -26,13 +27,6 @@ function daysInMonth(year, month) {
 function firstDayOfMonth(year, month) {
   return new Date(year, month - 1, 1).getDay();
 }
-
-const MONTH_NAMES = [
-'Janeiro','Fevereiro','Março','Abril','Maio','Junho',
-'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'
-];
-
-const WEEKDAY_SHORT = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 
 export default function DatePicker({ value, onChange, todayISO }) {
 
@@ -128,7 +122,7 @@ export default function DatePicker({ value, onChange, todayISO }) {
         </button>
 
         <span className="text-sm font-normal text-white uppercase tracking-wide select-none">
-          {MONTH_NAMES[viewMonth - 1]} {viewYear}
+          {formatCalendarMonth(viewYear, viewMonth)}
         </span>
 
         <button
@@ -142,7 +136,7 @@ export default function DatePicker({ value, onChange, todayISO }) {
       </div>
 
       <div className="grid grid-cols-7 mb-1">
-        {WEEKDAY_SHORT.map((l, i) => (
+        {CALENDAR_WEEKDAYS_SHORT.map((l, i) => (
           <div
             key={i}
             className="text-center text-[10px] text-gray-500 uppercase py-1 select-none"
