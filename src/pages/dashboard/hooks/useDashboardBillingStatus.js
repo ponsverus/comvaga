@@ -1,6 +1,44 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchBusinessBillingStatus } from '../api/dashboardApi';
 import { isScheduledDowngradeSync } from '../utils';
+
+const CHECKOUT_MESSAGE_KEYS = {
+  success: 'dashboard.billing_checkout_success',
+  cancel: 'dashboard.billing_checkout_cancel',
+  expired: 'dashboard.billing_checkout_expired',
+};
+
+export function useBillingCheckoutFeedback({ feedback, location, navigate, isOwner, loading, paidUpgradePendingId }) {
+  const shownPaidUpgrades = useRef(new Set());
+  const { pathname, search, state } = location;
+
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const result = String(params.get('billing') || '').toLowerCase();
+    const checkoutMessage = Object.hasOwn(CHECKOUT_MESSAGE_KEYS, result) ? CHECKOUT_MESSAGE_KEYS[result] : null;
+    if (result === 'success' && loading) return;
+
+    const paidUpgrade = isOwner && paidUpgradePendingId;
+    if (paidUpgrade && (!checkoutMessage || result === 'success') && !shownPaidUpgrades.current.has(paidUpgrade)) {
+      shownPaidUpgrades.current.add(paidUpgrade);
+      feedback.showMessage('dashboard.billing_paid_upgrade_pending');
+    }
+
+    if (!checkoutMessage) return;
+    if (result !== 'success' || !paidUpgrade) feedback.showMessage(checkoutMessage);
+    params.delete('billing');
+    const nextSearch = params.toString();
+    navigate({ pathname, search: nextSearch ? `?${nextSearch}` : '' }, { replace: true, state });
+  }, [feedback, isOwner, loading, navigate, paidUpgradePendingId, pathname, search, state]);
+}
+
+function needsCheckoutConfirmation(status) {
+  if (status?.paid_upgrade_pending_id) return true;
+  const checkoutStatus = String(status?.active_checkout_status || '').toLowerCase();
+  return !!status?.has_active_checkout
+    && ['creating', 'unknown', 'active'].includes(checkoutStatus)
+    && !(checkoutStatus === 'active' && status.active_checkout_url);
+}
 
 export function useDashboardBillingStatus({ business, isOwner }) {
   const businessId = business?.id;
@@ -9,6 +47,7 @@ export function useDashboardBillingStatus({ business, isOwner }) {
   const [billingStatus, setBillingStatus] = useState(null);
   const [billingLoading, setBillingLoading] = useState(Boolean(billingBusinessId));
   const [billingStatusLoadError, setBillingStatusLoadError] = useState(false);
+  const checkoutConfirmationPending = needsCheckoutConfirmation(billingStatus);
 
   if (previousBillingBusinessId !== billingBusinessId) {
     setPreviousBillingBusinessId(billingBusinessId);
@@ -79,10 +118,7 @@ export function useDashboardBillingStatus({ business, isOwner }) {
   }, [reloadBillingStatus, isOwner]);
 
   useEffect(() => {
-    const checkoutStatus = String(billingStatus?.active_checkout_status || '').toLowerCase();
-    if (!isOwner || !businessId || !billingStatus?.has_active_checkout
-      || (checkoutStatus === 'active' && billingStatus?.active_checkout_url)
-      || !['creating', 'unknown', 'active'].includes(checkoutStatus)) return undefined;
+    if (!isOwner || !businessId || !checkoutConfirmationPending) return undefined;
 
     let stopped = false;
     let attempts = 0;
@@ -100,9 +136,7 @@ export function useDashboardBillingStatus({ business, isOwner }) {
         if (stopped) return;
         setBillingStatus(nextStatus);
         setBillingStatusLoadError(false);
-        const nextCheckoutStatus = String(nextStatus?.active_checkout_status || '').toLowerCase();
-        if (!nextStatus?.has_active_checkout || (nextCheckoutStatus === 'active' && nextStatus?.active_checkout_url)
-          || !['creating', 'unknown', 'active'].includes(nextCheckoutStatus)) return;
+        if (!needsCheckoutConfirmation(nextStatus)) return;
       } catch {
         if (stopped) return;
       }
@@ -114,8 +148,8 @@ export function useDashboardBillingStatus({ business, isOwner }) {
       stopped = true;
       window.clearTimeout(timer);
     };
-  }, [billingStatus?.has_active_checkout, billingStatus?.active_checkout_status,
-    billingStatus?.active_checkout_url, businessId, isOwner]);
+  }, [checkoutConfirmationPending, billingStatus?.has_active_checkout, billingStatus?.active_checkout_status,
+    billingStatus?.active_checkout_url, billingStatus?.paid_upgrade_pending_id, businessId, isOwner]);
 
   useEffect(() => {
     const status = String(billingStatus?.status || '').toLowerCase();
@@ -123,7 +157,7 @@ export function useDashboardBillingStatus({ business, isOwner }) {
     const paymentStatus = String(billingStatus?.payment_method_status || '').toLowerCase();
     const awaitingConfirmation = status === 'payment_grace'
       || (['blocked', 'past_due'].includes(status) && (remaining >= 1 || paymentStatus === 'valid'));
-    if (!isOwner || !businessId || !awaitingConfirmation) return undefined;
+    if (!isOwner || !businessId || !awaitingConfirmation || billingStatus?.paid_upgrade_pending_id) return undefined;
 
     let stopped = false;
     let attempts = 0;
@@ -136,7 +170,7 @@ export function useDashboardBillingStatus({ business, isOwner }) {
         if (stopped) return;
         setBillingStatus(nextStatus);
         setBillingStatusLoadError(false);
-        if (String(nextStatus?.status || '').toLowerCase() !== status
+        if (nextStatus?.paid_upgrade_pending_id || String(nextStatus?.status || '').toLowerCase() !== status
           || (status !== 'payment_grace' && Number(nextStatus?.due_charge_count || 0) !== remaining)) return;
       } catch {
         if (stopped) return;
@@ -148,7 +182,8 @@ export function useDashboardBillingStatus({ business, isOwner }) {
       stopped = true;
       window.clearTimeout(timer);
     };
-  }, [billingStatus?.status, billingStatus?.due_charge_count, billingStatus?.payment_method_status, businessId, isOwner]);
+  }, [billingStatus?.status, billingStatus?.due_charge_count, billingStatus?.payment_method_status,
+    billingStatus?.paid_upgrade_pending_id, businessId, isOwner]);
 
   useEffect(() => {
     const syncStatus = String(billingStatus?.provider_sync_status || '').toLowerCase();
