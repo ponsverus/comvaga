@@ -1,5 +1,5 @@
 import { IMAGE_ACCEPT } from '../utils/media';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router';
 import { CalendarIcon, ProfessionalIcon, TrendingUpIcon, UsersIcon } from '../components/icons';
 import AppFooter from '../components/AppFooter';
@@ -37,7 +37,7 @@ import {
 } from './dashboard/utils';
 import { getPublicUrl } from './dashboard/api/dashboardApi';
 import { useDashboardBootstrap } from './dashboard/hooks/useDashboardBootstrap';
-import { useDashboardBillingStatus } from './dashboard/hooks/useDashboardBillingStatus';
+import { useBillingCheckoutFeedback, useDashboardBillingStatus } from './dashboard/hooks/useDashboardBillingStatus';
 import { useDashboardClients } from './dashboard/hooks/useDashboardClients';
 import { useDashboardHistory } from './dashboard/hooks/useDashboardHistory';
 import { useDashboardMetrics } from './dashboard/hooks/useDashboardMetrics';
@@ -47,12 +47,6 @@ import { useDashboardRealtime } from './dashboard/hooks/useDashboardRealtime';
 function formatCurrency(value) {
   return `R$ ${formatMoneyBR(value)}`;
 }
-
-const BILLING_CHECKOUT_MESSAGE_KEYS = {
-  success: 'dashboard.billing_checkout_success',
-  cancel: 'dashboard.billing_checkout_cancel',
-  expired: 'dashboard.billing_checkout_expired',
-};
 
 export default function Dashboard({ user, onLogout, userType = 'professional', professionalRole = null }) {
   const navigate = useNavigate();
@@ -133,6 +127,10 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     billingStatusLoadError,
     reloadBillingStatus,
   } = useDashboardBillingStatus({ business, isOwner });
+  useBillingCheckoutFeedback({
+    feedback, location, navigate, isOwner, loading: bootstrapState === 'loading' || billingLoading,
+    paidUpgradePendingId: billingStatus?.paid_upgrade_pending_id,
+  });
 
   const checkProfessionalAccess = useCallback(async (professionalId) => {
     if (!dashboardAccessGranted) {
@@ -397,27 +395,6 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
 
 
   const TAB_LABELS = { 'overview': 'Geral', 'appointments': 'Agendamentos', 'history': 'Histórico', 'clients': 'Clientes', 'services': sectionTitle, 'professionals': 'Profissionais', 'account': 'Dados', 'business-info': 'Info do negócio', 'plans': 'Planos' };
-  useEffect(() => {
-    const searchParams = new URLSearchParams(location?.search || '');
-    const billingResult = String(searchParams.get('billing') || '').toLowerCase();
-    const messageKey = BILLING_CHECKOUT_MESSAGE_KEYS[billingResult];
-    if (!messageKey) return;
-
-    feedback?.showMessage?.(messageKey);
-    searchParams.delete('billing');
-    const nextSearch = searchParams.toString();
-    navigate(
-      {
-        pathname: location.pathname,
-        search: nextSearch ? `?${nextSearch}` : '',
-      },
-      {
-        replace: true,
-        state: location.state,
-      }
-    );
-  }, [feedback, location.pathname, location?.search, location.state, navigate]);
-
   const businessId = business?.id;
   const businessSlug = business?.slug;
   const bookForClient = useCallback((client) => {

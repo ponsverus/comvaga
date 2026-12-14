@@ -6,6 +6,13 @@ export const plans = {
     screen: 'light',
     buttonText: 'OK',
   },
+  billing_paid_upgrade_pending: {
+    title: 'Upgrade em andamento',
+    body: 'O Asaas confirmou o pagamento do upgrade. Estamos verificando a troca de plano. Aguarde até o novo plano aparecer no painel antes de tentar pagar pelo mesmo upgrade outra vez.',
+    variant: 'info',
+    screen: 'light',
+    buttonText: 'OK',
+  },
   billing_checkout_cancel: {
     title: 'Checkout cancelado',
     body: 'Checkout cancelado. Você pode tentar novamente.',

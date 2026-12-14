@@ -48,6 +48,7 @@ export const dashboard = {
   business_delete_plan_active: business.business_delete_plan_active,
   business_delete_future_bookings: business.business_delete_future_bookings,
   billing_checkout_success: plans.billing_checkout_success,
+  billing_paid_upgrade_pending: plans.billing_paid_upgrade_pending,
   billing_checkout_cancel: plans.billing_checkout_cancel,
   billing_checkout_expired: plans.billing_checkout_expired,
   billing_cancel_confirm: plans.billing_cancel_confirm,

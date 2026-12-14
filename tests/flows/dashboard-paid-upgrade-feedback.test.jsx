@@ -1,0 +1,75 @@
+import { act, renderHook } from '@testing-library/react';
+import { expect, it, vi } from 'vitest';
+import { ptBR } from '../../src/feedback/messages/ptBR';
+import { fetchBusinessBillingStatus } from '../../src/pages/dashboard/api/dashboardApi';
+import { useBillingCheckoutFeedback, useDashboardBillingStatus } from '../../src/pages/dashboard/hooks/useDashboardBillingStatus';
+
+vi.mock('../../src/pages/dashboard/api/dashboardApi', () => ({ fetchBusinessBillingStatus: vi.fn() }));
+
+const paidMessage = 'dashboard.billing_paid_upgrade_pending';
+const checkoutMessage = 'dashboard.billing_checkout_success';
+const path = { pathname: '/dashboard', search: '?tab=plans&billing=success', state: { businessId: 'business' } };
+
+function renderFeedback(initial) {
+  const feedback = { showMessage: vi.fn() };
+  const navigate = vi.fn();
+  const hook = renderHook((state) => useBillingCheckoutFeedback({ feedback, navigate, ...state }), {
+    initialProps: { location: path, isOwner: true, loading: false, ...initial },
+  });
+  return { ...hook, feedback, navigate };
+}
+
+it('shows only the paid-upgrade message when a confirmed payment is already pending on checkout return', () => {
+  const { feedback, navigate, rerender } = renderFeedback({ loading: true });
+  expect(feedback.showMessage).not.toHaveBeenCalled();
+
+  rerender({ location: path, isOwner: true, loading: false, paidUpgradePendingId: 'upgrade-1' });
+  expect(feedback.showMessage.mock.calls).toEqual([[paidMessage]]);
+  expect(navigate).toHaveBeenCalledWith({ pathname: '/dashboard', search: '?tab=plans' }, { replace: true, state: path.state });
+});
+
+it('keeps generic checkout feedback when payment is not confirmed', () => {
+  const { feedback } = renderFeedback({});
+  expect(feedback.showMessage.mock.calls).toEqual([[checkoutMessage]]);
+});
+
+it('shows pending paid upgrades on a later visit and avoids duplicating the same alert after refresh', () => {
+  const state = { location: { ...path, search: '?tab=plans' }, isOwner: true, loading: false };
+  const { feedback, rerender } = renderFeedback(state);
+  expect(feedback.showMessage).not.toHaveBeenCalled();
+  rerender({ ...state, paidUpgradePendingId: 'upgrade-1' });
+  rerender({ ...state, loading: true, paidUpgradePendingId: 'upgrade-1' });
+  rerender({ ...state, paidUpgradePendingId: 'upgrade-1' });
+  rerender({ ...state, paidUpgradePendingId: 'upgrade-2' });
+  expect(feedback.showMessage.mock.calls).toEqual([[paidMessage], [paidMessage]]);
+});
+
+it('keeps paid upgrade feedback scoped to the owner and uses the approved message', () => {
+  const { feedback } = renderFeedback({ location: { ...path, search: '' }, isOwner: false, paidUpgradePendingId: 'upgrade-1' });
+  expect(feedback.showMessage).not.toHaveBeenCalled();
+
+  expect(ptBR.dashboard.billing_paid_upgrade_pending).toMatchObject({
+    title: 'Upgrade em andamento',
+    body: 'O Asaas confirmou o pagamento do upgrade. Estamos verificando a troca de plano. Aguarde até o novo plano aparecer no painel antes de tentar pagar pelo mesmo upgrade outra vez.',
+  });
+});
+
+it('checks the paid upgrade status until the new plan appears', async () => {
+  vi.useFakeTimers();
+  const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+  fetchBusinessBillingStatus
+    .mockResolvedValueOnce({ status: 'active', plan_code: 'professional', paid_upgrade_pending_id: 'upgrade-1' })
+    .mockResolvedValueOnce({ status: 'active', plan_code: 'premium', paid_upgrade_pending_id: null });
+  try {
+    const { result } = renderHook(() => useDashboardBillingStatus({ business: { id: 'business' }, isOwner: true }));
+    await act(async () => {});
+    expect(result.current.billingStatus.plan_code).toBe('professional');
+    await act(async () => vi.advanceTimersByTimeAsync(15_000));
+    expect(result.current.billingStatus.plan_code).toBe('premium');
+    await act(async () => vi.advanceTimersByTimeAsync(30_000));
+    expect(fetchBusinessBillingStatus).toHaveBeenCalledTimes(2);
+  } finally {
+    visibility.mockRestore();
+    vi.useRealTimers();
+  }
+});
