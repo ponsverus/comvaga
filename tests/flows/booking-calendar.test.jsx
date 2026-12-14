@@ -69,7 +69,7 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByRole('button', { name: 'Fechar calendário' })).toHaveFocus();
     expect(screen.getByRole('button', { name: 'Próximo mês' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /16 de novembro de 2026/i })).toHaveAttribute('aria-current', 'date');
+    expect(screen.getByRole('button', { name: 'segunda-feira, 16 de novembro de 2026' })).toHaveAttribute('aria-current', 'date');
 
     fireEvent(dialog, new Event('cancel', { bubbles: true, cancelable: true }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -139,18 +139,18 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     const { rerender } = render(<BookingCalendar {...base} todayISO={null} officialTimeUnavailable />);
 
     rerender(<BookingCalendar {...base} />);
-    expect(screen.getByText('Novembro 2026')).toBeInTheDocument();
+    expect(screen.getByText('nov 2026')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /16 de novembro de 2026/i })).toHaveAttribute('aria-current', 'date');
 
     fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }));
-    expect(screen.getByText('Dezembro 2026')).toBeInTheDocument();
+    expect(screen.getByText('dez 2026')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }));
-    expect(screen.getByText('Janeiro 2027')).toBeInTheDocument();
+    expect(screen.getByText('jan 2027')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Mês anterior' }));
-    expect(screen.getByText('Dezembro 2026')).toBeInTheDocument();
+    expect(screen.getByText('dez 2026')).toBeInTheDocument();
 
     rerender(<BookingCalendar {...base} todayISO="2026-11-17" />);
-    expect(screen.getByText('Novembro 2026')).toBeInTheDocument();
+    expect(screen.getByText('nov 2026')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /17 de novembro de 2026/i })).toHaveAttribute('aria-current', 'date');
   });
 

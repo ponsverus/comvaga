@@ -43,6 +43,7 @@ describe('DatePicker', () => {
     const onChange = vi.fn();
     render(<DatePicker value="" todayISO="2026-11-14" onChange={onChange} />);
     fireEvent.click(screen.getByRole('button', { name: /selecionar/i }));
+    expect(screen.getByText('nov 2026')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: '20' }));
     expect(onChange).toHaveBeenCalledWith('2026-11-20');
   });
