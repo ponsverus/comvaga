@@ -1,5 +1,6 @@
 import { createAdminClient } from './supabase.ts';
-import { reconcileAsaasSubscriptionCharges } from './asaas-charges.ts';
+import { listAsaasSubscriptionCharges, reconcileAsaasSubscriptionCharges } from './asaas-charges.ts';
+import { getAsaasSubscription, updateAsaasSubscriptionValueFromSync } from './billing-provider-sync.ts';
 
 const ASAAS_PROVIDER = 'asaas';
 const DEFAULT_CHECKOUT_BASE_URL = 'https://asaas.com/checkoutSession/show';
@@ -90,56 +91,6 @@ export function providerCheckoutSessionId(
   return scalarId(entity.checkoutSession)
     || scalarId(payload.checkoutSession)
     || scalarId(checkout.id);
-}
-
-function centsToReais(cents: number) {
-  return Number((Number(cents || 0) / 100).toFixed(2));
-}
-
-async function callAsaas(path: string, body: Record<string, unknown>, method = 'POST') {
-  const apiKey = requiredEnv('ASAAS_API_KEY');
-  const baseUrl = requiredEnv('ASAAS_BASE_URL').replace(/\/+$/, '');
-  const response = await fetch(`${baseUrl}${path}`, {
-    method,
-    headers: {
-      access_token: apiKey,
-      accept: 'application/json',
-      'content-type': 'application/json',
-      'User-Agent': 'Comvaga/1.0',
-    },
-    body: JSON.stringify(body),
-  });
-
-  const responseText = await response.text().catch(() => '');
-  let data: Record<string, unknown> = {};
-  try {
-    data = responseText ? JSON.parse(responseText) : {};
-  } catch {
-    data = {};
-  }
-
-  if (!response.ok) {
-    const asaasError = Array.isArray(data?.errors)
-      ? data.errors
-        .map((item: Record<string, unknown>) => item.description || item.message || item.code)
-        .filter(Boolean)
-        .join(' | ')
-      : data?.description || data?.message || responseText || JSON.stringify(data);
-    throw new Error(
-      `asaas_subscription_update_failed (${response.status}): ${String(asaasError || '').trim() || 'empty_response'}`,
-    );
-  }
-
-  return data;
-}
-
-async function updateAsaasSubscriptionValue(subscriptionId: string, plan: Record<string, unknown>) {
-  return callAsaas(`/subscriptions/${encodeURIComponent(subscriptionId)}`, {
-    value: centsToReais(Number(plan.price_cents || 0)),
-    updatePendingPayments: true,
-    externalReference: `comvaga-subscription:${plan.code}`,
-    description: `Plano ${plan.name}`,
-  }, 'PUT');
 }
 
 function isPaymentEvent(eventType: string) {
@@ -237,9 +188,59 @@ async function referenceFromCheckoutSession(admin: AdminClient, providerCheckout
   };
 }
 
+async function syncPaidUpgrade(admin: AdminClient, eventId: string, workerId: string): Promise<BillingEventOutcome> {
+  const args = { p_event_id: eventId, p_worker_id: workerId };
+  const { data: authorization, error: prepareError } = await admin.rpc('prepare_paid_billing_event_upgrade', args);
+  if (prepareError) throw prepareError;
+  if (authorization?.action !== 'sync') {
+    if (!['already_handled', 'duplicate', 'claim_lost'].includes(authorization?.action)) {
+      throw new Error('paid_upgrade_authorization_missing');
+    }
+    return { outcome: 'ignored', note: 'paid_upgrade_' + authorization.action };
+  }
+
+  const subscriptionId = String(authorization.subscription_id);
+  const priceCents = Number(authorization.price_cents);
+  const reference = `comvaga-subscription:${authorization.plan_code}`;
+  let providerResponse: Record<string, unknown> | null = null;
+  if (authorization.recovery) {
+    const observed = await getAsaasSubscription(subscriptionId);
+    if (observed.id === subscriptionId && observed.status === 'ACTIVE'
+        && typeof observed.value === 'number' && Math.round(observed.value * 100) === priceCents
+        && observed.externalReference === reference) {
+      const charges = await listAsaasSubscriptionCharges(subscriptionId, 'worker');
+      if (charges.every((charge) => charge.status !== 'PENDING' || charge.valueCents === priceCents)) {
+        providerResponse = observed;
+      }
+    }
+  }
+
+  if (!providerResponse) {
+    if (authorization.recovery) {
+      const { data: current, error } = await admin.rpc('prepare_paid_billing_event_upgrade', args);
+      if (error) throw error;
+      if (current?.action !== 'sync') return { outcome: 'ignored', note: 'paid_upgrade_authorization_changed' };
+    }
+    providerResponse = await updateAsaasSubscriptionValueFromSync({
+      provider_subscription_id: subscriptionId,
+      provider_sync_target_plan_code: authorization.plan_code,
+      provider_sync_target_plan_name: authorization.plan_name,
+      provider_sync_target_price_cents: priceCents,
+    });
+  }
+
+  const { data: confirmed, error: confirmError } = await admin.rpc('confirm_paid_billing_event_upgrade', {
+    ...args,
+    p_provider_confirmation: providerResponse,
+  });
+  if (confirmError) throw confirmError;
+  return confirmed === true ? { outcome: 'processed' } : { outcome: 'ignored', note: 'paid_upgrade_claim_lost' };
+}
+
 export async function processAsaasBillingEvent(
   admin: AdminClient,
   event: Record<string, unknown>,
+  workerId: string,
 ): Promise<BillingEventOutcome> {
   const eventId = String(event.id || '');
   const providerEventId = String(event.provider_event_id || '');
@@ -295,52 +296,9 @@ export async function processAsaasBillingEvent(
   if (checkoutEventError) throw checkoutEventError;
 
   if (action === 'upgrade' || action === 'upgrade_proration') {
-    if (!businessId || !planCode) throw new Error('upgrade_reference_missing');
     if (normalizedEventType !== 'PAYMENT_CONFIRMED') return { outcome: 'processed' };
     if (!checkoutSessionId) throw new Error('upgrade_checkout_session_missing');
-
-    const { data: subscription, error: subscriptionError } = await admin
-      .from('business_subscriptions')
-      .select('id, provider, provider_subscription_id, provider_status, canceled_at, billing_action_kind')
-      .eq('business_id', businessId)
-      .maybeSingle();
-    if (subscriptionError) throw subscriptionError;
-    if (!subscription) throw new Error('subscription_not_found');
-    if (subscription.billing_action_kind) throw new Error('billing_action_in_progress');
-    if (subscription.provider_status === 'DELETED' || subscription.canceled_at) throw new Error('subscription_not_upgradeable');
-
-    const { data: targetPlan, error: planError } = await admin
-      .from('billing_plans')
-      .select('code, name, price_cents')
-      .eq('code', planCode)
-      .eq('active', true)
-      .maybeSingle();
-    if (planError) throw planError;
-    if (!targetPlan) throw new Error('plan_not_found');
-
-    const providerSubscription = scalarId((storedReference.request || {}).providerSubscriptionId)
-      || scalarId(subscription.provider_subscription_id)
-      || subscriptionId;
-    let providerPayload: Record<string, unknown> = {};
-    if (String(subscription.provider || '').toLowerCase() === ASAAS_PROVIDER && providerSubscription) {
-      providerPayload = {
-        provider_response: await updateAsaasSubscriptionValue(providerSubscription, targetPlan),
-      };
-    }
-
-    const { error: upgradeError } = await admin.rpc('apply_paid_business_plan_upgrade', {
-      p_business_id: businessId,
-      p_plan_code: planCode,
-      p_provider_event_id: providerEventId,
-      p_provider_payload: {
-        checkout_session_id: checkoutSessionId,
-        webhook_payload: payload,
-        checkout_request: storedReference.request,
-        providerPayload,
-      },
-    });
-    if (upgradeError) throw upgradeError;
-    return { outcome: 'processed' };
+    return syncPaidUpgrade(admin, eventId, workerId);
   }
 
   if (action === 'subscription' && checkoutLifecycleEvents.has(normalizedEventType)) {

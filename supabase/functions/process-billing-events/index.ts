@@ -572,12 +572,21 @@ Deno.serve(async (req) => {
   };
 
   for (const event of events || []) {
+    let processingStarted = false;
     try {
+      const { data: started, error: startError } = await admin.rpc('begin_billing_event_processing', {
+        p_event_id: event.id,
+        p_worker_id: workerId,
+      });
+      if (startError) throw startError;
+      if (started !== true) continue;
+      processingStarted = true;
+
       if (String(event.provider || '').toLowerCase() !== 'asaas') {
         throw new Error(`unsupported_billing_provider:${String(event.provider || '')}`);
       }
 
-      const outcome = await processAsaasBillingEvent(admin, event);
+      const outcome = await processAsaasBillingEvent(admin, event, workerId);
       if (outcome.subscriptionToReconcile) {
         await reconcileAsaasSubscriptionState(
           admin,
@@ -601,6 +610,10 @@ Deno.serve(async (req) => {
       if (finishResult?.applied !== true) continue;
       summary[outcome.outcome] += 1;
     } catch (error) {
+      if (!processingStarted) {
+        console.error(`billing event ${String(event.id || '')} start failed:`, error);
+        continue;
+      }
       const message = errorMessage(error);
       const { data: retryResult, error: retryError } = await admin.rpc('retry_billing_event', {
         p_event_id: event.id,
