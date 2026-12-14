@@ -442,6 +442,25 @@ Deno.serve(async (req) => {
           return jsonResponse({ error: 'provider_subscription_missing' }, 409, req);
         }
 
+        if (providerSubscriptionId && String(subscription?.provider || '').toLowerCase() === ASAAS_PROVIDER) {
+          try {
+            const charges = await reconcileAsaasSubscriptionCharges(admin, businessId, providerSubscriptionId);
+            if (charges.some((charge) => isDueOpenCharge(charge, providerSubscriptionId, todayInSaoPaulo()))) {
+              const refreshed = await fetchBillingStatus(userClient, businessId).catch((statusError) => {
+                console.error('billing status refresh failed after upgrade debt check:', statusError);
+                return null;
+              });
+              return jsonResponse({ error: 'subscription_debt_must_be_paid', billing_status: refreshed }, 409, req);
+            }
+          } catch (chargeError) {
+            console.error('Asaas charge reconciliation failed before upgrade:', chargeError);
+            if (/asaas_.*_429/.test(errorMessage(chargeError))) {
+              return jsonResponse({ error: 'rate_limit_exceeded' }, 429, req);
+            }
+            return jsonResponse({ error: 'subscription_charge_reconciliation_pending', billing_status: statusData }, 409, req);
+          }
+        }
+
         const periodStart = subscription?.current_period_start || statusData?.current_period_start;
         const periodEnd = subscription?.current_period_end || subscription?.provider_current_period_end || statusData?.current_period_end;
         const currentPeriodPriceCents = Number(
