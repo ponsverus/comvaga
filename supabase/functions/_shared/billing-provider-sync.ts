@@ -123,7 +123,7 @@ export async function updateAsaasSubscriptionValueFromSync(status: ProviderSyncS
   }, 'PUT');
 }
 
-async function getAsaasSubscription(subscriptionId: string) {
+export async function getAsaasSubscription(subscriptionId: string) {
   return callAsaas(`/subscriptions/${encodeURIComponent(subscriptionId)}`, null, 'GET');
 }
 
