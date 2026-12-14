@@ -40,7 +40,7 @@ test('descarta o card obsoleto ao tentar novamente e abre o próximo aviso váli
 test('pula avisos obsoletos na fila ao fechar o card aberto', () => {
   let isCurrent = true;
   message('Aviso aberto');
-  message('Seção antiga', { retry: { isCurrent: () => isCurrent } });
+  message('Área antiga', { retry: { isCurrent: () => isCurrent } });
   const next = message('Próximo aviso válido');
   isCurrent = false;
 
@@ -74,16 +74,16 @@ test('descarta um card que perde a validade durante a tentativa e ignora o resul
 
 test('mantém a fila de resultados válidos quando outro card está aberto', async () => {
   const result = Promise.withResolvers();
-  const first = message('Primeira seção', {
+  const first = message('Primeira área', {
     retry: {
       run: () => result.promise,
       isCurrent: () => true,
-      success: { title: 'Primeira seção atualizada' },
+      success: { title: 'Primeira área atualizada' },
     },
   });
   const attempt = retryFeedback(first);
   dismissFeedback();
-  const second = message('Segunda seção');
+  const second = message('Segunda área');
 
   result.resolve(true);
   await attempt;
@@ -91,15 +91,15 @@ test('mantém a fila de resultados válidos quando outro card está aberto', asy
   assert.equal(getFeedbackState().payload, second);
   assert.equal(getFeedbackState().hasNext, false);
   dismissFeedback();
-  assert.equal(getFeedbackState().payload.title, 'Primeira seção atualizada');
+  assert.equal(getFeedbackState().payload.title, 'Primeira área atualizada');
 });
 
-test('mantém uma única página por falha repetida e acrescenta a recuperação', async () => {
+test('mantém uma única página por falha repetida e acrescenta o resultado quando a busca volta a funcionar', async () => {
   const saved = message('Salvo');
-  const recurringFailure = { title: 'Atualização pendente', body: 'Ainda não foi possível atualizar.' };
+  const recurringFailure = { title: 'Dados a atualizar', body: 'A nova tentativa de atualizar falhou.' };
   let result = false;
   let calls = 0;
-  message('Atualização pendente', {
+  message('Dados a atualizar', {
     sequence: saved.sequence,
     body: 'Houve um erro ao atualizar.',
     retry: {
@@ -144,23 +144,23 @@ test('mantém uma única página por falha repetida e acrescenta a recuperação
 });
 
 test('acrescenta a falha quando a nova tentativa muda os dados pendentes', async () => {
-  const initial = message('Atualização pendente', {
-    body: 'Ainda não foi possível atualizar os agendamentos e os indicadores.',
+  const initial = message('Dados a atualizar', {
+    body: 'A nova tentativa de atualizar os agendamentos e os indicadores falhou.',
     retry: {
       run: () => false,
-      failure: () => ({ body: 'Ainda não foi possível atualizar os indicadores.' }),
+      failure: () => ({ body: 'A nova tentativa de atualizar os indicadores falhou.' }),
     },
   });
   await retryFeedback(initial);
   assert.equal(getFeedbackState().hasNext, true);
   navigateFeedback('next');
-  assert.equal(getFeedbackState().payload.body, 'Ainda não foi possível atualizar os indicadores.');
+  assert.equal(getFeedbackState().payload.body, 'A nova tentativa de atualizar os indicadores falhou.');
   assert.equal(getFeedbackState().hasNext, false);
 });
 
 test('exibe a mesma falha em outro card quando a tentativa termina depois do fechamento', async () => {
   const result = Promise.withResolvers();
-  const failure = { title: 'Atualização pendente', body: 'Ainda não foi possível atualizar.' };
+  const failure = { title: 'Dados a atualizar', body: 'A nova tentativa de atualizar falhou.' };
   const first = message(failure.title, {
     body: failure.body,
     retry: { run: () => result.promise, failure: () => failure },
@@ -181,7 +181,7 @@ test('exibe a mesma falha em outro card quando a tentativa termina depois do fec
 });
 
 for (const success of [undefined, { title: 'Dados atualizados' }]) {
-  test(`retorno ausente mantém a recuperação disponível (${success ? 'com aviso de sucesso' : 'sem aviso de sucesso'})`, async () => {
+  test(`retorno ausente mantém a nova tentativa disponível (${success ? 'com aviso de sucesso' : 'sem aviso de sucesso'})`, async () => {
     let result;
     const original = message('Erro ao consultar', {
       retry: { run: () => result, success },

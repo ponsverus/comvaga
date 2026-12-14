@@ -12,6 +12,8 @@ import {
 } from '../../src/utils/publicBusinessPage.js';
 import { buildBusinessStructuredData } from '../../src/utils/businessSeo.js';
 
+const businessNumberLabel = 'Número do endere\u00e7o';
+
 test('entregas: concatena blocos em ordem crescente', () => {
   const rows = flattenServicePages({ x: { pages: { 2: [{ id: 'segundo' }], 1: [{ id: 'primeiro' }] } } });
   assert.deepEqual(rows.map(x => x.id), ['primeiro', 'segundo']);
@@ -135,7 +137,7 @@ test('limites de texto contam caracteres como o PostgreSQL', () => {
   assert.equal(limitFieldText('a😀b', 2), 'a😀');
 });
 
-test('valida o formato comercial e normaliza CEP e UF para a gravação', () => {
+test('valida o formato comercial e normaliza CEP e UF para salvar os dados', () => {
   const values = { zip_code: '12345-678', state: 'mg', slug: 'loja-central' };
   assert.equal(getBusinessFormatError(values), null);
   assert.deepEqual(normalizeBusinessAddressFields(values), { zip_code: '12345678', state: 'MG' });
@@ -146,14 +148,14 @@ test('valida o formato comercial e normaliza CEP e UF para a gravação', () => 
   assert.equal(getBusinessFormatError({ slug: 'a'.repeat(81) }), 'signupProfessional.business_slug_invalid');
 });
 
-test('limita número do endereço e redes sociais preservando os formatos usados pelo negócio', () => {
+test('limita o campo de número e os campos de redes sociais sem perder os formatos usados pelo negócio', () => {
   assert.equal(getBusinessTextLimitError({ number: 'S/N', instagram: '@comvaga', facebook: 'https://facebook.com/comvaga' }), null);
-  assert.equal(getBusinessTextLimitError({ number: 'a'.repeat(21) }).field, 'Número do endereço');
+  assert.equal(getBusinessTextLimitError({ number: 'a'.repeat(21) }).field, businessNumberLabel);
   assert.equal(getBusinessTextLimitError({ instagram: 'a'.repeat(501) }).field, 'Instagram');
   assert.equal(getBusinessTextLimitError({ facebook: 'a'.repeat(501) }).field, 'Facebook');
 });
 
-test('reutiliza avisos específicos para as restrições de negócios', () => {
+test('reutiliza os avisos específicos dos limites e formatos de negócios', () => {
   const rejection = (name) => ({
     code: '23514',
     message: `new row for relation "businesses" violates check constraint "${name}"`,
@@ -163,13 +165,13 @@ test('reutiliza avisos específicos para as restrições de negócios', () => {
   assert.deepEqual(getBusinessConstraintAlert(rejection('businesses_announcement_length_check')), { key: 'alerts.business_announcement_invalid' });
   assert.deepEqual(getBusinessConstraintAlert(rejection('businesses_number_max_length')), {
     key: 'alerts.text_too_long',
-    params: { field: 'Número do endereço', limit: FIELD_LIMITS.businesses_number },
+    params: { field: businessNumberLabel, limit: FIELD_LIMITS.businesses_number },
   });
   assert.equal(getBusinessConstraintAlert(rejection('unknown_constraint')), null);
   assert.equal(getBusinessConstraintAlert({ ...rejection('businesses_zip_code_format_check'), code: '42501' }), null);
 });
 
-test('detecta tabulações no anúncio sem bloquear pontuação ou acentos', () => {
+test('detecta caracteres Tab no anúncio e aceita sinais de escrita e acentos', () => {
   assert.equal(hasBusinessAnnouncementControlCharacters('OFERTA\tHOJE'), true);
   assert.equal(hasBusinessAnnouncementControlCharacters('OFERTA: SÓ HOJE!'), false);
 });

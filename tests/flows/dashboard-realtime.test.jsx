@@ -35,7 +35,7 @@ function startRealtime(activeTab = 'appointments') {
   };
 }
 
-it('atualiza só a aba aberta e agrupa mudanças das abas fechadas', async () => {
+it('atualiza só a aba aberta e agrupa as novidades das abas fechadas', async () => {
   const realtime = startRealtime('plans');
   realtime.emit('INSERT');
   await realtime.advance();
@@ -66,7 +66,7 @@ it.each([
   ['INSERT', '2026-06-09'],
   ['UPDATE', '2026-06-11'],
   ['DELETE', undefined],
-])('atualiza os cartões visíveis no evento %s (%s)', async (eventType, date) => {
+])('atualiza os cards visíveis no evento %s (%s)', async (eventType, date) => {
   const realtime = startRealtime('plans');
   realtime.emit(eventType, date);
   expect(realtime.refreshOverview).not.toHaveBeenCalled();
@@ -80,7 +80,7 @@ it.each([
   expect(realtime.refreshOverview).toHaveBeenCalledTimes(1);
 });
 
-it('mantém pendente uma mudança que chegou durante a consulta', async () => {
+it('mantém pendente um evento que chegou durante a consulta', async () => {
   const realtime = startRealtime();
   const firstRefresh = Promise.withResolvers();
   realtime.refreshAppointments.mockReturnValueOnce(firstRefresh.promise);
@@ -96,7 +96,7 @@ it('mantém pendente uma mudança que chegou durante a consulta', async () => {
   expect(realtime.refreshOverview).not.toHaveBeenCalled();
 });
 
-it('não repete uma consulta com falha até receber outro evento ou voltar à aba', async () => {
+it('após uma falha, só repete a consulta ao receber outro evento ou voltar à aba', async () => {
   const realtime = startRealtime();
   realtime.refreshAppointments.mockRejectedValueOnce(new Error('Falha na consulta'));
   realtime.emit('INSERT');
@@ -109,7 +109,7 @@ it('não repete uma consulta com falha até receber outro evento ou voltar à ab
   expect(realtime.refreshAppointments).toHaveBeenCalledTimes(2);
 });
 
-it('descarta eventos e consultas da inscrição anterior ao trocar de negócio', async () => {
+it('descarta eventos e consultas do canal anterior ao trocar de negócio', async () => {
   const realtime = startRealtime();
   const firstRefresh = Promise.withResolvers();
   realtime.refreshAppointments.mockReturnValueOnce(firstRefresh.promise);
@@ -131,7 +131,7 @@ it('descarta eventos e consultas da inscrição anterior ao trocar de negócio',
   expect(supabase.channel).toHaveBeenLastCalledWith('appointments:other-business');
 });
 
-it('atualiza os cartões na reconexão e deixa a agenda para quando for aberta', async () => {
+it('atualiza os cards ao restabelecer o canal e só recarrega a agenda quando ela é aberta', async () => {
   const realtime = startRealtime('plans');
   await act(async () => realtime.rerender({
     activeTab: 'plans', businessId: 'business-id', partnerProfessionalId: 'partner',
@@ -163,7 +163,7 @@ it('atualiza os cartões na reconexão e deixa a agenda para quando for aberta',
   expect(realtime.refreshAppointments).toHaveBeenCalledTimes(1);
 });
 
-it('mantém a inscrição na virada do dia e recarrega a agenda com a nova data', async () => {
+it('mantém o canal ativo na virada do dia e recarrega a agenda com a nova data', async () => {
   const realtime = startRealtime();
   const firstRefresh = Promise.withResolvers();
   realtime.refreshAppointments.mockReturnValueOnce(firstRefresh.promise);

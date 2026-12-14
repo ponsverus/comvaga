@@ -126,8 +126,8 @@ function renderDashboardMutations(config) {
 }
 
 it.each(['written and loaded', 'written but not loaded', 'rejected'])(
-  'distingue o resultado da criação de uma aula da recarga (%s)', async (outcome) => {
-    if (outcome === 'rejected') dashboardApi.insertService.mockRejectedValueOnce(new Error('Falha na gravação'));
+  'distingue o resultado de salvar uma nova aula do resultado da recarga (%s)', async (outcome) => {
+    if (outcome === 'rejected') dashboardApi.insertService.mockRejectedValueOnce(new Error('Falha ao salvar'));
     const reloadServices = vi.fn().mockResolvedValue(true);
     if (outcome === 'written but not loaded') reloadServices.mockRejectedValueOnce(new Error('Falha na consulta'));
     const { result } = renderDashboardMutations({
@@ -205,7 +205,7 @@ it('mantém em silêncio a nova tentativa descartada de atualizar os dados do ne
   expect(reloadBusiness).toHaveBeenCalledTimes(2);
 });
 
-it('pede nova consulta quando o salvamento foi confirmado mas a recarga não informa o resultado', async () => {
+it('pede nova consulta quando o salvamento foi confirmado mas a recarga termina sem retorno', async () => {
   const reloadBusiness = vi.fn().mockResolvedValueOnce(undefined).mockResolvedValueOnce(true);
   const { result } = renderDashboardMutations({ reloadBusiness, formInfo: { name: 'Negócio', phone: '' } });
   await act(async () => expect(await result.current.saveBusinessInfo()).toBe(true));

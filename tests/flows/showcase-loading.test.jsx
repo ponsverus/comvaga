@@ -60,7 +60,7 @@ beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   api.profile.mockResolvedValue({
     id: 'business', slug: 'teste', name: 'Vitrine Teste', theme: 'light',
-    business_type: 'Educação', business_group: 'classes',
+    business_type: 'Ensino', business_group: 'classes',
   });
   api.professionals.mockResolvedValue([{ id: 'professional', name: 'Ana' }]);
   api.services.mockResolvedValue([]);
@@ -69,11 +69,11 @@ beforeEach(() => {
   api.publishReview.mockResolvedValue(undefined);
 });
 
-it('usa o perfil inicial da URL e carrega as seções enquanto atualiza o perfil em segundo plano', async () => {
+it('usa o perfil inicial da URL e carrega as áreas da Vitrine enquanto atualiza o perfil em segundo plano', async () => {
   const profileRefresh = Promise.withResolvers();
   const initialBusiness = {
     id: 'business', slug: 'teste', name: 'Vitrine Inicial', theme: 'light',
-    business_type: 'Educação', business_group: 'classes',
+    business_type: 'Ensino', business_group: 'classes',
   };
   api.profile.mockReturnValueOnce(profileRefresh.promise);
   api.gallery.mockResolvedValueOnce([{ id: 'photo', path: 'foto.webp' }]);
@@ -93,7 +93,7 @@ it('descarta uma falha da carga inicial depois de trocar de Vitrine', async () =
   api.gallery.mockReturnValueOnce(firstGallery.promise);
   api.profile.mockImplementation(async (slug) => ({
     id: slug, slug, name: slug === 'teste' ? 'Vitrine Teste' : 'Vitrine Outra', theme: 'light',
-    business_type: 'Educação', business_group: 'classes',
+    business_type: 'Ensino', business_group: 'classes',
   }));
   loadStorefront();
   await screen.findByRole('heading', { name: 'Vitrine Teste' });
@@ -151,7 +151,7 @@ it('abre outro aviso se a nova tentativa da galeria falhar após fechar o card',
   expect(api.gallery).toHaveBeenCalledTimes(2);
 });
 
-it('busca galeria e depoimentos antes dos profissionais e só consulta serviços após receber os IDs', async () => {
+it('busca galeria e depoimentos antes dos profissionais e só consulta o catálogo após receber os IDs', async () => {
   let resolveProfessionals;
   api.professionals.mockImplementation(
     () => new Promise((resolve) => { resolveProfessionals = resolve; }),
@@ -193,7 +193,7 @@ it('só oferece tentar novamente profissionais quando a consulta deles falha', a
   expect(api.services).not.toHaveBeenCalled();
 });
 
-it('mantém as duas ações disponíveis se a tentativa falhar com o card aberto no tema escuro', async () => {
+it('mantém Fechar e Tentar novamente disponíveis se a tentativa falhar com o card aberto no tema escuro', async () => {
   api.profile.mockResolvedValueOnce({ id: 'business', slug: 'teste', name: 'Vitrine Teste', theme: 'dark' });
   api.gallery.mockRejectedValue(new Error('indisponível'));
   loadStorefront();
@@ -246,7 +246,7 @@ it('confirma o envio antes de atualizar a lista e mantém só o sucesso quando a
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
-it('pagina o aviso de atualização e tenta de novo só a leitura', async () => {
+it('divide o aviso de recarga em páginas e repete apenas a leitura', async () => {
   let completeRetry;
   api.reviews.mockResolvedValueOnce([])
     .mockRejectedValueOnce(new Error('consulta indisponível'))
@@ -312,7 +312,7 @@ it('preserva as notas atualizadas quando o perfil inicial termina depois do depo
   const backgroundProfile = Promise.withResolvers();
   const initialBusiness = {
     id: 'business', slug: 'teste', name: 'Vitrine Inicial', theme: 'light',
-    business_type: 'Educação', business_group: 'classes', preview_rating: 3,
+    business_type: 'Ensino', business_group: 'classes', preview_rating: 3,
     professional_ratings: [{ id: 'professional', rating: 2.5, count: 1 }],
   };
   api.profile.mockReturnValueOnce(backgroundProfile.promise)
@@ -337,10 +337,10 @@ it('preserva as notas atualizadas quando o perfil inicial termina depois do depo
   expect(screen.queryByText('2.5')).not.toBeInTheDocument();
 });
 
-it('mantém a atualização pendente se a consulta não trouxer o perfil da Vitrine', async () => {
+it('mantém a recarga pendente quando a consulta retorna sem o perfil da Vitrine', async () => {
   const profile = {
     id: 'business', slug: 'teste', name: 'Vitrine Teste', theme: 'light',
-    business_type: 'Educação', business_group: 'classes',
+    business_type: 'Ensino', business_group: 'classes',
   };
   api.profile.mockResolvedValueOnce(profile).mockResolvedValueOnce(null).mockResolvedValueOnce(profile);
   api.reviews.mockResolvedValueOnce([]).mockResolvedValue([publishedReview]);
@@ -375,7 +375,7 @@ it('abre um card separado se a leitura falhar depois de fechar o sucesso', async
   expect(api.publishReview).toHaveBeenCalledOnce();
 });
 
-it('mantém o aviso de envio quando a gravação é que falha', async () => {
+it('mostra o aviso de erro no envio quando salvar o depoimento falha', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   api.publishReview.mockRejectedValueOnce(new Error('envio recusado'));
   await publishReview();
@@ -390,7 +390,7 @@ const reviewRows = (prefix, count) => Array.from({ length: count }, (_, index) =
   rating: 5,
 }));
 
-it('oferece Fechar e Tentar novamente na falha da paginação e avança sem aviso se a leitura funcionar', async () => {
+it('oferece Fechar e Tentar novamente se a busca por mais depoimentos falhar e carrega o lote sem aviso se a nova tentativa der certo', async () => {
   let finishRetry;
   api.reviews.mockResolvedValueOnce(reviewRows('Primeira página', 13))
     .mockRejectedValueOnce(new Error('consulta indisponível'))
@@ -413,7 +413,7 @@ it('oferece Fechar e Tentar novamente na falha da paginação e avança sem avis
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
-it.each([true, false])('ao trocar de Vitrine cancela a paginação e descarta o resultado anterior (%s)', async (requestSucceeds) => {
+it.each([true, false])('ao trocar de Vitrine cancela a busca pela próxima página de depoimentos e descarta o resultado anterior (%s)', async (requestSucceeds) => {
   let finishOldPage;
   let oldSignal;
   api.profile.mockImplementation(async (slug) => ({ id: slug, slug, name: slug, theme: 'light' }));
@@ -438,7 +438,7 @@ it.each([true, false])('ao trocar de Vitrine cancela a paginação e descarta o 
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
-it('uma resposta da primeira visita não avança a página ao voltar para a mesma Vitrine', async () => {
+it('ignora a próxima página de depoimentos da primeira visita ao voltar para a mesma Vitrine', async () => {
   let finishOldPage;
   let visits = 0;
   api.profile.mockImplementation(async (slug) => ({ id: slug, slug, name: slug }));
@@ -478,7 +478,7 @@ function observeGallery() {
   return callbacks;
 }
 
-it('pausa a paginação automática da galeria e repete somente o lote que falhou', async () => {
+it('pausa a busca automática por mais fotos e repete somente o lote que falhou', async () => {
   const callbacks = observeGallery();
   const failedRetry = Promise.withResolvers();
   const successfulRetry = Promise.withResolvers();
@@ -565,7 +565,7 @@ it.each([true, false])('ao trocar de Vitrine descarta as fotos ou o erro do lote
 const serviceRows = (businessId, count, totalCount, start = 0) => Array.from({ length: count }, (_, index) => ({
   id: `${businessId}-${start + index}`,
   professional_id: `${businessId}-professional`,
-  name: `${businessId} serviço ${start + index}`,
+  name: `${businessId} serv ${start + index}`,
   total_count: totalCount,
   duration_minutes: 30,
   price: 35,
@@ -579,7 +579,7 @@ function mockServiceStorefronts() {
   api.services.mockImplementation(async (id) => serviceRows(id, id === 'teste' ? 6 : 1, id === 'teste' ? 13 : 1));
 }
 
-it.each([true, false])('ao trocar de Vitrine interrompe a paginação de serviços e descarta o retorno anterior (%s)', async (requestSucceeds) => {
+it.each([true, false])('ao trocar de Vitrine interrompe a busca por mais servs e descarta o retorno anterior (%s)', async (requestSucceeds) => {
   let finishOldPage;
   let oldSignal;
   mockServiceStorefronts();
@@ -596,7 +596,7 @@ it.each([true, false])('ao trocar de Vitrine interrompe a paginação de serviç
   expect(oldSignal.aborted).toBe(false);
 
   fireEvent.click(screen.getByRole('link', { name: 'Abrir outra Vitrine' }));
-  expect(await screen.findByRole('button', { name: 'Agendar outra serviço 0' })).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Agendar outra serv 0' })).toBeVisible();
   expect(oldSignal.aborted).toBe(true);
 
   await act(async () => finishOldPage());
@@ -607,14 +607,14 @@ it.each([true, false])('ao trocar de Vitrine interrompe a paginação de serviç
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
-it('usa o mesmo sinal para carregar as páginas de serviços em sequência na Vitrine atual', async () => {
+it('usa o mesmo sinal para carregar em ordem as páginas de servs da Vitrine atual', async () => {
   mockServiceStorefronts();
   api.servicesPage.mockResolvedValueOnce({ rows: serviceRows('teste', 6, 13, 6), totalCount: 13 })
     .mockResolvedValueOnce({ rows: serviceRows('teste', 1, 13, 12), totalCount: 13 });
   loadStorefront();
   fireEvent.click(await screen.findByRole('button', { name: 'Página 3' }));
 
-  expect(await screen.findByRole('button', { name: 'Agendar teste serviço 12' })).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Agendar teste serv 12' })).toBeVisible();
   const [[firstId, firstPage], [secondId, secondPage]] = api.servicesPage.mock.calls;
   expect(firstId).toBe('teste-professional');
   expect(secondId).toBe(firstId);
