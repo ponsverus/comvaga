@@ -3,6 +3,7 @@ import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import Showcase from '../../src/pages/Showcase';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
+import { ptBR } from '../../src/feedback/messages/ptBR.js';
 
 const api = vi.hoisted(() => ({
   profile: vi.fn(),
@@ -144,7 +145,7 @@ it('abre outro aviso se a nova tentativa da galeria falhar após fechar o card',
   fireEvent.click(within(card).getByRole('button', { name: 'Fechar', exact: true }));
   await act(async () => rejectGallery(new Error('indisponível')));
   const result = await screen.findByRole('dialog', { name: 'Galeria indisponível' });
-  expect(within(result).getByText('Ainda não foi possível atualizar esta seção. Tente novamente.')).toBeVisible();
+  expect(within(result).getByText(ptBR.alerts.section_refresh_failed.body)).toBeVisible();
   expect(within(result).queryByRole('button', { name: 'Anterior' })).not.toBeInTheDocument();
   expect(within(result).getByRole('button', { name: 'Tentar novamente' })).toBeEnabled();
   expect(api.gallery).toHaveBeenCalledTimes(2);
@@ -206,7 +207,7 @@ it('mantém as duas ações disponíveis se a tentativa falhar com o card aberto
   expect(within(card).getByRole('button', { name: 'Fechar', exact: true })).toBeEnabled();
   expect(within(card).queryByRole('button', { name: 'Tentar novamente' })).not.toBeInTheDocument();
   fireEvent.click(next);
-  expect(within(card).getByText('Ainda não foi possível atualizar esta seção. Tente novamente.')).toBeVisible();
+  expect(within(card).getByText(ptBR.alerts.section_refresh_failed.body)).toBeVisible();
   expect(within(card).getByRole('button', { name: 'Anterior' })).toBeEnabled();
   expect(within(card).getByRole('button', { name: 'Tentar novamente' })).toBeEnabled();
   expect(within(card).getByRole('button', { name: 'Fechar', exact: true })).toBeEnabled();

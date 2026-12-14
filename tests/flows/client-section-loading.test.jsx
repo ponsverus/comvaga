@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import ClientArea from '../../src/pages/ClientArea';
 import { PAGE_SIZE } from '../../src/pages/clientArea/utils';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
+import { ptBR } from '../../src/feedback/messages/ptBR.js';
 import { dismissFeedback, getFeedbackState } from '../../src/feedback/feedbackStore';
 
 const api = vi.hoisted(() => ({
@@ -96,13 +97,13 @@ it('registra duas falhas na abertura e só repete a consulta da aba solicitada',
 it('mantém o atendimento visível e libera Depoimento quando a checagem se recupera em silêncio', async () => {
   api.fetchReviewedBookings.mockRejectedValueOnce(unavailable).mockRejectedValueOnce(unavailable);
   renderClient();
-  const warning = await screen.findByRole('dialog', { name: 'Notas e depoimentos indisponíveis' });
+  const warning = await screen.findByRole('dialog', { name: ptBR.clientArea.section_load_errors.reviews.title });
   expect(screen.getByText('Agenda de teste')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Depoimento' })).not.toBeInTheDocument();
 
   fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
   fireEvent.click(await within(warning).findByRole('button', { name: 'Próxima' }));
-  expect(within(warning).getByText(/Ainda não foi possível/)).toBeVisible();
+  expect(within(warning).getByText(ptBR.alerts.section_refresh_failed.body)).toBeVisible();
   fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   expect(screen.getByRole('button', { name: 'Depoimento' })).toBeVisible();

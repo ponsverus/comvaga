@@ -1,6 +1,7 @@
 import { act, fireEvent, renderHook, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
+import { ptBR } from '../../src/feedback/messages/ptBR.js';
 import { useFeedback } from '../../src/feedback/useFeedback';
 import { useClientActivity } from '../../src/pages/clientArea/useClientActivity';
 import { useDashboardMutations } from '../../src/pages/dashboard/hooks/useDashboardMutations';
@@ -18,6 +19,8 @@ vi.mock('../../src/pages/dashboard/api/dashboardApi', () => dashboardApi);
 const appointment = { id: 'booking', professional_id: 'professional', status: 'scheduled' };
 const proceed = async () => true;
 const noop = () => {};
+const { alerts } = ptBR;
+const refreshTargets = alerts.action_refresh_targets;
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -27,7 +30,7 @@ beforeEach(() => {
 async function showRefreshWarning(successTitle) {
   const success = await screen.findByRole('dialog', { name: successTitle });
   fireEvent.click(await within(success).findByRole('button', { name: 'Próxima' }));
-  return screen.findByRole('dialog', { name: 'Atualização pendente' });
+  return screen.findByRole('dialog', { name: alerts.action_refresh_failed.title });
 }
 
 it.each([true, false])('mantém o cancelamento e mostra o resultado da nova leitura depois de fechar (%s)', async (readSucceeded) => {
@@ -59,9 +62,12 @@ it.each([true, false])('mantém o cancelamento e mostra o resultado da nova leit
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   await act(async () => finishRetry());
 
-  const title = readSucceeded ? 'Dados atualizados' : 'Atualização pendente';
+  const title = readSucceeded ? alerts.action_refresh_succeeded.title : alerts.action_refresh_retry_failed.title;
   const retryResult = await screen.findByRole('dialog', { name: title });
-  if (!readSucceeded) expect(within(retryResult).getByText(/Ainda não foi possível atualizar/)).toBeVisible();
+  if (!readSucceeded) {
+    const body = alerts.action_refresh_retry_failed.body.replace('{data}', refreshTargets.appointments);
+    expect(within(retryResult).getByText(body)).toBeVisible();
+  }
   expect(within(retryResult).queryByRole('button', { name: 'Anterior' })).not.toBeInTheDocument();
   expect(result.current.appointmentsByStatus.canceled[0].id).toBe(appointment.id);
   expect(clientApi.cancelClientAppointment).toHaveBeenCalledOnce();
@@ -89,10 +95,10 @@ it.each([
   await act(() => result.current[method](appointment));
   expect(applyAppointmentStatus).toHaveBeenCalledExactlyOnceWith(appointment.id, status);
   const warning = await showRefreshWarning(title);
-  expect(within(warning).getByText(/Houve um erro ao atualizar a lista de agendamentos/)).toBeVisible();
+  expect(within(warning).getByText(alerts.action_refresh_failed.body.replace('{data}', refreshTargets.appointments))).toBeVisible();
   fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
   fireEvent.click(await within(warning).findByRole('button', { name: 'Próxima' }));
-  const success = await screen.findByRole('dialog', { name: 'Dados atualizados' });
+  const success = await screen.findByRole('dialog', { name: alerts.action_refresh_succeeded.title });
   expect(within(success).getByRole('button', { name: 'Anterior' })).toBeEnabled();
   expect(dashboardApi[write]).toHaveBeenCalledOnce();
   expect(reloadAppointments).toHaveBeenCalledTimes(2);
@@ -132,10 +138,10 @@ it.each(['written and loaded', 'written but not loaded', 'rejected'])(
 
     if (outcome === 'written but not loaded') {
       const warning = await showRefreshWarning('Aula criada');
-      expect(within(warning).getByText(/atualizar a lista de aulas/)).toBeVisible();
+      expect(within(warning).getByText(alerts.action_refresh_failed.body.replace('{data}', refreshTargets.catalog.classes))).toBeVisible();
       fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
       fireEvent.click(await within(warning).findByRole('button', { name: 'Próxima' }));
-      expect(await screen.findByRole('dialog', { name: 'Dados atualizados' })).toBeVisible();
+      expect(await screen.findByRole('dialog', { name: alerts.action_refresh_succeeded.title })).toBeVisible();
       expect(reloadServices).toHaveBeenCalledTimes(2);
     } else {
       const dialog = await screen.findByRole('dialog', { name: outcome === 'rejected' ? /Erro/ : 'Aula criada' });
@@ -155,10 +161,10 @@ it('repete só a recarga que falhou após excluir um profissional', async () => 
   await act(() => result.current.deleteProfessional({ id: 'removed' }));
 
   const warning = await showRefreshWarning('Profissional excluído');
-  expect(within(warning).getByText(/atualizar a lista de aulas/)).toBeVisible();
+  expect(within(warning).getByText(alerts.action_refresh_failed.body.replace('{data}', refreshTargets.catalog.classes))).toBeVisible();
   fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
   fireEvent.click(await within(warning).findByRole('button', { name: 'Próxima' }));
-  const success = await screen.findByRole('dialog', { name: 'Dados atualizados' });
+  const success = await screen.findByRole('dialog', { name: alerts.action_refresh_succeeded.title });
   expect(dashboardApi.deletePartnerProfessional).toHaveBeenCalledOnce();
   expect(reloadProfessionals).toHaveBeenCalledOnce();
   expect(reloadServices).toHaveBeenCalledTimes(2);
@@ -175,10 +181,10 @@ it('mantém o retorno de salvamento ao fechar o formulário de dados do negócio
   await act(async () => expect(await result.current.saveBusinessInfo()).toBe(true));
 
   const warning = await showRefreshWarning('Salvo');
-  expect(within(warning).getByText(/atualizar os dados do negócio/)).toBeVisible();
+  expect(within(warning).getByText(alerts.action_refresh_failed.body.replace('{data}', refreshTargets.business))).toBeVisible();
   fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
   fireEvent.click(await within(warning).findByRole('button', { name: 'Próxima' }));
-  const success = await screen.findByRole('dialog', { name: 'Dados atualizados' });
+  const success = await screen.findByRole('dialog', { name: alerts.action_refresh_succeeded.title });
   expect(dashboardApi.updateBusinessInfo).toHaveBeenCalledOnce();
   expect(reloadBusiness).toHaveBeenCalledTimes(2);
   fireEvent.click(within(success).getByRole('button', { name: 'OK' }));
@@ -205,10 +211,10 @@ it('pede nova consulta quando o salvamento foi confirmado mas a recarga não inf
   await act(async () => expect(await result.current.saveBusinessInfo()).toBe(true));
 
   const warning = await showRefreshWarning('Salvo');
-  expect(within(warning).getByText(/Não foi possível confirmar a atualização da tela/)).toBeVisible();
+  expect(within(warning).getByText(alerts.refresh_unconfirmed.body)).toBeVisible();
   fireEvent.click(within(warning).getByRole('button', { name: 'Tentar novamente' }));
   fireEvent.click(await within(warning).findByRole('button', { name: 'Próxima' }));
-  const success = await screen.findByRole('dialog', { name: 'Dados atualizados' });
+  const success = await screen.findByRole('dialog', { name: alerts.action_refresh_succeeded.title });
   expect(dashboardApi.updateBusinessInfo).toHaveBeenCalledOnce();
   expect(reloadBusiness).toHaveBeenCalledTimes(2);
   fireEvent.click(within(success).getByRole('button', { name: 'OK' }));
