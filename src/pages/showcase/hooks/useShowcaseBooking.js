@@ -78,22 +78,11 @@ export function useShowcaseBooking({
 
   const requireLogin = useCallback(async () => {
     if (!bookingAllowed) {
-      alertKey(
-        'schedule_blocked',
-        'Agenda indisponível',
-        'Este negócio precisa ativar um plano para receber novos agendamentos.',
-        'Entendi'
-      );
+      alertKey('schedule_blocked');
       return false;
     }
     if (!user) {
-      const ok = await confirmKey(
-        'schedule_need_login_confirm',
-        'Login necessário',
-        'Você precisa fazer login para agendar. Deseja fazer login agora?',
-        'Ir para login',
-        'Mais tarde'
-      );
+      const ok = await confirmKey('schedule_need_login_confirm');
       if (ok) navigate('/login');
       return false;
     }
@@ -102,12 +91,7 @@ export function useShowcaseBooking({
       return false;
     }
     if (userType !== 'client' && !isAssistedBooking) {
-      alertKey(
-        'schedule_only_client',
-        'Uso restrito',
-        'Você está logado como PROFISSIONAL. Para agendar, entre como CLIENTE.',
-        'Entendi'
-      );
+      alertKey('schedule_only_client');
       return false;
     }
     if (!todayISO) {

@@ -33,11 +33,11 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
 
   const showPartnerAlert = (msg) => {
     feedback.showCustom({
-      title: 'Login parceiro',
+      title: msgs.alert_title,
       body: msg.body,
       variant: msg.variant,
       screen: msg.variant === 'success' ? 'light' : 'dark',
-      buttonText: 'OK',
+      buttonText: ptBR.alerts.actions.ok,
     });
   };
 

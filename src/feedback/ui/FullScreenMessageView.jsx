@@ -3,6 +3,7 @@ import { Info } from 'lucide-react';
 import { AlertIcon } from '../../components/icons';
 import ModalDialog from '../../components/ModalDialog';
 import FeedbackPaginationActions from './FeedbackPaginationActions';
+import { ptBR } from '../messages/ptBR';
 
 const toneByVariant = {
   success: {
@@ -181,7 +182,7 @@ export default function FullScreenMessageView({
                 onClick={closeWithCancel}
                 className={`h-11 rounded-button border px-5 text-xs font-normal uppercase transition-colors ${secondaryClass}`}
               >
-                {payload.cancelText || 'Cancelar'}
+                {payload.cancelText || ptBR.alerts.actions.cancel}
               </button>
             ) : null}
             <PrimaryAction
@@ -189,7 +190,7 @@ export default function FullScreenMessageView({
               ref={!isConfirm && !isPrompt ? initialFocusRef : undefined}
               className={`h-11 rounded-button px-5 text-xs font-normal uppercase transition-colors disabled:cursor-wait disabled:opacity-60 ${actionHref ? 'inline-flex items-center justify-center' : ''} ${isConfirm || isPrompt ? '' : 'w-full'} ${tone.buttonClass}`}
             >
-              {payload.confirmText || payload.buttonText || 'OK'}
+              {payload.confirmText || payload.buttonText || ptBR.alerts.actions.ok}
             </PrimaryAction>
           </div>
         )}

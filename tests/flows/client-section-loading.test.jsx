@@ -96,7 +96,7 @@ it('registra duas falhas na abertura e só repete a consulta da aba solicitada',
 it('mantém o atendimento visível e libera Depoimento quando a checagem se recupera em silêncio', async () => {
   api.fetchReviewedBookings.mockRejectedValueOnce(unavailable).mockRejectedValueOnce(unavailable);
   renderClient();
-  const warning = await screen.findByRole('dialog', { name: 'Avaliações indisponíveis' });
+  const warning = await screen.findByRole('dialog', { name: 'Notas e depoimentos indisponíveis' });
   expect(screen.getByText('Agenda de teste')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Depoimento' })).not.toBeInTheDocument();
 

@@ -2,12 +2,33 @@ import { MEDIA_LIMITS } from '../../../utils/mediaLimits.js';
 import { FIELD_LIMITS } from '../../../utils/fieldLimits.js';
 
 const formatNumber = new Intl.NumberFormat('pt-BR');
+const pdfError = { variant: 'danger', screen: 'dark' };
 
 export const alerts = {
-  refresh_actions: {
+  actions: {
+    ok: 'OK',
+    cancel: 'Cancelar',
+    previous: 'Anterior',
+    next: 'Próxima',
     retry: 'Tentar novamente',
     retrying: 'Carregando...',
     close: 'Fechar',
+  },
+  missing_message: {
+    title: 'Aviso',
+    body: 'Mensagem inexistente: {key}',
+    variant: 'danger',
+    screen: 'dark',
+  },
+  pdf_prepare_error: {
+    ...pdfError,
+    title: '{section}',
+    body: 'Falha ao preparar o PDF. Recarregue a página e tente novamente.',
+  },
+  pdf_share_error: {
+    ...pdfError,
+    title: 'Compartilhamento',
+    body: 'Falha ao compartilhar o PDF. Tente novamente.',
   },
   action_refresh_targets: {
     appointments: 'a lista de agendamentos',

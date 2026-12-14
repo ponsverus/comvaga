@@ -1,4 +1,5 @@
 export const clientArea = {
+  bookings_title: 'Agendamentos',
   section_load_errors: {
     appointments: {
       title: 'Agendamentos indisponíveis',

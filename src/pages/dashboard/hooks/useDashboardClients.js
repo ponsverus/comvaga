@@ -96,7 +96,7 @@ export function useDashboardClients({ businessId }) {
         console.error('Dashboard clients load more error:', error);
         message = ptBR.dashboard.inline_errors.clients_load_more_error;
       }
-      feedback.showCustom({ title: 'Clientes', body: message, variant: 'danger', screen: 'dark', buttonText: 'OK' });
+      feedback.showCustom({ title: ptBR.dashboard.alert_titles.clients, body: message, variant: 'danger', screen: 'dark', buttonText: ptBR.alerts.actions.ok });
     } finally {
       if (isCurrent()) setClientsLoadingMore(false);
     }

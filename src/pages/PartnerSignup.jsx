@@ -32,11 +32,11 @@ export default function PartnerSignup() {
 
   const showPartnerAlert = (msg) => {
     feedback.showCustom({
-      title: 'Cadastro parceiro',
+      title: msgs.alert_title,
       body: msg.body,
       variant: msg.variant,
       screen: 'dark',
-      buttonText: 'OK',
+      buttonText: ptBR.alerts.actions.ok,
     });
   };
 

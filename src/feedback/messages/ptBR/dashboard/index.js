@@ -5,6 +5,11 @@ import { appointments } from './appointments.js';
 import { overview } from './overview.js';
 
 export const dashboard = {
+  alert_titles: {
+    clients: 'Clientes',
+    history: 'Histórico',
+    plans: 'Planos',
+  },
   section_load_errors: {
     appointments: {
       title: 'Agendamentos indisponíveis',
@@ -102,6 +107,7 @@ export const dashboard = {
   billing_trial_total_header: plans.billing_trial_total_header,
   billing_trial_active_header: plans.billing_trial_active_header,
   billing_plans_load_error: plans.billing_plans_load_error,
+  billing_rate_limit: plans.billing_rate_limit,
   billing_checkout_timeout: plans.billing_checkout_timeout,
   billing_checkout_reconciliation_pending: plans.billing_checkout_reconciliation_pending,
   billing_checkout_record_pending: plans.billing_checkout_record_pending,

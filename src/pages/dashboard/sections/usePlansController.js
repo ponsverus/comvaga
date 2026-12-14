@@ -11,6 +11,7 @@ import {
 import { setBusinessPlan } from '../../../api/businessesApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { useFeedback } from '../../../feedback/useFeedback';
+import { ptBR } from '../../../feedback/messages/ptBR';
 import { isScheduledDowngradeSync } from '../utils';
 import {
   billingRateLimitMessage,
@@ -49,7 +50,7 @@ export function usePlansController({
   const [cancelingDowngrade, setCancelingDowngrade] = useState(false);
   const [cancelingCheckout, setCancelingCheckout] = useState(false);
   const showPlanAlert = useCallback((body, variant = 'danger') => {
-    feedback.showCustom({ title: 'Planos', body, variant, screen: 'dark', buttonText: 'OK' });
+    feedback.showCustom({ title: ptBR.dashboard.alert_titles.plans, body, variant, screen: 'dark', buttonText: ptBR.alerts.actions.ok });
   }, [feedback]);
 
   useEffect(() => {

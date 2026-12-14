@@ -43,7 +43,7 @@ describe('Fluxo simulado de escolha e abertura do agendamento', () => {
     const { result } = renderHook(() => useShowcaseBooking(props));
     await act(async () => result.current.handleBookNow(ana, [corte]));
     expect(result.current.flow.step).toBe('idle');
-    expect(props.alertKey).toHaveBeenCalledWith('schedule_blocked', expect.any(String), expect.any(String), expect.any(String));
+    expect(props.alertKey).toHaveBeenCalledWith('schedule_blocked');
   });
 
   it('solicita login ao visitante e navega se autorizado', async () => {
@@ -60,7 +60,7 @@ describe('Fluxo simulado de escolha e abertura do agendamento', () => {
     const { result } = renderHook(() => useShowcaseBooking(props));
     await act(async () => result.current.handleBookNow(ana, [corte]));
     expect(result.current.flow.step).toBe('idle');
-    expect(props.alertKey).toHaveBeenCalledWith('schedule_only_client', expect.any(String), expect.any(String), expect.any(String));
+    expect(props.alertKey).toHaveBeenCalledWith('schedule_only_client');
   });
 
   it('busca horario oficial quando ausente', async () => {

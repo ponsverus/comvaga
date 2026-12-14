@@ -141,20 +141,15 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
       presentation: 'showcase',
       sequence,
       variant,
-      title: title || getMsg('generic_title', 'Aviso'),
+      title: title || showcaseMessages.generic_title,
       body: body || '',
-      buttonText: buttonText || 'OK',
+      buttonText: buttonText || ptBR.alerts.actions.ok,
     });
-  }, [getMsg, showCustom]);
+  }, [showCustom, showcaseMessages]);
 
-  const alertKey = useCallback((key, fallbackTitle, fallbackBody, fallbackBtn = 'OK') => {
-    const m = showcaseMessages?.[key];
-    openAlert({
-      title: m?.title || fallbackTitle || getMsg('generic_title', 'Aviso'),
-      body: m?.body || fallbackBody || '',
-      buttonText: m?.buttonText || fallbackBtn || 'OK',
-    });
-  }, [getMsg, openAlert, showcaseMessages]);
+  const alertKey = useCallback((key) => {
+    openAlert(showcaseMessages[key]);
+  }, [openAlert, showcaseMessages]);
 
   const handleServicesPageError = () => {
     openAlert({
@@ -167,17 +162,10 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     showRetryableAlert(showcaseMessages.reviews_load_more_error, retry);
   };
 
-  const confirmKey = useCallback((key, fallbackTitle, fallbackBody, fallbackConfirm = 'Confirmar', fallbackCancel = 'Cancelar') => {
+  const confirmKey = useCallback((key) => {
     if (!feedbackScopeRef.current) return Promise.resolve(false);
-    const m = showcaseMessages?.[key];
-    return confirmCustom({
-      presentation: 'showcase',
-      title: m?.title || fallbackTitle || getMsg('generic_title', 'Confirmar'),
-      body: m?.body || fallbackBody || '',
-      confirmText: m?.confirmText || fallbackConfirm,
-      cancelText: m?.cancelText || fallbackCancel,
-    });
-  }, [confirmCustom, getMsg, showcaseMessages]);
+    return confirmCustom({ ...showcaseMessages[key], presentation: 'showcase' });
+  }, [confirmCustom, showcaseMessages]);
 
   const isProfessional = user && userType === 'professional';
   const calendarPlatformMode = useMemo(() => getCalendarPlatformMode(), []);
@@ -203,7 +191,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
 
   const toggleFavorite = async () => {
     if (!user) {
-      alertKey('favorite_need_login', 'Login necessário', 'É necessário login para favoritar.', 'Entendi');
+      alertKey('favorite_need_login');
       return;
     }
     if (!userType) {
@@ -211,11 +199,11 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
       return;
     }
     if (userType !== 'client') {
-      alertKey('favorite_only_client', 'Acesso exclusivo', 'Apenas CLIENTE pode favoritar negócios.', 'Entendi');
+      alertKey('favorite_only_client');
       return;
     }
     if (!business?.id) {
-      alertKey('favorite_invalid_business', 'Negócio inválido', 'Negócio inválido.', 'Entendi');
+      alertKey('favorite_invalid_business');
       return;
     }
     try {
@@ -225,19 +213,13 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
         openAlert(ptBR.alerts.rate_limit_exceeded);
         return;
       }
-      alertKey('favorite_toggle_error', 'Erro', 'Erro ao favoritar. Tente novamente.', 'OK');
+      alertKey('favorite_toggle_error');
     }
   };
 
   const openReview = async () => {
     if (!user) {
-      const ok = await confirmKey(
-        'review_need_login_confirm',
-        'Login necessário',
-        'Você precisa fazer login para deixar um depoimento. Deseja fazer login agora?',
-        'Ir para login',
-        'Mais tarde'
-      );
+      const ok = await confirmKey('review_need_login_confirm');
       if (ok) navigate('/login');
       return;
     }
@@ -246,7 +228,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
       return;
     }
     if (userType !== 'client') {
-      alertKey('review_only_client', 'Acesso exclusivo', 'Apenas CLIENTE pode deixar depoimentos.', 'Entendi');
+      alertKey('review_only_client');
       return;
     }
     setReviewRating(0);
@@ -256,13 +238,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
 
   const submitReview = async () => {
     if (!user) {
-      const ok = await confirmKey(
-        'review_need_login_confirm',
-        'Login necessário',
-        'Você precisa fazer login para deixar um depoimento. Deseja fazer login agora?',
-        'Ir para login',
-        'Mais tarde'
-      );
+      const ok = await confirmKey('review_need_login_confirm');
       if (ok) navigate('/login');
       return;
     }
@@ -271,11 +247,11 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
       return;
     }
     if (userType !== 'client') {
-      alertKey('review_only_client', 'Acesso exclusivo', 'Apenas CLIENTE pode deixar depoimentos.', 'Entendi');
+      alertKey('review_only_client');
       return;
     }
     if (!business?.id) {
-      alertKey('review_invalid_business', 'Negócio inválido', 'Negócio inválido.', 'Entendi');
+      alertKey('review_invalid_business');
       return;
     }
     if (!Number.isInteger(reviewRating) || reviewRating < 1 || reviewRating > 5) return;
@@ -287,15 +263,11 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     } catch (error) {
       if (!isCurrent()) return;
       if (isRateLimitError(error)) {
-        alertKey('review_rate_limit', 'Limite de depoimentos atingido', 'Você já enviou muitos depoimentos hoje. Tente novamente mais tarde.', 'Entendi');
+        alertKey('review_rate_limit');
         return;
       }
       console.error('Showcase review send error:', error);
-      openAlert({
-        title: getMsg('review_send_error_title', 'Erro ao enviar depoimento'),
-        body: getMsg('review_send_error_body', 'Tente novamente em instantes.'),
-        buttonText: getMsg('common_ok', 'Entendi'),
-      });
+      alertKey('review_send_error');
       return;
     }
 

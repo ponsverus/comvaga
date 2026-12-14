@@ -278,13 +278,7 @@ export default function BookingsSection({
     setPreparationFailed(true);
     if (preparationAlertShownRef.current) return;
     preparationAlertShownRef.current = true;
-    feedback.showCustom({
-      title: 'Agendamentos',
-      body: 'Falha ao preparar o PDF. Recarregue a página e tente novamente.',
-      variant: 'danger',
-      screen: 'dark',
-      buttonText: 'OK',
-    });
+    feedback.showMessage('alerts.pdf_prepare_error', { section: ptBR.clientArea.bookings_title });
   }, [feedback]);
 
   useEffect(() => {
@@ -351,13 +345,7 @@ export default function BookingsSection({
       await shareHistoryPdf(file);
     } catch (error) {
       console.error('Falha ao compartilhar PDF do cliente.', error);
-      feedback.showCustom({
-        title: 'Compartilhamento',
-        body: 'Falha ao compartilhar o PDF. Tente novamente.',
-        variant: 'danger',
-        screen: 'dark',
-        buttonText: 'OK',
-      });
+      feedback.showMessage('alerts.pdf_share_error');
     } finally {
       shareLock.current = false;
       setSharingId(null);
