@@ -123,7 +123,7 @@ it.each([
   ['saída do painel', 'owner', 2, 'REQUEST_TIMEOUT', 'Confira o envio da última foto'],
   ['troca de negócio', 'owner', 2, 'gallery_upload_pending', 'Confira o envio da última foto'],
   ['saída do painel', 'other-user', 2, 'REQUEST_TIMEOUT', null],
-])('trata o lote na %s (sessão %s, %i fotos, resultado %s)', async (mode, sessionUserId, fileCount, outcome, warningTitle) => {
+])('trata o lote na %s (conta %s, %i fotos, resultado %s)', async (mode, sessionUserId, fileCount, outcome, warningTitle) => {
   const inFlight = Promise.withResolvers();
   const files = Array.from({ length: fileCount }, (_, index) => new File(['image'], `foto-${index}.webp`));
   uploadMedia.mockReset().mockResolvedValueOnce('first-photo').mockReturnValueOnce(inFlight.promise);
@@ -162,7 +162,7 @@ it.each([
   ['saída do painel', 'other-user', 'REQUEST_TIMEOUT', null],
   ['troca de negócio', 'owner', 'confirmado', null],
   ['mesmo negócio', 'owner', 'REQUEST_TIMEOUT', 'Erro ao atualizar logo'],
-])('trata o resultado da logo na %s (sessão %s, resultado %s)', async (mode, sessionUserId, outcome, title) => {
+])('trata o resultado da logo na %s (conta %s, resultado %s)', async (mode, sessionUserId, outcome, title) => {
   const inFlight = Promise.withResolvers();
   const file = new File(['image'], 'logo.webp');
   uploadMedia.mockReset().mockReturnValueOnce(inFlight.promise);
@@ -185,14 +185,14 @@ it.each([
   if (title) {
     const card = await screen.findByRole('dialog', { name: title });
     if (mode !== 'mesmo negócio') {
-      expect(within(card).getByText(/Reenvie a nova logo apenas se a troca ainda não aparecer/)).toBeVisible();
+      expect(within(card).getByText(ptBR.dashboard.logo_upload_unconfirmed.body)).toBeVisible();
     }
     fireEvent.click(within(card).getByRole('button', { name: mode === 'mesmo negócio' ? 'OK' : 'Entendi' }));
   }
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
-it('sai durante a preparação da logo sem iniciar o envio ou apresentar aviso tardio', async () => {
+it('sai enquanto a logo é preparada, sem iniciar o envio ou mostrar aviso tardio', async () => {
   const conversion = Promise.withResolvers();
   const file = new File(['image'], 'logo.webp');
   uploadMedia.mockReset();
@@ -205,7 +205,7 @@ it('sai durante a preparação da logo sem iniciar o envio ou apresentar aviso t
   await waitFor(() => expect(convertImageToWebp).toHaveBeenCalledOnce());
   rerender({ businessId: 'new' });
   await act(async () => {
-    conversion.reject(new Error('Conversão não concluída'));
+    conversion.reject(new Error('Falha ao converter a logo'));
     await upload;
   });
 
