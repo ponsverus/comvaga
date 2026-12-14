@@ -173,7 +173,7 @@ export const showcase = {
   },
   review_refresh_succeeded: {
     title: 'Depoimentos atualizados',
-    body: 'A lista de depoimentos e as notas estão atualizadas.',
+    body: 'A lista de depoimentos e as notas foram atualizadas.',
     variant: 'success',
   },
   review_refresh_error: {
