@@ -43,18 +43,18 @@ export const alerts = {
     },
   },
   action_refresh_failed: {
-    title: 'Atualização pendente',
-    body: 'A ação foi concluída. Houve um erro ao atualizar {data}.',
+    title: 'Dados a atualizar',
+    body: 'A tarefa foi concluída. Houve um erro ao atualizar {data}.',
     variant: 'warning',
   },
   refresh_unconfirmed: {
-    title: 'Atualização pendente',
-    body: 'Não foi possível confirmar a atualização da tela. Tente atualizar novamente.',
+    title: 'Dados a atualizar',
+    body: 'Ainda falta confirmar se a tela foi atualizada. Tente atualizar de novo.',
     variant: 'warning',
   },
   action_refresh_retry_failed: {
-    title: 'Atualização pendente',
-    body: 'Ainda não foi possível atualizar {data}.',
+    title: 'Dados a atualizar',
+    body: 'A nova tentativa de atualizar {data} falhou.',
     variant: 'warning',
   },
   action_refresh_succeeded: {
@@ -69,11 +69,11 @@ export const alerts = {
   },
   section_loading: 'Carregando dados...',
   section_refresh_failed: {
-    body: 'Ainda não foi possível atualizar esta seção. Tente novamente.',
+    body: 'A tentativa de atualizar esta parte da tela falhou. Tente novamente.',
   },
   section_refresh_succeeded: {
-    title: 'Seção atualizada',
-    body: 'O conteúdo da seção está atualizado.',
+    title: 'Área atualizada',
+    body: 'O conteúdo desta área está atualizado.',
     variant: 'success',
   },
   text_truncated: {
@@ -92,7 +92,7 @@ export const alerts = {
   },
   business_announcement_invalid: {
     title: 'Anúncio inválido',
-    body: `Revise o texto do anúncio. Remova tabulações ou outros caracteres invisíveis e use até ${FIELD_LIMITS.businesses_announcement} caracteres.`,
+    body: `Revise o texto do anúncio. Remova os caracteres inseridos com a tecla Tab e outros caracteres invisíveis e use até ${FIELD_LIMITS.businesses_announcement} caracteres.`,
     variant: 'warning',
     screen: 'dark',
     buttonText: 'OK',
