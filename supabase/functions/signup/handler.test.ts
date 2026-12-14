@@ -83,7 +83,7 @@ Deno.test('checa o pedido e respeita a cota sem consultar a conta', async () => 
   assert.equal(reservations, 1);
 });
 
-Deno.test('4.096 bytes são aceitos e 4.097 bytes são recusados antes de reservar o cadastro', async () => {
+Deno.test('aceita 4.096 bytes e recusa 4.097 bytes antes de reservar o cadastro', async () => {
   const handler = createSignupHandler({
     reserve: () => Promise.resolve('cooldown'),
     process: () => { throw new Error('unexpected account creation'); },
