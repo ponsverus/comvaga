@@ -54,7 +54,7 @@ async function renderDashboard(firstPage = []) {
   return { ...hook, props };
 }
 
-it('impede que uma recarga mais antiga sobrescreva a agenda após uma ação', async () => {
+it('impede que uma recarga mais antiga sobrescreva a agenda após salvar', async () => {
   const { result } = await renderDashboard();
   const realtime = Promise.withResolvers();
   fetchAppointmentsBusiness
@@ -69,7 +69,7 @@ it('impede que uma recarga mais antiga sobrescreva a agenda após uma ação', a
   expect(fetchAppointmentsBusiness).toHaveBeenCalledTimes(3);
 });
 
-it('reaproveita a consulta iniciada depois que a ação foi salva', async () => {
+it('reaproveita a consulta da agenda iniciada após salvar', async () => {
   const { result } = await renderDashboard();
   const realtime = Promise.withResolvers();
   fetchAppointmentsBusiness.mockReturnValueOnce(realtime.promise);
@@ -91,7 +91,7 @@ const serviceRow = (prefix, professionalId) => ({
   id: `${prefix}-service`, professional_id: professionalId, total_count: 12,
 });
 
-it('descarta páginas de galeria e serviços atrasadas após trocar de negócio', async () => {
+it('descarta páginas atrasadas da galeria e do catálogo após trocar de negócio', async () => {
   const olderGallery = Promise.withResolvers();
   const olderServices = Promise.withResolvers();
   fetchBusinessById.mockImplementation(async (id) => ({ id, owner_id: 'owner' }));
@@ -130,7 +130,7 @@ it('descarta páginas de galeria e serviços atrasadas após trocar de negócio'
   expect(Object.keys(result.current.servicePagesByProfessional)).toEqual(['other-professional']);
 });
 
-it('cancela a página antiga de serviços ao substituir a primeira página do catálogo', async () => {
+it('cancela a busca da página antiga ao substituir a primeira página do catálogo', async () => {
   const olderServices = Promise.withResolvers();
   fetchServicesFirstPages.mockResolvedValueOnce([serviceRow('old', 'professional')])
     .mockResolvedValueOnce([serviceRow('new', 'professional')]);
@@ -224,7 +224,7 @@ it('mantém na agenda os dias atuais após a virada mesmo se a recarga falhar', 
   expect(result.current.appointments).toEqual([updated, tomorrow]);
 });
 
-it('isola duas falhas de carga e recupera apenas a seção pedida', async () => {
+it('isola duas falhas de carga e recarrega apenas a área solicitada', async () => {
   const failure = new Error('Consulta indisponível');
   fetchServicesFirstPages.mockRejectedValueOnce(failure).mockResolvedValueOnce([]);
   fetchAppointmentsBusiness.mockRejectedValueOnce(failure);
@@ -309,7 +309,7 @@ it('preserva nome e logo quando uma recarga anterior do negócio termina por úl
   expect(result.current.business).toEqual(latest);
 });
 
-it('só a primeira página mais recente da galeria substitui as fotos e invalida a paginação', async () => {
+it('só a primeira página mais recente da galeria substitui as fotos e invalida as buscas por páginas seguintes', async () => {
   const olderReload = Promise.withResolvers();
   const olderPage = Promise.withResolvers();
   const initialPhotos = galleryPage('original');
@@ -377,7 +377,7 @@ it('mantém independentes as recargas do negócio e da galeria', async () => {
   expect(result.current.galleryItems).toEqual([{ id: 'foto' }]);
 });
 
-it('confirma a recarga quando o catálogo passa a ter zero serviços', async () => {
+it('confirma a recarga quando o catálogo fica vazio', async () => {
   fetchServicesFirstPages.mockResolvedValueOnce([serviceRow('old', 'professional')]).mockResolvedValueOnce([]);
   const { result } = await renderDashboard();
   await waitFor(() => expect(result.current.services.map(({ id }) => id)).toEqual(['old-service']));
