@@ -1,10 +1,10 @@
 import { act, renderHook } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { ptBR } from '../../src/feedback/messages/ptBR';
-import { fetchBusinessBillingStatus } from '../../src/pages/dashboard/api/dashboardApi';
+import { fetchBusinessBillingStatus } from '../../src/pages/dashboard/api/dashboardBillingApi';
 import { useBillingCheckoutFeedback, useDashboardBillingStatus } from '../../src/pages/dashboard/hooks/useDashboardBillingStatus';
 
-vi.mock('../../src/pages/dashboard/api/dashboardApi', () => ({ fetchBusinessBillingStatus: vi.fn() }));
+vi.mock('../../src/pages/dashboard/api/dashboardBillingApi', () => ({ fetchBusinessBillingStatus: vi.fn() }));
 
 const paidMessage = 'dashboard.billing_paid_upgrade_pending';
 const checkoutMessage = 'dashboard.billing_checkout_success';

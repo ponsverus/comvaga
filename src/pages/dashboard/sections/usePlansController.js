@@ -7,7 +7,7 @@ import {
   fetchBillingPlans,
   recoverAsaasSubscriptionPayment,
   reactivateAsaasSubscription,
-} from '../api/dashboardApi';
+} from '../api/dashboardBillingApi';
 import { setBusinessPlan } from '../../../entities/business/businessesApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { useFeedback } from '../../../feedback/useFeedback';

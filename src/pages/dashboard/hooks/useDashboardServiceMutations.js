@@ -2,13 +2,7 @@ import { ptBR } from '../../../feedback/messages/ptBR.js';
 import { FIELD_LIMITS, exceedsFieldLimit } from '../../../utils/fieldLimits';
 import { useState } from 'react';
 import { EMPTY_SERVICE_FORM, toNumberOrNull, toUpperClean } from '../utils';
-import {
-  activateService,
-  deleteServiceSafely,
-  deactivateService,
-  insertService,
-  updateServiceById,
-} from '../api/dashboardApi';
+import { activateService, deleteServiceSafely, deactivateService, insertService, updateServiceById } from '../api/dashboardServicesApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 
 const MAX_SERVICE_DURATION_MINUTES = 600;

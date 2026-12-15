@@ -31,10 +31,15 @@ import PlansSection from './sections/PlansSection';
 import { DEFAULT_PROFESSIONAL_AVAILABILITY, WEEKDAYS } from '../../entities/professional/availability';
 import {
   EMPTY_SERVICE_FORM,
-  compareAppointmentDateTimeDesc,
   getBizLabel,
 } from './utils';
-import { getPublicUrl } from './api/dashboardApi';
+import { getPublicUrl } from '../../utils/storage';
+import {
+  groupAppointmentsByProfessional,
+  groupServicesByProfessional,
+  countServicesByProfessional,
+  getProfessionalRevenue,
+} from './dashboardViewData';
 import { useDashboardBootstrap } from './hooks/useDashboardBootstrap';
 import { useBillingCheckoutFeedback, useDashboardBillingStatus } from './hooks/useDashboardBillingStatus';
 import { useDashboardClients } from './hooks/useDashboardClients';
@@ -358,34 +363,27 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     setShowEditProfessional,
   });
 
-  const appointmentsByProfessional = useMemo(() => {
-    const fonte = partnerProfessionalId
-      ? appointments.filter(a => a.professional_id === partnerProfessionalId)
-      : appointments;
-    const map = new Map();
-    for (const a of fonte) { const pid = a.professional_id || a.professionals?.id || 'sem-prof'; const name = a.professionals?.name || 'Profissional'; if (!map.has(pid)) map.set(pid, { pid, name, items: [] }); map.get(pid).items.push(a); }
-    const groups = Array.from(map.values()).map(gr => ({ ...gr, items: gr.items.slice().sort(compareAppointmentDateTimeDesc) }));
-    const sort_order = new Map((professionals || []).map((p, idx) => [p.id, idx]));
-    groups.sort((a, b) => (sort_order.get(a.pid) ?? 9999) - (sort_order.get(b.pid) ?? 9999));
-    return groups;
-  }, [appointments, professionals, partnerProfessionalId]);
-
-  const servicesByProfessional = useMemo(() => {
-    const map = new Map(); for (const p of professionals) map.set(p.id, []); for (const s of services) { if (!map.has(s.professional_id)) map.set(s.professional_id, []); map.get(s.professional_id).push(s); } return map;
-  }, [professionals, services]);
-
-  const servicesCountByProfessional = useMemo(() => {
-    const map = new Map();
-    for (const p of professionals) {
-      const total = servicePagesByProfessional?.[p.id]?.totalCount;
-      map.set(p.id, Number.isFinite(Number(total)) ? Number(total) : (servicesByProfessional.get(p.id) || []).length);
-    }
-    return map;
-  }, [servicePagesByProfessional, servicesByProfessional, professionals]);
-
-  const todayProfessionalRevenue   = useMemo(() => { const arr = todayMetrics?.today?.by_professional || []; if (!Array.isArray(arr)) return []; return arr.map(x => { if (!x) return null; const name = String(x.name ?? '').trim(); const amount = Number(x.revenue ?? x.amount ?? 0); if (!name) return null; return [name, Number.isFinite(amount) ? amount : 0]; }).filter(Boolean).sort((a, b) => Number(b[1]) - Number(a[1])); }, [todayMetrics]);
-  const filteredProfessionalRevenue = useMemo(() => { const arr = metricsDay?.selected_day?.by_professional || []; if (!Array.isArray(arr)) return []; return arr.map(x => { if (!x) return null; const name = String(x.name ?? '').trim(); const amount = Number(x.revenue ?? x.amount ?? 0); if (!name) return null; return [name, Number.isFinite(amount) ? amount : 0]; }).filter(Boolean).sort((a, b) => Number(b[1]) - Number(a[1])); }, [metricsDay]);
-  const periodProfessionalRevenue = useMemo(() => { const arr = periodMetrics?.period?.by_professional || []; if (!Array.isArray(arr)) return []; return arr.map(x => { if (!x) return null; const name = String(x.name ?? '').trim(); const amount = Number(x.revenue ?? x.amount ?? 0); const percentageChange = x.delta_percent === null || x.delta_percent === undefined ? null : Number(x.delta_percent); if (!name) return null; return [name, Number.isFinite(amount) ? amount : 0, Number(x.completed || 0), Number.isFinite(percentageChange) ? percentageChange : null]; }).filter(Boolean).sort((a, b) => Number(b[1]) - Number(a[1])); }, [periodMetrics]);
+  const appointmentsByProfessional = useMemo(
+    () => groupAppointmentsByProfessional(appointments, professionals, partnerProfessionalId),
+    [appointments, professionals, partnerProfessionalId],
+  );
+  const servicesByProfessional = useMemo(
+    () => groupServicesByProfessional(professionals, services),
+    [professionals, services],
+  );
+  const servicesCountByProfessional = useMemo(
+    () => countServicesByProfessional(professionals, servicePagesByProfessional, servicesByProfessional),
+    [professionals, servicePagesByProfessional, servicesByProfessional],
+  );
+  const todayProfessionalRevenue = useMemo(
+    () => getProfessionalRevenue(todayMetrics?.today?.by_professional), [todayMetrics],
+  );
+  const filteredProfessionalRevenue = useMemo(
+    () => getProfessionalRevenue(metricsDay?.selected_day?.by_professional), [metricsDay],
+  );
+  const periodProfessionalRevenue = useMemo(
+    () => getProfessionalRevenue(periodMetrics?.period?.by_professional, { includePeriodStats: true }), [periodMetrics],
+  );
   const topRevenue = metricsTopCards?.revenue_today || {};
   const topAppointments = metricsTopCards?.appointments_today || {};
   const topProfessionals = metricsTopCards?.professionals || {};

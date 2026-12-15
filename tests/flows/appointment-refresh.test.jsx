@@ -14,7 +14,19 @@ const dashboardApi = vi.hoisted(() => ({
 
 vi.mock('../../src/supabase', () => ({ supabase: {} }));
 vi.mock('../../src/pages/clientArea/api/clientAreaApi', () => clientApi);
-vi.mock('../../src/pages/dashboard/api/dashboardApi', () => dashboardApi);
+vi.mock('../../src/pages/dashboard/api/dashboardAppointmentsApi', () => ({
+  cancelProfessionalAppointment: dashboardApi.cancelProfessionalAppointment,
+  completeAppointmentProfessional: dashboardApi.completeAppointmentProfessional,
+}));
+vi.mock('../../src/pages/dashboard/api/dashboardServicesApi', () => ({
+  insertService: dashboardApi.insertService,
+}));
+vi.mock('../../src/pages/dashboard/api/dashboardProfessionalsApi', () => ({
+  deletePartnerProfessional: dashboardApi.deletePartnerProfessional,
+}));
+vi.mock('../../src/pages/dashboard/api/dashboardBusinessApi', () => ({
+  updateBusinessInfo: dashboardApi.updateBusinessInfo,
+}));
 
 const appointment = { id: 'booking', professional_id: 'professional', status: 'scheduled' };
 const proceed = async () => true;

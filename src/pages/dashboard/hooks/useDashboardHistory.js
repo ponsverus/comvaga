@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HISTORY_PAGE_SIZE, compareAppointmentDateTimeDesc } from '../utils';
-import { fetchAppointmentsBusiness } from '../api/dashboardApi';
+import { fetchAppointmentsBusiness } from '../api/dashboardAppointmentsApi';
 import { useFeedback } from '../../../feedback/useFeedback';
 
 export function useDashboardHistory({
