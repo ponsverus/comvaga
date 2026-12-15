@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import ClientArea from '../../src/pages/ClientArea';
+import ClientArea from '../../src/pages/clientArea/ClientArea';
 import { PAGE_SIZE } from '../../src/pages/clientArea/utils';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
 import { ptBR } from '../../src/feedback/messages/ptBR.js';
@@ -22,7 +22,7 @@ vi.mock('../../src/supabase', () => ({
   },
 }));
 vi.mock('../../src/pages/clientArea/api/clientAreaApi', () => api);
-vi.mock('../../src/utils/appointmentPdf', () => ({
+vi.mock('../../src/features/appointments/appointmentPdf', () => ({
   createHistoryPdfFile: vi.fn(), shareHistoryPdf: vi.fn(), loadHistoryPdfRenderer: async () => ({}),
 }));
 

@@ -2,8 +2,8 @@ import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusines
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
-import { setBusinessPlan } from '../api/businessesApi';
-import { completeOwnerBusinessOnboarding, fetchOwnerResumeData } from './api/createBusinessApi';
+import { setBusinessPlan } from '../entities/business/businessesApi';
+import { completeOwnerBusinessOnboarding, fetchOwnerResumeData } from '../features/businessOnboarding/createBusinessApi';
 import { useFeedback } from '../feedback/useFeedback';
 import { ptBR } from '../feedback/messages/ptBR';
 import { ProfessionalIcon } from '../components/icons';

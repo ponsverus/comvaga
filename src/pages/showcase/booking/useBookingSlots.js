@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ptBR } from '../../feedback/messages/ptBR.js';
-import { supabase } from '../../supabase';
-import { withAuthRetry } from '../../utils/authSession';
+import { ptBR } from '../../../feedback/messages/ptBR.js';
+import { supabase } from '../../../supabase';
+import { withAuthRetry } from '../../../utils/authSession';
 
 function timeToMin(t) {
   if (!t) return 0;

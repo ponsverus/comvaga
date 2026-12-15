@@ -8,7 +8,7 @@ import { useFeedback } from '../feedback/useFeedback';
 import { withAuthRetry } from '../utils/authSession';
 import { invokeProtectedAction } from '../utils/protectedAction';
 import { getRequestErrorKey } from '../utils/requestError';
-import { fetchOwnerBusinessCount } from '../api/businessesApi';
+import { fetchOwnerBusinessCount } from '../entities/business/businessesApi';
 import AccountDataSection from './dashboard/sections/AccountDataSection';
 
 export default function ProfessionalAccount({ user, onLogout, professionalRole = null }) {

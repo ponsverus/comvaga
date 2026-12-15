@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import ProfessionalSelect from '../../../components/ProfessionalSelect';
+import ProfessionalSelect from './ProfessionalSelect';
 
 function ServiceFieldRow({ label, children, hint, last = false }) {
   return (

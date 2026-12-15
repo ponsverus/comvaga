@@ -2,9 +2,9 @@ import { supabase } from '../../../supabase';
 import { withAuthRetry, withPublicAuthRetry } from '../../../utils/authSession';
 import { invokeProtectedAction } from '../../../utils/protectedAction';
 import { fetchOfficialDatePayload } from '../../../utils/officialDate';
-import { mapPublicBusinessProfile } from '../../../utils/publicBusinessPage';
+import { mapPublicBusinessProfile } from '../publicBusinessPage';
 import { getEffectiveServicePrice } from '../../../utils/money';
-import { mapShowcaseServiceRow, SERVICES_PAGE_SIZE } from '../../../utils/services';
+import { mapShowcaseServiceRow, SERVICES_PAGE_SIZE } from '../../../entities/service/servicePages';
 
 export { getPublicUrl } from '../../../utils/storage';
 

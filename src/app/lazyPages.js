@@ -41,9 +41,9 @@ function lazyRoute(loader, pageName) {
     }
   });
 }
-export const Dashboard = lazyRoute(() => import('../pages/Dashboard'), 'Dashboard');
+export const Dashboard = lazyRoute(() => import('../pages/dashboard/Dashboard'), 'Dashboard');
 export const Showcase = lazyRoute(() => import('../pages/showcase/Showcase'), 'Showcase');
-export const ClientArea = lazyRoute(() => import('../pages/ClientArea'), 'ClientArea');
+export const ClientArea = lazyRoute(() => import('../pages/clientArea/ClientArea'), 'ClientArea');
 export const CreateBusiness = lazyRoute(() => import('../pages/CreateBusiness'), 'CreateBusiness');
 export const ProfessionalAccount = lazyRoute(() => import('../pages/ProfessionalAccount'), 'ProfessionalAccount');
 export const SelectBusiness = lazyRoute(() => import('../pages/SelectBusiness'), 'SelectBusiness');

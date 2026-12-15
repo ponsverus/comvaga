@@ -16,7 +16,7 @@ import {
 import { useDashboardBootstrap } from '../../src/pages/dashboard/hooks/useDashboardBootstrap';
 
 vi.mock('../../src/supabase', () => ({ supabase: {} }));
-vi.mock('../../src/api/businessesApi', () => ({ fetchOwnerBusinessCount: vi.fn().mockResolvedValue(1) }));
+vi.mock('../../src/entities/business/businessesApi', () => ({ fetchOwnerBusinessCount: vi.fn().mockResolvedValue(1) }));
 vi.mock('../../src/pages/dashboard/api/dashboardApi', () => ({
   fetchAppointmentsBusiness: vi.fn(),
   fetchBusinessById: vi.fn(),

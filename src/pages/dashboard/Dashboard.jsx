@@ -1,48 +1,48 @@
-import { IMAGE_ACCEPT } from '../utils/media';
+import { IMAGE_ACCEPT } from '../../utils/media';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router';
-import { CalendarIcon, ProfessionalIcon, TrendingUpIcon, UsersIcon } from '../components/icons';
-import AppFooter from '../components/AppFooter';
-import SectionLoadStatus from '../components/SectionLoadStatus';
-import { ptBR } from '../feedback/messages/ptBR';
-import { useSectionLoadFeedback } from '../feedback/useSectionLoadFeedback';
-import MobileImagePickerButton from '../components/MobileImagePickerButton';
+import { CalendarIcon, ProfessionalIcon, TrendingUpIcon, UsersIcon } from '../../components/icons';
+import AppFooter from '../../components/AppFooter';
+import SectionLoadStatus from '../../components/SectionLoadStatus';
+import { ptBR } from '../../feedback/messages/ptBR';
+import { useSectionLoadFeedback } from '../../feedback/useSectionLoadFeedback';
+import MobileImagePickerButton from '../../components/MobileImagePickerButton';
 import { Eye, LogOut, AlertCircle } from 'lucide-react';
-import { formatPhoneForDisplay } from '../utils/phone';
-import { formatMoneyBR } from '../utils/money';
-import { NOW_RPC_SEQUENCE } from '../utils/officialDate';
-import { useFeedback } from '../feedback/useFeedback';
-import { useBusinessGroup } from '../businessTerms';
-import { useSupportHref } from '../supportContext';
-import BusinessGroupNotice from '../components/BusinessGroupNotice';
-import ServiceModal from './dashboard/components/ServiceModal';
-import ProfessionalModal from './dashboard/components/ProfessionalModal';
-import DashboardAnnouncementBar from './dashboard/components/DashboardAnnouncementBar';
-import { getDashboardAnnouncements } from './dashboard/Announcements';
-import { DashboardTopCard, InfoPill, RevenueTrendBadge, TrendBadge } from './dashboard/components/DashboardTopCards';
-import OverviewSection from './dashboard/sections/OverviewSection';
-import AppointmentsSection from './dashboard/sections/AppointmentsSection';
-import HistorySection from './dashboard/sections/HistorySection';
-import ClientsSection from './dashboard/sections/ClientsSection';
-import ServicesSection from './dashboard/sections/ServicesSection';
-import ProfessionalsSection from './dashboard/sections/ProfessionalsSection';
-import BusinessInfoSection from './dashboard/sections/BusinessInfoSection';
-import PlansSection from './dashboard/sections/PlansSection';
+import { formatPhoneForDisplay } from '../../utils/phone';
+import { formatMoneyBR } from '../../utils/money';
+import { NOW_RPC_SEQUENCE } from '../../utils/officialDate';
+import { useFeedback } from '../../feedback/useFeedback';
+import { useBusinessGroup } from '../../entities/business/businessTerms';
+import { useSupportHref } from '../../features/support/supportContext';
+import BusinessGroupNotice from '../../components/BusinessGroupNotice';
+import ServiceModal from './components/ServiceModal';
+import ProfessionalModal from './components/ProfessionalModal';
+import DashboardAnnouncementBar from './components/DashboardAnnouncementBar';
+import { getDashboardAnnouncements } from './Announcements';
+import { DashboardTopCard, InfoPill, RevenueTrendBadge, TrendBadge } from './components/DashboardTopCards';
+import OverviewSection from './sections/OverviewSection';
+import AppointmentsSection from './sections/AppointmentsSection';
+import HistorySection from './sections/HistorySection';
+import ClientsSection from './sections/ClientsSection';
+import ServicesSection from './sections/ServicesSection';
+import ProfessionalsSection from './sections/ProfessionalsSection';
+import BusinessInfoSection from './sections/BusinessInfoSection';
+import PlansSection from './sections/PlansSection';
 import {
   DEFAULT_PROFESSIONAL_AVAILABILITY,
   EMPTY_SERVICE_FORM,
   WEEKDAYS,
   compareAppointmentDateTimeDesc,
   getBizLabel,
-} from './dashboard/utils';
-import { getPublicUrl } from './dashboard/api/dashboardApi';
-import { useDashboardBootstrap } from './dashboard/hooks/useDashboardBootstrap';
-import { useBillingCheckoutFeedback, useDashboardBillingStatus } from './dashboard/hooks/useDashboardBillingStatus';
-import { useDashboardClients } from './dashboard/hooks/useDashboardClients';
-import { useDashboardHistory } from './dashboard/hooks/useDashboardHistory';
-import { useDashboardMetrics } from './dashboard/hooks/useDashboardMetrics';
-import { useDashboardMutations } from './dashboard/hooks/useDashboardMutations';
-import { useDashboardRealtime } from './dashboard/hooks/useDashboardRealtime';
+} from './utils';
+import { getPublicUrl } from './api/dashboardApi';
+import { useDashboardBootstrap } from './hooks/useDashboardBootstrap';
+import { useBillingCheckoutFeedback, useDashboardBillingStatus } from './hooks/useDashboardBillingStatus';
+import { useDashboardClients } from './hooks/useDashboardClients';
+import { useDashboardHistory } from './hooks/useDashboardHistory';
+import { useDashboardMetrics } from './hooks/useDashboardMetrics';
+import { useDashboardMutations } from './hooks/useDashboardMutations';
+import { useDashboardRealtime } from './hooks/useDashboardRealtime';
 
 function formatCurrency(value) {
   return `R$ ${formatMoneyBR(value)}`;

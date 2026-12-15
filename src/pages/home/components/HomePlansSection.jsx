@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { CheckIcon, ZapIcon } from '../../../components/icons';
-import { getCustomPlanHref } from '../../../support';
+import { getCustomPlanHref } from '../../../features/support/support';
 import { planSignupPath, saveSelectedPlanIntent } from '../../../utils/plans';
 import { HOME_PLANS, formatHomePlanPrice } from '../homePlans';
 

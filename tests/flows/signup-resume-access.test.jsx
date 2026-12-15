@@ -3,12 +3,12 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { expect, it, vi } from 'vitest';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
 import SignupProfessionalResume from '../../src/pages/SignupProfessionalResume';
-import { setBusinessPlan } from '../../src/api/businessesApi';
-import { completeOwnerBusinessOnboarding, fetchOwnerResumeData } from '../../src/pages/api/createBusinessApi';
+import { setBusinessPlan } from '../../src/entities/business/businessesApi';
+import { completeOwnerBusinessOnboarding, fetchOwnerResumeData } from '../../src/features/businessOnboarding/createBusinessApi';
 import { fetchUserAccessProfile } from '../../src/utils/profileAccess';
 
-vi.mock('../../src/api/businessesApi', () => ({ setBusinessPlan: vi.fn() }));
-vi.mock('../../src/pages/api/createBusinessApi', () => ({
+vi.mock('../../src/entities/business/businessesApi', () => ({ setBusinessPlan: vi.fn() }));
+vi.mock('../../src/features/businessOnboarding/createBusinessApi', () => ({
   completeOwnerBusinessOnboarding: vi.fn(),
   fetchOwnerResumeData: vi.fn(),
 }));

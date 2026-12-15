@@ -1,6 +1,6 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { searchHome } from '../../src/utils/searchHome.js';
+import { searchHome } from '../../src/features/businessSearch/searchBusinesses.js';
 import { supabase } from '../../src/supabase.js';
 
 vi.mock('../../src/supabase.js', () => ({ supabase: { rpc: vi.fn() } }));

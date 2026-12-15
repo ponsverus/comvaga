@@ -11,10 +11,10 @@ import {
   fetchProfessionalsWithStatus,
   fetchTeamProfessionals,
 } from '../api/dashboardApi';
-import { fetchOwnerBusinessCount } from '../../../api/businessesApi';
+import { fetchOwnerBusinessCount } from '../../../entities/business/businessesApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { isAuthSessionError, signOutLocalSession } from '../../../utils/authSession';
-import { buildServicePagesByProfessional, flattenServicePages, SERVICES_PAGE_SIZE } from '../../../utils/services';
+import { buildServicePagesByProfessional, flattenServicePages, SERVICES_PAGE_SIZE } from '../../../entities/service/servicePages';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { getAppointmentDate } from '../utils';
 import { usePageRequests } from '../../../hooks/usePageRequests';

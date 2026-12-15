@@ -1,5 +1,5 @@
-import { supabase } from '../supabase';
-import { withAuthRetry } from './authSession';
+import { supabase } from '../../supabase';
+import { withAuthRetry } from '../../utils/authSession';
 
 export async function setFavorite({ type, targetId, favorite }) {
   const { error } = await withAuthRetry(

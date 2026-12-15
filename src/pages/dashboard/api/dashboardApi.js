@@ -1,8 +1,8 @@
 import { supabase } from '../../../supabase';
 import { withAuthRetry } from '../../../utils/authSession';
 import { invokeProtectedAction } from '../../../utils/protectedAction';
-import { SERVICES_PAGE_SIZE } from '../../../utils/services';
-import { BUSINESS_SELECT_FIELDS } from '../../../api/businessesApi';
+import { SERVICES_PAGE_SIZE } from '../../../entities/service/servicePages';
+import { BUSINESS_SELECT_FIELDS } from '../../../entities/business/businessesApi';
 export { getPublicUrl } from '../../../utils/storage';
 export { fetchOfficialDate } from '../../../utils/officialDate';
 

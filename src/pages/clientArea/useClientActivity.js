@@ -3,7 +3,7 @@ import { supabase } from '../../supabase';
 import { ptBR } from '../../feedback/messages/ptBR';
 import { useReviewPublicationConsent } from '../../features/reviews/useReviewPublicationConsent';
 import { isRateLimitError } from '../../utils/errorUtils';
-import { setFavorite } from '../../utils/favorites';
+import { setFavorite } from '../../features/favorites/favorites';
 import { getRequestErrorKey } from '../../utils/requestError';
 import { usePageRequests } from '../../hooks/usePageRequests';
 import { useSectionLoads } from '../../hooks/useSectionLoads';

@@ -7,7 +7,7 @@ const { fetchOfficialDate } = vi.hoisted(() => ({ fetchOfficialDate: vi.fn() }))
 vi.mock('../../src/utils/officialDate', async (importOriginal) => ({ ...await importOriginal(), fetchOfficialDate }));
 vi.mock('../../src/supabase', () => ({ supabase: {} }));
 vi.mock('../../src/feedback/useFeedback', () => ({ useFeedback: () => null }));
-vi.mock('../../src/utils/appointmentPdf', () => ({
+vi.mock('../../src/features/appointments/appointmentPdf', () => ({
   loadHistoryPdfRenderer: async () => null,
   createHistoryPdfFile: vi.fn(),
   shareHistoryPdf: vi.fn(),

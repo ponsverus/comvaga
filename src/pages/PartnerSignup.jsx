@@ -2,7 +2,7 @@ import { FIELD_LIMITS, exceedsFieldLimit } from '../utils/fieldLimits';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { Eye, EyeOff } from 'lucide-react';
-import { getSignupRequestAlert, requestSignup, SIGNUP_NAME_LIMIT_MESSAGE } from '../utils/signupRequest';
+import { getSignupRequestAlert, requestSignup, SIGNUP_NAME_LIMIT_MESSAGE } from '../features/signup/signupRequest';
 import { ptBR } from '../feedback/messages/ptBR';
 import { useFeedback } from '../feedback/useFeedback';
 

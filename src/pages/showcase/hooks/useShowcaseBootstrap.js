@@ -12,7 +12,7 @@ import {
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { usePageRequests } from '../../../hooks/usePageRequests';
 import { useSectionLoads } from '../../../hooks/useSectionLoads';
-import { buildServicePagesByProfessional, flattenServicePages, SERVICES_PAGE_SIZE } from '../../../utils/services';
+import { buildServicePagesByProfessional, flattenServicePages, SERVICES_PAGE_SIZE } from '../../../entities/service/servicePages';
 
 const EMPTY_NOW = { ts: null, dow: 0, date: '', source: 'db', minutes: 0 };
 const GALLERY_PAGE_SIZE = 12;

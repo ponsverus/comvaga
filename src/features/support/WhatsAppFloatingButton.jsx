@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router';
-import MessageIcon from './icons/MessageIcon';
-import { useSupportHref } from '../supportContext';
+import MessageIcon from '../../components/icons/MessageIcon';
+import { useSupportHref } from './supportContext';
 
 const PRIVATE_PATH_PREFIXES = [
   '/dashboard',
