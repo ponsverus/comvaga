@@ -51,7 +51,7 @@ export async function getCurrentSession() {
   return data?.session || null;
 }
 
-export async function refreshCurrentSession(currentSession = null) {
+async function refreshCurrentSession(currentSession = null) {
   if (refreshPromise) return refreshPromise;
 
   refreshPromise = (async () => {
