@@ -1,10 +1,10 @@
-import { FIELD_LIMITS, exceedsFieldLimit } from '../utils/fieldLimits';
+import { FIELD_LIMITS, exceedsFieldLimit } from '../../utils/fieldLimits';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
-import { getSignupRequestAlert, requestSignup, SIGNUP_NAME_LIMIT_MESSAGE } from '../features/signup/signupRequest';
-import { useFeedback } from '../feedback/useFeedback';
-import { UserIcon } from '../components/icons';
+import { getSignupRequestAlert, requestSignup, SIGNUP_NAME_LIMIT_MESSAGE } from '../../features/signup/signupRequest';
+import { useFeedback } from '../../feedback/useFeedback';
+import { UserIcon } from '../../components/icons';
 
 
 export default function SignupClient() {

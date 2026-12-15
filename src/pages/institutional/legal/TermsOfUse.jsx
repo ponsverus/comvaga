@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
-import AppFooter from '../components/AppFooter';
-import { useStaticSeo } from '../hooks/useStaticSeo.js';
+import AppFooter from '../../../components/AppFooter';
+import { useStaticSeo } from '../../../hooks/useStaticSeo.js';
 
 const sections = [
   {

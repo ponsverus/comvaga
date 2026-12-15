@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { expect, it, vi } from 'vitest';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
-import SignupProfessionalResume from '../../src/pages/SignupProfessionalResume';
+import SignupProfessionalResume from '../../src/pages/signup/SignupProfessionalResume';
 import { setBusinessPlan } from '../../src/entities/business/businessesApi';
 import { completeOwnerBusinessOnboarding, fetchOwnerResumeData } from '../../src/features/businessOnboarding/createBusinessApi';
 import { fetchUserAccessProfile } from '../../src/utils/profileAccess';

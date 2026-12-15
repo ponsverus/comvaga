@@ -1,15 +1,15 @@
-import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError } from '../utils/fieldLimits';
+import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError } from '../../utils/fieldLimits';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
-import { setBusinessPlan } from '../entities/business/businessesApi';
-import { completeOwnerBusinessOnboarding, fetchOwnerResumeData } from '../features/businessOnboarding/createBusinessApi';
-import { useFeedback } from '../feedback/useFeedback';
-import { ptBR } from '../feedback/messages/ptBR';
-import { ProfessionalIcon } from '../components/icons';
-import { DEFAULT_PLAN_CODE, clearSelectedPlanIntent, getSelectedPlanIntent, normalizePlanCode } from '../utils/plans';
-import { formatPhoneForDisplay, normalizeBrazilPhone } from '../utils/phone';
-import { fetchUserAccessProfile } from '../utils/profileAccess';
+import { setBusinessPlan } from '../../entities/business/businessesApi';
+import { completeOwnerBusinessOnboarding, fetchOwnerResumeData } from '../../features/businessOnboarding/createBusinessApi';
+import { useFeedback } from '../../feedback/useFeedback';
+import { ptBR } from '../../feedback/messages/ptBR';
+import { ProfessionalIcon } from '../../components/icons';
+import { DEFAULT_PLAN_CODE, clearSelectedPlanIntent, getSelectedPlanIntent, normalizePlanCode } from '../../utils/plans';
+import { formatPhoneForDisplay, normalizeBrazilPhone } from '../../utils/phone';
+import { fetchUserAccessProfile } from '../../utils/profileAccess';
 
 function onlyTrim(v) {
   return String(v || '').trim();

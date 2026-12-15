@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import Login from '../../src/pages/Login.jsx';
+import Login from '../../src/pages/auth/Login.jsx';
 import { useFeedback } from '../../src/feedback/useFeedback';
 import { supabase } from '../../src/supabase';
 import { fetchUserAccessProfile } from '../../src/utils/profileAccess';

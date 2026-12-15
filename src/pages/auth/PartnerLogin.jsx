@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { Eye, EyeOff } from 'lucide-react';
-import { supabase } from '../supabase';
-import { ptBR } from '../feedback/messages/ptBR';
-import { useFeedback } from '../feedback/useFeedback';
-import { fetchUserAccessProfile } from '../utils/profileAccess';
-import { getPartnerLoginAlert } from '../utils/friendlyErrors';
+import { supabase } from '../../supabase';
+import { ptBR } from '../../feedback/messages/ptBR';
+import { useFeedback } from '../../feedback/useFeedback';
+import { fetchUserAccessProfile } from '../../utils/profileAccess';
+import { getPartnerLoginAlert } from '../../utils/friendlyErrors';
 
 const msgs = ptBR.partnerLogin;
 

@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
-import { useFeedback } from '../feedback/useFeedback';
-import { UserIcon, ProfessionalIcon } from '../components/icons';
+import { useFeedback } from '../../feedback/useFeedback';
+import { UserIcon, ProfessionalIcon } from '../../components/icons';
 
 export default function SignupChoice() {
   const navigate = useNavigate();

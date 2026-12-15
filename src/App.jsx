@@ -9,17 +9,17 @@ import { getSupportHref } from './features/support/support';
 import { SupportHrefContext } from './features/support/supportContext';
 
 import Home                   from './pages/home/Home';
-import Login                  from './pages/Login';
-import SignupChoice           from './pages/SignupChoice';
-import SignupClient           from './pages/SignupClient';
-import SignupProfessional     from './pages/SignupProfessional';
-import PartnerSignup       from './pages/PartnerSignup';
-import PartnerLogin          from './pages/PartnerLogin';
-import ResetPassword          from './pages/ResetPassword';
+import Login                  from './pages/auth/Login';
+import SignupChoice           from './pages/signup/SignupChoice';
+import SignupClient           from './pages/signup/SignupClient';
+import SignupProfessional     from './pages/signup/SignupProfessional';
+import PartnerSignup       from './pages/signup/PartnerSignup';
+import PartnerLogin          from './pages/auth/PartnerLogin';
+import ResetPassword          from './pages/auth/ResetPassword';
 import NotFound               from './components/NotFound';
-import About                  from './pages/About';
-import PrivacyPolicy          from './pages/PrivacyPolicy';
-import TermsOfUse             from './pages/TermsOfUse';
+import About                  from './pages/institutional/About';
+import PrivacyPolicy          from './pages/institutional/legal/PrivacyPolicy';
+import TermsOfUse             from './pages/institutional/legal/TermsOfUse';
 import BlogRoutes              from './pages/blog/BlogRoutes';
 
 import {

@@ -1,12 +1,12 @@
-import { getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError } from '../utils/fieldLimits';
+import { getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError } from '../../utils/fieldLimits';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
-import { useFeedback } from '../feedback/useFeedback';
-import { normalizeBrazilPhone } from '../utils/phone';
-import { sleep } from '../utils/sleep';
-import { createOwnerBusiness } from '../features/businessOnboarding/createBusinessApi.js';
-import { fetchOwnerBusinessCount } from '../entities/business/businessesApi.js';
+import { useFeedback } from '../../feedback/useFeedback';
+import { normalizeBrazilPhone } from '../../utils/phone';
+import { sleep } from '../../utils/sleep';
+import { createOwnerBusiness } from '../../features/businessOnboarding/createBusinessApi.js';
+import { fetchOwnerBusinessCount } from '../../entities/business/businessesApi.js';
 
 function onlyTrim(v) {
   return String(v || '').trim();
