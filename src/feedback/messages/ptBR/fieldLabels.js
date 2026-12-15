@@ -7,7 +7,7 @@ export const fieldLabels = {
     complement: 'Complemento',
     neighborhood: 'Bairro',
     city: 'Cidade',
-    number: 'Número do endereço',
+    number: 'Número',
     instagram: 'Instagram',
     facebook: 'Facebook',
   },

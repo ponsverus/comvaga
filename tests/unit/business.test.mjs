@@ -12,7 +12,7 @@ import {
 } from '../../src/utils/publicBusinessPage.js';
 import { buildBusinessStructuredData } from '../../src/utils/businessSeo.js';
 
-const businessNumberLabel = 'Número do endere\u00e7o';
+const businessNumberLabel = 'Número';
 
 test('entregas: concatena blocos em ordem crescente', () => {
   const rows = flattenServicePages({ x: { pages: { 2: [{ id: 'segundo' }], 1: [{ id: 'primeiro' }] } } });
