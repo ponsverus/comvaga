@@ -81,7 +81,7 @@ it('mantém as métricas do filtro mais recente quando uma consulta anterior res
   expect(result.current.metricsDay).toEqual({ revenue: 200 });
 });
 
-it('mantém o resultado do novo filtro quando a atualização em segundo plano falha', async () => {
+it('mantém o resultado do novo filtro quando a recarga em segundo plano falha', async () => {
   const filterLoad = Promise.withResolvers();
   const backgroundLoad = Promise.withResolvers();
   const showError = vi.fn();
@@ -116,7 +116,7 @@ it('mantém o resultado do novo filtro quando a atualização em segundo plano f
   expect(showError).not.toHaveBeenCalled();
 });
 
-it('descarta uma atualização silenciosa pendente ao trocar de negócio', async () => {
+it('descarta o resultado de uma recarga em segundo plano ao trocar de negócio', async () => {
   const prior = Promise.withResolvers();
   fetchDashboardOverview
     .mockReturnValueOnce(prior.promise)
@@ -133,7 +133,7 @@ it('descarta uma atualização silenciosa pendente ao trocar de negócio', async
   expect(result.current.metricsDay).toEqual({ revenue: 200 });
 });
 
-it('atualiza o dia padrão do histórico ao abrir a aba e preserva uma data escolhida', async () => {
+it('mostra o dia atual ao abrir o histórico e preserva a data escolhida pelo usuário', async () => {
   fetchAppointmentsBusiness.mockResolvedValue([]);
   const { result, rerender } = renderHook(({ today, isVisible }) => useDashboardHistory({
     businessId: 'business', partnerProfessionalId: 'professional', today, isVisible,
