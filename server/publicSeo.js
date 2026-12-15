@@ -4,7 +4,7 @@ import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import PublicBusinessPreview from '../src/components/PublicBusinessPreview.js';
+import PublicBusinessPreview from '../src/pages/showcase/components/PublicBusinessPreview.js';
 import { PUBLIC_BUSINESS_DATA_ID, mapPublicBusinessProfile, publicBusinessSnapshot } from '../src/utils/publicBusinessPage.js';
 import { BUSINESS_SCHEMA_ID, buildBusinessStructuredData } from '../src/utils/businessSeo.js';
 import { serializePublicJson } from '../src/utils/structuredData.js';
@@ -14,10 +14,16 @@ import {
   businessLogoUrl, buildBusinessMetadata, metadataEntries, resolveBusinessSeoImage,
 } from '../src/utils/seoMetadata.js';
 import { STATIC_SEO } from '../src/utils/staticSeo.js';
+import { BLOG_POSTS } from '../src/pages/blog/posts/index.js';
+import { buildBlogMetadata } from '../src/pages/blog/blogSeo.js';
 
 const START = '<!-- seo:start -->';
 const END = '<!-- seo:end -->';
-const STATIC_PAGES = Object.keys(STATIC_SEO);
+export const PUBLIC_PAGE_SEO = Object.freeze({
+  ...STATIC_SEO,
+  ...Object.fromEntries(BLOG_POSTS.map((post) => [`/blog/${post.slug}`, Object.freeze(buildBlogMetadata(post))])),
+});
+const STATIC_PAGES = Object.keys(PUBLIC_PAGE_SEO);
 
 export function escapeMarkup(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({

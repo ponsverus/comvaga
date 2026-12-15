@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import App from '../../src/App.jsx';
 import { useAppSession } from '../../src/app/useAppSession';
-import HomePublicPreview from '../../src/components/HomePublicPreview.jsx';
+import HomePublicPreview from '../../src/pages/home/components/HomePublicPreview.jsx';
 import { getCustomPlanHref, getSupportHref } from '../../src/support.js';
 import { SupportHrefContext } from '../../src/supportContext.js';
 

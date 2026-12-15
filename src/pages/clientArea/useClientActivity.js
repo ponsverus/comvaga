@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../supabase';
 import { ptBR } from '../../feedback/messages/ptBR';
-import { useReviewPublicationConsent } from '../../feedback/useReviewPublicationConsent';
+import { useReviewPublicationConsent } from '../../features/reviews/useReviewPublicationConsent';
 import { isRateLimitError } from '../../utils/errorUtils';
 import { setFavorite } from '../../utils/favorites';
 import { getRequestErrorKey } from '../../utils/requestError';

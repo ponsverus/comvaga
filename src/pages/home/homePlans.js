@@ -1,4 +1,4 @@
-import { formatMoneyBR } from '../utils/money.js';
+import { formatMoneyBR } from '../../utils/money.js';
 
 export const HOME_PLANS = [
   {

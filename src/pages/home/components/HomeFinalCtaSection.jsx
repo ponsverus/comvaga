@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ZapIcon } from '../icons';
+import { ZapIcon } from '../../../components/icons';
 
 export default function HomeFinalCtaSection() {
   return (

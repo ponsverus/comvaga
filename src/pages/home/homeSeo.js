@@ -1,7 +1,7 @@
-import { PUBLIC_ORIGIN } from './seoMetadata.js';
-import { HOME_PLANS } from '../data/homePlans.js';
-import { COMVAGA_ORGANIZATION } from './comvagaOrganization.js';
-import { planSignupPath } from './plans.js';
+import { PUBLIC_ORIGIN } from '../../utils/seoMetadata.js';
+import { HOME_PLANS } from './homePlans.js';
+import { COMVAGA_ORGANIZATION } from '../../utils/comvagaOrganization.js';
+import { planSignupPath } from '../../utils/plans.js';
 
 export const HOME_SCHEMA_ID = 'comvaga-home-schema';
 const HOME_APPLICATION_NAME = 'Comvaga';

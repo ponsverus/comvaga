@@ -1,13 +1,13 @@
-import { FIELD_LIMITS } from '../utils/fieldLimits.js';
-import ShowcaseReviewsSection from '../pages/showcase/sections/ShowcaseReviewsSection.jsx';
-import HomeHeader from './home/HomeHeader.jsx';
-import HomeHeroSection from './home/HomeHeroSection.jsx';
-import HomeHowItWorksSection from './home/HomeHowItWorksSection.jsx';
-import HomeBenefitsSection from './home/HomeBenefitsSection.jsx';
-import HomeShowcaseShowcaseSection from './home/HomeShowcaseSection.jsx';
-import HomePlansSection from './home/HomePlansSection.jsx';
-import HomeFinalCtaSection from './home/HomeFinalCtaSection.jsx';
-import HomeFooter from './home/HomeFooter.jsx';
+import { FIELD_LIMITS } from '../../../utils/fieldLimits.js';
+import PublicReviewsSection from '../../../features/reviews/PublicReviewsSection.jsx';
+import HomeHeader from './HomeHeader.jsx';
+import HomeHeroSection from './HomeHeroSection.jsx';
+import HomeHowItWorksSection from './HomeHowItWorksSection.jsx';
+import HomeBenefitsSection from './HomeBenefitsSection.jsx';
+import HomeShowcaseSection from './HomeShowcaseSection.jsx';
+import HomePlansSection from './HomePlansSection.jsx';
+import HomeFinalCtaSection from './HomeFinalCtaSection.jsx';
+import HomeFooter from './HomeFooter.jsx';
 
 export default function HomePublicContent({
   SearchBoxComponent,
@@ -43,10 +43,10 @@ export default function HomePublicContent({
       <HomeHeroSection />
       <HomeHowItWorksSection />
       <HomeBenefitsSection />
-      <HomeShowcaseShowcaseSection />
+      <HomeShowcaseSection />
       <HomePlansSection plansSectionRef={plansSectionRef} />
       <HomeFinalCtaSection />
-      <ShowcaseReviewsSection
+      <PublicReviewsSection
         commentLimit={FIELD_LIMITS.app_reviews_comment}
         isProfessional={false}
         title="Depoimentos sobre a Comvaga"

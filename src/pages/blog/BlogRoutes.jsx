@@ -1,6 +1,6 @@
 import { useRoutes } from 'react-router';
-import Blog from '../pages/Blog';
-import BlogPost from '../pages/BlogPost';
+import Blog from './Blog';
+import BlogPost from './BlogPost';
 
 export default function BlogRoutes({ nested = false }) {
   return useRoutes(nested ? [

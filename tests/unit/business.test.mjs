@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { buildServicePagesByProfessional, flattenServicePages, mapShowcaseServiceRow } from '../../src/utils/services.js';
 import { businessGroupContext, pendingBusinessGroup, resolveBusinessGroup } from '../../src/utils/businessGroupResolution.js';
 import { normalizeSeoText, buildBusinessSeo } from '../../src/utils/businessSeoRules.js';
-import { publicHomeReviewsSnapshot } from '../../src/utils/publicHomeReviews.js';
+import { publicHomeReviewsSnapshot } from '../../src/pages/home/publicHomeReviews.js';
 import {
   mapPublicBusinessProfile,
   publicBusinessSnapshot,

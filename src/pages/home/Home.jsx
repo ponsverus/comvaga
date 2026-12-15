@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { useFeedback } from '../feedback/useFeedback';
-import { SearchIcon, ProfessionalIcon } from '../components/icons';
-import SearchEmptyState from '../components/SearchEmptyState';
-import { searchHome } from '../utils/searchHome';
-import { useStaticSeo } from '../hooks/useStaticSeo.js';
-import HomePublicContent from '../components/HomePublicContent.jsx';
-import { applyStructuredData } from '../utils/structuredData.js';
-import { HOME_SCHEMA_ID, buildHomeStructuredData } from '../utils/homeSeo.js';
-import { getPublicUrl } from '../utils/storage.js';
-import { isRateLimitError } from '../utils/errorUtils.js';
-import { mapAppReviewItem, readPublicHomeReviewsSnapshot } from '../utils/publicHomeReviews.js';
+import { useFeedback } from '../../feedback/useFeedback';
+import { SearchIcon, ProfessionalIcon } from '../../components/icons';
+import SearchEmptyState from '../../components/SearchEmptyState';
+import { searchHome } from '../../utils/searchHome';
+import { useStaticSeo } from '../../hooks/useStaticSeo.js';
+import HomePublicContent from './components/HomePublicContent.jsx';
+import { applyStructuredData } from '../../utils/structuredData.js';
+import { HOME_SCHEMA_ID, buildHomeStructuredData } from './homeSeo.js';
+import { getPublicUrl } from '../../utils/storage.js';
+import { isRateLimitError } from '../../utils/errorUtils.js';
+import { mapAppReviewItem, readPublicHomeReviewsSnapshot } from './publicHomeReviews.js';
 import { APP_REVIEWS_PAGE_SIZE, fetchAppReviews, fetchAppReviewsHome, createAppReview, getBusinessLogoUrl } from './api/homeApi.js';
 
 function toAppReviewItem(row) {

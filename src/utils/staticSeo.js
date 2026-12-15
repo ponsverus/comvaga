@@ -1,6 +1,4 @@
 import { PUBLIC_ORIGIN } from './seoMetadata.js';
-import { BLOG_POSTS } from '../data/blogPosts/index.js';
-import { buildBlogMetadata } from './blogSeo.js';
 
 const staticPages = {
   '/': {
@@ -25,22 +23,12 @@ const staticPages = {
   },
 };
 
-const pages = Object.fromEntries(
-  Object.entries(staticPages).map(([path, metadata]) => [path, {
-    title: metadata.metaTitle,
-    description: metadata.metaDescription,
-  }]),
-);
-
-for (const post of BLOG_POSTS) {
-  pages[`/blog/${post.slug}`] = buildBlogMetadata(post);
-}
-
 export const STATIC_SEO = Object.freeze(Object.fromEntries(
-  Object.entries(pages).map(([path, metadata]) => [path, Object.freeze({
-    ...metadata,
-    canonical: metadata.canonical || `${PUBLIC_ORIGIN}${path}`,
-    image: metadata.image || `${PUBLIC_ORIGIN}/comvaga-logo.png`,
-    imageAlt: metadata.imageAlt || 'Logo da Comvaga',
+  Object.entries(staticPages).map(([path, { metaTitle, metaDescription }]) => [path, Object.freeze({
+    title: metaTitle,
+    description: metaDescription,
+    canonical: `${PUBLIC_ORIGIN}${path}`,
+    image: `${PUBLIC_ORIGIN}/comvaga-logo.png`,
+    imageAlt: 'Logo da Comvaga',
   })]),
 ));

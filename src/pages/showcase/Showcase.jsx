@@ -1,33 +1,33 @@
-import { FIELD_LIMITS } from '../utils/fieldLimits.js';
+import { FIELD_LIMITS } from '../../utils/fieldLimits.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import NotFound from './NotFound';
-import BookingCalendar from '../components/BookingCalendar';
-import AppFooter from '../components/AppFooter';
-import { ptBR } from '../feedback/messages/ptBR';
-import { useBusinessGroup } from '../businessTerms';
-import { getPublicUrl } from './showcase/api/showcaseApi';
-import { isRateLimitError } from '../utils/errorUtils';
-import { NOW_RPC_SEQUENCE } from '../utils/officialDate';
-import { useShowcaseBootstrap } from './showcase/hooks/useShowcaseBootstrap';
-import { useShowcaseBooking } from './showcase/hooks/useShowcaseBooking';
-import { useShowcaseInteractions } from './showcase/hooks/useShowcaseInteractions';
-import { useShowcasePresentation, resolveInstagram, resolveFacebook } from './showcase/hooks/useShowcasePresentation';
-import BookingConfirmedModal from './showcase/components/BookingConfirmedModal';
-import ShowcaseReviewsSection from './showcase/sections/ShowcaseReviewsSection';
-import ShowcaseServicesSection from './showcase/sections/ShowcaseServicesSection';
-import ShowcaseGallerySection from './showcase/sections/ShowcaseGallerySection';
-import ShowcaseProfessionalsSection from './showcase/sections/ShowcaseProfessionalsSection.js';
-import ShowcaseTopSection from './showcase/sections/ShowcaseTopSection.js';
-import { applyMetadata, applyBusinessMetadataWithImage, buildBusinessMetadata, businessLogoUrl } from '../utils/seoMetadata.js';
-import { applyBusinessStructuredData } from '../utils/businessSeo.js';
-import PublicBusinessPreview from '../components/PublicBusinessPreview.js';
-import BusinessGroupNotice from '../components/BusinessGroupNotice';
-import { SelectionBar } from './showcase/components/ShowcaseOverlays';
-import ShowcaseFeedbackOverlay from './showcase/components/ShowcaseFeedbackOverlay';
-import { useFeedback } from '../feedback/useFeedback';
-import { discardFeedbackByPresentation } from '../feedback/feedbackStore';
+import NotFound from '../NotFound';
+import BookingCalendar from '../../components/BookingCalendar';
+import AppFooter from '../../components/AppFooter';
+import { ptBR } from '../../feedback/messages/ptBR';
+import { useBusinessGroup } from '../../businessTerms';
+import { getPublicUrl } from './api/showcaseApi';
+import { isRateLimitError } from '../../utils/errorUtils';
+import { NOW_RPC_SEQUENCE } from '../../utils/officialDate';
+import { useShowcaseBootstrap } from './hooks/useShowcaseBootstrap';
+import { useShowcaseBooking } from './hooks/useShowcaseBooking';
+import { useShowcaseInteractions } from './hooks/useShowcaseInteractions';
+import { useShowcasePresentation, resolveInstagram, resolveFacebook } from './hooks/useShowcasePresentation';
+import BookingConfirmedModal from './components/BookingConfirmedModal';
+import PublicReviewsSection from '../../features/reviews/PublicReviewsSection';
+import ShowcaseServicesSection from './sections/ShowcaseServicesSection';
+import ShowcaseGallerySection from './sections/ShowcaseGallerySection';
+import ShowcaseProfessionalsSection from './sections/ShowcaseProfessionalsSection.js';
+import ShowcaseTopSection from './sections/ShowcaseTopSection.js';
+import { applyMetadata, applyBusinessMetadataWithImage, buildBusinessMetadata, businessLogoUrl } from '../../utils/seoMetadata.js';
+import { applyBusinessStructuredData } from '../../utils/businessSeo.js';
+import PublicBusinessPreview from './components/PublicBusinessPreview.js';
+import BusinessGroupNotice from '../../components/BusinessGroupNotice';
+import { SelectionBar } from './components/ShowcaseOverlays';
+import ShowcaseFeedbackOverlay from './components/ShowcaseFeedbackOverlay';
+import { useFeedback } from '../../feedback/useFeedback';
+import { discardFeedbackByPresentation } from '../../feedback/feedbackStore';
 import {
   formatDateBR,
   getDowFromDateSP,
@@ -35,7 +35,7 @@ import {
   buildGoogleCalendarUrl,
   buildIcsEvent,
   sanitizeTel,
-} from './showcase/utils';
+} from './utils';
 
 export default function Showcase({ user, userType, professionalRole = null, onLogout, initialBusiness = null }) {
   const { slug } = useParams();
@@ -434,7 +434,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
       />
 
       {reviewsReady && (
-        <ShowcaseReviewsSection
+        <PublicReviewsSection
           commentLimit={FIELD_LIMITS.reviews_comment}
           isProfessional={isProfessional}
           reviews={reviewsView}

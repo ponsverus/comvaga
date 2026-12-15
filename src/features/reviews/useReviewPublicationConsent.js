@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId } from 'react';
-import { discardFeedbackByPresentation } from './feedbackStore';
-import { ptBR } from './messages/ptBR.js';
-import { useFeedback } from './useFeedback';
+import { discardFeedbackByPresentation } from '../../feedback/feedbackStore';
+import { ptBR } from '../../feedback/messages/ptBR.js';
+import { useFeedback } from '../../feedback/useFeedback';
 
 export function useReviewPublicationConsent(scope) {
   const presentation = useId();

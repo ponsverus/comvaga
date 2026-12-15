@@ -1,13 +1,13 @@
 import { useEffect } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
-import AppFooter from '../components/AppFooter';
-import { CheckIcon } from '../components/icons';
-import { getBlogPost } from '../data/blogPosts/index.js';
-import { COMVAGA_ORGANIZATION } from '../utils/comvagaOrganization.js';
-import { applyMetadata } from '../utils/seoMetadata.js';
-import { applyStructuredData } from '../utils/structuredData.js';
-import { BLOG_SCHEMA_ID, buildBlogMetadata, buildBlogStructuredData } from '../utils/blogSeo.js';
+import AppFooter from '../../components/AppFooter';
+import { CheckIcon } from '../../components/icons';
+import { getBlogPost } from './posts/index.js';
+import { COMVAGA_ORGANIZATION } from '../../utils/comvagaOrganization.js';
+import { applyMetadata } from '../../utils/seoMetadata.js';
+import { applyStructuredData } from '../../utils/structuredData.js';
+import { BLOG_SCHEMA_ID, buildBlogMetadata, buildBlogStructuredData } from './blogSeo.js';
 
 function useBlogPostSeo(post) {
   useEffect(() => {

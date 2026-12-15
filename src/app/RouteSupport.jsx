@@ -7,7 +7,7 @@ import { ptBR } from '../feedback/messages/ptBR.js';
 import FullScreenMessageView from '../feedback/ui/FullScreenMessageView';
 import { useFeedbackState } from '../feedback/useFeedback';
 import { useSupportHref } from '../supportContext';
-import PublicBusinessPreview from '../components/PublicBusinessPreview.js';
+import PublicBusinessPreview from '../pages/showcase/components/PublicBusinessPreview.js';
 import { SelectBusiness } from './lazyPages';
 
 const PRIVATE_PROFILE_PATHS = new Set([

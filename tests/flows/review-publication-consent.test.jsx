@@ -1,6 +1,6 @@
 import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import { useState } from 'react';
-import ShowcaseReviewsSection from '../../src/pages/showcase/sections/ShowcaseReviewsSection';
+import PublicReviewsSection from '../../src/features/reviews/PublicReviewsSection';
 import { beforeEach, expect, it, vi } from 'vitest';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
 import { getFeedbackState } from '../../src/feedback/feedbackStore';
@@ -90,7 +90,7 @@ it.each(flows)('fecha a janela de aceite ao sair da tela de $name', async (flow)
 it('explica o corte do comentário no card central e deixa o texto disponível para ajuste', () => {
   function ReviewForm() {
     const [text, setText] = useState('');
-    return <ShowcaseReviewsSection reviews={[]} commentLimit={4} reviewState={{ text }} reviewActions={{ setText }} />;
+    return <PublicReviewsSection reviews={[]} commentLimit={4} reviewState={{ text }} reviewActions={{ setText }} />;
   }
   render(<ReviewForm />, { wrapper: FeedbackProvider });
   fireEvent.click(screen.getByRole('button', { name: 'Comentar' }));

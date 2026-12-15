@@ -1,6 +1,6 @@
-import { SearchIcon } from './icons';
+import { SearchIcon } from '../../../components/icons';
 import HomePublicContent from './HomePublicContent.jsx';
-import { readPublicHomeReviewsSnapshot } from '../utils/publicHomeReviews.js';
+import { readPublicHomeReviewsSnapshot } from '../publicHomeReviews.js';
 
 function StaticSearchBox() {
   return (

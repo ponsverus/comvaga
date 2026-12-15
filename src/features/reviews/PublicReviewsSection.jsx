@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { useFeedback } from '../../../feedback/useFeedback';
-import PaginatedReviews from '../components/PaginatedReviews';
+import { useFeedback } from '../../feedback/useFeedback';
+import PaginatedReviews from './PaginatedReviews';
 
 function ReviewStar({ active, onClick, label, disabled }) {
   return (
@@ -21,7 +21,7 @@ function ReviewStar({ active, onClick, label, disabled }) {
   );
 }
 
-export default function ShowcaseReviewsSection({
+export default function PublicReviewsSection({
   isProfessional,
   reviews,
   rating,
