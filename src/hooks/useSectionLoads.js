@@ -24,7 +24,7 @@ export function useSectionLoads() {
       } catch (error) {
         if (!isCurrent()) return null;
         if (handleError?.(error)) return null;
-        console.warn('Falha ao carregar seção:', key, error);
+        console.warn('Falha ao carregar área:', key, error);
         return false;
       }
     };
