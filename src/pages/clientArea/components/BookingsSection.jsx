@@ -1,18 +1,18 @@
-import { formatDateBR } from '../../../utils/formatDateBR';
+import { formatDateBR } from '../../../shared/lib/date/formatDateBR';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Share2 } from 'lucide-react';
-import { supabase } from '../../../supabase';
-import { withAuthRetry } from '../../../utils/authSession';
+import { supabase } from '../../../shared/api/supabase';
+import { withAuthRetry } from '../../../shared/lib/auth/authSession';
 import { normalizeBusinessGroup } from '../../../entities/business/businessGroupResolution';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { useFeedback } from '../../../feedback/useFeedback';
 import { bookingTime, useBookingDeadline } from '../../../features/appointments/useBookingDeadline';
 import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '../../../features/appointments/appointmentPdf';
-import { formatMoneyBR, getAppointmentPrice } from '../../../utils/money';
-import { fetchOfficialDate } from '../../../utils/officialDate';
-import { FIELD_LIMITS } from '../../../utils/fieldLimits';
-import { CalendarIcon } from '../../../components/icons';
+import { formatMoneyBR, getAppointmentPrice } from '../../../shared/lib/money';
+import { fetchOfficialDate } from '../../../shared/lib/date/officialDate';
+import { FIELD_LIMITS } from '../../../shared/lib/fieldLimits';
+import { CalendarIcon } from '../../../shared/ui/icons';
 import ReviewStar from './ReviewStar';
 import {
   getStatusColor,

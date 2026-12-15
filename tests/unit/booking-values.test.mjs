@@ -1,11 +1,11 @@
-import { formatDateBR } from '../../src/utils/formatDateBR.js';
+import { formatDateBR } from '../../src/shared/lib/date/formatDateBR.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PAGE_SIZE,
   mergeById, getStatusText, getStatusColor, sortByDateThenTimeDesc,
 } from '../../src/pages/clientArea/utils.js';
-import { formatMoneyBR, getAppointmentPrice, getEffectiveServicePrice } from '../../src/utils/money.js';
+import { formatMoneyBR, getAppointmentPrice, getEffectiveServicePrice } from '../../src/shared/lib/money.js';
 
 test('página: limite de itens definido', () => assert.equal(PAGE_SIZE, 50));
 test('valor de oferta: menor que o original prevalece', () => assert.equal(getEffectiveServicePrice({ price: 100, offer_price: 80 }), 80));

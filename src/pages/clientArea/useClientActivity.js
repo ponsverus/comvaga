@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { supabase } from '../../supabase';
+import { supabase } from '../../shared/api/supabase';
 import { ptBR } from '../../feedback/messages/ptBR';
 import { useReviewPublicationConsent } from '../../features/reviews/useReviewPublicationConsent';
-import { isRateLimitError } from '../../utils/errorUtils';
+import { isRateLimitError } from '../../shared/lib/errors/errorUtils';
 import { setFavorite } from '../../features/favorites/favorites';
-import { getRequestErrorKey } from '../../utils/requestError';
-import { usePageRequests } from '../../hooks/usePageRequests';
-import { useSectionLoads } from '../../hooks/useSectionLoads';
+import { getRequestErrorKey } from '../../shared/lib/errors/requestError';
+import { usePageRequests } from '../../shared/hooks/usePageRequests';
+import { useSectionLoads } from '../../shared/hooks/useSectionLoads';
 import {
   cancelClientAppointment,
   createBookingReview,

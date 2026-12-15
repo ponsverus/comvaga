@@ -1,9 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { supabase } from '../../src/supabase';
+import { supabase } from '../../src/shared/api/supabase';
 import { useDashboardRealtime } from '../../src/pages/dashboard/hooks/useDashboardRealtime';
 
-vi.mock('../../src/supabase', () => ({
+vi.mock('../../src/shared/api/supabase', () => ({
   supabase: { channel: vi.fn(), removeChannel: vi.fn() },
 }));
 

@@ -1,10 +1,10 @@
-import DatePicker from '../../../components/DatePicker';
-import MonthSelect from '../../../components/MonthSelect';
+import DatePicker from '../components/DatePicker';
+import MonthSelect from '../components/MonthSelect';
 import NextDaySchedule from '../components/NextDaySchedule';
 import FutureBookings from '../components/FutureBookings';
 import ScrollableCardsRow from '../components/ScrollableCardsRow';
 import { getAppointmentStartTime } from '../utils';
-import { formatMoneyBR } from '../../../utils/money';
+import { formatMoneyBR } from '../../../shared/lib/money';
 
 function PeriodRevenueBadge({ value }) {
   if (value === null || value === undefined) return null;

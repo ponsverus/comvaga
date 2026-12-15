@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { CALENDAR_WEEKDAYS_SHORT, formatCalendarMonth } from '../utils/calendarLabels.js';
+import { CALENDAR_WEEKDAYS_SHORT, formatCalendarMonth } from '../../../shared/lib/date/calendarLabels.js';
 
 function parseISO(iso) {
   if (!iso) return null;

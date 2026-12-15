@@ -1,4 +1,4 @@
-import { CalendarIcon } from '../../../components/icons';
+import { CalendarIcon } from '../../../shared/ui/icons';
 
 export default function BookingConfirmedModal({
   open,

@@ -1,12 +1,12 @@
-import { formatDateBR } from '../../../utils/formatDateBR';
+import { formatDateBR } from '../../../shared/lib/date/formatDateBR';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useFeedback } from '../../../feedback/useFeedback';
 import { ptBR } from '../../../feedback/messages/ptBR';
-import InitialAvatar from '../../../components/InitialAvatar';
-import { UsersIcon, CalendarIcon } from '../../../components/icons';
-import { getPublicUrl } from '../../../utils/storageUrls';
-import { formatMoneyBR } from '../../../utils/money';
+import InitialAvatar from '../../../shared/ui/InitialAvatar';
+import { UsersIcon, CalendarIcon } from '../../../shared/ui/icons';
+import { getPublicUrl } from '../../../shared/api/storageUrls';
+import { formatMoneyBR } from '../../../shared/lib/money';
 
 const CLIENTS_PER_PAGE = 6;
 

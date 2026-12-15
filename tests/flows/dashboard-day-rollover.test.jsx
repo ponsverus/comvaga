@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { useDashboardDayRollover } from '../../src/pages/dashboard/hooks/useDashboardDayRollover';
 
-vi.mock('../../src/supabase', () => ({ supabase: {} }));
+vi.mock('../../src/shared/api/supabase', () => ({ supabase: {} }));
 
 afterEach(() => {
   vi.restoreAllMocks();

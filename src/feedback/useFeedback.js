@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 import { ptBR } from './messages/ptBR.js';
-import { limitFieldText } from '../utils/fieldLimits.js';
+import { limitFieldText } from '../shared/lib/fieldLimits.js';
 import {
   dismissFeedback,
   enqueueFeedback,

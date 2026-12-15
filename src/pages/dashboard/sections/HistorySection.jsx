@@ -1,9 +1,9 @@
-import { formatDateBR } from '../../../utils/formatDateBR';
+import { formatDateBR } from '../../../shared/lib/date/formatDateBR';
 import { useEffect, useRef, useState } from 'react';
 import { Share2 } from 'lucide-react';
-import DatePicker from '../../../components/DatePicker';
+import DatePicker from '../components/DatePicker';
 import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '../../../features/appointments/appointmentPdf';
-import { formatMoneyBR, getAppointmentPrice } from '../../../utils/money';
+import { formatMoneyBR, getAppointmentPrice } from '../../../shared/lib/money';
 import { ptBR } from '../../../feedback/messages/ptBR.js';
 import { useFeedback } from '../../../feedback/useFeedback';
 import {

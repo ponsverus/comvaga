@@ -1,5 +1,5 @@
-import { MEDIA_LIMITS } from '../../../utils/mediaLimits.js';
-import { FIELD_LIMITS } from '../../../utils/fieldLimits.js';
+import { MEDIA_LIMITS } from '../../../shared/lib/media/mediaLimits.js';
+import { FIELD_LIMITS } from '../../../shared/lib/fieldLimits.js';
 
 const formatNumber = new Intl.NumberFormat('pt-BR');
 const pdfError = { variant: 'danger', screen: 'dark' };

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { supabase } from '../supabase';
-import { isPasswordRecoveryUrl } from '../utils/passwordRecovery';
-import { fetchUserAccessProfile, isValidProfessionalRole, isValidType, normalizeOnboardingStatus } from '../utils/profileAccess';
-import { getCurrentSession, isAuthSessionError, signOutLocalSession } from '../utils/authSession';
-import { sleep } from '../utils/sleep';
-import { isRateLimitError } from '../utils/errorUtils';
+import { supabase } from '../shared/api/supabase';
+import { isPasswordRecoveryUrl } from '../shared/lib/auth/passwordRecovery';
+import { fetchUserAccessProfile, isValidProfessionalRole, isValidType, normalizeOnboardingStatus } from '../shared/lib/auth/profileAccess';
+import { getCurrentSession, isAuthSessionError, signOutLocalSession } from '../shared/lib/auth/authSession';
+import { sleep } from '../shared/lib/sleep';
+import { isRateLimitError } from '../shared/lib/errors/errorUtils';
 
 const PROFILE_CONFIRM_ERROR = {
   kind: 'profile_unavailable',

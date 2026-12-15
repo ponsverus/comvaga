@@ -1,4 +1,4 @@
-import { supabase } from '../supabase';
+import { supabase } from '../../api/supabase';
 import { withAuthRetry } from './authSession';
 
 export const isValidType = (t) => t === 'client' || t === 'professional';

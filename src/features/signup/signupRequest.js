@@ -1,8 +1,8 @@
-import { supabase } from '../../supabase';
+import { supabase } from '../../shared/api/supabase';
 import { fieldLabels } from '../../feedback/messages/ptBR/fieldLabels.js';
-import { FIELD_LIMITS } from '../../utils/fieldLimits.js';
-import { getRequestErrorKey } from '../../utils/requestError.js';
-import { withTimeout } from '../../utils/withTimeout.js';
+import { FIELD_LIMITS } from '../../shared/lib/fieldLimits.js';
+import { getRequestErrorKey } from '../../shared/lib/errors/requestError.js';
+import { withTimeout } from '../../shared/lib/withTimeout.js';
 
 export async function requestSignup(details) {
   const { data, error } = await withTimeout(

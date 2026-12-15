@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeBrazilPhone, formatPhoneForDisplay, formatPhoneForWhatsAppLink } from '../../src/utils/phone.js';
+import { normalizeBrazilPhone, formatPhoneForDisplay, formatPhoneForWhatsAppLink } from '../../src/shared/lib/phone.js';
 
 const PHONE_DB_RULE = /^\+55[0-9]{10,11}$/;
 

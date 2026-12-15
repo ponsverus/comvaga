@@ -1,10 +1,10 @@
-import { getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError } from '../../utils/fieldLimits';
+import { getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError } from '../../shared/lib/fieldLimits';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useFeedback } from '../../feedback/useFeedback';
-import { normalizeBrazilPhone } from '../../utils/phone';
-import { sleep } from '../../utils/sleep';
+import { normalizeBrazilPhone } from '../../shared/lib/phone';
+import { sleep } from '../../shared/lib/sleep';
 import { createOwnerBusiness } from '../../features/businessOnboarding/createBusinessApi.js';
 import { fetchOwnerBusinessCount } from '../../entities/business/businessesApi.js';
 

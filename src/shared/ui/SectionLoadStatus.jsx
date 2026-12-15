@@ -1,4 +1,4 @@
-import { ptBR } from '../feedback/messages/ptBR';
+import { ptBR } from '../../feedback/messages/ptBR';
 
 export default function SectionLoadStatus({ section, messages }) {
   if (section?.status === 'ready') return null;

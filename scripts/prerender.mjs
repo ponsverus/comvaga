@@ -13,7 +13,7 @@ import {
 import { HOME_SCHEMA_ID, buildHomeStructuredData } from '../src/pages/home/homeSeo.js';
 import { renderSeoHtml, PUBLIC_PAGE_SEO } from '../server/publicSeo.js';
 import { PUBLIC_HOME_REVIEWS_ID, publicHomeReviewsSnapshot } from '../src/pages/home/publicHomeReviews.js';
-import { serializePublicJson } from '../src/utils/structuredData.js';
+import { serializePublicJson } from '../src/shared/lib/seo/structuredData.js';
 
 const root = resolve(import.meta.dirname, '..');
 const prerenderDir = resolve(root, '.prerender');

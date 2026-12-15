@@ -1,5 +1,5 @@
 import { ptBR } from '../../../feedback/messages/ptBR';
-import { FIELD_LIMITS, exceedsFieldLimit } from '../../../utils/fieldLimits';
+import { FIELD_LIMITS, exceedsFieldLimit } from '../../../shared/lib/fieldLimits';
 import { useState } from 'react';
 import { getWorkingDaysFromAvailability } from '../../../entities/professional/availability';
 import { timeToMinutes, toUpperClean } from '../utils';
@@ -11,7 +11,7 @@ import {
   updateProfessionalWithAvailability,
   updateProfessionalStatus,
 } from '../api/dashboardProfessionalsApi';
-import { getRequestErrorKey } from '../../../utils/requestError';
+import { getRequestErrorKey } from '../../../shared/lib/errors/requestError';
 
 export function useDashboardProfessionalMutations({
   userId,

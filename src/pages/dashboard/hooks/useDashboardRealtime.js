@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { supabase } from '../../../supabase';
+import { supabase } from '../../../shared/api/supabase';
 
 const REFRESH_DELAY_MS = 1200;
 

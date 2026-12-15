@@ -2,7 +2,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { loadEnv } from 'vite';
 import { serveShowcase, serveSitemap, serveNotFound, escapeMarkup, renderSeoHtml, PUBLIC_PAGE_SEO } from './publicSeo.js';
-import { DEFAULT_SEO_TITLE, DEFAULT_SEO_DESCRIPTION } from '../src/utils/seoMetadata.js';
+import { DEFAULT_SEO_TITLE, DEFAULT_SEO_DESCRIPTION } from '../src/shared/lib/seo/seoMetadata.js';
 import { getBlogPost } from '../src/pages/blog/posts/index.js';
 import { BLOG_SCHEMA_ID, buildBlogStructuredData } from '../src/pages/blog/blogSeo.js';
 import { HOME_SCHEMA_ID, buildHomeStructuredData } from '../src/pages/home/homeSeo.js';

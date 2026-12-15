@@ -1,5 +1,5 @@
-import { PUBLIC_ORIGIN, VALID_BUSINESS_SLUG, DEFAULT_SEO_IMAGE } from '../../utils/seoMetadata.js';
-import { applyStructuredData } from '../../utils/structuredData.js';
+import { PUBLIC_ORIGIN, VALID_BUSINESS_SLUG, DEFAULT_SEO_IMAGE } from '../../shared/lib/seo/seoMetadata.js';
+import { applyStructuredData } from '../../shared/lib/seo/structuredData.js';
 
 export const BUSINESS_SCHEMA_ID = 'comvaga-business-schema';
 

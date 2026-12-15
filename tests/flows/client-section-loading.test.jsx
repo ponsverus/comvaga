@@ -16,7 +16,7 @@ const api = vi.hoisted(() => ({
 
 const fetchCurrentClientId = vi.hoisted(() => vi.fn());
 vi.mock('../../src/entities/client/clientsApi', () => ({ fetchCurrentClientId }));
-vi.mock('../../src/supabase', () => ({
+vi.mock('../../src/shared/api/supabase', () => ({
   supabase: {
     channel: () => ({ on() { return this; }, subscribe() { return this; } }),
     removeChannel: vi.fn(),

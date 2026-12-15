@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import { fetchOfficialDate } from '../../../utils/officialDate';
-import { isAuthSessionError } from '../../../utils/authSession';
+import { fetchOfficialDate } from '../../../shared/lib/date/officialDate';
+import { isAuthSessionError } from '../../../shared/lib/auth/authSession';
 import { useDashboardDayRollover } from './useDashboardDayRollover';
 
 export function useDashboardClock({ rpcSequence, enabled, handleAuthSessionLost }) {

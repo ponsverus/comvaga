@@ -1,8 +1,8 @@
-import { formatDateBR } from '../../../utils/formatDateBR';
+import { formatDateBR } from '../../../shared/lib/date/formatDateBR';
 import { useMemo } from 'react';
 import { bookingTime, useBookingDeadline } from '../../../features/appointments/useBookingDeadline';
-import { formatPhoneForWhatsAppLink } from '../../../utils/phone';
-import { formatMoneyBR, getAppointmentPrice } from '../../../utils/money';
+import { formatPhoneForWhatsAppLink } from '../../../shared/lib/phone';
+import { formatMoneyBR, getAppointmentPrice } from '../../../shared/lib/money';
 import {
   computeStatusFromDb,
   getAppointmentDate,

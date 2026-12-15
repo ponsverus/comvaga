@@ -15,7 +15,7 @@ const api = vi.hoisted(() => ({
   metadata: vi.fn(),
   publishReview: vi.fn(),
 }));
-vi.mock('../../src/supabase', () => ({ supabase: {} }));
+vi.mock('../../src/shared/api/supabase', () => ({ supabase: {} }));
 vi.mock('../../src/entities/client/clientsApi', () => ({ fetchCurrentClientId: async () => 'client-profile' }));
 vi.mock('../../src/pages/showcase/api/showcaseApi', () => ({
   getPublicUrl: (_bucket, path) => path ? `https://comvaga.test/${path}` : '',
@@ -32,7 +32,7 @@ vi.mock('../../src/pages/showcase/api/showcaseApi', () => ({
   fetchBusinessFavorite: async () => false,
 }));
 
-vi.mock('../../src/utils/seoMetadata.js', async (importOriginal) => {
+vi.mock('../../src/shared/lib/seo/seoMetadata.js', async (importOriginal) => {
   const real = await importOriginal();
   return {
     ...real,

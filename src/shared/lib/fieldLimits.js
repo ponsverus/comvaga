@@ -1,4 +1,4 @@
-import { fieldLabels } from '../feedback/messages/ptBR/fieldLabels.js';
+import { fieldLabels } from '../../feedback/messages/ptBR/fieldLabels.js';
 
 export const FIELD_LIMITS = Object.freeze({
   users_name: 80,

@@ -1,6 +1,6 @@
-import { getErrorText, isRateLimitError } from './errorUtils';
+import { getErrorText, isRateLimitError } from '../../shared/lib/errors/errorUtils';
 
-export { getErrorText, isRateLimitError } from './errorUtils';
+export { getErrorText, isRateLimitError } from '../../shared/lib/errors/errorUtils';
 
 function isInvalidCredentialsError(error) {
   const raw = getErrorText(error);

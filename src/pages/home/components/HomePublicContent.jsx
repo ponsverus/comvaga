@@ -1,4 +1,4 @@
-import { FIELD_LIMITS } from '../../../utils/fieldLimits.js';
+import { FIELD_LIMITS } from '../../../shared/lib/fieldLimits.js';
 import PublicReviewsSection from '../../../features/reviews/PublicReviewsSection.jsx';
 import HomeHeader from './HomeHeader.jsx';
 import HomeHeroSection from './HomeHeroSection.jsx';

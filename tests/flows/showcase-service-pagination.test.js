@@ -4,10 +4,10 @@ import {
   fetchShowcaseServicesFirstPages,
   fetchShowcaseServicesPage,
 } from '../../src/pages/showcase/api/showcaseApi';
-import { supabase } from '../../src/supabase';
+import { supabase } from '../../src/shared/api/supabase';
 import { SERVICES_PAGE_SIZE } from '../../src/entities/service/servicePages';
 
-vi.mock('../../src/supabase', () => ({ supabase: { rpc: vi.fn() } }));
+vi.mock('../../src/shared/api/supabase', () => ({ supabase: { rpc: vi.fn() } }));
 
 describe('Showcase service pagination', () => {
   beforeEach(() => {

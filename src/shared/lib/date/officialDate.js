@@ -1,6 +1,6 @@
-import { supabase } from '../supabase';
-import { isAuthSessionError, withAuthRetry } from './authSession';
-import { isRateLimitError } from './errorUtils';
+import { supabase } from '../../api/supabase';
+import { isAuthSessionError, withAuthRetry } from '../auth/authSession';
+import { isRateLimitError } from '../errors/errorUtils';
 
 export const NOW_RPC_SEQUENCE = ['now_sp', 'now_sp_fallback'];
 

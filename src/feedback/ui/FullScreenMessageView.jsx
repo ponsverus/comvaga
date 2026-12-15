@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { Info } from 'lucide-react';
-import { AlertIcon } from '../../components/icons';
-import ModalDialog from '../../components/ModalDialog';
+import { AlertIcon } from '../../shared/ui/icons';
+import ModalDialog from '../../shared/ui/ModalDialog';
 import FeedbackPaginationActions from './FeedbackPaginationActions';
 import { ptBR } from '../messages/ptBR';
 

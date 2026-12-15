@@ -4,8 +4,8 @@ import BookingsSection from '../../src/pages/clientArea/components/BookingsSecti
 import AppointmentsSection from '../../src/pages/dashboard/sections/AppointmentsSection';
 
 const { fetchOfficialDate } = vi.hoisted(() => ({ fetchOfficialDate: vi.fn() }));
-vi.mock('../../src/utils/officialDate', async (importOriginal) => ({ ...await importOriginal(), fetchOfficialDate }));
-vi.mock('../../src/supabase', () => ({ supabase: {} }));
+vi.mock('../../src/shared/lib/date/officialDate', async (importOriginal) => ({ ...await importOriginal(), fetchOfficialDate }));
+vi.mock('../../src/shared/api/supabase', () => ({ supabase: {} }));
 vi.mock('../../src/feedback/useFeedback', () => ({ useFeedback: () => null }));
 vi.mock('../../src/features/appointments/appointmentPdf', () => ({
   loadHistoryPdfRenderer: async () => null,

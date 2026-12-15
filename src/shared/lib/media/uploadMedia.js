@@ -1,5 +1,5 @@
-import { supabase } from '../supabase';
-import { withAuthRetry } from './authSession';
+import { supabase } from '../../api/supabase';
+import { withAuthRetry } from '../auth/authSession';
 
 export async function uploadMedia(kind, file, businessId) {
   const params = new URLSearchParams({ kind });

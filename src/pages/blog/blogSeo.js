@@ -1,5 +1,5 @@
-import { PUBLIC_ORIGIN } from '../../utils/seoMetadata.js';
-import { COMVAGA_ORGANIZATION } from '../../utils/comvagaOrganization.js';
+import { PUBLIC_ORIGIN } from '../../shared/lib/seo/seoMetadata.js';
+import { COMVAGA_ORGANIZATION } from '../../shared/lib/seo/comvagaOrganization.js';
 import { BLOG_POSTS } from './posts/index.js';
 
 export const BLOG_SCHEMA_ID = 'comvaga-blog-schema';

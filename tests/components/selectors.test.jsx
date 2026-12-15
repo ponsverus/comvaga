@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import ProfessionalSelect from '../../src/pages/dashboard/components/ProfessionalSelect.jsx';
-import DatePicker from '../../src/components/DatePicker.jsx';
+import DatePicker from '../../src/pages/dashboard/components/DatePicker.jsx';
 
 const professionals = [
   { id: 'p1', name: 'Ana', status: 'active', occupation: 'Barbeiro' },

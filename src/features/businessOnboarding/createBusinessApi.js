@@ -1,6 +1,6 @@
-import { supabase } from '../../supabase';
-import { withAuthRetry } from '../../utils/authSession';
-import { normalizeBusinessAddressFields } from '../../utils/fieldLimits';
+import { supabase } from '../../shared/api/supabase';
+import { withAuthRetry } from '../../shared/lib/auth/authSession';
+import { normalizeBusinessAddressFields } from '../../shared/lib/fieldLimits';
 
 export async function createOwnerBusiness({ businessName, slug, phone, businessType, formData }) {
   const { zip_code, state } = normalizeBusinessAddressFields(formData);

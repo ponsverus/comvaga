@@ -1,12 +1,12 @@
-import { supabase } from '../../../supabase';
-import { withAuthRetry, withPublicAuthRetry } from '../../../utils/authSession';
-import { invokeProtectedAction } from '../../../utils/protectedAction';
-import { fetchOfficialDatePayload } from '../../../utils/officialDate';
+import { supabase } from '../../../shared/api/supabase';
+import { withAuthRetry, withPublicAuthRetry } from '../../../shared/lib/auth/authSession';
+import { invokeProtectedAction } from '../../../shared/api/protectedAction';
+import { fetchOfficialDatePayload } from '../../../shared/lib/date/officialDate';
 import { mapPublicBusinessProfile } from '../publicBusinessPage';
-import { getEffectiveServicePrice } from '../../../utils/money';
+import { getEffectiveServicePrice } from '../../../shared/lib/money';
 import { mapShowcaseServiceRow, SERVICES_PAGE_SIZE } from '../../../entities/service/servicePages';
 
-export { getPublicUrl } from '../../../utils/storageUrls';
+export { getPublicUrl } from '../../../shared/api/storageUrls';
 
 export async function fetchOfficialDate(rpcSequence) {
   const { payload, rpcName } = await fetchOfficialDatePayload(

@@ -9,7 +9,7 @@ import {
   reactivateAsaasSubscription,
 } from '../api/dashboardBillingApi';
 import { setBusinessPlan } from '../../../entities/business/businessesApi';
-import { getRequestErrorKey } from '../../../utils/requestError';
+import { getRequestErrorKey } from '../../../shared/lib/errors/requestError';
 import { useFeedback } from '../../../feedback/useFeedback';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { isScheduledDowngradeSync } from '../utils';

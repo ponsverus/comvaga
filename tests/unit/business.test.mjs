@@ -1,9 +1,9 @@
-import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError, hasBusinessAnnouncementControlCharacters, limitFieldText, normalizeBusinessAddressFields } from '../../src/utils/fieldLimits.js';
+import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError, hasBusinessAnnouncementControlCharacters, limitFieldText, normalizeBusinessAddressFields } from '../../src/shared/lib/fieldLimits.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildServicePagesByProfessional, flattenServicePages, mapShowcaseServiceRow } from '../../src/entities/service/servicePages.js';
 import { businessGroupContext, pendingBusinessGroup, resolveBusinessGroup } from '../../src/entities/business/businessGroupResolution.js';
-import { normalizeSeoText, buildBusinessSeo } from '../../src/utils/businessSeoRules.js';
+import { normalizeSeoText, buildBusinessSeo } from '../../src/shared/lib/seo/businessSeoRules.js';
 import { publicHomeReviewsSnapshot } from '../../src/pages/home/publicHomeReviews.js';
 import {
   mapPublicBusinessProfile,

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowRight, LogOut, RefreshCw, Send } from 'lucide-react';
-import { ProfessionalIcon, SearchIcon, UserIcon } from '../../components/icons';
-import SearchEmptyState from '../../components/SearchEmptyState';
+import { ProfessionalIcon, SearchIcon, UserIcon } from '../../shared/ui/icons';
+import SearchEmptyState from '../../shared/ui/SearchEmptyState';
 import { ptBR } from '../../feedback/messages/ptBR';
 import { useFeedback } from '../../feedback/useFeedback';
-import { supabase } from '../../supabase';
-import { withAuthRetry } from '../../utils/authSession';
-import { getPublicUrl } from '../../utils/storageUrls';
+import { supabase } from '../../shared/api/supabase';
+import { withAuthRetry } from '../../shared/lib/auth/authSession';
+import { getPublicUrl } from '../../shared/api/storageUrls';
 
 const msgs = ptBR.partnerBusinessCenter;
 
