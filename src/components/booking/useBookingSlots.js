@@ -51,7 +51,13 @@ export function useBookingSlots({ professional, service, todayISO, todayValid, o
     const canApply = () => slotsRequestRef.current === requestId && selectedDayRef.current === dayISO;
     const reportProblem = (body, variant) => {
       setSlotsError(body);
-      onAlert?.({ title: 'Horários', body, variant, buttonText: 'OK', ...(sequence ? { sequence } : {}) });
+      onAlert?.({
+        title: ptBR.showcase.schedule_alert_titles.slots,
+        body,
+        variant,
+        buttonText: ptBR.alerts.actions.ok,
+        ...(sequence ? { sequence } : {}),
+      });
     };
 
     setSlotsLoading(true);

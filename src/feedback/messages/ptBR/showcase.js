@@ -88,6 +88,10 @@ export const showcase = {
     retryButtonText: 'Tentar novamente',
     retryingButtonText: 'Verificando...',
   },
+  schedule_alert_titles: {
+    booking: 'Agendamento',
+    slots: 'Horários',
+  },
   schedule_errors: {
     no_slots: 'Sem vagas para a data escolhida. Selecione outro dia no calendário para continuar o agendamento.',
     slots_load_error: 'Erro ao buscar horários. Tente novamente.',

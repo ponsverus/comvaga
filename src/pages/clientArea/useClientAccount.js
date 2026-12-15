@@ -1,3 +1,4 @@
+import { ptBR } from '../../feedback/messages/ptBR.js';
 import { FIELD_LIMITS, exceedsFieldLimit } from '../../utils/fieldLimits';
 import { uploadMedia } from '../../utils/uploadMedia';
 import { useCallback, useRef, useState } from 'react';
@@ -66,7 +67,7 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
     const name = String(profileName || '').trim();
     if (!name) { uiAlert('clientArea.profile_name_required', 'error'); return false; }
     if (exceedsFieldLimit(name, FIELD_LIMITS.users_name)) {
-      uiAlert('alerts.text_too_long', 'warning', { field: 'Nome', limit: FIELD_LIMITS.users_name });
+      uiAlert('alerts.text_too_long', 'warning', { field: ptBR.fieldLabels.name, limit: FIELD_LIMITS.users_name });
       return false;
     }
     try {

@@ -106,10 +106,10 @@ export function useBookingConfirmation({
         body = messages.connection;
       }
       onAlert?.({
-        title: 'Agendamento',
+        title: ptBR.showcase.schedule_alert_titles.booking,
         body,
         variant,
-        buttonText: 'OK',
+        buttonText: ptBR.alerts.actions.ok,
         ...(sequence ? { sequence } : {}),
       });
       if (sequence) void fetchSlots(selectedDay, { sequence });

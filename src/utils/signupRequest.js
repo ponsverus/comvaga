@@ -1,4 +1,5 @@
 import { supabase } from '../supabase';
+import { fieldLabels } from '../feedback/messages/ptBR/fieldLabels.js';
 import { FIELD_LIMITS } from './fieldLimits.js';
 import { getRequestErrorKey } from './requestError.js';
 import { withTimeout } from './withTimeout.js';
@@ -20,7 +21,7 @@ export async function requestSignup(details) {
   if (data?.accepted !== true) throw new Error('signup_request_unavailable');
 }
 
-export const SIGNUP_NAME_LIMIT_MESSAGE = ['alerts.text_too_long', { field: 'Nome', limit: FIELD_LIMITS.users_name }];
+export const SIGNUP_NAME_LIMIT_MESSAGE = ['alerts.text_too_long', { field: fieldLabels.name, limit: FIELD_LIMITS.users_name }];
 
 export function getSignupRequestAlert(error, group) {
   if (['name_required', 'email_invalid', 'password_too_short'].includes(error?.code)) {
