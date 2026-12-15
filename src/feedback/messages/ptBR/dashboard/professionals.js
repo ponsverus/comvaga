@@ -1,4 +1,5 @@
 export const professionals = {
+  professional_activity_label: 'Atividade profissional',
   professional_updated: {
     title: 'Profissional atualizado',
     body: 'Os ajustes foram salvos com sucesso.',

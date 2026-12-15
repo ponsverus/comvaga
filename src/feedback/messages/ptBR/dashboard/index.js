@@ -159,6 +159,7 @@ export const dashboard = {
   service_name_required: business.service_name_required,
   service_duration_invalid: business.service_duration_invalid,
   business: business.business,
+  professional_activity_label: professionals.professional_activity_label,
   professional_updated: professionals.professional_updated,
   professional_update_error: professionals.professional_update_error,
   professional_delete_confirm: professionals.professional_delete_confirm,

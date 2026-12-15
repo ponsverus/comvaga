@@ -203,7 +203,10 @@ export function useDashboardProfessionalMutations({
           return;
         }
         if (exceedsFieldLimit(payload.occupation, FIELD_LIMITS.professionals_occupation)) {
-          await uiAlert('alerts.text_too_long', 'warning', { field: 'Ocupação', limit: FIELD_LIMITS.professionals_occupation });
+          await uiAlert('alerts.text_too_long', 'warning', {
+            field: ptBR.dashboard.professional_activity_label,
+            limit: FIELD_LIMITS.professionals_occupation,
+          });
           return;
         }
         await updateProfessionalWithAvailability(editingProfessionalId, payload);
