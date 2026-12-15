@@ -87,7 +87,7 @@ it.each(flows)('fecha a janela de aceite ao sair da tela de $name', async (flow)
   expect(invokeProtectedAction).not.toHaveBeenCalled();
 });
 
-it('explica o corte do comentário no card central e deixa o texto disponível para revisão', () => {
+it('explica o corte do comentário no card central e deixa o texto disponível para ajuste', () => {
   function ReviewForm() {
     const [text, setText] = useState('');
     return <ShowcaseReviewsSection reviews={[]} commentLimit={4} reviewState={{ text }} reviewActions={{ setText }} />;
