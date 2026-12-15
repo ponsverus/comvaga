@@ -1,5 +1,5 @@
 import SectionLoadStatus from '../../../components/SectionLoadStatus';
-import { IMAGE_ACCEPT } from '../../../utils/media';
+import { IMAGE_ACCEPT } from '../../../utils/imageProcessing';
 import { useEffect, useRef, useState } from 'react';
 import { useFeedback } from '../../../feedback/useFeedback';
 import { ChevronDown, Plus } from 'lucide-react';

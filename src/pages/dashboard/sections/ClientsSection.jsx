@@ -5,7 +5,7 @@ import { useFeedback } from '../../../feedback/useFeedback';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import InitialAvatar from '../../../components/InitialAvatar';
 import { UsersIcon, CalendarIcon } from '../../../components/icons';
-import { getPublicUrl } from '../../../utils/storage';
+import { getPublicUrl } from '../../../utils/storageUrls';
 import { formatMoneyBR } from '../../../utils/money';
 
 const CLIENTS_PER_PAGE = 6;

@@ -1,7 +1,7 @@
 import { Component, useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { supabase } from '../supabase';
-import { isPasswordRecoveryUrl } from '../utils/auth';
+import { isPasswordRecoveryUrl } from '../utils/passwordRecovery';
 import { isAuthSessionError, withAuthRetry } from '../utils/authSession';
 import { ptBR } from '../feedback/messages/ptBR.js';
 import FullScreenMessageView from '../feedback/ui/FullScreenMessageView';

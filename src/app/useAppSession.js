@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../supabase';
-import { isPasswordRecoveryUrl } from '../utils/auth';
+import { isPasswordRecoveryUrl } from '../utils/passwordRecovery';
 import { fetchUserAccessProfile, isValidProfessionalRole, isValidType, normalizeOnboardingStatus } from '../utils/profileAccess';
 import { getCurrentSession, isAuthSessionError, signOutLocalSession } from '../utils/authSession';
-import { sleep } from '../utils/async';
+import { sleep } from '../utils/sleep';
 import { isRateLimitError } from '../utils/errorUtils';
 
 const PROFILE_CONFIRM_ERROR = {

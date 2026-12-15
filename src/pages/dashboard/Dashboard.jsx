@@ -1,4 +1,4 @@
-import { IMAGE_ACCEPT } from '../../utils/media';
+import { IMAGE_ACCEPT } from '../../utils/imageProcessing';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router';
 import { CalendarIcon, ProfessionalIcon, TrendingUpIcon, UsersIcon } from '../../components/icons';
@@ -33,7 +33,7 @@ import {
   EMPTY_SERVICE_FORM,
   getBizLabel,
 } from './utils';
-import { getPublicUrl } from '../../utils/storage';
+import { getPublicUrl } from '../../utils/storageUrls';
 import {
   groupAppointmentsByProfessional,
   groupServicesByProfessional,

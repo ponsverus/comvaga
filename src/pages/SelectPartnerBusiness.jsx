@@ -7,7 +7,7 @@ import { ptBR } from '../feedback/messages/ptBR';
 import { useFeedback } from '../feedback/useFeedback';
 import { supabase } from '../supabase';
 import { withAuthRetry } from '../utils/authSession';
-import { getPublicUrl } from '../utils/storage';
+import { getPublicUrl } from '../utils/storageUrls';
 
 const msgs = ptBR.partnerBusinessCenter;
 
