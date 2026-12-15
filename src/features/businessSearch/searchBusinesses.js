@@ -1,5 +1,5 @@
-import { supabase } from '../supabase';
-import { withPublicAuthRetry } from './authSession';
+import { supabase } from '../../supabase';
+import { withPublicAuthRetry } from '../../utils/authSession';
 
 export async function searchHome(term, { limit = 10, timeoutMs = 6000 } = {}) {
   const clean = String(term || '').trim();

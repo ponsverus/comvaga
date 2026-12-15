@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import BookingCalendar from '../../src/components/BookingCalendar.jsx';
+import BookingCalendar from '../../src/pages/showcase/booking/BookingCalendar.jsx';
 import { supabase } from '../../src/supabase.js';
 import { invokeProtectedAction } from '../../src/utils/protectedAction.js';
 import { ptBR } from '../../src/feedback/messages/ptBR.js';

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { getProfessionalStatusDisplay } from '../../../utils/professionalStatus.js';
+import { getProfessionalStatusDisplay } from '../../../entities/professional/professionalStatus.js';
 
 
 export function buildShowcaseProfessionalCard(prof, { todayDow, avatarUrl, totalServices, reviewSummary }) {

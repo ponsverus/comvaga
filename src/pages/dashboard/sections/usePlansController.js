@@ -8,7 +8,7 @@ import {
   recoverAsaasSubscriptionPayment,
   reactivateAsaasSubscription,
 } from '../api/dashboardApi';
-import { setBusinessPlan } from '../../../api/businessesApi';
+import { setBusinessPlan } from '../../../entities/business/businessesApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { useFeedback } from '../../../feedback/useFeedback';
 import { ptBR } from '../../../feedback/messages/ptBR';

@@ -5,7 +5,7 @@ import {
   getWeekSummary,
   normalizeProfessionalAvailability,
 } from '../utils';
-import { getProfessionalStatusDisplay } from '../../../utils/professionalStatus';
+import { getProfessionalStatusDisplay } from '../../../entities/professional/professionalStatus';
 
 function buildProfessionalForm(p) {
   return {

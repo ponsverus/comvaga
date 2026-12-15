@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { CheckIcon } from './icons';
+import { CheckIcon } from '../../../components/icons';
 
 export default function ProfessionalSelect({
   value,

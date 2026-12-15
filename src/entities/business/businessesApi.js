@@ -1,5 +1,5 @@
-import { supabase } from '../supabase';
-import { withAuthRetry } from '../utils/authSession';
+import { supabase } from '../../supabase';
+import { withAuthRetry } from '../../utils/authSession';
 
 export const BUSINESS_SELECT_FIELDS = [
   'id',

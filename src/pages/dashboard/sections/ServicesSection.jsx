@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { formatMoneyBR, getEffectiveServicePrice } from '../../../utils/money';
-import { SERVICES_PAGE_SIZE } from '../../../utils/services';
+import { SERVICES_PAGE_SIZE } from '../../../entities/service/servicePages';
 import { EMPTY_SERVICE_FORM } from '../utils';
 
 function ProfessionalServicesBlock({

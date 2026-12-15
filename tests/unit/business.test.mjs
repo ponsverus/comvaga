@@ -1,16 +1,16 @@
 import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError, hasBusinessAnnouncementControlCharacters, limitFieldText, normalizeBusinessAddressFields } from '../../src/utils/fieldLimits.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildServicePagesByProfessional, flattenServicePages, mapShowcaseServiceRow } from '../../src/utils/services.js';
-import { businessGroupContext, pendingBusinessGroup, resolveBusinessGroup } from '../../src/utils/businessGroupResolution.js';
+import { buildServicePagesByProfessional, flattenServicePages, mapShowcaseServiceRow } from '../../src/entities/service/servicePages.js';
+import { businessGroupContext, pendingBusinessGroup, resolveBusinessGroup } from '../../src/entities/business/businessGroupResolution.js';
 import { normalizeSeoText, buildBusinessSeo } from '../../src/utils/businessSeoRules.js';
 import { publicHomeReviewsSnapshot } from '../../src/pages/home/publicHomeReviews.js';
 import {
   mapPublicBusinessProfile,
   publicBusinessSnapshot,
   readPublicBusinessSnapshot,
-} from '../../src/utils/publicBusinessPage.js';
-import { buildBusinessStructuredData } from '../../src/utils/businessSeo.js';
+} from '../../src/pages/showcase/publicBusinessPage.js';
+import { buildBusinessStructuredData } from '../../src/pages/showcase/businessSeo.js';
 
 const businessNumberLabel = 'Número';
 

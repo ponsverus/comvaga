@@ -2,7 +2,7 @@
   import ReactDOM from 'react-dom/client';
   import * as Sentry from '@sentry/react';
   import App from './App.jsx';
-  import { readPublicBusinessSnapshot } from './utils/publicBusinessPage.js';
+  import { readPublicBusinessSnapshot } from './pages/showcase/publicBusinessPage.js';
   import './index.css';
 
   const rootElement = document.getElementById('root');

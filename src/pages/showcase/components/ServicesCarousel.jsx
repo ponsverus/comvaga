@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CalendarIcon, CheckIcon, SelectIcon } from '../../../components/icons';
 import { formatMoneyBR, getEffectiveServicePrice } from '../../../utils/money';
-import { SERVICES_PAGE_SIZE } from '../../../utils/services';
+import { SERVICES_PAGE_SIZE } from '../../../entities/service/servicePages';
 
 function ServiceButtons({
   service,

@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, Loader2 } from 'lucide-react';
-import { ptBR } from '../feedback/messages/ptBR.js';
-import { getFeedbackState } from '../feedback/feedbackStore';
-import FullScreenMessageView from '../feedback/ui/FullScreenMessageView';
-import { useFeedbackState } from '../feedback/useFeedback';
-import { CheckIcon } from './icons';
-import { ZapIcon } from '../components/icons';
-import { useBookingSlots } from './booking/useBookingSlots.js';
-import { useBookingConfirmation } from './booking/useBookingConfirmation.js';
-import ModalDialog from './ModalDialog.jsx';
-import { formatMoneyBR, getEffectiveServicePrice } from '../utils/money';
-import { CALENDAR_WEEKDAYS_SHORT, formatCalendarDay, formatCalendarMonth } from '../utils/calendarLabels.js';
+import { ptBR } from '../../../feedback/messages/ptBR.js';
+import { getFeedbackState } from '../../../feedback/feedbackStore';
+import FullScreenMessageView from '../../../feedback/ui/FullScreenMessageView';
+import { useFeedbackState } from '../../../feedback/useFeedback';
+import { CheckIcon } from '../../../components/icons';
+import { ZapIcon } from '../../../components/icons';
+import { useBookingSlots } from './useBookingSlots.js';
+import { useBookingConfirmation } from './useBookingConfirmation.js';
+import ModalDialog from '../../../components/ModalDialog.jsx';
+import { formatMoneyBR, getEffectiveServicePrice } from '../../../utils/money';
+import { CALENDAR_WEEKDAYS_SHORT, formatCalendarDay, formatCalendarMonth } from '../../../utils/calendarLabels.js';
 
 function parseISO(iso) {
   if (!iso) return null;

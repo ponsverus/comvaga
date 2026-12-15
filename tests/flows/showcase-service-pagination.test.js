@@ -5,7 +5,7 @@ import {
   fetchShowcaseServicesPage,
 } from '../../src/pages/showcase/api/showcaseApi';
 import { supabase } from '../../src/supabase';
-import { SERVICES_PAGE_SIZE } from '../../src/utils/services';
+import { SERVICES_PAGE_SIZE } from '../../src/entities/service/servicePages';
 
 vi.mock('../../src/supabase', () => ({ supabase: { rpc: vi.fn() } }));
 

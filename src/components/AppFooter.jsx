@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router';
-import { useSupportHref } from '../supportContext';
+import { useSupportHref } from '../features/support/supportContext';
 
 function FooterLink({ to, href, children, onClick }) {
   const className = 'text-gray-500 hover:text-primary transition-colors text-sm uppercase';

@@ -5,8 +5,8 @@ import { isIP } from 'node:net';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import PublicBusinessPreview from '../src/pages/showcase/components/PublicBusinessPreview.js';
-import { PUBLIC_BUSINESS_DATA_ID, mapPublicBusinessProfile, publicBusinessSnapshot } from '../src/utils/publicBusinessPage.js';
-import { BUSINESS_SCHEMA_ID, buildBusinessStructuredData } from '../src/utils/businessSeo.js';
+import { PUBLIC_BUSINESS_DATA_ID, mapPublicBusinessProfile, publicBusinessSnapshot } from '../src/pages/showcase/publicBusinessPage.js';
+import { BUSINESS_SCHEMA_ID, buildBusinessStructuredData } from '../src/pages/showcase/businessSeo.js';
 import { serializePublicJson } from '../src/utils/structuredData.js';
 import { NOT_FOUND_TITLE } from '../src/utils/notFoundSeo.js';
 import {

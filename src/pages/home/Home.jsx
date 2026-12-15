@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { useFeedback } from '../../feedback/useFeedback';
 import { SearchIcon, ProfessionalIcon } from '../../components/icons';
 import SearchEmptyState from '../../components/SearchEmptyState';
-import { searchHome } from '../../utils/searchHome';
+import { searchHome } from '../../features/businessSearch/searchBusinesses';
 import { useStaticSeo } from '../../hooks/useStaticSeo.js';
 import HomePublicContent from './components/HomePublicContent.jsx';
 import { applyStructuredData } from '../../utils/structuredData.js';

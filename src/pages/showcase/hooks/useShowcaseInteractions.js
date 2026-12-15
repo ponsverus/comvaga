@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { useReviewPublicationConsent } from '../../../features/reviews/useReviewPublicationConsent';
-import { setFavorite } from '../../../utils/favorites';
+import { setFavorite } from '../../../features/favorites/favorites';
 import {
   createBusinessReview,
   fetchCurrentClientId,

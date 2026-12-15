@@ -1,31 +1,31 @@
-import { IMAGE_ACCEPT } from '../utils/media';
+import { IMAGE_ACCEPT } from '../../utils/media';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { LogOut } from 'lucide-react';
-import { SearchIcon, TimePastIcon, UserIcon } from '../components/icons';
-import AppFooter from '../components/AppFooter';
-import SectionLoadStatus from '../components/SectionLoadStatus';
-import { ptBR } from '../feedback/messages/ptBR';
-import { useSectionLoadFeedback } from '../feedback/useSectionLoadFeedback';
-import MobileImagePickerButton from '../components/MobileImagePickerButton';
-import { useFeedback } from '../feedback/useFeedback';
-import { getPublicUrl } from '../utils/storage';
-import { getRequestErrorKey } from '../utils/requestError';
+import { SearchIcon, TimePastIcon, UserIcon } from '../../components/icons';
+import AppFooter from '../../components/AppFooter';
+import SectionLoadStatus from '../../components/SectionLoadStatus';
+import { ptBR } from '../../feedback/messages/ptBR';
+import { useSectionLoadFeedback } from '../../feedback/useSectionLoadFeedback';
+import MobileImagePickerButton from '../../components/MobileImagePickerButton';
+import { useFeedback } from '../../feedback/useFeedback';
+import { getPublicUrl } from '../../utils/storage';
+import { getRequestErrorKey } from '../../utils/requestError';
 import {
   fetchClientProfile,
   fetchCurrentClientId,
-} from './clientArea/api/clientAreaApi';
-import Heart from './clientArea/components/Heart';
-import BookingsSection from './clientArea/components/BookingsSection';
-import FavoritesSection from './clientArea/components/FavoritesSection';
-import SearchResults from './clientArea/components/SearchResults';
-import { useClientAccount } from './clientArea/useClientAccount';
-import { useClientActivity } from './clientArea/useClientActivity';
-import { useClientSearch } from './clientArea/useClientSearch';
+} from './api/clientAreaApi';
+import Heart from './components/Heart';
+import BookingsSection from './components/BookingsSection';
+import FavoritesSection from './components/FavoritesSection';
+import SearchResults from './components/SearchResults';
+import { useClientAccount } from './useClientAccount';
+import { useClientActivity } from './useClientActivity';
+import { useClientSearch } from './useClientSearch';
 import {
   PAGE_SIZE,
   maskedPrivateValue,
-} from './clientArea/utils';
+} from './utils';
 
 export default function ClientArea({ user, onLogout, userType = 'client' }) {
   const navigate = useNavigate();

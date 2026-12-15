@@ -1,12 +1,12 @@
 import { Suspense, useCallback } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router';
 import { normalizeOnboardingStatus } from './utils/profileAccess';
-import WhatsAppFloatingButton from './components/WhatsAppFloatingButton';
+import WhatsAppFloatingButton from './features/support/WhatsAppFloatingButton';
 import PublicBusinessPreview from './pages/showcase/components/PublicBusinessPreview.js';
 import HomePublicPreview from './pages/home/components/HomePublicPreview.jsx';
 import FeedbackProvider from './feedback/FeedbackProvider';
-import { getSupportHref } from './support';
-import { SupportHrefContext } from './supportContext';
+import { getSupportHref } from './features/support/support';
+import { SupportHrefContext } from './features/support/supportContext';
 
 import Home                   from './pages/home/Home';
 import Login                  from './pages/Login';

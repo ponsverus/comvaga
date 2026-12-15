@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { bookingTime, useBookingDeadline } from '../../../hooks/useBookingDeadline';
+import { bookingTime, useBookingDeadline } from '../../../features/appointments/useBookingDeadline';
 import { formatPhoneForWhatsAppLink } from '../../../utils/phone';
 import { formatMoneyBR, getAppointmentPrice } from '../../../utils/money';
 import {

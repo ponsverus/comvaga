@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { useSupportHref } from '../../../supportContext';
+import { useSupportHref } from '../../../features/support/supportContext';
 
 export default function HomeFooter({
   isLogged,
