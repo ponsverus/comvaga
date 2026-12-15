@@ -20,7 +20,10 @@ vi.mock('../../src/pages/dashboard/api/dashboardBusinessApi', () => ({
   fetchPartnerBusinessIds: vi.fn(),
 }));
 vi.mock('../../src/pages/dashboard/api/dashboardGalleryApi', () => ({ fetchGallery: vi.fn() }));
-vi.mock('../../src/utils/officialDate', () => ({ fetchOfficialDate: vi.fn() }));
+vi.mock('../../src/utils/officialDate', async (importOriginal) => ({
+  ...await importOriginal(),
+  fetchOfficialDate: vi.fn(),
+}));
 vi.mock('../../src/pages/dashboard/api/dashboardProfessionalsApi', () => ({
   fetchProfessionalsWithStatus: vi.fn(),
   fetchTeamProfessionals: vi.fn(),

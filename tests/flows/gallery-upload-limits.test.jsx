@@ -9,6 +9,7 @@ import FeedbackProvider from '../../src/feedback/FeedbackProvider.jsx';
 import { ptBR } from '../../src/feedback/messages/ptBR.js';
 import { useFeedback } from '../../src/feedback/useFeedback.js';
 
+vi.mock('../../src/supabase', () => ({ supabase: {} }));
 vi.mock('../../src/utils/authSession.js', () => ({ getCurrentSession: vi.fn() }));
 
 vi.mock('../../src/pages/dashboard/api/dashboardBusinessApi.js', () => ({
