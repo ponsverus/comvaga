@@ -1,20 +1,20 @@
-import { IMAGE_ACCEPT } from '../../utils/imageProcessing';
+import { IMAGE_ACCEPT } from '../../shared/lib/media/imageProcessing';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router';
-import { CalendarIcon, ProfessionalIcon, TrendingUpIcon, UsersIcon } from '../../components/icons';
-import AppFooter from '../../components/AppFooter';
-import SectionLoadStatus from '../../components/SectionLoadStatus';
+import { CalendarIcon, ProfessionalIcon, TrendingUpIcon, UsersIcon } from '../../shared/ui/icons';
+import AppFooter from '../../shared/ui/AppFooter';
+import SectionLoadStatus from '../../shared/ui/SectionLoadStatus';
 import { ptBR } from '../../feedback/messages/ptBR';
 import { useSectionLoadFeedback } from '../../feedback/useSectionLoadFeedback';
-import MobileImagePickerButton from '../../components/MobileImagePickerButton';
+import MobileImagePickerButton from '../../shared/ui/MobileImagePickerButton';
 import { Eye, LogOut, AlertCircle } from 'lucide-react';
-import { formatPhoneForDisplay } from '../../utils/phone';
-import { formatMoneyBR } from '../../utils/money';
-import { NOW_RPC_SEQUENCE } from '../../utils/officialDate';
+import { formatPhoneForDisplay } from '../../shared/lib/phone';
+import { formatMoneyBR } from '../../shared/lib/money';
+import { NOW_RPC_SEQUENCE } from '../../shared/lib/date/officialDate';
 import { useFeedback } from '../../feedback/useFeedback';
 import { useBusinessGroup } from '../../entities/business/useBusinessGroup';
 import { useSupportHref } from '../../features/support/supportContext';
-import BusinessGroupNotice from '../../components/BusinessGroupNotice';
+import BusinessGroupNotice from '../../shared/ui/BusinessGroupNotice';
 import ServiceModal from './components/ServiceModal';
 import ProfessionalModal from './components/ProfessionalModal';
 import DashboardAnnouncementBar from './components/DashboardAnnouncementBar';
@@ -33,7 +33,7 @@ import {
   EMPTY_SERVICE_FORM,
   getBizLabel,
 } from './utils';
-import { getPublicUrl } from '../../utils/storageUrls';
+import { getPublicUrl } from '../../shared/api/storageUrls';
 import {
   groupAppointmentsByProfessional,
   groupServicesByProfessional,

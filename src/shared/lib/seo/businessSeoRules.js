@@ -1,4 +1,4 @@
-import { FIELD_LIMITS } from './fieldLimits.js';
+import { FIELD_LIMITS } from '../fieldLimits.js';
 
 const { businesses_meta_title: SEO_TITLE_LIMIT, businesses_meta_description: SEO_DESCRIPTION_LIMIT } = FIELD_LIMITS;
 

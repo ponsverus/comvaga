@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import SearchEmptyState from '../../src/components/SearchEmptyState.jsx';
-import BusinessGroupNotice from '../../src/components/BusinessGroupNotice.jsx';
+import SearchEmptyState from '../../src/shared/ui/SearchEmptyState.jsx';
+import BusinessGroupNotice from '../../src/shared/ui/BusinessGroupNotice.jsx';
 import Heart from '../../src/pages/clientArea/components/Heart.jsx';
 import ReviewStar from '../../src/pages/clientArea/components/ReviewStar.jsx';
 

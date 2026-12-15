@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
-import { supabase } from '../../supabase';
+import { supabase } from '../../shared/api/supabase';
 import { useFeedback } from '../../feedback/useFeedback';
-import { fetchUserAccessProfile } from '../../utils/profileAccess';
+import { fetchUserAccessProfile } from '../../shared/lib/auth/profileAccess';
 import {
   getLoginAuthAlertKey,
   getPasswordResetRequestAlertKey,
-} from '../../utils/friendlyErrors';
-import { ProfessionalIcon, UserIcon } from '../../components/icons';
+} from './friendlyErrors';
+import { ProfessionalIcon, UserIcon } from '../../shared/ui/icons';
 
 export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
   const [step, setStep] = useState(1);

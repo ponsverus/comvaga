@@ -2,16 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import BookingCalendar from '../../src/pages/showcase/booking/BookingCalendar.jsx';
-import { supabase } from '../../src/supabase.js';
-import { invokeProtectedAction } from '../../src/utils/protectedAction.js';
+import { supabase } from '../../src/shared/api/supabase.js';
+import { invokeProtectedAction } from '../../src/shared/api/protectedAction.js';
 import { ptBR } from '../../src/feedback/messages/ptBR.js';
 import { discardFeedbackByPresentation, enqueueFeedback, getFeedbackState } from '../../src/feedback/feedbackStore.js';
 import { useFeedback } from '../../src/feedback/useFeedback.js';
 import ShowcaseFeedbackOverlay from '../../src/pages/showcase/components/ShowcaseFeedbackOverlay.jsx';
 
-vi.mock('../../src/supabase.js', () => ({ supabase: { rpc: vi.fn() } }));
-vi.mock('../../src/utils/authSession.js', () => ({ withAuthRetry: vi.fn((request) => request()) }));
-vi.mock('../../src/utils/protectedAction.js', () => ({ invokeProtectedAction: vi.fn() }));
+vi.mock('../../src/shared/api/supabase.js', () => ({ supabase: { rpc: vi.fn() } }));
+vi.mock('../../src/shared/lib/auth/authSession.js', () => ({ withAuthRetry: vi.fn((request) => request()) }));
+vi.mock('../../src/shared/api/protectedAction.js', () => ({ invokeProtectedAction: vi.fn() }));
 
 const base = {
   professional: { id: 'p1', name: 'Ana', availability: [{ day_of_week: 1, is_active: true }] },

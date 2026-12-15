@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useFeedback } from '../../feedback/useFeedback';
-import { SearchIcon, ProfessionalIcon } from '../../components/icons';
-import SearchEmptyState from '../../components/SearchEmptyState';
+import { SearchIcon, ProfessionalIcon } from '../../shared/ui/icons';
+import SearchEmptyState from '../../shared/ui/SearchEmptyState';
 import { searchHome } from '../../features/businessSearch/searchBusinesses';
-import { useStaticSeo } from '../../hooks/useStaticSeo.js';
+import { useStaticSeo } from '../../shared/hooks/useStaticSeo.js';
 import HomePublicContent from './components/HomePublicContent.jsx';
-import { applyStructuredData } from '../../utils/structuredData.js';
+import { applyStructuredData } from '../../shared/lib/seo/structuredData.js';
 import { HOME_SCHEMA_ID, buildHomeStructuredData } from './homeSeo.js';
-import { getPublicUrl } from '../../utils/storageUrls.js';
-import { isRateLimitError } from '../../utils/errorUtils.js';
+import { getPublicUrl } from '../../shared/api/storageUrls.js';
+import { isRateLimitError } from '../../shared/lib/errors/errorUtils.js';
 import { mapAppReviewItem, readPublicHomeReviewsSnapshot } from './publicHomeReviews.js';
 import { APP_REVIEWS_PAGE_SIZE, fetchAppReviews, fetchAppReviewsHome, createAppReview, getBusinessLogoUrl } from './api/homeApi.js';
 

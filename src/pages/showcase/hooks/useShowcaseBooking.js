@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getEffectiveServicePrice } from '../../../utils/money';
+import { getEffectiveServicePrice } from '../../../shared/lib/money';
 import { fetchShowcaseServiceById } from '../api/showcaseApi';
 
 export function useShowcaseBooking({

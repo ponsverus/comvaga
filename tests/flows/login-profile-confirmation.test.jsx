@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import App from '../../src/App.jsx';
-import { supabase } from '../../src/supabase';
+import { supabase } from '../../src/shared/api/supabase';
 import { getSupportHref } from '../../src/features/support/support.js';
 
-vi.mock('../../src/supabase', () => ({
+vi.mock('../../src/shared/api/supabase', () => ({
   supabase: {
     auth: { getSession: vi.fn(), onAuthStateChange: vi.fn() },
     rpc: vi.fn(),

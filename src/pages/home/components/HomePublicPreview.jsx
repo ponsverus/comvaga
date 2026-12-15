@@ -1,4 +1,4 @@
-import { SearchIcon } from '../../../components/icons';
+import { SearchIcon } from '../../../shared/ui/icons';
 import HomePublicContent from './HomePublicContent.jsx';
 import { readPublicHomeReviewsSnapshot } from '../publicHomeReviews.js';
 

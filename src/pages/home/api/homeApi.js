@@ -1,5 +1,5 @@
-import { supabase } from '../../../supabase';
-import { withAuthRetry, withPublicAuthRetry } from '../../../utils/authSession.js';
+import { supabase } from '../../../shared/api/supabase';
+import { withAuthRetry, withPublicAuthRetry } from '../../../shared/lib/auth/authSession.js';
 
 export const APP_REVIEWS_PAGE_SIZE = 12;
 

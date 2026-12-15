@@ -8,7 +8,7 @@ import { getCustomPlanHref, getSupportHref } from '../../src/features/support/su
 import { SupportHrefContext } from '../../src/features/support/supportContext.js';
 
 vi.mock('../../src/app/useAppSession', () => ({ useAppSession: vi.fn() }));
-vi.mock('../../src/supabase', () => ({ supabase: {} }));
+vi.mock('../../src/shared/api/supabase', () => ({ supabase: {} }));
 
 afterEach(() => window.history.replaceState(null, '', '/'));
 

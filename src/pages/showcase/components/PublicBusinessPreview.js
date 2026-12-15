@@ -1,5 +1,5 @@
 import { createElement as h } from 'react';
-import { DEFAULT_SEO_IMAGE } from '../../../utils/seoMetadata.js';
+import { DEFAULT_SEO_IMAGE } from '../../../shared/lib/seo/seoMetadata.js';
 import { ptBR } from '../../../feedback/messages/ptBR.js';
 import ShowcaseTopSection from '../sections/ShowcaseTopSection.js';
 import ShowcaseProfessionalsSection from '../sections/ShowcaseProfessionalsSection.js';

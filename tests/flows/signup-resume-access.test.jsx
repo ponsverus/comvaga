@@ -5,14 +5,14 @@ import FeedbackProvider from '../../src/feedback/FeedbackProvider';
 import SignupProfessionalResume from '../../src/pages/signup/SignupProfessionalResume';
 import { setBusinessPlan } from '../../src/entities/business/businessesApi';
 import { completeOwnerBusinessOnboarding, fetchOwnerResumeData } from '../../src/features/businessOnboarding/createBusinessApi';
-import { fetchUserAccessProfile } from '../../src/utils/profileAccess';
+import { fetchUserAccessProfile } from '../../src/shared/lib/auth/profileAccess';
 
 vi.mock('../../src/entities/business/businessesApi', () => ({ setBusinessPlan: vi.fn() }));
 vi.mock('../../src/features/businessOnboarding/createBusinessApi', () => ({
   completeOwnerBusinessOnboarding: vi.fn(),
   fetchOwnerResumeData: vi.fn(),
 }));
-vi.mock('../../src/utils/profileAccess', () => ({ fetchUserAccessProfile: vi.fn() }));
+vi.mock('../../src/shared/lib/auth/profileAccess', () => ({ fetchUserAccessProfile: vi.fn() }));
 
 function DashboardDestination() {
   const { state } = useLocation();

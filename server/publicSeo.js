@@ -7,13 +7,13 @@ import { renderToString } from 'react-dom/server';
 import PublicBusinessPreview from '../src/pages/showcase/components/PublicBusinessPreview.js';
 import { PUBLIC_BUSINESS_DATA_ID, mapPublicBusinessProfile, publicBusinessSnapshot } from '../src/pages/showcase/publicBusinessPage.js';
 import { BUSINESS_SCHEMA_ID, buildBusinessStructuredData } from '../src/pages/showcase/businessSeo.js';
-import { serializePublicJson } from '../src/utils/structuredData.js';
-import { NOT_FOUND_TITLE } from '../src/utils/notFoundSeo.js';
+import { serializePublicJson } from '../src/shared/lib/seo/structuredData.js';
+import { NOT_FOUND_TITLE } from '../src/shared/lib/seo/notFoundSeo.js';
 import {
   PUBLIC_ORIGIN, VALID_BUSINESS_SLUG,
   businessLogoUrl, buildBusinessMetadata, metadataEntries, resolveBusinessSeoImage,
-} from '../src/utils/seoMetadata.js';
-import { STATIC_SEO } from '../src/utils/staticSeo.js';
+} from '../src/shared/lib/seo/seoMetadata.js';
+import { STATIC_SEO } from '../src/shared/lib/seo/staticSeo.js';
 import { BLOG_POSTS } from '../src/pages/blog/posts/index.js';
 import { buildBlogMetadata } from '../src/pages/blog/blogSeo.js';
 

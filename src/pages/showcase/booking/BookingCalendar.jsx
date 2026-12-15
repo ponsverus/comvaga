@@ -4,13 +4,13 @@ import { ptBR } from '../../../feedback/messages/ptBR.js';
 import { getFeedbackState } from '../../../feedback/feedbackStore';
 import FullScreenMessageView from '../../../feedback/ui/FullScreenMessageView';
 import { useFeedbackState } from '../../../feedback/useFeedback';
-import { CheckIcon } from '../../../components/icons';
-import { ZapIcon } from '../../../components/icons';
+import { CheckIcon } from '../../../shared/ui/icons';
+import { ZapIcon } from '../../../shared/ui/icons';
 import { useBookingSlots } from './useBookingSlots.js';
 import { useBookingConfirmation } from './useBookingConfirmation.js';
-import ModalDialog from '../../../components/ModalDialog.jsx';
-import { formatMoneyBR, getEffectiveServicePrice } from '../../../utils/money';
-import { CALENDAR_WEEKDAYS_SHORT, formatCalendarDay, formatCalendarMonth } from '../../../utils/calendarLabels.js';
+import ModalDialog from '../../../shared/ui/ModalDialog.jsx';
+import { formatMoneyBR, getEffectiveServicePrice } from '../../../shared/lib/money';
+import { CALENDAR_WEEKDAYS_SHORT, formatCalendarDay, formatCalendarMonth } from '../../../shared/lib/date/calendarLabels.js';
 
 function parseISO(iso) {
   if (!iso) return null;

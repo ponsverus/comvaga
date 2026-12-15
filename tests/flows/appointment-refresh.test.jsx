@@ -12,7 +12,7 @@ const dashboardApi = vi.hoisted(() => ({
   insertService: vi.fn(), deletePartnerProfessional: vi.fn(), updateBusinessInfo: vi.fn(),
 }));
 
-vi.mock('../../src/supabase', () => ({ supabase: {} }));
+vi.mock('../../src/shared/api/supabase', () => ({ supabase: {} }));
 vi.mock('../../src/pages/clientArea/api/clientAreaApi', () => clientApi);
 vi.mock('../../src/pages/dashboard/api/dashboardAppointmentsApi', () => ({
   cancelProfessionalAppointment: dashboardApi.cancelProfessionalAppointment,

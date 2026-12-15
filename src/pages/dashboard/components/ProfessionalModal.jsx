@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import TimePicker from '../../../components/TimePicker';
+import TimePicker from './TimePicker';
 import { DEFAULT_PROFESSIONAL_AVAILABILITY } from '../../../entities/professional/availability';
 import { toUpperClean } from '../utils';
 

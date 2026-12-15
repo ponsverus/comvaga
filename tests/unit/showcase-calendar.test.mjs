@@ -1,4 +1,4 @@
-import { formatDateBR } from '../../src/utils/formatDateBR.js';
+import { formatDateBR } from '../../src/shared/lib/date/formatDateBR.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {

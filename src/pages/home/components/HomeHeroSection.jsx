@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ZapIcon } from '../../../components/icons';
+import { ZapIcon } from '../../../shared/ui/icons';
 
 export default function HomeHeroSection() {
   return (

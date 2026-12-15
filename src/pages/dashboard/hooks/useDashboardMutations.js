@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { cancelProfessionalAppointment, completeAppointmentProfessional } from '../api/dashboardAppointmentsApi';
-import { getRequestErrorKey } from '../../../utils/requestError';
+import { getRequestErrorKey } from '../../../shared/lib/errors/requestError';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { useDashboardBusinessMutations } from './useDashboardBusinessMutations';
 import { useDashboardServiceMutations } from './useDashboardServiceMutations';

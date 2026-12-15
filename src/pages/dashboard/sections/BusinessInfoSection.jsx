@@ -1,10 +1,10 @@
-import SectionLoadStatus from '../../../components/SectionLoadStatus';
-import { IMAGE_ACCEPT } from '../../../utils/imageProcessing';
+import SectionLoadStatus from '../../../shared/ui/SectionLoadStatus';
+import { IMAGE_ACCEPT } from '../../../shared/lib/media/imageProcessing';
 import { useEffect, useRef, useState } from 'react';
 import { useFeedback } from '../../../feedback/useFeedback';
 import { ChevronDown, Plus } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
-import { FIELD_LIMITS } from '../../../utils/fieldLimits';
+import { FIELD_LIMITS } from '../../../shared/lib/fieldLimits';
 
 function InfoRow({ label, children, action, last = false }) {
   return (

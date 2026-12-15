@@ -1,4 +1,4 @@
-import { FIELD_LIMITS, exceedsFieldLimit } from '../../utils/fieldLimits';
+import { FIELD_LIMITS, exceedsFieldLimit } from '../../shared/lib/fieldLimits';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { Eye, EyeOff } from 'lucide-react';

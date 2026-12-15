@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
-import { createOfficialClock } from '../../utils/officialDate';
+import { createOfficialClock } from '../../shared/lib/date/officialDate';
 
 // The database gives São Paulo wall time without an offset. Use the same
 // coordinate for booking times so the browser's time zone has no effect.

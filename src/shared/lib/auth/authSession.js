@@ -1,5 +1,5 @@
-import { supabase } from '../supabase';
-import { withTimeout } from './withTimeout';
+import { supabase } from '../../api/supabase';
+import { withTimeout } from '../withTimeout';
 
 let refreshPromise = null;
 

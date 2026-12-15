@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
-import { ProfessionalIcon } from '../../../components/icons';
-import SearchEmptyState from '../../../components/SearchEmptyState';
+import { ProfessionalIcon } from '../../../shared/ui/icons';
+import SearchEmptyState from '../../../shared/ui/SearchEmptyState';
 
 function SearchResult({ row, onSelect }) {
   const type = String(row?.type || '').toLowerCase();

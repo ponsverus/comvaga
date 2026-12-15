@@ -1,15 +1,15 @@
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { useState } from 'react';
-import { normalizeSeoText } from '../../../utils/businessSeoRules';
-import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError, hasBusinessAnnouncementControlCharacters, normalizeBusinessAddressFields } from '../../../utils/fieldLimits';
+import { normalizeSeoText } from '../../../shared/lib/seo/businessSeoRules';
+import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError, hasBusinessAnnouncementControlCharacters, normalizeBusinessAddressFields } from '../../../shared/lib/fieldLimits';
 import { toUpperClean } from '../utils';
 import { deleteGalleryItem } from '../api/dashboardGalleryApi';
 import { deleteBusinessSafely, updateBusinessInfo, updateBusinessTheme } from '../api/dashboardBusinessApi';
-import { convertImageToWebp, MEDIA_LIMITS } from '../../../utils/imageProcessing';
-import { uploadMedia } from '../../../utils/uploadMedia';
-import { getCurrentSession } from '../../../utils/authSession';
-import { normalizeBrazilPhone } from '../../../utils/phone';
-import { getRequestErrorKey } from '../../../utils/requestError';
+import { convertImageToWebp, MEDIA_LIMITS } from '../../../shared/lib/media/imageProcessing';
+import { uploadMedia } from '../../../shared/lib/media/uploadMedia';
+import { getCurrentSession } from '../../../shared/lib/auth/authSession';
+import { normalizeBrazilPhone } from '../../../shared/lib/phone';
+import { getRequestErrorKey } from '../../../shared/lib/errors/requestError';
 
 export function useDashboardBusinessMutations({
   userId,

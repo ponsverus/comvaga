@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router';
-import { ProfessionalIcon, UserIcon } from '../../components/icons';
+import { ProfessionalIcon, UserIcon } from '../../shared/ui/icons';
 import { LogOut, Plus } from 'lucide-react';
-import { getPublicUrl } from '../../utils/storageUrls';
+import { getPublicUrl } from '../../shared/api/storageUrls';
 
 function formatBusinessAddress(business) {
   const street = String(business?.street || '').trim();

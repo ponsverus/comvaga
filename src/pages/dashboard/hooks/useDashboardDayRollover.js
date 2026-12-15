@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { createOfficialClock } from '../../../utils/officialDate';
+import { createOfficialClock } from '../../../shared/lib/date/officialDate';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RETRY_DELAY_MS = 45_000;

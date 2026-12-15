@@ -1,11 +1,11 @@
-import { FIELD_LIMITS, exceedsFieldLimit } from '../../utils/fieldLimits';
+import { FIELD_LIMITS, exceedsFieldLimit } from '../../shared/lib/fieldLimits';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { getSignupRequestAlert, requestSignup, SIGNUP_NAME_LIMIT_MESSAGE } from '../../features/signup/signupRequest';
 import { useFeedback } from '../../feedback/useFeedback';
-import { ProfessionalIcon } from '../../components/icons';
-import { DEFAULT_PLAN_CODE, getPlanFromSearch, getSelectedPlanIntent, saveSelectedPlanIntent } from '../../utils/plans';
+import { ProfessionalIcon } from '../../shared/ui/icons';
+import { DEFAULT_PLAN_CODE, getPlanFromSearch, getSelectedPlanIntent, saveSelectedPlanIntent } from '../../shared/lib/plans';
 
 
 function onlyTrim(v) {

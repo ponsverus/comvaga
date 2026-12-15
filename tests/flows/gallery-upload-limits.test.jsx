@@ -1,16 +1,16 @@
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { useDashboardBusinessMutations } from '../../src/pages/dashboard/hooks/useDashboardBusinessMutations.js';
-import { uploadMedia } from '../../src/utils/uploadMedia.js';
-import { convertImageToWebp } from '../../src/utils/imageProcessing.js';
-import { getCurrentSession } from '../../src/utils/authSession.js';
+import { uploadMedia } from '../../src/shared/lib/media/uploadMedia.js';
+import { convertImageToWebp } from '../../src/shared/lib/media/imageProcessing.js';
+import { getCurrentSession } from '../../src/shared/lib/auth/authSession.js';
 import { useDashboardMutations } from '../../src/pages/dashboard/hooks/useDashboardMutations.js';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider.jsx';
 import { ptBR } from '../../src/feedback/messages/ptBR.js';
 import { useFeedback } from '../../src/feedback/useFeedback.js';
 
-vi.mock('../../src/supabase', () => ({ supabase: {} }));
-vi.mock('../../src/utils/authSession.js', () => ({ getCurrentSession: vi.fn() }));
+vi.mock('../../src/shared/api/supabase', () => ({ supabase: {} }));
+vi.mock('../../src/shared/lib/auth/authSession.js', () => ({ getCurrentSession: vi.fn() }));
 
 vi.mock('../../src/pages/dashboard/api/dashboardBusinessApi.js', () => ({
   deleteBusinessSafely: vi.fn(),
@@ -19,12 +19,12 @@ vi.mock('../../src/pages/dashboard/api/dashboardBusinessApi.js', () => ({
 }));
 vi.mock('../../src/pages/dashboard/api/dashboardGalleryApi.js', () => ({ deleteGalleryItem: vi.fn() }));
 
-vi.mock('../../src/utils/imageProcessing.js', () => ({
+vi.mock('../../src/shared/lib/media/imageProcessing.js', () => ({
   MEDIA_LIMITS: { galleryInputBytes: 1024, galleryMaxDimension: 1600, logoInputBytes: 1024, logoMaxDimension: 512 },
   convertImageToWebp: vi.fn((file) => Promise.resolve(file)),
 }));
 
-vi.mock('../../src/utils/uploadMedia.js', () => ({ uploadMedia: vi.fn() }));
+vi.mock('../../src/shared/lib/media/uploadMedia.js', () => ({ uploadMedia: vi.fn() }));
 
 const getActionScope = () => () => true;
 

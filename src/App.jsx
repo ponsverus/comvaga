@@ -1,6 +1,6 @@
 import { Suspense, useCallback } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router';
-import { normalizeOnboardingStatus } from './utils/profileAccess';
+import { normalizeOnboardingStatus } from './shared/lib/auth/profileAccess';
 import WhatsAppFloatingButton from './features/support/WhatsAppFloatingButton';
 import PublicBusinessPreview from './pages/showcase/components/PublicBusinessPreview.js';
 import HomePublicPreview from './pages/home/components/HomePublicPreview.jsx';
@@ -16,7 +16,7 @@ import SignupProfessional     from './pages/signup/SignupProfessional';
 import PartnerSignup       from './pages/signup/PartnerSignup';
 import PartnerLogin          from './pages/auth/PartnerLogin';
 import ResetPassword          from './pages/auth/ResetPassword';
-import NotFound               from './components/NotFound';
+import NotFound               from './shared/ui/NotFound';
 import About                  from './pages/institutional/About';
 import PrivacyPolicy          from './pages/institutional/legal/PrivacyPolicy';
 import TermsOfUse             from './pages/institutional/legal/TermsOfUse';

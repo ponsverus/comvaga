@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createSignupHandler } from './handler.ts';
-import { FIELD_LIMITS } from '../../../src/utils/fieldLimits.js';
+import { FIELD_LIMITS } from '../../../src/shared/lib/fieldLimits.js';
 
 const details = {
   accountType: 'professional',

@@ -1,6 +1,6 @@
 import { ptBR } from '../../../feedback/messages/ptBR.js';
 import { hasPaymentHistory, isCancellationScheduled } from '../utils';
-import { formatMoneyBR } from '../../../utils/money';
+import { formatMoneyBR } from '../../../shared/lib/money';
 
 function getByPath(obj, path) {
   const parts = String(path || '').split('.');

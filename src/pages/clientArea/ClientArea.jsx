@@ -1,17 +1,17 @@
 import { fetchCurrentClientId } from '../../entities/client/clientsApi';
-import { IMAGE_ACCEPT } from '../../utils/imageProcessing';
+import { IMAGE_ACCEPT } from '../../shared/lib/media/imageProcessing';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { LogOut } from 'lucide-react';
-import { SearchIcon, TimePastIcon, UserIcon } from '../../components/icons';
-import AppFooter from '../../components/AppFooter';
-import SectionLoadStatus from '../../components/SectionLoadStatus';
+import { SearchIcon, TimePastIcon, UserIcon } from '../../shared/ui/icons';
+import AppFooter from '../../shared/ui/AppFooter';
+import SectionLoadStatus from '../../shared/ui/SectionLoadStatus';
 import { ptBR } from '../../feedback/messages/ptBR';
 import { useSectionLoadFeedback } from '../../feedback/useSectionLoadFeedback';
-import MobileImagePickerButton from '../../components/MobileImagePickerButton';
+import MobileImagePickerButton from '../../shared/ui/MobileImagePickerButton';
 import { useFeedback } from '../../feedback/useFeedback';
-import { getPublicUrl } from '../../utils/storageUrls';
-import { getRequestErrorKey } from '../../utils/requestError';
+import { getPublicUrl } from '../../shared/api/storageUrls';
+import { getRequestErrorKey } from '../../shared/lib/errors/requestError';
 import {
   fetchClientProfile,
 } from './api/clientAreaApi';

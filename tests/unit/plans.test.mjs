@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HOME_PLANS } from '../../src/pages/home/homePlans.js';
 import { buildHomeStructuredData } from '../../src/pages/home/homeSeo.js';
-import { PUBLIC_ORIGIN } from '../../src/utils/seoMetadata.js';
+import { PUBLIC_ORIGIN } from '../../src/shared/lib/seo/seoMetadata.js';
 import {
   DEFAULT_PLAN_CODE, normalizePlanCode, getPlanFromSearch, planSignupPath,
   saveSelectedPlanIntent, getSelectedPlanIntent, clearSelectedPlanIntent,
-} from '../../src/utils/plans.js';
+} from '../../src/shared/lib/plans.js';
 
 test('planos: plano inicial profissional', () => assert.equal(DEFAULT_PLAN_CODE, 'professional'));
 test('planos: normaliza maiúsculas e brancos', () => assert.equal(normalizePlanCode(' PREMIUM '), 'premium'));

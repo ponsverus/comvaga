@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getRequestErrorKey } from '../../src/utils/requestError.js';
-import { isRateLimitError, getErrorText } from '../../src/utils/errorUtils.js';
+import { getRequestErrorKey } from '../../src/shared/lib/errors/requestError.js';
+import { isRateLimitError, getErrorText } from '../../src/shared/lib/errors/errorUtils.js';
 
 test('erros: identifica limite de pedidos', () => assert.equal(getRequestErrorKey({ code: 'RATE_LIMIT_EXCEEDED' }), 'alerts.rate_limit_exceeded'));
 test('erros: identifica timeout', () => assert.equal(getRequestErrorKey({ code: '57014' }), 'alerts.request_timeout'));

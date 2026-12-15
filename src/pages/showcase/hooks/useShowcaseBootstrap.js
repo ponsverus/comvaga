@@ -9,9 +9,9 @@ import {
   fetchShowcaseBusinessBySlug,
   fetchShowcaseProfessionals,
 } from '../api/showcaseApi';
-import { getRequestErrorKey } from '../../../utils/requestError';
-import { usePageRequests } from '../../../hooks/usePageRequests';
-import { useSectionLoads } from '../../../hooks/useSectionLoads';
+import { getRequestErrorKey } from '../../../shared/lib/errors/requestError';
+import { usePageRequests } from '../../../shared/hooks/usePageRequests';
+import { useSectionLoads } from '../../../shared/hooks/useSectionLoads';
 import { buildServicePagesByProfessional, flattenServicePages, SERVICES_PAGE_SIZE } from '../../../entities/service/servicePages';
 
 const EMPTY_NOW = { ts: null, dow: 0, date: '', source: 'db', minutes: 0 };

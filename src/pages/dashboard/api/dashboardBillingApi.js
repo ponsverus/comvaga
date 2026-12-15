@@ -1,5 +1,5 @@
-import { supabase } from '../../../supabase';
-import { withAuthRetry } from '../../../utils/authSession';
+import { supabase } from '../../../shared/api/supabase';
+import { withAuthRetry } from '../../../shared/lib/auth/authSession';
 
 async function normalizeFunctionError(error) {
   if (!error) return error;

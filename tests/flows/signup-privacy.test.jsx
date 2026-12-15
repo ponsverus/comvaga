@@ -4,10 +4,10 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import SignupClient from '../../src/pages/signup/SignupClient.jsx';
 import SignupProfessional from '../../src/pages/signup/SignupProfessional.jsx';
 import PartnerSignup from '../../src/pages/signup/PartnerSignup.jsx';
-import { supabase } from '../../src/supabase.js';
+import { supabase } from '../../src/shared/api/supabase.js';
 import { useFeedback } from '../../src/feedback/useFeedback.js';
 
-vi.mock('../../src/supabase.js', () => ({
+vi.mock('../../src/shared/api/supabase.js', () => ({
   supabase: { functions: { invoke: vi.fn() } },
 }));
 

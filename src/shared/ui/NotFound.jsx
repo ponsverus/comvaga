@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
-import { applyNotFoundSeo } from '../utils/notFoundSeo.js';
+import { applyNotFoundSeo } from '../lib/seo/notFoundSeo.js';
 
 export default function NotFound() {
   useEffect(() => applyNotFoundSeo(), []);

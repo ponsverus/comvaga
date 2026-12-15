@@ -1,9 +1,9 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { searchHome } from '../../src/features/businessSearch/searchBusinesses.js';
-import { supabase } from '../../src/supabase.js';
+import { supabase } from '../../src/shared/api/supabase.js';
 
-vi.mock('../../src/supabase.js', () => ({ supabase: { rpc: vi.fn() } }));
+vi.mock('../../src/shared/api/supabase.js', () => ({ supabase: { rpc: vi.fn() } }));
 beforeEach(() => vi.clearAllMocks());
 
 describe('Pesquisa da Home com RPC simulada', () => {

@@ -1,9 +1,9 @@
 import React from 'react';
 import { ArrowLeft, Phone } from "lucide-react";
-import CheckedIcon from "../../../components/icons/CheckedIcon.js";
-import ProfessionalIcon from "../../../components/icons/ProfessionalIcon.js";
-import LocationIcon from "../../../components/icons/LocationIcon.js";
-import { formatPhoneForDisplay } from "../../../utils/phone.js";
+import CheckedIcon from "../../../shared/ui/icons/CheckedIcon.js";
+import ProfessionalIcon from "../../../shared/ui/icons/ProfessionalIcon.js";
+import LocationIcon from "../../../shared/ui/icons/LocationIcon.js";
+import { formatPhoneForDisplay } from "../../../shared/lib/phone.js";
 function FacebookIcon({ className = "", size = 16 }) {
 	return /* @__PURE__ */ React.createElement("svg", {
 		xmlns: "http://www.w3.org/2000/svg",

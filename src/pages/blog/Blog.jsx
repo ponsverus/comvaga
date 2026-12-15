@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
-import AppFooter from '../../components/AppFooter';
+import AppFooter from '../../shared/ui/AppFooter';
 import { BLOG_POSTS } from './posts/index.js';
-import { useStaticSeo } from '../../hooks/useStaticSeo.js';
-import { applyStructuredData } from '../../utils/structuredData.js';
+import { useStaticSeo } from '../../shared/hooks/useStaticSeo.js';
+import { applyStructuredData } from '../../shared/lib/seo/structuredData.js';
 import { BLOG_INDEX_SCHEMA_ID, buildBlogIndexStructuredData } from './blogSeo.js';
 
 export default function Blog() {

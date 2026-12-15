@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { supabase } from '../../supabase';
-import { withPublicAuthRetry } from '../../utils/authSession';
+import { supabase } from '../../shared/api/supabase';
+import { withPublicAuthRetry } from '../../shared/lib/auth/authSession';
 import { businessGroupContext, pendingBusinessGroup, resolveBusinessGroup } from './businessGroupResolution.js';
 
 export function useBusinessGroup(businessType, publicGroup = null, businessId = null) {

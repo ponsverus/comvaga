@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import ModalDialog from '../../../components/ModalDialog';
+import ModalDialog from '../../../shared/ui/ModalDialog';
 
 export default function ShowcaseGallerySection({ items, hasMore = false, loadingMore = false, onLoadMore }) {
   const sentinelRef = useRef(null);

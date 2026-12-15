@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createProtectedActionHandler } from '../../supabase/functions/_shared/protected-actions-handler.ts';
-import { getRequestErrorKey } from '../../src/utils/requestError.js';
+import { getRequestErrorKey } from '../../src/shared/lib/errors/requestError.js';
 
 const allowed = { data: { allowed: true, action_allowed: true, retry_after: 0 }, error: null };
 const databaseDetails = { details: 'internal detail', hint: 'internal hint' };

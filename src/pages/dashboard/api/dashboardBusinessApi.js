@@ -1,6 +1,6 @@
-import { supabase } from '../../../supabase';
-import { withAuthRetry } from '../../../utils/authSession';
-import { invokeProtectedAction } from '../../../utils/protectedAction';
+import { supabase } from '../../../shared/api/supabase';
+import { withAuthRetry } from '../../../shared/lib/auth/authSession';
+import { invokeProtectedAction } from '../../../shared/api/protectedAction';
 import { BUSINESS_SELECT_FIELDS } from '../../../entities/business/businessesApi';
 
 export async function fetchBusinessById(businessId) {

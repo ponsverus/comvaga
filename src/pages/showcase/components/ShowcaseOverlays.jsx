@@ -1,10 +1,10 @@
 import { useId, useRef } from 'react';
 import { ChevronRight, X } from 'lucide-react';
-import { CalendarIcon } from '../../../components/icons';
-import ModalDialog from '../../../components/ModalDialog';
+import { CalendarIcon } from '../../../shared/ui/icons';
+import ModalDialog from '../../../shared/ui/ModalDialog';
 import FeedbackPaginationActions from '../../../feedback/ui/FeedbackPaginationActions';
-import { getEffectiveServicePrice } from '../../../utils/money';
-import { formatMoneyBR } from '../../../utils/money';
+import { getEffectiveServicePrice } from '../../../shared/lib/money';
+import { formatMoneyBR } from '../../../shared/lib/money';
 
 function secondaryActionClass(isLight) {
   return isLight

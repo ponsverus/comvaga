@@ -6,11 +6,11 @@ import FeedbackProvider from '../../src/feedback/FeedbackProvider';
 import { getFeedbackState } from '../../src/feedback/feedbackStore';
 import { useClientActivity } from '../../src/pages/clientArea/useClientActivity';
 import { useShowcaseInteractions } from '../../src/pages/showcase/hooks/useShowcaseInteractions';
-import { supabase } from '../../src/supabase';
-import { invokeProtectedAction } from '../../src/utils/protectedAction';
+import { supabase } from '../../src/shared/api/supabase';
+import { invokeProtectedAction } from '../../src/shared/api/protectedAction';
 
-vi.mock('../../src/supabase', () => ({ supabase: { rpc: vi.fn() } }));
-vi.mock('../../src/utils/protectedAction', () => ({ invokeProtectedAction: vi.fn() }));
+vi.mock('../../src/shared/api/supabase', () => ({ supabase: { rpc: vi.fn() } }));
+vi.mock('../../src/shared/api/protectedAction', () => ({ invokeProtectedAction: vi.fn() }));
 
 beforeEach(() => {
   vi.clearAllMocks();

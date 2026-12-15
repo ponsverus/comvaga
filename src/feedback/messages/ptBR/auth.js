@@ -1,4 +1,4 @@
-import { FIELD_LIMITS } from '../../../utils/fieldLimits.js';
+import { FIELD_LIMITS } from '../../../shared/lib/fieldLimits.js';
 
 export const emailConfirmationRecoveryHint =
   'Se o link expirou ou caso deixe de encontrá-lo, clique em TROCAR SENHA. ' +

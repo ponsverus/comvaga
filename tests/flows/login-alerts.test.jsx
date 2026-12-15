@@ -3,16 +3,16 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import Login from '../../src/pages/auth/Login.jsx';
 import { useFeedback } from '../../src/feedback/useFeedback';
-import { supabase } from '../../src/supabase';
-import { fetchUserAccessProfile } from '../../src/utils/profileAccess';
+import { supabase } from '../../src/shared/api/supabase';
+import { fetchUserAccessProfile } from '../../src/shared/lib/auth/profileAccess';
 
 vi.mock('../../src/feedback/useFeedback', () => ({ useFeedback: vi.fn() }));
-vi.mock('../../src/supabase', () => ({
+vi.mock('../../src/shared/api/supabase', () => ({
   supabase: {
     auth: { signInWithPassword: vi.fn(), signOut: vi.fn() },
   },
 }));
-vi.mock('../../src/utils/profileAccess', () => ({ fetchUserAccessProfile: vi.fn() }));
+vi.mock('../../src/shared/lib/auth/profileAccess', () => ({ fetchUserAccessProfile: vi.fn() }));
 
 const showMessage = vi.fn();
 const authUser = { id: 'user-id' };

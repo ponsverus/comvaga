@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { FunctionsFetchError, FunctionsRelayError } from '@supabase/supabase-js';
 import { ptBR } from '../../../feedback/messages/ptBR.js';
-import { withAuthRetry } from '../../../utils/authSession';
-import { invokeProtectedAction } from '../../../utils/protectedAction';
-import { isRateLimitError } from '../../../utils/errorUtils';
+import { withAuthRetry } from '../../../shared/lib/auth/authSession';
+import { invokeProtectedAction } from '../../../shared/api/protectedAction';
+import { isRateLimitError } from '../../../shared/lib/errors/errorUtils';
 
 function isConnectionError(error) {
   const cause = error?.cause;

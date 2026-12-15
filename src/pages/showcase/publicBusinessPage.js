@@ -1,4 +1,4 @@
-import { VALID_BUSINESS_SLUG, DEFAULT_SEO_IMAGE } from '../../utils/seoMetadata.js';
+import { VALID_BUSINESS_SLUG, DEFAULT_SEO_IMAGE } from '../../shared/lib/seo/seoMetadata.js';
 import { normalizeBusinessGroup } from '../../entities/business/businessGroupResolution.js';
 
 export const PUBLIC_BUSINESS_DATA_ID = 'comvaga-public-business';

@@ -1,5 +1,5 @@
 import ScrollableCardsRow from './ScrollableCardsRow';
-import { formatMoneyBR } from '../../../utils/money';
+import { formatMoneyBR } from '../../../shared/lib/money';
 
 function formatCurrency(value) {
   return `R$ ${formatMoneyBR(value)}`;

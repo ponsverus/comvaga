@@ -1,4 +1,4 @@
-import { FIELD_LIMITS } from '../../../../utils/fieldLimits.js';
+import { FIELD_LIMITS } from '../../../../shared/lib/fieldLimits.js';
 
 const galleryDailyLimitMessage = {
   title: 'Limite diário da galeria atingido',
