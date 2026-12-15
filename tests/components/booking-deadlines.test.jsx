@@ -42,7 +42,7 @@ it('retira o cancelamento do cliente assim que o agendamento inicia', async () =
   expect(cancelButton()).toBeNull();
 });
 
-it('libera a conclusão no início e retira apenas o cancelamento no fim', () => {
+it('libera concluir no início e retira apenas o cancelamento no fim', () => {
   render(<AppointmentsSection
     appointmentsByProfessional={[{ pid: 'professional', items: [booking] }]}
     today={date}
