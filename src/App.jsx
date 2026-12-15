@@ -16,7 +16,7 @@ import SignupProfessional     from './pages/SignupProfessional';
 import PartnerSignup       from './pages/PartnerSignup';
 import PartnerLogin          from './pages/PartnerLogin';
 import ResetPassword          from './pages/ResetPassword';
-import NotFound               from './pages/NotFound';
+import NotFound               from './components/NotFound';
 import About                  from './pages/About';
 import PrivacyPolicy          from './pages/PrivacyPolicy';
 import TermsOfUse             from './pages/TermsOfUse';

@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import TimePicker from '../../../components/TimePicker';
-import { DEFAULT_PROFESSIONAL_AVAILABILITY, toUpperClean } from '../utils';
+import { DEFAULT_PROFESSIONAL_AVAILABILITY } from '../../../entities/professional/availability';
+import { toUpperClean } from '../utils';
 
 function ProfessionalFieldRow({ label, children, last = false }) {
   return (

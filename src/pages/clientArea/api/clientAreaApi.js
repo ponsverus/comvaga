@@ -22,17 +22,6 @@ export async function fetchClientProfile(userId) {
   };
 }
 
-export async function fetchCurrentClientId() {
-  const { data, error } = await withAuthRetry(
-    () => supabase.rpc('get_current_client_id'),
-    6000,
-    'current-client-id'
-  );
-
-  if (error) throw error;
-  return data || null;
-}
-
 export async function fetchClientAppointments({ clientId, limit, cursor = null }) {
   const { data, error } = await withAuthRetry(
     () => supabase.rpc('get_client_bookings', {

@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
-import { getAvailabilityForDay, getWeekSummary, normalizeProfessionalAvailability } from "../../dashboard/utils.js";
+import { getAvailabilityForDay, getWeekSummary, normalizeProfessionalAvailability } from "../../../entities/professional/availability.js";
 const PROFESSIONALS_PER_PAGE = 3;
 function StarChar({ size = 16, className = "text-primary" }) {
 	const sizeClass = size === 15 ? "text-[15px]" : size === 18 ? "text-lg" : "text-base";
@@ -9,7 +9,7 @@ function StarChar({ size = 16, className = "text-primary" }) {
 		"aria-hidden": "true"
 	}, "★");
 }
-export default function ShowcaseProfessionalsDashboardSection({ cards, counterSingular, counterPlural }) {
+export default function ShowcaseProfessionalsSection({ cards, counterSingular, counterPlural }) {
 	const [page, setPage] = useState(0);
 	const totalPages = Math.ceil(cards.length / PROFESSIONALS_PER_PAGE);
 	const start = page * PROFESSIONALS_PER_PAGE;

@@ -1,3 +1,4 @@
+import { formatDateBR } from '../../../utils/formatDateBR';
 import { useEffect, useRef, useState } from 'react';
 import { Share2 } from 'lucide-react';
 import DatePicker from '../../../components/DatePicker';
@@ -7,7 +8,6 @@ import { ptBR } from '../../../feedback/messages/ptBR.js';
 import { useFeedback } from '../../../feedback/useFeedback';
 import {
   computeStatusFromDb,
-  formatDateBRFromISO,
   getAppointmentDate,
   getAppointmentStartTime,
   getBizLabel,
@@ -68,7 +68,7 @@ export default function HistorySection({
           ['CLIENTE', appointment.client?.name],
           ['PROFISSIONAL', appointment.professionals?.name],
           [getBizLabel(businessGroup, 'item_singular').toUpperCase(), appointment.services?.name],
-          ['DATA', formatDateBRFromISO(getAppointmentDate(appointment))],
+          ['DATA', formatDateBR(getAppointmentDate(appointment), 'Selecionar')],
           ['HORÁRIO', getAppointmentStartTime(appointment)],
           ['VALOR', price],
           ['STATUS', statusText],
@@ -113,7 +113,7 @@ export default function HistorySection({
                 <p className="text-xs text-gray-500 truncate mb-0.5 uppercase">Prof: {a.professionals?.name || '—'}</p>
                 <p className="text-xs text-primary truncate mb-3">{a.services?.name || '—'}</p>
                 <div className="grid grid-cols-3 gap-4 mb-4">
-                  <div><div className="uppercase text-xs text-gray-500">Data</div><div className="text-sm">{formatDateBRFromISO(getAppointmentDate(a))}</div></div>
+                  <div><div className="uppercase text-xs text-gray-500">Data</div><div className="text-sm">{formatDateBR(getAppointmentDate(a), 'Selecionar')}</div></div>
                   <div><div className="uppercase text-xs text-gray-500">Horário</div><div className="text-sm">{getAppointmentStartTime(a)}</div></div>
                   <div><div className="uppercase text-xs text-gray-500">Valor</div><div className="text-sm">R$ {formatMoneyBR(actualPrice)}</div></div>
                 </div>

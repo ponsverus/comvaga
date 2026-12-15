@@ -196,16 +196,6 @@ export async function fetchBusinessFavorite({ clientId, businessId }) {
   return !!data;
 }
 
-export async function fetchCurrentClientId() {
-  const { data, error } = await withAuthRetry(
-    () => supabase.rpc('get_current_client_id'),
-    6000,
-    'current-client-id'
-  );
-  if (error) throw error;
-  return data || null;
-}
-
 export async function createBusinessReview({ businessId, rating, comment, consent }) {
   const { error } = await withAuthRetry(
     () => invokeProtectedAction('create_business_review', {

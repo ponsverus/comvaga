@@ -1,7 +1,8 @@
+import { formatDateBR } from '../../src/utils/formatDateBR.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  formatDateBR, getDowFromDateSP, buildGoogleCalendarUrl, buildIcsEvent,
+  getDowFromDateSP, buildGoogleCalendarUrl, buildIcsEvent,
   sanitizeTel, getCalendarPlatformMode,
 } from '../../src/pages/showcase/utils.js';
 

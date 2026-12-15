@@ -1,3 +1,4 @@
+import { formatDateBR } from '../../../utils/formatDateBR';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Share2 } from 'lucide-react';
@@ -14,7 +15,6 @@ import { FIELD_LIMITS } from '../../../utils/fieldLimits';
 import { CalendarIcon } from '../../../components/icons';
 import ReviewStar from './ReviewStar';
 import {
-  formatDateBRFromISO,
   getStatusColor,
   getStatusText,
 } from '../utils';
@@ -91,7 +91,7 @@ function BookingGroup({
                 <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-4">
                   <div>
                     <div className="uppercase text-xs text-gray-500 mb-1">Data</div>
-                    <div className="text-sm text-white">{formatDateBRFromISO(booking.date)}</div>
+                    <div className="text-sm text-white">{formatDateBR(booking.date)}</div>
                   </div>
                   <div>
               <div className="uppercase text-xs text-gray-500 mb-1">Horário</div>
@@ -336,7 +336,7 @@ export default function BookingsSection({
           ['CLIENTE', clientName],
           ['PROFISSIONAL', booking.professionals?.name],
           [ptBR.dashboard.business.item_singular[group].toUpperCase(), booking.services?.name],
-          ['DATA', formatDateBRFromISO(booking.date)],
+          ['DATA', formatDateBR(booking.date)],
         ['HORÁRIO', booking.start_time_label],
           ['VALOR', `R$ ${formatMoneyBR(getAppointmentPrice(booking))}`],
           ['STATUS', getStatusText(booking.status).toUpperCase()],

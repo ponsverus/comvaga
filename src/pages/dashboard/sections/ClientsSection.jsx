@@ -1,10 +1,10 @@
+import { formatDateBR } from '../../../utils/formatDateBR';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useFeedback } from '../../../feedback/useFeedback';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import InitialAvatar from '../../../components/InitialAvatar';
 import { UsersIcon, CalendarIcon } from '../../../components/icons';
-import { formatDateBRFromISO } from '../utils';
 import { getPublicUrl } from '../api/dashboardApi';
 import { formatMoneyBR } from '../../../utils/money';
 
@@ -37,7 +37,7 @@ function ClientCard({ client, itemLabel, onBookForClient }) {
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div className="min-w-0">
             <div className="uppercase text-xs text-gray-500 mb-1">Data</div>
-            <div className="text-white truncate">{formatDateBRFromISO(client.latest_date)}</div>
+            <div className="text-white truncate">{formatDateBR(client.latest_date, 'Selecionar')}</div>
           </div>
           <div className="min-w-0">
             <div className="uppercase text-xs text-gray-500 mb-1">Valor</div>

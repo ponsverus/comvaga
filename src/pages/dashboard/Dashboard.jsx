@@ -12,7 +12,7 @@ import { formatPhoneForDisplay } from '../../utils/phone';
 import { formatMoneyBR } from '../../utils/money';
 import { NOW_RPC_SEQUENCE } from '../../utils/officialDate';
 import { useFeedback } from '../../feedback/useFeedback';
-import { useBusinessGroup } from '../../entities/business/businessTerms';
+import { useBusinessGroup } from '../../entities/business/useBusinessGroup';
 import { useSupportHref } from '../../features/support/supportContext';
 import BusinessGroupNotice from '../../components/BusinessGroupNotice';
 import ServiceModal from './components/ServiceModal';
@@ -28,10 +28,9 @@ import ServicesSection from './sections/ServicesSection';
 import ProfessionalsSection from './sections/ProfessionalsSection';
 import BusinessInfoSection from './sections/BusinessInfoSection';
 import PlansSection from './sections/PlansSection';
+import { DEFAULT_PROFESSIONAL_AVAILABILITY, WEEKDAYS } from '../../entities/professional/availability';
 import {
-  DEFAULT_PROFESSIONAL_AVAILABILITY,
   EMPTY_SERVICE_FORM,
-  WEEKDAYS,
   compareAppointmentDateTimeDesc,
   getBizLabel,
 } from './utils';

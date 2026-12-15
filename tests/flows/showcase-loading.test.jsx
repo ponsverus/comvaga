@@ -16,6 +16,7 @@ const api = vi.hoisted(() => ({
   publishReview: vi.fn(),
 }));
 vi.mock('../../src/supabase', () => ({ supabase: {} }));
+vi.mock('../../src/entities/client/clientsApi', () => ({ fetchCurrentClientId: async () => 'client-profile' }));
 vi.mock('../../src/pages/showcase/api/showcaseApi', () => ({
   getPublicUrl: (_bucket, path) => path ? `https://comvaga.test/${path}` : '',
   fetchOfficialDate: async () => ({ date: '2026-12-10' }),
@@ -28,7 +29,6 @@ vi.mock('../../src/pages/showcase/api/showcaseApi', () => ({
   fetchShowcaseServicesPage: api.servicesPage,
   fetchShowcaseServiceById: vi.fn(),
   createBusinessReview: api.publishReview,
-  fetchCurrentClientId: async () => 'client-profile',
   fetchBusinessFavorite: async () => false,
 }));
 
