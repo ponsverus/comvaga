@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
 import { ptBR } from '../../src/feedback/messages/ptBR.js';
 import { useFeedback } from '../../src/feedback/useFeedback';
-import { useClientActivity } from '../../src/pages/clientArea/useClientActivity';
+import { useClientActivity } from '../../src/pages/clientArea/hooks/useClientActivity';
 import { useDashboardMutations } from '../../src/pages/dashboard/hooks/useDashboardMutations';
 
 const clientApi = vi.hoisted(() => ({ cancelClientAppointment: vi.fn(), fetchClientAppointments: vi.fn() }));

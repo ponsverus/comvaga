@@ -1,4 +1,8 @@
 export const PAGE_SIZE = 50;
+
+export const getVisiblePageRows = (rows, limit = PAGE_SIZE) => (rows || []).slice(0, limit);
+export const getHasMoreRows = (rows, limit = PAGE_SIZE) => (rows || []).length > limit;
+
 export const maskedPrivateValue = '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022';
 
 export const mergeById = (current, incoming) => {

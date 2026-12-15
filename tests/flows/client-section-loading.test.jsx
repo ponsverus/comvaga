@@ -111,6 +111,29 @@ it('mantém o atendimento visível e libera Depoimento quando a checagem se recu
   expect(api.fetchClientAppointments).toHaveBeenCalledOnce();
 });
 
+it('descarta a checagem de depoimentos da conta anterior durante a troca de conta', async () => {
+  const previous = Promise.withResolvers();
+  const current = Promise.withResolvers();
+  const currentBooking = { ...booking, id: 'new-booking', business_name: 'Agenda da conta atual' };
+  fetchCurrentClientId.mockResolvedValueOnce('client').mockResolvedValueOnce('new-client');
+  api.fetchClientAppointments.mockResolvedValueOnce([booking]).mockResolvedValueOnce([currentBooking]);
+  api.fetchReviewedBookings.mockReturnValueOnce(previous.promise).mockReturnValueOnce(current.promise);
+
+  const { rerender } = renderClient();
+  await waitFor(() => expect(api.fetchReviewedBookings).toHaveBeenCalledWith([booking.id]));
+
+  rerender(clientView('new-user'));
+  expect(await screen.findByText(currentBooking.business_name)).toBeVisible();
+  expect(api.fetchReviewedBookings).toHaveBeenLastCalledWith([currentBooking.id]);
+
+  await act(async () => previous.reject(unavailable));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Depoimento' })).not.toBeInTheDocument();
+
+  await act(async () => current.resolve([]));
+  expect(screen.getByRole('button', { name: 'Depoimento' })).toBeVisible();
+});
+
 it('carrega a agenda mesmo sem os dados editáveis do perfil', async () => {
   api.fetchClientProfile.mockRejectedValueOnce(unavailable);
   renderClient();

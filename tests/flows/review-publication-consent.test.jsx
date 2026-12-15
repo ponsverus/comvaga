@@ -4,7 +4,7 @@ import PublicReviewsSection from '../../src/features/reviews/PublicReviewsSectio
 import { beforeEach, expect, it, vi } from 'vitest';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
 import { getFeedbackState } from '../../src/feedback/feedbackStore';
-import { useClientActivity } from '../../src/pages/clientArea/useClientActivity';
+import { useClientActivity } from '../../src/pages/clientArea/hooks/useClientActivity';
 import { useShowcaseInteractions } from '../../src/pages/showcase/hooks/useShowcaseInteractions';
 import { supabase } from '../../src/shared/api/supabase';
 import { invokeProtectedAction } from '../../src/shared/api/protectedAction';

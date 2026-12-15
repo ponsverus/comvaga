@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ptBR } from '../../feedback/messages/ptBR.js';
-import { searchHome } from '../../features/businessSearch/searchBusinesses';
+import { ptBR } from '../../../feedback/messages/ptBR.js';
+import { searchHome } from '../../../features/businessSearch/searchBusinesses';
 
 export function useClientSearch(feedback) {
   const [searchOpen, setSearchOpen] = useState(false);
