@@ -8,7 +8,7 @@ import { useStaticSeo } from '../../hooks/useStaticSeo.js';
 import HomePublicContent from './components/HomePublicContent.jsx';
 import { applyStructuredData } from '../../utils/structuredData.js';
 import { HOME_SCHEMA_ID, buildHomeStructuredData } from './homeSeo.js';
-import { getPublicUrl } from '../../utils/storage.js';
+import { getPublicUrl } from '../../utils/storageUrls.js';
 import { isRateLimitError } from '../../utils/errorUtils.js';
 import { mapAppReviewItem, readPublicHomeReviewsSnapshot } from './publicHomeReviews.js';
 import { APP_REVIEWS_PAGE_SIZE, fetchAppReviews, fetchAppReviewsHome, createAppReview, getBusinessLogoUrl } from './api/homeApi.js';

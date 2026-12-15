@@ -2,7 +2,7 @@ import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@te
 import { expect, it, vi } from 'vitest';
 import { useDashboardBusinessMutations } from '../../src/pages/dashboard/hooks/useDashboardBusinessMutations.js';
 import { uploadMedia } from '../../src/utils/uploadMedia.js';
-import { convertImageToWebp } from '../../src/utils/media.js';
+import { convertImageToWebp } from '../../src/utils/imageProcessing.js';
 import { getCurrentSession } from '../../src/utils/authSession.js';
 import { useDashboardMutations } from '../../src/pages/dashboard/hooks/useDashboardMutations.js';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider.jsx';
@@ -19,7 +19,7 @@ vi.mock('../../src/pages/dashboard/api/dashboardBusinessApi.js', () => ({
 }));
 vi.mock('../../src/pages/dashboard/api/dashboardGalleryApi.js', () => ({ deleteGalleryItem: vi.fn() }));
 
-vi.mock('../../src/utils/media.js', () => ({
+vi.mock('../../src/utils/imageProcessing.js', () => ({
   MEDIA_LIMITS: { galleryInputBytes: 1024, galleryMaxDimension: 1600, logoInputBytes: 1024, logoMaxDimension: 512 },
   convertImageToWebp: vi.fn((file) => Promise.resolve(file)),
 }));

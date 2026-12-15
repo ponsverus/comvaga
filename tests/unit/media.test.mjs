@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { alerts } from '../../src/feedback/messages/ptBR/alerts.js';
-import { convertImageToWebp } from '../../src/utils/media.js';
+import { convertImageToWebp } from '../../src/utils/imageProcessing.js';
 
 function pngHeader(width, height) {
   const header = new Uint8Array(33);

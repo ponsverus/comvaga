@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useFeedback } from '../feedback/useFeedback';
 import { normalizeBrazilPhone } from '../utils/phone';
-import { sleep } from '../utils/async';
+import { sleep } from '../utils/sleep';
 import { createOwnerBusiness } from '../features/businessOnboarding/createBusinessApi.js';
 import { fetchOwnerBusinessCount } from '../entities/business/businessesApi.js';
 

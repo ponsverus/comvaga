@@ -6,7 +6,7 @@ import { mapPublicBusinessProfile } from '../publicBusinessPage';
 import { getEffectiveServicePrice } from '../../../utils/money';
 import { mapShowcaseServiceRow, SERVICES_PAGE_SIZE } from '../../../entities/service/servicePages';
 
-export { getPublicUrl } from '../../../utils/storage';
+export { getPublicUrl } from '../../../utils/storageUrls';
 
 export async function fetchOfficialDate(rpcSequence) {
   const { payload, rpcName } = await fetchOfficialDatePayload(

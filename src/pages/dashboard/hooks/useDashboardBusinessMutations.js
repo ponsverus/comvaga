@@ -5,7 +5,7 @@ import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusines
 import { toUpperClean } from '../utils';
 import { deleteGalleryItem } from '../api/dashboardGalleryApi';
 import { deleteBusinessSafely, updateBusinessInfo, updateBusinessTheme } from '../api/dashboardBusinessApi';
-import { convertImageToWebp, MEDIA_LIMITS } from '../../../utils/media';
+import { convertImageToWebp, MEDIA_LIMITS } from '../../../utils/imageProcessing';
 import { uploadMedia } from '../../../utils/uploadMedia';
 import { getCurrentSession } from '../../../utils/authSession';
 import { normalizeBrazilPhone } from '../../../utils/phone';

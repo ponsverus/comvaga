@@ -2,7 +2,7 @@ import { ptBR } from '../../feedback/messages/ptBR.js';
 import { FIELD_LIMITS, exceedsFieldLimit } from '../../utils/fieldLimits';
 import { uploadMedia } from '../../utils/uploadMedia';
 import { useCallback, useRef, useState } from 'react';
-import { convertImageToWebp, MEDIA_LIMITS } from '../../utils/media';
+import { convertImageToWebp, MEDIA_LIMITS } from '../../utils/imageProcessing';
 import { formatPhoneForDisplay, normalizeBrazilPhone } from '../../utils/phone';
 import { getRequestErrorKey } from '../../utils/requestError';
 import { deleteClientAccount, saveClientEmail, saveClientName, saveClientPassword, saveClientPhone } from './api/clientAreaApi';
