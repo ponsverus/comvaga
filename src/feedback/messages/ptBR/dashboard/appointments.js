@@ -16,7 +16,7 @@ export const appointments = {
     buttonText: 'OK',
   },
   booking_not_started: {
-    title: 'Agendamento ainda por começar',
+    title: 'Agendamento ainda sem início',
     body: 'Você pode concluir o atendimento a partir do horário de início.',
     variant: 'warning',
     screen: 'dark',

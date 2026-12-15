@@ -68,7 +68,7 @@ export const business = {
   },
   logo_upload_unconfirmed: {
     title: 'Confira o envio da logo',
-    body: 'O envio da logo ficou sem confirmação. Volte ao painel do negócio original e confira qual logo está aparecendo. Reenvie a nova logo apenas se a troca ainda não aparecer.',
+    body: 'O envio da logo ficou sem retorno. Volte ao painel do negócio original e confira qual logo está aparecendo. Reenvie a nova logo apenas se a troca ainda sem aparecer.',
     variant: 'warning',
     screen: 'dark',
     buttonText: 'Entendi',
@@ -168,7 +168,7 @@ export const business = {
   },
   gallery_last_upload_unconfirmed: {
     title: 'Confira o envio da última foto',
-    body: 'O envio da última foto ficou sem confirmação. Volte à galeria do negócio original e reenvie a foto apenas se ela estiver faltando.',
+    body: 'O envio da última foto ficou sem resposta. Volte à galeria do negócio original e reenvie a foto apenas se ela estiver faltando.',
     variant: 'warning',
     screen: 'dark',
     buttonText: 'Entendi',
