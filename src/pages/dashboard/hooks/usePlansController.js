@@ -26,7 +26,7 @@ import {
   isCanceledOrCancellationScheduled,
   messageBody,
   SUSPENDED_SUBSCRIPTION_STATUSES,
-} from './planRules';
+} from '../rules/planRules';
 
 const EMPTY_PLANS = [];
 
