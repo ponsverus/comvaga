@@ -9,12 +9,13 @@ import { dismissFeedback, getFeedbackState } from '../../src/feedback/feedbackSt
 
 const api = vi.hoisted(() => ({
   fetchClientProfile: vi.fn(),
-  fetchCurrentClientId: vi.fn(),
   fetchClientAppointments: vi.fn(),
   fetchClientFavorites: vi.fn(),
   fetchReviewedBookings: vi.fn(),
 }));
 
+const fetchCurrentClientId = vi.hoisted(() => vi.fn());
+vi.mock('../../src/entities/client/clientsApi', () => ({ fetchCurrentClientId }));
 vi.mock('../../src/supabase', () => ({
   supabase: {
     channel: () => ({ on() { return this; }, subscribe() { return this; } }),
@@ -52,7 +53,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   api.fetchClientProfile.mockResolvedValue({ name: 'Cliente de teste' });
-  api.fetchCurrentClientId.mockResolvedValue('client');
+  fetchCurrentClientId.mockResolvedValue('client');
   api.fetchClientAppointments.mockResolvedValue([booking]);
   api.fetchClientFavorites.mockResolvedValue([favorite]);
   api.fetchReviewedBookings.mockResolvedValue([]);
@@ -90,7 +91,7 @@ it('registra duas falhas na abertura e só repete a consulta da aba solicitada',
   expect(screen.getByText('Favorito de teste')).toBeInTheDocument();
   expect(api.fetchClientAppointments).toHaveBeenCalledTimes(2);
   expect(api.fetchClientFavorites).toHaveBeenCalledTimes(2);
-  expect(api.fetchCurrentClientId).toHaveBeenCalledOnce();
+  expect(fetchCurrentClientId).toHaveBeenCalledOnce();
   expect(api.fetchClientProfile).toHaveBeenCalledOnce();
 });
 
@@ -130,7 +131,7 @@ const favoritePage = Array.from({ length: PAGE_SIZE + 1 }, (_, index) => ({
 
 it('descarta a página de favoritos da conta anterior e permite carregar na conta atual', async () => {
   const olderPage = Promise.withResolvers();
-  api.fetchCurrentClientId.mockResolvedValueOnce('client').mockResolvedValueOnce('new-client');
+  fetchCurrentClientId.mockResolvedValueOnce('client').mockResolvedValueOnce('new-client');
   api.fetchClientFavorites.mockResolvedValueOnce(favoritePage).mockReturnValueOnce(olderPage.promise)
     .mockResolvedValueOnce(favoritePage.map((row) => ({ ...row, business_name: 'Favorito da conta atual' })))
     .mockResolvedValueOnce([{ ...favorite, business_name: 'Próximo da conta atual' }]);

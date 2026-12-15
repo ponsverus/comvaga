@@ -1,26 +1,10 @@
 import { supabase } from '../supabase';
-import { sleep } from './async';
 import { withAuthRetry } from './authSession';
 
 export const isValidType = (t) => t === 'client' || t === 'professional';
 const isValidOnboardingStatus = (s) => s === 'pending' || s === 'completed';
 export const isValidProfessionalRole = (s) => s === 'owner' || s === 'partner';
 const isValidAccessState = (s) => s === 'active' || s === 'owner_resume' || s === 'partner_pending';
-
-export async function fetchProfileTypeWithRetry(userId, delays = [200, 300, 400, 500, 600]) {
-  for (const delay of delays) {
-    const { data, error } = await supabase
-      .from('users')
-      .select('type')
-      .eq('id', userId)
-      .maybeSingle();
-
-    if (!error && isValidType(data?.type)) return data.type;
-    await sleep(delay);
-  }
-
-  return null;
-}
 
 export function normalizeOnboardingStatus(type, onboardingStatus) {
   if (type !== 'professional') return 'completed';

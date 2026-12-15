@@ -1,7 +1,8 @@
+import { formatDateBR } from '../../src/utils/formatDateBR.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  PAGE_SIZE, formatDateBRFromISO,
+  PAGE_SIZE,
   mergeById, getStatusText, getStatusColor, sortByDateThenTimeDesc,
 } from '../../src/pages/clientArea/utils.js';
 import { formatMoneyBR, getAppointmentPrice, getEffectiveServicePrice } from '../../src/utils/money.js';
@@ -21,8 +22,8 @@ test('agendamento: valor final inválido usa o valor do trabalho', () => assert.
 test('agendamento: valor final negativo usa o valor do trabalho', () => assert.equal(getAppointmentPrice({ final_price: -1, services: { price: 70 } }), 70));
 test('moeda: apresenta duas casas e separador decimal', () => assert.equal(formatMoneyBR(12.5), '12,50'));
 test('moeda: entrada inválida retorna zero', () => assert.equal(formatMoneyBR('inválido'), '0,00'));
-test('data: apresenta no formato brasileiro', () => assert.equal(formatDateBRFromISO('2026-11-14'), '14.11.2026'));
-test('data: vazia', () => assert.equal(formatDateBRFromISO(''), ''));
+test('data: apresenta no formato brasileiro', () => assert.equal(formatDateBR('2026-11-14'), '14.11.2026'));
+test('data: vazia', () => assert.equal(formatDateBR(''), ''));
 test('lista: combina sem duplicar IDs e preserva o primeiro registro', () => assert.deepEqual(mergeById([{ id: 1, price: 'original' }], [{ id: 1, price: 'nova' }, { id: 2 }]), [{ id: 1, price: 'original' }, { id: 2 }]));
 test('lista: descarta entradas sem ID', () => assert.deepEqual(mergeById([], [{ name: 'sem ID' }, { id: 'a' }]), [{ id: 'a' }]));
 test('status: cancelamento profissional retorna cancelado', () => assert.equal(getStatusText('canceled_by_professional'), 'Cancelado'));

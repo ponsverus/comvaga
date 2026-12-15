@@ -1,3 +1,4 @@
+import { fetchCurrentClientId } from '../../entities/client/clientsApi';
 import { IMAGE_ACCEPT } from '../../utils/media';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -13,7 +14,6 @@ import { getPublicUrl } from '../../utils/storage';
 import { getRequestErrorKey } from '../../utils/requestError';
 import {
   fetchClientProfile,
-  fetchCurrentClientId,
 } from './api/clientAreaApi';
 import Heart from './components/Heart';
 import BookingsSection from './components/BookingsSection';

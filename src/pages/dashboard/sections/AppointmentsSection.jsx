@@ -1,10 +1,10 @@
+import { formatDateBR } from '../../../utils/formatDateBR';
 import { useMemo } from 'react';
 import { bookingTime, useBookingDeadline } from '../../../features/appointments/useBookingDeadline';
 import { formatPhoneForWhatsAppLink } from '../../../utils/phone';
 import { formatMoneyBR, getAppointmentPrice } from '../../../utils/money';
 import {
   computeStatusFromDb,
-  formatDateBRFromISO,
   getAppointmentDate,
   getAppointmentStartTime,
   isCancelStatus,
@@ -94,7 +94,7 @@ export default function AppointmentsSection({
                       <p className="text-xs text-gray-500 truncate mb-0.5 uppercase">Prof: {a.professionals?.name || '—'}</p>
                       <p className="text-xs text-primary truncate mb-3">{a.services?.name || '—'}</p>
                       <div className="grid grid-cols-3 gap-4 mb-4">
-                        <div><div className="uppercase text-xs text-gray-500">Data</div><div className="text-sm">{formatDateBRFromISO(getAppointmentDate(a))}</div></div>
+                        <div><div className="uppercase text-xs text-gray-500">Data</div><div className="text-sm">{formatDateBR(getAppointmentDate(a), 'Selecionar')}</div></div>
                         <div><div className="uppercase text-xs text-gray-500">Horário</div><div className="text-sm">{getAppointmentStartTime(a)}</div></div>
                         <div><div className="uppercase text-xs text-gray-500">Valor</div><div className="text-sm">R$ {formatMoneyBR(actualPrice)}</div></div>
                       </div>

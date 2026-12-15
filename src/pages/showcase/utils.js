@@ -1,10 +1,3 @@
-export function formatDateBR(ymd) {
-  if (!ymd) return '';
-  const [y, m, d] = String(ymd).split('-');
-  if (!y || !m || !d) return String(ymd);
-  return `${d}.${m}.${y}`;
-}
-
 export function getDowFromDateSP(dateStr) {
   if (!dateStr) return null;
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr).trim());

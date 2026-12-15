@@ -4,7 +4,7 @@ import {
   getAvailabilityForDay,
   getWeekSummary,
   normalizeProfessionalAvailability,
-} from '../utils';
+} from '../../../entities/professional/availability';
 import { getProfessionalStatusDisplay } from '../../../entities/professional/professionalStatus';
 
 function buildProfessionalForm(p) {

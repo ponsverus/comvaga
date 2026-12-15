@@ -1,13 +1,6 @@
 export const PAGE_SIZE = 50;
 export const maskedPrivateValue = '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022';
 
-export function formatDateBRFromISO(dateStr) {
-  if (!dateStr) return '';
-  const [y, m, d] = String(dateStr).split('-');
-  if (!y || !m || !d) return String(dateStr);
-  return `${d}.${m}.${y}`;
-}
-
 export const mergeById = (current, incoming) => {
   const seen = new Set();
   return [...current, ...incoming].filter(item => {

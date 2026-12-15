@@ -1,7 +1,8 @@
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { FIELD_LIMITS, exceedsFieldLimit } from '../../../utils/fieldLimits';
 import { useState } from 'react';
-import { getWorkingDaysFromAvailability, timeToMinutes, toUpperClean } from '../utils';
+import { getWorkingDaysFromAvailability } from '../../../entities/professional/availability';
+import { timeToMinutes, toUpperClean } from '../utils';
 import {
   approvePartnerProfessional,
   deletePartnerProfessional,

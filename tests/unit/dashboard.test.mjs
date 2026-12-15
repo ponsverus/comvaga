@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  EMPTY_SERVICE_FORM, DEFAULT_PROFESSIONAL_AVAILABILITY, normalizeProfessionalAvailability, getAvailabilityForDay,
-  getWorkingDaysFromAvailability, formatAvailabilitySummary, timeToMinutes,
+  EMPTY_SERVICE_FORM, timeToMinutes,
   toNumberOrNull, compareAppointmentDateTimeDesc, normalizeStatus,
   isCancelStatus, isDoneStatus, isCancellationScheduled, isScheduledDowngradeSync,
 } from '../../src/pages/dashboard/utils.js';
+import {
+  DEFAULT_PROFESSIONAL_AVAILABILITY, normalizeProfessionalAvailability, getAvailabilityForDay,
+  getWorkingDaysFromAvailability, formatAvailabilitySummary,
+} from '../../src/entities/professional/availability.js';
 
 test('dashboard: o formulário de trabalho inicia com o valor vazio', () => {
   assert.deepEqual(EMPTY_SERVICE_FORM, {

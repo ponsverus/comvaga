@@ -1,9 +1,9 @@
+import { fetchCurrentClientId } from '../../../entities/client/clientsApi';
 import { useCallback, useRef, useState } from 'react';
 import { useReviewPublicationConsent } from '../../../features/reviews/useReviewPublicationConsent';
 import { setFavorite } from '../../../features/favorites/favorites';
 import {
   createBusinessReview,
-  fetchCurrentClientId,
   fetchBusinessFavorite,
 } from '../api/showcaseApi';
 

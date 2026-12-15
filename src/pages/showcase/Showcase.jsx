@@ -1,12 +1,13 @@
+import { formatDateBR } from '../../utils/formatDateBR';
 import { FIELD_LIMITS } from '../../utils/fieldLimits.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import NotFound from '../NotFound';
+import NotFound from '../../components/NotFound';
 import BookingCalendar from './booking/BookingCalendar';
 import AppFooter from '../../components/AppFooter';
 import { ptBR } from '../../feedback/messages/ptBR';
-import { useBusinessGroup } from '../../entities/business/businessTerms';
+import { useBusinessGroup } from '../../entities/business/useBusinessGroup';
 import { getPublicUrl } from './api/showcaseApi';
 import { isRateLimitError } from '../../utils/errorUtils';
 import { NOW_RPC_SEQUENCE } from '../../utils/officialDate';
@@ -29,7 +30,6 @@ import ShowcaseFeedbackOverlay from './components/ShowcaseFeedbackOverlay';
 import { useFeedback } from '../../feedback/useFeedback';
 import { discardFeedbackByPresentation } from '../../feedback/feedbackStore';
 import {
-  formatDateBR,
   getDowFromDateSP,
   getCalendarPlatformMode,
   buildGoogleCalendarUrl,
