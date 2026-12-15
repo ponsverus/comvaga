@@ -1,4 +1,4 @@
-import { CheckDoubleIcon } from '../icons';
+import { CheckDoubleIcon } from '../../../components/icons';
 
 function MoneyGlyph({ className = '', sizeClass = 'h-8 w-8 text-[32px]' }) {
   return (

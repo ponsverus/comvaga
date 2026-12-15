@@ -1,11 +1,11 @@
 import { createElement as h } from 'react';
-import { DEFAULT_SEO_IMAGE } from '../utils/seoMetadata.js';
-import { ptBR } from '../feedback/messages/ptBR.js';
-import ShowcaseTopSection from '../pages/showcase/sections/ShowcaseTopSection.js';
-import ShowcaseProfessionalsSection from '../pages/showcase/sections/ShowcaseProfessionalsSection.js';
+import { DEFAULT_SEO_IMAGE } from '../../../utils/seoMetadata.js';
+import { ptBR } from '../../../feedback/messages/ptBR.js';
+import ShowcaseTopSection from '../sections/ShowcaseTopSection.js';
+import ShowcaseProfessionalsSection from '../sections/ShowcaseProfessionalsSection.js';
 import {
   buildShowcaseProfessionalCard, getShowcaseTopStyles, resolveInstagram, resolveFacebook,
-} from '../pages/showcase/hooks/useShowcasePresentation.js';
+} from '../hooks/useShowcasePresentation.js';
 
 export default function PublicBusinessPreview({ business }) {
   const isLight = business.theme === 'light';

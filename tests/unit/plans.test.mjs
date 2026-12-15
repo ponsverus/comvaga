@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HOME_PLANS } from '../../src/data/homePlans.js';
-import { buildHomeStructuredData } from '../../src/utils/homeSeo.js';
+import { HOME_PLANS } from '../../src/pages/home/homePlans.js';
+import { buildHomeStructuredData } from '../../src/pages/home/homeSeo.js';
 import { PUBLIC_ORIGIN } from '../../src/utils/seoMetadata.js';
 import {
   DEFAULT_PLAN_CODE, normalizePlanCode, getPlanFromSearch, planSignupPath,

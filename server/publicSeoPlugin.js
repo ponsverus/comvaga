@@ -1,12 +1,11 @@
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { loadEnv } from 'vite';
-import { serveShowcase, serveSitemap, serveNotFound, escapeMarkup, renderSeoHtml } from './publicSeo.js';
+import { serveShowcase, serveSitemap, serveNotFound, escapeMarkup, renderSeoHtml, PUBLIC_PAGE_SEO } from './publicSeo.js';
 import { DEFAULT_SEO_TITLE, DEFAULT_SEO_DESCRIPTION } from '../src/utils/seoMetadata.js';
-import { STATIC_SEO } from '../src/utils/staticSeo.js';
-import { getBlogPost } from '../src/data/blogPosts/index.js';
-import { BLOG_SCHEMA_ID, buildBlogStructuredData } from '../src/utils/blogSeo.js';
-import { HOME_SCHEMA_ID, buildHomeStructuredData } from '../src/utils/homeSeo.js';
+import { getBlogPost } from '../src/pages/blog/posts/index.js';
+import { BLOG_SCHEMA_ID, buildBlogStructuredData } from '../src/pages/blog/blogSeo.js';
+import { HOME_SCHEMA_ID, buildHomeStructuredData } from '../src/pages/home/homeSeo.js';
 
 export function publicSeoPlugin() {
   return {
@@ -22,7 +21,7 @@ export function publicSeoPlugin() {
       if (!index || index.type !== 'asset') throw new Error('HTML entry missing from build');
       const template = String(index.source);
       this.emitFile({ type: 'asset', fileName: 'app.html', source: template });
-      for (const [path, metadata] of Object.entries(STATIC_SEO)) {
+      for (const [path, metadata] of Object.entries(PUBLIC_PAGE_SEO)) {
         const html = renderSeoHtml(template, metadata);
         if (path === '/') index.source = html;
         else this.emitFile({ type: 'asset', fileName: `${path.slice(1)}.html`, source: html });
@@ -38,14 +37,14 @@ export function publicSeoPlugin() {
       const options = { env };
       server.middlewares.use(async (req, res, next) => {
         const path = new URL(req.url, 'http://localhost').pathname;
-        if (Object.hasOwn(STATIC_SEO, path)) {
+        if (Object.hasOwn(PUBLIC_PAGE_SEO, path)) {
           const template = await server.transformIndexHtml(
             req.url, await readFile(resolve(server.config.root, 'index.html'), 'utf8'),
           );
           const post = path.startsWith('/blog/') ? getBlogPost(path.slice('/blog/'.length)) : null;
-          let html = renderSeoHtml(template, STATIC_SEO[path], null, null, {
+          let html = renderSeoHtml(template, PUBLIC_PAGE_SEO[path], null, null, {
             jsonLd: path === '/'
-              ? { id: HOME_SCHEMA_ID, data: buildHomeStructuredData(STATIC_SEO[path]) }
+              ? { id: HOME_SCHEMA_ID, data: buildHomeStructuredData(PUBLIC_PAGE_SEO[path]) }
               : post ? { id: BLOG_SCHEMA_ID, data: buildBlogStructuredData(post) } : undefined,
           });
           if (path === '/blog' || post) {

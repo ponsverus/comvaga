@@ -1,6 +1,6 @@
-import { ZapIcon } from '../icons';
+import { ZapIcon } from '../../../components/icons';
 
-export default function HomeShowcaseShowcaseSection() {
+export default function HomeShowcaseSection() {
   return (
     <section className="py-0 bg-black overflow-hidden border-b border-gray-800">
       <div className="w-full bg-dark-200 overflow-hidden relative">

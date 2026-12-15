@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import InitialAvatar from '../../../components/InitialAvatar';
+import InitialAvatar from '../../components/InitialAvatar';
 
 const REVIEWS_PER_PAGE = 12;
 

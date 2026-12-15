@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
-import Showcase from '../../src/pages/Showcase';
+import Showcase from '../../src/pages/showcase/Showcase';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
 import { ptBR } from '../../src/feedback/messages/ptBR.js';
 

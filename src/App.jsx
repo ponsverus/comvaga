@@ -2,13 +2,13 @@ import { Suspense, useCallback } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router';
 import { normalizeOnboardingStatus } from './utils/profileAccess';
 import WhatsAppFloatingButton from './components/WhatsAppFloatingButton';
-import PublicBusinessPreview from './components/PublicBusinessPreview.js';
-import HomePublicPreview from './components/HomePublicPreview.jsx';
+import PublicBusinessPreview from './pages/showcase/components/PublicBusinessPreview.js';
+import HomePublicPreview from './pages/home/components/HomePublicPreview.jsx';
 import FeedbackProvider from './feedback/FeedbackProvider';
 import { getSupportHref } from './support';
 import { SupportHrefContext } from './supportContext';
 
-import Home                   from './pages/Home';
+import Home                   from './pages/home/Home';
 import Login                  from './pages/Login';
 import SignupChoice           from './pages/SignupChoice';
 import SignupClient           from './pages/SignupClient';
@@ -20,8 +20,7 @@ import NotFound               from './pages/NotFound';
 import About                  from './pages/About';
 import PrivacyPolicy          from './pages/PrivacyPolicy';
 import TermsOfUse             from './pages/TermsOfUse';
-import BlogRoutes              from './components/BlogRoutes';
-import BlogPublicPreview        from './components/BlogPublicPreview';
+import BlogRoutes              from './pages/blog/BlogRoutes';
 
 import {
   Dashboard,
@@ -73,7 +72,7 @@ export default function App({ initialBusiness = null }) {
   const initialPreview = matchesInitialRoute
     ? <PublicBusinessPreview business={initialBusiness} />
     : isBlogRoute
-      ? <BlogPublicPreview />
+      ? <BlogRoutes />
       : currentPath === '/'
         ? <HomePublicPreview />
         : <FullScreenLoading />;

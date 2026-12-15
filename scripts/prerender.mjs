@@ -3,17 +3,16 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import react from '@vitejs/plugin-react';
-import { STATIC_SEO } from '../src/utils/staticSeo.js';
-import { getBlogPost } from '../src/data/blogPosts/index.js';
+import { getBlogPost } from '../src/pages/blog/posts/index.js';
 import {
   BLOG_INDEX_SCHEMA_ID,
   BLOG_SCHEMA_ID,
   buildBlogIndexStructuredData,
   buildBlogStructuredData,
-} from '../src/utils/blogSeo.js';
-import { HOME_SCHEMA_ID, buildHomeStructuredData } from '../src/utils/homeSeo.js';
-import { renderSeoHtml } from '../server/publicSeo.js';
-import { PUBLIC_HOME_REVIEWS_ID, publicHomeReviewsSnapshot } from '../src/utils/publicHomeReviews.js';
+} from '../src/pages/blog/blogSeo.js';
+import { HOME_SCHEMA_ID, buildHomeStructuredData } from '../src/pages/home/homeSeo.js';
+import { renderSeoHtml, PUBLIC_PAGE_SEO } from '../server/publicSeo.js';
+import { PUBLIC_HOME_REVIEWS_ID, publicHomeReviewsSnapshot } from '../src/pages/home/publicHomeReviews.js';
 import { serializePublicJson } from '../src/utils/structuredData.js';
 
 const root = resolve(import.meta.dirname, '..');
@@ -69,14 +68,14 @@ try {
 } catch (error) {
   console.warn('Home reviews unavailable during prerender:', error);
 }
-const homeTemplate = renderSeoHtml(template, STATIC_SEO['/'], null, null, {
+const homeTemplate = renderSeoHtml(template, PUBLIC_PAGE_SEO['/'], null, null, {
   jsonLd: { id: HOME_SCHEMA_ID, data: buildHomeStructuredData(homeReviews.rating) },
 });
 const html = homeTemplate.replace(rootMarkup, () =>
   `<div id="root">${renderer.renderHome(homeReviews)}</div>\n    <script id="${PUBLIC_HOME_REVIEWS_ID}" type="application/json">${serializePublicJson(homeReviews)}</script>`);
 await writeFile(indexPath, html);
 
-for (const path of Object.keys(STATIC_SEO).filter((entry) => entry === '/blog' || entry.startsWith('/blog/'))) {
+for (const path of Object.keys(PUBLIC_PAGE_SEO).filter((entry) => entry === '/blog' || entry.startsWith('/blog/'))) {
   const post = path.startsWith('/blog/') ? getBlogPost(path.slice('/blog/'.length)) : null;
   const content = renderer.renderBlog(path);
   const jsonLd = post
@@ -84,7 +83,7 @@ for (const path of Object.keys(STATIC_SEO).filter((entry) => entry === '/blog' |
     : path === '/blog'
       ? { id: BLOG_INDEX_SCHEMA_ID, data: buildBlogIndexStructuredData() }
       : undefined;
-  const pageTemplate = renderSeoHtml(template, STATIC_SEO[path], null, null, { jsonLd });
+  const pageTemplate = renderSeoHtml(template, PUBLIC_PAGE_SEO[path], null, null, { jsonLd });
   const pageHtml = pageTemplate.replace(rootMarkup, `<div id="root">${content}</div>`);
   const outputPath = resolve(root, 'dist', `${path.slice(1)}.html`);
   await mkdir(dirname(outputPath), { recursive: true });

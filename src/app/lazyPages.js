@@ -42,7 +42,7 @@ function lazyRoute(loader, pageName) {
   });
 }
 export const Dashboard = lazyRoute(() => import('../pages/Dashboard'), 'Dashboard');
-export const Showcase = lazyRoute(() => import('../pages/Showcase'), 'Showcase');
+export const Showcase = lazyRoute(() => import('../pages/showcase/Showcase'), 'Showcase');
 export const ClientArea = lazyRoute(() => import('../pages/ClientArea'), 'ClientArea');
 export const CreateBusiness = lazyRoute(() => import('../pages/CreateBusiness'), 'CreateBusiness');
 export const ProfessionalAccount = lazyRoute(() => import('../pages/ProfessionalAccount'), 'ProfessionalAccount');

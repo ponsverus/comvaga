@@ -1,7 +1,7 @@
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import HomePublicPreview from './components/HomePublicPreview.jsx';
-import BlogPublicPreview from './components/BlogPublicPreview.jsx';
+import HomePublicPreview from './pages/home/components/HomePublicPreview.jsx';
+import BlogRoutes from './pages/blog/BlogRoutes.jsx';
 
 export function renderHome(appReviews) {
   return renderToString(
@@ -14,7 +14,7 @@ export function renderHome(appReviews) {
 export function renderBlog(path) {
   return renderToString(
     <MemoryRouter initialEntries={[path]}>
-      <BlogPublicPreview />
+      <BlogRoutes />
     </MemoryRouter>
   );
 }
