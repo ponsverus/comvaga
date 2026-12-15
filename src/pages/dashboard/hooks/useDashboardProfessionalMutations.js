@@ -199,7 +199,7 @@ export function useDashboardProfessionalMutations({
         };
         if (!payload.name) throw new Error('name_required');
         if (exceedsFieldLimit(payload.name, FIELD_LIMITS.professionals_name)) {
-          await uiAlert('alerts.text_too_long', 'warning', { field: 'Nome', limit: FIELD_LIMITS.professionals_name });
+          await uiAlert('alerts.text_too_long', 'warning', { field: ptBR.fieldLabels.name, limit: FIELD_LIMITS.professionals_name });
           return;
         }
         if (exceedsFieldLimit(payload.occupation, FIELD_LIMITS.professionals_occupation)) {

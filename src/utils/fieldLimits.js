@@ -1,3 +1,5 @@
+import { fieldLabels } from '../feedback/messages/ptBR/fieldLabels.js';
+
 export const FIELD_LIMITS = Object.freeze({
   users_name: 80,
   professionals_name: 80,
@@ -31,15 +33,15 @@ export function limitFieldText(value, limit) {
 }
 
 const BUSINESS_TEXT_FIELDS = [
-  ['name', 'Nome do negócio', FIELD_LIMITS.businesses_name],
-  ['business_type', 'Tipo de negócio', FIELD_LIMITS.businesses_business_type],
-  ['street', 'Rua', FIELD_LIMITS.businesses_street],
-  ['complement', 'Complemento', FIELD_LIMITS.businesses_complement],
-  ['neighborhood', 'Bairro', FIELD_LIMITS.businesses_neighborhood],
-  ['city', 'Cidade', FIELD_LIMITS.businesses_city],
-  ['number', 'Número do endereço', FIELD_LIMITS.businesses_number],
-  ['instagram', 'Instagram', FIELD_LIMITS.businesses_instagram],
-  ['facebook', 'Facebook', FIELD_LIMITS.businesses_facebook],
+  ['name', fieldLabels.business.name, FIELD_LIMITS.businesses_name],
+  ['business_type', fieldLabels.business.business_type, FIELD_LIMITS.businesses_business_type],
+  ['street', fieldLabels.business.street, FIELD_LIMITS.businesses_street],
+  ['complement', fieldLabels.business.complement, FIELD_LIMITS.businesses_complement],
+  ['neighborhood', fieldLabels.business.neighborhood, FIELD_LIMITS.businesses_neighborhood],
+  ['city', fieldLabels.business.city, FIELD_LIMITS.businesses_city],
+  ['number', fieldLabels.business.number, FIELD_LIMITS.businesses_number],
+  ['instagram', fieldLabels.business.instagram, FIELD_LIMITS.businesses_instagram],
+  ['facebook', fieldLabels.business.facebook, FIELD_LIMITS.businesses_facebook],
 ];
 
 export function getBusinessTextLimitError(values) {

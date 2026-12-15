@@ -1,4 +1,5 @@
 import { alerts } from './ptBR/alerts.js';
+import { fieldLabels } from './ptBR/fieldLabels.js';
 import { dashboard } from './ptBR/dashboard/index.js';
 import { professionalAccount } from './ptBR/professionalAccount.js';
 import { partnerSignup, partnerLogin, partnerBusinessCenter } from './ptBR/partners.js';
@@ -9,6 +10,7 @@ import { showcase } from './ptBR/showcase.js';
 
 export const ptBR = {
   alerts,
+  fieldLabels,
   dashboard,
   professionalAccount,
   partnerSignup,

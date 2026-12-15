@@ -1,3 +1,4 @@
+import { ptBR } from '../feedback/messages/ptBR.js';
 import { FIELD_LIMITS, exceedsFieldLimit } from '../utils/fieldLimits';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -89,7 +90,7 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
       return false;
     }
     if (exceedsFieldLimit(name, FIELD_LIMITS.users_name)) {
-      await uiAlert('alerts.text_too_long', 'warning', { field: 'Nome', limit: FIELD_LIMITS.users_name });
+      await uiAlert('alerts.text_too_long', 'warning', { field: ptBR.fieldLabels.name, limit: FIELD_LIMITS.users_name });
       return false;
     }
     try {

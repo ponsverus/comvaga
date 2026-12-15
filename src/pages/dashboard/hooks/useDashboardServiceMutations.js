@@ -1,3 +1,4 @@
+import { ptBR } from '../../../feedback/messages/ptBR.js';
 import { FIELD_LIMITS, exceedsFieldLimit } from '../../../utils/fieldLimits';
 import { useState } from 'react';
 import { EMPTY_SERVICE_FORM, toNumberOrNull, toUpperClean } from '../utils';
@@ -16,7 +17,7 @@ function validateServiceValues(formService) {
   const name = toUpperClean(formService.name);
   if (!name) return { errorKey: 'dashboard.service_name_required' };
   if (exceedsFieldLimit(name, FIELD_LIMITS.services_name)) {
-    return { errorKey: 'alerts.text_too_long', params: { field: 'Nome', limit: FIELD_LIMITS.services_name } };
+    return { errorKey: 'alerts.text_too_long', params: { field: ptBR.fieldLabels.name, limit: FIELD_LIMITS.services_name } };
   }
 
   const durationMinutes = Number(formService.duration_minutes);
