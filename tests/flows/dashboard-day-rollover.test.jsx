@@ -28,7 +28,7 @@ function startClock({ hidden = false } = {}) {
   };
 }
 
-it('confere a data oficial à meia-noite de São Paulo mesmo com o relógio local em outro horário', async () => {
+it('confere a data oficial à meia-noite de SP mesmo com o relógio local em outro horário', async () => {
   const { advance, refreshClock, rerender } = startClock();
   await advance(1713);
   expect(refreshClock).not.toHaveBeenCalled();
@@ -87,7 +87,7 @@ it('faz a tentativa pendente ao voltar para a aba se o prazo passou enquanto est
   expect(refreshClock).toHaveBeenCalledTimes(2);
 });
 
-it('cancela a tentativa agendada se a conexão voltar antes dos 45 segundos', async () => {
+it('cancela a tentativa agendada se a rede voltar antes dos 45 segundos', async () => {
   const { advance, refreshClock } = startClock();
   refreshClock.mockRejectedValueOnce(new Error('Offline'));
   await advance(1714);
