@@ -21,7 +21,7 @@ function errorEvent(frames) {
   return { exception: { values: [{ stacktrace: { frames } }] } };
 }
 
-test('descarta erros atribuídos exclusivamente a extensões do navegador', () => {
+test('descarta erros atribuídos exclusivamente a complementos do navegador', () => {
   const event = errorEvent([
     { filename: 'chrome-extension://example/content.js' },
     { abs_path: 'moz-extension://example/script.js' },
@@ -33,12 +33,12 @@ test('descarta erros atribuídos exclusivamente a extensões do navegador', () =
 test.each([
   ['script do Comvaga em assets', [{ filename: 'https://comvaga.com.br/assets/app.js' }]],
   ['script do Comvaga fora de assets', [{ filename: 'https://comvaga.com.br/service-worker.js' }]],
-  ['origem externa que não é extensão', [{ filename: 'https://script.example.invalid/app.js' }]],
+  ['script externo carregado via HTTPS', [{ filename: 'https://script.example.invalid/app.js' }]],
   ['pilha mista', [
     { filename: 'https://comvaga.com.br/service-worker.js' },
     { filename: 'chrome-extension://example/content.js' },
   ]],
-  ['origem desconhecida com extensão na mesma pilha', [
+  ['origem desconhecida e complemento do navegador na mesma pilha', [
     {},
     { filename: 'chrome-extension://example/content.js' },
   ]],

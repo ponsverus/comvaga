@@ -30,7 +30,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-it('retira o cancelamento do cliente assim que o agendamento começa', async () => {
+it('retira o cancelamento do cliente assim que o agendamento inicia', async () => {
   fetchOfficialDate.mockResolvedValue({ ts: `${date}T14:59:59.000000` });
   await act(async () => {
     render(<BookingsSection groups={{ open: [booking], canceled: [], completed: [] }} reviewsByBooking={{}} />);
@@ -42,7 +42,7 @@ it('retira o cancelamento do cliente assim que o agendamento começa', async () 
   expect(cancelButton()).toBeNull();
 });
 
-it('libera a conclusão no início e retira apenas o cancelamento no fim', () => {
+it('libera concluir no início e retira apenas o cancelamento no fim', () => {
   render(<AppointmentsSection
     appointmentsByProfessional={[{ pid: 'professional', items: [booking] }]}
     today={date}

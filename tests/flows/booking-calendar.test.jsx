@@ -417,7 +417,7 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     expect(within(first).getByText(ptBR.showcase.schedule_errors.slot_conflict)).toBeVisible();
     fireEvent.click(within(first).getByRole('button', { name: 'OK' }));
 
-    await act(async () => update.reject(new Error('falha na atualização')));
+    await act(async () => update.reject(new Error('falha na recara dos horários')));
     const second = await screen.findByRole('dialog', { name: 'Horários' });
     expect(within(second).getByText(ptBR.showcase.schedule_errors.slots_load_error)).toBeVisible();
     expect(within(second).getByRole('button', { name: 'OK' })).toBeEnabled();
@@ -434,7 +434,7 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     expect(screen.queryByRole('dialog', { name: 'Horários' })).not.toBeInTheDocument();
   });
 
-  it('ignora a atualização anterior quando outra data é selecionada após fechar o aviso', async () => {
+  it('ignora o resultado da recarga anterior quando outra data é selecionada após fechar o aviso', async () => {
     const { update } = await rejectBookingThenRefresh(new Error('booking_slot_expired'));
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Agendamento' })).getByRole('button', { name: 'OK' }));
     supabase.rpc.mockResolvedValueOnce({ data: [slots('10:00')], error: null });
@@ -444,7 +444,7 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     expect(screen.queryByRole('dialog', { name: 'Horários' })).not.toBeInTheDocument();
   });
 
-  it('ignora a falha de atualização quando o calendário já foi fechado', async () => {
+  it('ignora a falha na recarga dos horários quando o calendário já foi fechado', async () => {
     const { update, view } = await rejectBookingThenRefresh(new Error('booking_slot_expired'));
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Agendamento' })).getByRole('button', { name: 'OK' }));
     view.unmount();
