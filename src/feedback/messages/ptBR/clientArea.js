@@ -12,8 +12,8 @@ export const clientArea = {
       successTitle: 'Favoritos atualizados',
     },
     reviews: {
-      title: 'Notas e depoimentos indisponíveis',
-      body: 'Houve um erro ao conferir quais atendimentos já receberam nota ou depoimento. Tente novamente.',
+      title: 'Depoimentos indisponíveis',
+      body: 'Houve um erro ao conferir quais atendimentos já receberam depoimento. Tente novamente.',
     },
     account: {
       title: 'Dados do perfil indisponíveis',
