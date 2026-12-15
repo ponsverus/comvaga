@@ -9,7 +9,7 @@ import { withAuthRetry } from '../utils/authSession';
 import { invokeProtectedAction } from '../utils/protectedAction';
 import { getRequestErrorKey } from '../utils/requestError';
 import { fetchOwnerBusinessCount } from '../entities/business/businessesApi';
-import AccountDataSection from './dashboard/sections/AccountDataSection';
+import AccountDataSection from './AccountDataSection';
 
 export default function ProfessionalAccount({ user, onLogout, professionalRole = null }) {
   const navigate = useNavigate();
