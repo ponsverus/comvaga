@@ -62,7 +62,7 @@ export function renderSeoHtml(template, metadata, business = null, supabaseUrl =
   return html;
 }
 
-export function seoProxyHeaders(req, scope, env = process.env) {
+function seoProxyHeaders(req, scope, env = process.env) {
   if (!['public_seo', 'public_sitemap'].includes(scope)) throw new Error('Unsupported SEO scope');
   const secret = env.SEO_PROXY_SECRET;
   if (!secret) {
@@ -80,7 +80,7 @@ export function seoProxyHeaders(req, scope, env = process.env) {
   return { 'x-comvaga-seo-ip': ip, 'x-comvaga-seo-time': timestamp, 'x-comvaga-seo-signature': signature };
 }
 
-export function createPublicRpc(env = process.env, fetcher = fetch, req) {
+function createPublicRpc(env = process.env, fetcher = fetch, req) {
   const url = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
   const key = env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
   return async (name, params) => {

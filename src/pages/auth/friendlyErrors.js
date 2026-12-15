@@ -1,7 +1,5 @@
 import { getErrorText, isRateLimitError } from '../../shared/lib/errors/errorUtils';
 
-export { getErrorText, isRateLimitError } from '../../shared/lib/errors/errorUtils';
-
 function isInvalidCredentialsError(error) {
   const raw = getErrorText(error);
   return raw.includes('invalid login credentials')

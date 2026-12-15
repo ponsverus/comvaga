@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { Loader2 } from 'lucide-react';
-import { usePlansController } from './usePlansController';
+import { usePlansController } from '../hooks/usePlansController';
 import {
   formatCurrencyFromCents,
   getCapacityLabel,
@@ -11,7 +11,7 @@ import {
   statusButtonText,
   statusText,
   SUSPENDED_SUBSCRIPTION_STATUSES,
-} from './planRules';
+} from '../rules/planRules';
 
 export default function PlansSection({
   businessId,

@@ -1,7 +1,7 @@
 import { IMAGE_ACCEPT } from '../../shared/lib/media/imageProcessing';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router';
-import { CalendarIcon, ProfessionalIcon, TrendingUpIcon, UsersIcon } from '../../shared/ui/icons';
+import { ProfessionalIcon } from '../../shared/ui/icons';
 import AppFooter from '../../shared/ui/AppFooter';
 import SectionLoadStatus from '../../shared/ui/SectionLoadStatus';
 import { ptBR } from '../../feedback/messages/ptBR';
@@ -9,7 +9,6 @@ import { useSectionLoadFeedback } from '../../feedback/useSectionLoadFeedback';
 import MobileImagePickerButton from '../../shared/ui/MobileImagePickerButton';
 import { Eye, LogOut, AlertCircle } from 'lucide-react';
 import { formatPhoneForDisplay } from '../../shared/lib/phone';
-import { formatMoneyBR } from '../../shared/lib/money';
 import { NOW_RPC_SEQUENCE } from '../../shared/lib/date/officialDate';
 import { useFeedback } from '../../feedback/useFeedback';
 import { useBusinessGroup } from '../../entities/business/useBusinessGroup';
@@ -19,7 +18,7 @@ import ServiceModal from './components/ServiceModal';
 import ProfessionalModal from './components/ProfessionalModal';
 import DashboardAnnouncementBar from './components/DashboardAnnouncementBar';
 import { getDashboardAnnouncements } from './Announcements';
-import { DashboardTopCard, InfoPill, RevenueTrendBadge, TrendBadge } from './components/DashboardTopCards';
+import DashboardSummaryCards from './components/DashboardSummaryCards';
 import OverviewSection from './sections/OverviewSection';
 import AppointmentsSection from './sections/AppointmentsSection';
 import HistorySection from './sections/HistorySection';
@@ -47,10 +46,7 @@ import { useDashboardHistory } from './hooks/useDashboardHistory';
 import { useDashboardMetrics } from './hooks/useDashboardMetrics';
 import { useDashboardMutations } from './hooks/useDashboardMutations';
 import { useDashboardRealtime } from './hooks/useDashboardRealtime';
-
-function formatCurrency(value) {
-  return `R$ ${formatMoneyBR(value)}`;
-}
+import { useDashboardTabs } from './hooks/useDashboardTabs';
 
 export default function Dashboard({ user, onLogout, userType = 'professional', professionalRole = null }) {
   const navigate = useNavigate();
@@ -106,21 +102,8 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     uiAlert,
   });
   const isOwner = business?.owner_id === user?.id;
-  const tabs = useMemo(() => (
-    partnerProfessional
-      ? ['overview', 'appointments', 'history', 'clients', 'services', 'professionals']
-      : isOwner
-        ? ['overview', 'appointments', 'history', 'clients', 'services', 'professionals', 'business-info', 'plans']
-        : ['overview', 'appointments', 'history', 'clients', 'services', 'professionals']
-  ), [partnerProfessional, isOwner]);
-  const requestedTab = location.state?.activeTab || new URLSearchParams(location.search).get('tab');
-  const routeTab = tabs.includes(requestedTab) ? requestedTab : null;
-  const [tabLocation, setTabLocation] = useState({ locationKey: location.key, routeTab });
-  const [activeTab, setActiveTab] = useState(routeTab || 'appointments');
-  if (tabLocation.locationKey !== location.key || tabLocation.routeTab !== routeTab) {
-    setTabLocation({ locationKey: location.key, routeTab });
-    if (routeTab) setActiveTab(routeTab);
-  }
+  const { tabs, activeTab, setActiveTab, selectTab, notifAppointments, setNotifAppointments } =
+    useDashboardTabs({ location, isOwner, isPartner: Boolean(partnerProfessional) });
   const partnerProfessionalId = partnerProfessional?.id ?? null;
   const dashboardAccessGranted = isOwner || !!partnerProfessional;
 
@@ -200,8 +183,6 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     theme: 'dark',
     announcement: '',
   });
-
-  const [notifAppointments, setNotifAppointments] = useState(0);
 
   const [showEditProfessional, setShowEditProfessional]       = useState(false);
   const [editingProfessionalId, setEditingProfessionalId]     = useState(null);
@@ -384,13 +365,6 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const periodProfessionalRevenue = useMemo(
     () => getProfessionalRevenue(periodMetrics?.period?.by_professional, { includePeriodStats: true }), [periodMetrics],
   );
-  const topRevenue = metricsTopCards?.revenue_today || {};
-  const topAppointments = metricsTopCards?.appointments_today || {};
-  const topProfessionals = metricsTopCards?.professionals || {};
-  const topServices = metricsTopCards?.services || {};
-  const topCardsReady = !!metricsTopCards;
-
-
   const TAB_LABELS = { 'overview': 'Geral', 'appointments': 'Agendamentos', 'history': 'Histórico', 'clients': 'Clientes', 'services': sectionTitle, 'professionals': 'Profissionais', 'account': 'Dados', 'business-info': 'Info do negócio', 'plans': 'Planos' };
   const businessId = business?.id;
   const businessSlug = business?.slug;
@@ -519,48 +493,11 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 items-start">
-          <DashboardTopCard
-            highlight
-            icon={<span className="font-condensed text-green-400 font-normal text-3xl leading-none">$</span>}
-            label="Faturamento"
-            value={metricsTopCardsLoading ? '...' : topCardsReady ? formatCurrency(topRevenue.amount) : '--'}
-          >
-            {topCardsReady ? (
-              <RevenueTrendBadge data={topRevenue} />
-            ) : null}
-          </DashboardTopCard>
-
-          <DashboardTopCard
-            icon={<CalendarIcon className="w-8 h-8 text-blue-400" />}
-            label="Agendamentos"
-            value={metricsTopCardsLoading ? '...' : topCardsReady ? Number(topAppointments.total || 0) : '--'}
-          >
-            {topCardsReady ? (
-              <TrendBadge data={topAppointments} />
-            ) : null}
-          </DashboardTopCard>
-
-          <DashboardTopCard
-            icon={<UsersIcon className="w-8 h-8 text-purple-400" />}
-            label="Profissionais"
-            value={metricsTopCardsLoading ? '...' : topCardsReady ? Number(topProfessionals.total || 0) : '--'}
-          >
-            {topCardsReady ? (
-              <InfoPill label="Ativos" value={Number(topProfessionals.active || 0)} />
-            ) : null}
-          </DashboardTopCard>
-
-          <DashboardTopCard
-            icon={<TrendingUpIcon className="w-8 h-8 text-primary" />}
-            label={sectionTitle || 'Atendimentos'}
-            value={metricsTopCardsLoading ? '...' : topCardsReady ? Number(topServices.total || 0) : '--'}
-          >
-            {topCardsReady ? (
-              <InfoPill label="Média" value={formatCurrency(topServices.average_price)} />
-            ) : null}
-          </DashboardTopCard>
-        </div>
+        <DashboardSummaryCards
+          metricsTopCards={metricsTopCards}
+          metricsTopCardsLoading={metricsTopCardsLoading}
+          sectionTitle={sectionTitle}
+        />
 
         <div className="relative left-1/2 right-1/2 -mx-[50vw] w-screen bg-yellow-400 border-y border-yellow-300/50 mb-8 overflow-hidden h-10 flex items-center">
           <div className="announcement-bar-wrapper flex">
@@ -587,7 +524,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
               const notif = tab === 'appointments' ? notifAppointments : 0;
               return (
                 <button key={tab}
-                  onClick={() => { setActiveTab(tab); if (tab === 'appointments') setNotifAppointments(0); }}
+                  onClick={() => selectTab(tab)}
                   className={`relative flex-shrink-0 px-6 py-4 text-sm transition-all uppercase font-normal ${activeTab === tab ? 'bg-primary/20 text-primary border-b-2 border-primary' : 'text-gray-400 hover:text-white'}`}>
                   {TAB_LABELS[tab] || 'Atendimentos'}
                   {notif > 0 && (<span className="absolute top-2 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-black text-[10px] font-bold flex items-center justify-center leading-none">{notif > 99 ? '99+' : notif}</span>)}

@@ -7,7 +7,7 @@ export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';
 
 const inputTypes = new Set(['jpg', 'png', 'webp']);
 
-export class ImageInputError extends Error {
+class ImageInputError extends Error {
   constructor(code) {
     super(code);
     this.code = code;

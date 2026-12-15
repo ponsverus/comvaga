@@ -5,6 +5,7 @@ import { fetchClientsDashboard, fetchDashboardOverview } from '../../src/pages/d
 import { useDashboardClients } from '../../src/pages/dashboard/hooks/useDashboardClients';
 import { useDashboardHistory } from '../../src/pages/dashboard/hooks/useDashboardHistory';
 import { useDashboardMetrics } from '../../src/pages/dashboard/hooks/useDashboardMetrics';
+import { useDashboardTabs } from '../../src/pages/dashboard/hooks/useDashboardTabs';
 import { HISTORY_PAGE_SIZE } from '../../src/pages/dashboard/utils';
 
 vi.mock('../../src/pages/dashboard/api/dashboardAppointmentsApi', () => ({ fetchAppointmentsBusiness: vi.fn() }));
@@ -153,4 +154,27 @@ it('mostra o dia atual ao abrir o histórico e preserva a data escolhida pelo us
   rerender({ today: '2027-01-02', isVisible: true });
   expect(result.current.historyData).toBe('2026-11-16');
   expect(fetchAppointmentsBusiness).toHaveBeenCalledTimes(3);
+});
+
+it('respeita as abas da rota e limpa o contador ao abrir os agendamentos', () => {
+  const initialProps = {
+    location: { key: 'initial', state: { activeTab: 'plans' }, search: '?tab=history' },
+    isOwner: true,
+    isPartner: false,
+  };
+  const { result, rerender } = renderHook(useDashboardTabs, { initialProps });
+  expect(result.current.activeTab).toBe('plans');
+
+  rerender({
+    location: { key: 'other', search: '?tab=history' },
+    isOwner: false,
+    isPartner: true,
+  });
+  expect(result.current.activeTab).toBe('history');
+  expect(result.current.tabs).not.toContain('plans');
+
+  act(() => result.current.setNotifAppointments(3));
+  act(() => result.current.selectTab('appointments'));
+  expect(result.current.activeTab).toBe('appointments');
+  expect(result.current.notifAppointments).toBe(0);
 });
