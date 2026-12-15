@@ -19,9 +19,9 @@ import Heart from './components/Heart';
 import BookingsSection from './components/BookingsSection';
 import FavoritesSection from './components/FavoritesSection';
 import SearchResults from './components/SearchResults';
-import { useClientAccount } from './useClientAccount';
-import { useClientActivity } from './useClientActivity';
-import { useClientSearch } from './useClientSearch';
+import { useClientAccount } from './hooks/useClientAccount';
+import { useClientActivity } from './hooks/useClientActivity';
+import { useClientSearch } from './hooks/useClientSearch';
 import {
   PAGE_SIZE,
   maskedPrivateValue,
