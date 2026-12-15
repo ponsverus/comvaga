@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
-import SignupClient from '../../src/pages/SignupClient.jsx';
-import SignupProfessional from '../../src/pages/SignupProfessional.jsx';
-import PartnerSignup from '../../src/pages/PartnerSignup.jsx';
+import SignupClient from '../../src/pages/signup/SignupClient.jsx';
+import SignupProfessional from '../../src/pages/signup/SignupProfessional.jsx';
+import PartnerSignup from '../../src/pages/signup/PartnerSignup.jsx';
 import { supabase } from '../../src/supabase.js';
 import { useFeedback } from '../../src/feedback/useFeedback.js';
 

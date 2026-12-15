@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
-import { supabase } from '../supabase';
-import { useFeedback } from '../feedback/useFeedback';
-import { clearPasswordRecoveryState } from '../utils/passwordRecovery';
-import { getPasswordUpdateAlertKey } from '../utils/friendlyErrors';
+import { supabase } from '../../supabase';
+import { useFeedback } from '../../feedback/useFeedback';
+import { clearPasswordRecoveryState } from '../../utils/passwordRecovery';
+import { getPasswordUpdateAlertKey } from '../../utils/friendlyErrors';
 
 function getRecoveryRedirect(defaultRedirect) {
   const fallback = defaultRedirect || '/login';
