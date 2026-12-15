@@ -3,12 +3,8 @@ import { useState } from 'react';
 import { normalizeSeoText } from '../../../utils/businessSeoRules';
 import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError, hasBusinessAnnouncementControlCharacters, normalizeBusinessAddressFields } from '../../../utils/fieldLimits';
 import { toUpperClean } from '../utils';
-import {
-  deleteGalleryItem,
-  deleteBusinessSafely,
-  updateBusinessInfo,
-  updateBusinessTheme,
-} from '../api/dashboardApi';
+import { deleteGalleryItem } from '../api/dashboardGalleryApi';
+import { deleteBusinessSafely, updateBusinessInfo, updateBusinessTheme } from '../api/dashboardBusinessApi';
 import { convertImageToWebp, MEDIA_LIMITS } from '../../../utils/media';
 import { uploadMedia } from '../../../utils/uploadMedia';
 import { getCurrentSession } from '../../../utils/authSession';

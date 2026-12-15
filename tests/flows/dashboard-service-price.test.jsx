@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import ServiceModal from '../../src/pages/dashboard/components/ServiceModal.jsx';
 import { useDashboardServiceMutations } from '../../src/pages/dashboard/hooks/useDashboardServiceMutations.js';
-import { insertService, updateServiceById } from '../../src/pages/dashboard/api/dashboardApi.js';
+import { insertService, updateServiceById } from '../../src/pages/dashboard/api/dashboardServicesApi.js';
 
-vi.mock('../../src/pages/dashboard/api/dashboardApi.js', () => ({
+vi.mock('../../src/pages/dashboard/api/dashboardServicesApi.js', () => ({
   activateService: vi.fn(),
   deleteServiceSafely: vi.fn(),
   deactivateService: vi.fn(),

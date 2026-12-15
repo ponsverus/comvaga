@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchClientsDashboard } from '../api/dashboardApi';
+import { fetchClientsDashboard } from '../api/dashboardReportingApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { useFeedback } from '../../../feedback/useFeedback';

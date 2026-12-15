@@ -3,31 +3,31 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
 import { ptBR } from '../../src/feedback/messages/ptBR';
 import { useSectionLoadFeedback } from '../../src/feedback/useSectionLoadFeedback';
-import {
-  fetchAppointmentsBusiness,
-  fetchBusinessById,
-  fetchGallery,
-  fetchOfficialDate,
-  fetchProfessionalsWithStatus,
-  fetchServicesFirstPages,
-  fetchServicesPage,
-  fetchTeamProfessionals,
-} from '../../src/pages/dashboard/api/dashboardApi';
+import { fetchAppointmentsBusiness } from '../../src/pages/dashboard/api/dashboardAppointmentsApi';
+import { fetchBusinessById } from '../../src/pages/dashboard/api/dashboardBusinessApi';
+import { fetchGallery } from '../../src/pages/dashboard/api/dashboardGalleryApi';
+import { fetchOfficialDate } from '../../src/utils/officialDate';
+import { fetchProfessionalsWithStatus, fetchTeamProfessionals } from '../../src/pages/dashboard/api/dashboardProfessionalsApi';
+import { fetchServicesFirstPages, fetchServicesPage } from '../../src/pages/dashboard/api/dashboardServicesApi';
 import { useDashboardBootstrap } from '../../src/pages/dashboard/hooks/useDashboardBootstrap';
 
 vi.mock('../../src/supabase', () => ({ supabase: {} }));
 vi.mock('../../src/entities/business/businessesApi', () => ({ fetchOwnerBusinessCount: vi.fn().mockResolvedValue(1) }));
-vi.mock('../../src/pages/dashboard/api/dashboardApi', () => ({
-  fetchAppointmentsBusiness: vi.fn(),
+vi.mock('../../src/pages/dashboard/api/dashboardAppointmentsApi', () => ({ fetchAppointmentsBusiness: vi.fn() }));
+vi.mock('../../src/pages/dashboard/api/dashboardBusinessApi', () => ({
   fetchBusinessById: vi.fn(),
-  fetchGallery: vi.fn(),
-  fetchOfficialDate: vi.fn(),
   fetchOwnerBusiness: vi.fn(),
   fetchPartnerBusinessIds: vi.fn(),
+}));
+vi.mock('../../src/pages/dashboard/api/dashboardGalleryApi', () => ({ fetchGallery: vi.fn() }));
+vi.mock('../../src/utils/officialDate', () => ({ fetchOfficialDate: vi.fn() }));
+vi.mock('../../src/pages/dashboard/api/dashboardProfessionalsApi', () => ({
   fetchProfessionalsWithStatus: vi.fn(),
+  fetchTeamProfessionals: vi.fn(),
+}));
+vi.mock('../../src/pages/dashboard/api/dashboardServicesApi', () => ({
   fetchServicesFirstPages: vi.fn(),
   fetchServicesPage: vi.fn(),
-  fetchTeamProfessionals: vi.fn(),
 }));
 
 const noop = () => {};

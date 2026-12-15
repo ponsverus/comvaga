@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchBusinessBillingStatus } from '../api/dashboardApi';
+import { fetchBusinessBillingStatus } from '../api/dashboardBillingApi';
 import { isScheduledDowngradeSync } from '../utils';
 
 const CHECKOUT_MESSAGE_KEYS = {

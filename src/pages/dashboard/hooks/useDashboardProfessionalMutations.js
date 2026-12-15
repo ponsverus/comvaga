@@ -10,7 +10,7 @@ import {
   insertProfessional,
   updateProfessionalWithAvailability,
   updateProfessionalStatus,
-} from '../api/dashboardApi';
+} from '../api/dashboardProfessionalsApi';
 import { getRequestErrorKey } from '../../../utils/requestError';
 
 export function useDashboardProfessionalMutations({

@@ -11,12 +11,12 @@ import { useFeedback } from '../../src/feedback/useFeedback.js';
 
 vi.mock('../../src/utils/authSession.js', () => ({ getCurrentSession: vi.fn() }));
 
-vi.mock('../../src/pages/dashboard/api/dashboardApi.js', () => ({
+vi.mock('../../src/pages/dashboard/api/dashboardBusinessApi.js', () => ({
   deleteBusinessSafely: vi.fn(),
-  deleteGalleryItem: vi.fn(),
   updateBusinessInfo: vi.fn(),
   updateBusinessTheme: vi.fn(),
 }));
+vi.mock('../../src/pages/dashboard/api/dashboardGalleryApi.js', () => ({ deleteGalleryItem: vi.fn() }));
 
 vi.mock('../../src/utils/media.js', () => ({
   MEDIA_LIMITS: { galleryInputBytes: 1024, galleryMaxDimension: 1600, logoInputBytes: 1024, logoMaxDimension: 512 },

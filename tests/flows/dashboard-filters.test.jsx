@@ -1,13 +1,14 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { fetchAppointmentsBusiness, fetchClientsDashboard, fetchDashboardOverview } from '../../src/pages/dashboard/api/dashboardApi';
+import { fetchAppointmentsBusiness } from '../../src/pages/dashboard/api/dashboardAppointmentsApi';
+import { fetchClientsDashboard, fetchDashboardOverview } from '../../src/pages/dashboard/api/dashboardReportingApi';
 import { useDashboardClients } from '../../src/pages/dashboard/hooks/useDashboardClients';
 import { useDashboardHistory } from '../../src/pages/dashboard/hooks/useDashboardHistory';
 import { useDashboardMetrics } from '../../src/pages/dashboard/hooks/useDashboardMetrics';
 import { HISTORY_PAGE_SIZE } from '../../src/pages/dashboard/utils';
 
-vi.mock('../../src/pages/dashboard/api/dashboardApi', () => ({
-  fetchAppointmentsBusiness: vi.fn(),
+vi.mock('../../src/pages/dashboard/api/dashboardAppointmentsApi', () => ({ fetchAppointmentsBusiness: vi.fn() }));
+vi.mock('../../src/pages/dashboard/api/dashboardReportingApi', () => ({
   fetchClientsDashboard: vi.fn(),
   fetchDashboardOverview: vi.fn(),
 }));
