@@ -6,7 +6,7 @@ import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 
-const pagesRoot = fileURLToPath(new URL('./src/pages/', import.meta.url));
+const sourceRoot = fileURLToPath(new URL('./src/', import.meta.url));
 
 function restrictedLayerImports(files, layers) {
   const pattern = String.raw`(^|\x2F)(${layers.join('|')})(\x2F|$)`;
@@ -26,15 +26,19 @@ function restrictedLayerImports(files, layers) {
   };
 }
 
-const pageBoundaries = {
+const architecture = {
   rules: {
-    'no-cross-page-imports': {
+    'module-boundaries': {
       meta: {
         schema: [],
-        messages: { crossPage: 'Keep {{from}} independent of {{to}}. Move reusable code to a lower layer.' },
+        messages: {
+          appEntry: 'Only the application entry point should import App.',
+          pageApp: 'Pages must not import from app. Move reusable code to a lower layer.',
+          crossPage: 'Keep {{from}} independent of {{to}}. Move reusable code to a lower layer.',
+        },
       },
       create(context) {
-        const currentPage = relative(pagesRoot, context.filename).split(sep)[0];
+        const [currentLayer, currentPage] = relative(sourceRoot, context.filename).split(sep);
 
         function check(node) {
           const source = node.source;
@@ -42,12 +46,23 @@ const pageBoundaries = {
             : source?.type === 'TemplateLiteral' && source.expressions.length === 0
               ? source.quasis[0].value.cooked : null;
           if (typeof specifier !== 'string') return;
-          const destination = specifier.startsWith('.')
-            ? resolve(dirname(context.filename), specifier)
-            : specifier.startsWith('/src/') ? resolve(pagesRoot, '../..', specifier.slice(1)) : null;
+          const path = specifier.split(/[?#]/, 1)[0];
+          const destination = path.startsWith('.')
+            ? resolve(dirname(context.filename), path)
+            : path.startsWith('/src/') ? resolve(sourceRoot, path.slice('/src/'.length)) : null;
           if (!destination) return;
-          const [targetPage, ...members] = relative(pagesRoot, destination).split(sep);
-          if (members.length && targetPage !== '..' && currentPage !== targetPage) {
+
+          const target = relative(sourceRoot, destination);
+          if (target === 'App' || target === 'App.jsx') {
+            context.report({ node: source, messageId: 'appEntry' });
+            return;
+          }
+          if (currentLayer !== 'pages') return;
+
+          const [targetLayer, targetPage] = target.split(sep);
+          if (targetLayer === 'app') {
+            context.report({ node: source, messageId: 'pageApp' });
+          } else if (targetLayer === 'pages' && targetPage && currentPage !== targetPage) {
             context.report({ node: source, messageId: 'crossPage', data: { from: currentPage, to: targetPage } });
           }
         }
@@ -111,9 +126,9 @@ export default [
   restrictedLayerImports(['src/entities/**/*.{js,jsx,mjs}'], ['app', 'pages', 'features', 'feedback']),
   restrictedLayerImports(['src/features/**/*.{js,jsx,mjs}'], ['app', 'pages']),
   {
-    files: ['src/pages/**/*.{js,jsx,mjs}'],
-    plugins: { architecture: pageBoundaries },
-    rules: { 'architecture/no-cross-page-imports': 'error' },
+    files: ['src/{pages,features,entities,feedback,shared}/**/*.{js,jsx,mjs}'],
+    plugins: { architecture },
+    rules: { 'architecture/module-boundaries': 'error' },
   },
   {
     files: ['api/**/*.js', 'server/**/*.js', 'tests/**/*.mjs'],

@@ -1,31 +1,13 @@
+import { parseISO, toISO, daysInMonth, firstDayOfMonth } from '../../../shared/lib/date/calendarDate.js';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CALENDAR_WEEKDAYS_SHORT, formatCalendarMonth } from '../../../shared/lib/date/calendarLabels.js';
-
-function parseISO(iso) {
-  if (!iso) return null;
-  const [y, m, d] = String(iso).split('-').map(Number);
-  if (!y || !m || !d) return null;
-  return { year: y, month: m, day: d };
-}
-
-function toISO(year, month, day) {
-  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-}
 
 function formatDisplay(iso) {
   if (!iso) return null;
   const p = parseISO(iso);
   if (!p) return null;
   return `${String(p.day).padStart(2, '0')}.${String(p.month).padStart(2, '0')}.${p.year}`;
-}
-
-function daysInMonth(year, month) {
-  return new Date(year, month, 0).getDate();
-}
-
-function firstDayOfMonth(year, month) {
-  return new Date(year, month - 1, 1).getDay();
 }
 
 export default function DatePicker({ value, onChange, todayISO }) {

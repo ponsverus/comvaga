@@ -1,3 +1,4 @@
+import { parseISO, toISO, daysInMonth, firstDayOfMonth } from '../../../shared/lib/date/calendarDate.js';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, Loader2 } from 'lucide-react';
 import { ptBR } from '../../../feedback/messages/ptBR.js';
@@ -12,19 +13,6 @@ import ModalDialog from '../../../shared/ui/ModalDialog.jsx';
 import { formatMoneyBR, getEffectiveServicePrice } from '../../../shared/lib/money';
 import { CALENDAR_WEEKDAYS_SHORT, formatCalendarDay, formatCalendarMonth } from '../../../shared/lib/date/calendarLabels.js';
 
-function parseISO(iso) {
-  if (!iso) return null;
-  const [y, m, d] = String(iso).split('-').map(Number);
-  if (!y || !m || !d) return null;
-  return { year: y, month: m, day: d };
-}
-
-function toISO(year, month, day) {
-  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-}
-
-function daysInMonth(y, m)  { return new Date(y, m, 0).getDate(); }
-function firstDow(y, m)     { return new Date(y, m - 1, 1).getDay(); }
 function isoLt(a, b)        { return String(a) < String(b); }
 function isoEq(a, b)        { return String(a) === String(b); }
 function getWorkingDays(professional) {
@@ -142,7 +130,7 @@ export default function BookingCalendar({
   const displayedPrice = formatMoneyBR(getEffectiveServicePrice(service));
 
   const totalDays = daysInMonth(viewYear, viewMonth);
-  const startDow  = firstDow(viewYear, viewMonth);
+  const startDow  = firstDayOfMonth(viewYear, viewMonth);
   const cells     = [...Array(startDow).fill(null), ...Array.from({ length: totalDays }, (_, i) => i + 1)];
 
   const containerBg     = isLight ? 'bg-white border-gray-200'           : 'bg-dark-100 border-gray-800';

@@ -1,3 +1,4 @@
+import { interpolateMessage } from '../../../feedback/messages/interpolateMessage.js';
 import { ptBR } from '../../../feedback/messages/ptBR.js';
 import { formatMoneyBR } from '../../../shared/lib/money.js';
 
@@ -34,13 +35,6 @@ function getByPath(obj, path) {
     cur = cur[part];
   }
   return cur || null;
-}
-
-function interpolateMessage(value, params) {
-  return String(value || '').replace(/\{(\w+)\}/g, (_, key) => {
-    const next = params?.[key];
-    return next === undefined || next === null ? '' : String(next);
-  });
 }
 
 export function messageBody(key, params) {

@@ -96,3 +96,15 @@ export function getWeekSummary(availability, highlightedDay = null) {
     };
   });
 }
+
+export function mapAvailabilityRow(row) {
+  return {
+    id: row.id,
+    day_of_week: row.day_of_week,
+    is_active: row.is_active,
+    start_time: row.start_time,
+    end_time: row.end_time,
+    break_start_time: row.break_start_time,
+    break_end_time: row.break_end_time,
+  };
+}

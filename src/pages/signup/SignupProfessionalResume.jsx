@@ -1,3 +1,4 @@
+import { generateBusinessSlug } from '../../features/businessOnboarding/businessFormRules';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
@@ -123,21 +124,12 @@ export default function SignupProfessionalResume({ user, onLogin }) {
     setFormData(buildResumeForm(selectedContext.business));
   };
 
-  const generateSlug = (text) => {
-    return String(text || '')
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-  };
-
   const handleBusinessNameChange = (value) => {
     const uppercaseName = value.toUpperCase();
     setFormData((prev) => ({
       ...prev,
       businessName: uppercaseName,
-      urlBusiness: generateSlug(uppercaseName),
+      urlBusiness: generateBusinessSlug(uppercaseName),
     }));
   };
 
@@ -268,7 +260,7 @@ export default function SignupProfessionalResume({ user, onLogin }) {
                   <input
                     type="text"
                     value={formData.urlBusiness}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, urlBusiness: generateSlug(e.target.value) }))}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, urlBusiness: generateBusinessSlug(e.target.value) }))}
                     className={`${fieldInputClass} uppercase`}
                     required
                     pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$"

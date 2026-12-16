@@ -1,3 +1,4 @@
+import { generateBusinessSlug, getRequiredBusinessAddressError } from '../../features/businessOnboarding/businessFormRules';
 import { getBusinessFormatError } from '../../shared/lib/fieldLimits';
 import { getBusinessConstraintAlert, getBusinessTextLimitError } from '../../feedback/businessFieldFeedback';
 import { useEffect, useState } from 'react';
@@ -81,27 +82,9 @@ export default function CreateBusiness({ user }) {
     return () => { active = false; };
   }, [user?.id]);
 
-  const generateSlug = (text) =>
-    String(text || '')
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-
   const handleNameChange = (value) => {
     const uppercaseName = value.toUpperCase();
-    setFormData(prev => ({ ...prev, businessName: uppercaseName, urlBusiness: generateSlug(uppercaseName) }));
-  };
-
-  const validateAddress = () => {
-    if (!onlyTrim(formData.street)) return 'signupProfessional.address_street_required';
-    if (!onlyTrim(formData.number)) return 'signupProfessional.address_number_required';
-    if (!onlyTrim(formData.neighborhood)) return 'signupProfessional.address_neighborhood_required';
-    if (!onlyTrim(formData.city)) return 'signupProfessional.address_city_required';
-    if (!onlyTrim(formData.state)) return 'signupProfessional.address_state_required';
-    if (!onlyTrim(formData.zip_code)) return 'signupProfessional.address_zip_required';
-    return null;
+    setFormData(prev => ({ ...prev, businessName: uppercaseName, urlBusiness: generateBusinessSlug(uppercaseName) }));
   };
 
   const handleSubmit = async (e) => {
@@ -119,7 +102,7 @@ export default function CreateBusiness({ user }) {
     if (!rawPhone) { showMessage('signupProfessional.phone_required'); return; }
     if (phone === null) { showMessage('signupProfessional.phone_invalid'); return; }
 
-    const localKey = validateAddress();
+    const localKey = getRequiredBusinessAddressError(formData);
     if (localKey) { showMessage(localKey); return; }
     const formatError = getBusinessFormatError({ ...formData, slug });
     if (formatError) { showMessage(formatError); return; }
@@ -244,7 +227,7 @@ export default function CreateBusiness({ user }) {
                 <input
                   type="text"
                   value={formData.urlBusiness}
-                  onChange={(e) => setFormData(prev => ({ ...prev, urlBusiness: generateSlug(e.target.value) }))}
+                  onChange={(e) => setFormData(prev => ({ ...prev, urlBusiness: generateBusinessSlug(e.target.value) }))}
                   placeholder="Blackline"
                   className={`placeholder:uppercase ${fieldInputClass} uppercase`}
                   required
