@@ -4,8 +4,8 @@ import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 
-const pageModulePattern = String.raw`(^|\x2F)pages(\x2F|$)`;
-const sharedPageImportMessage = 'Shared modules must not import from pages. Move reusable code to a shared module.';
+const upperLayerPattern = String.raw`(^|\x2F)(pages|features|entities|app)(\x2F|$)`;
+const sharedUpperLayerMessage = 'Shared modules must not import from pages, features, entities or app. Move reusable code to a shared module.';
 
 export default [
   {
@@ -47,21 +47,21 @@ export default [
       'no-unused-vars': 'warn',
       'no-empty': 'warn',
       'react/prop-types': 'off',
-      'react-hooks/exhaustive-deps': 'warn',
+      'react-hooks/exhaustive-deps': 'error',
     },
   },
   {
     files: ['src/shared/**/*.{js,jsx,mjs,ts,tsx}'],
     rules: {
       'no-restricted-imports': ['error', {
-        patterns: [{ regex: pageModulePattern, message: sharedPageImportMessage }],
+        patterns: [{ regex: upperLayerPattern, message: sharedUpperLayerMessage }],
       }],
       'no-restricted-syntax': ['error', {
-        selector: 'ImportExpression[source.value=/' + pageModulePattern + '/]',
-        message: sharedPageImportMessage,
+        selector: 'ImportExpression[source.value=/' + upperLayerPattern + '/]',
+        message: sharedUpperLayerMessage,
       }, {
-        selector: 'ImportExpression > TemplateLiteral.source[expressions.length=0] > TemplateElement[value.raw=/' + pageModulePattern + '/]',
-        message: sharedPageImportMessage,
+        selector: 'ImportExpression > TemplateLiteral.source[expressions.length=0] > TemplateElement[value.raw=/' + upperLayerPattern + '/]',
+        message: sharedUpperLayerMessage,
       }],
     },
   },
