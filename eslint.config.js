@@ -9,7 +9,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 const pagesRoot = fileURLToPath(new URL('./src/pages/', import.meta.url));
 
 function restrictedLayerImports(files, layers) {
-  const pattern = String.raw`(^|\x2F)(`+layers.join('|')+String.raw`)(\x2F|$)`;
+  const pattern = String.raw`(^|\x2F)(${layers.join('|')})(\x2F|$)`;
   const message = 'This layer must not import from ' + layers.join(', ') + '.';
   return {
     files,
@@ -108,6 +108,8 @@ export default [
   },
   restrictedLayerImports(['src/shared/**/*.{js,jsx,mjs}'], ['app', 'pages', 'features', 'entities', 'feedback']),
   restrictedLayerImports(['src/feedback/**/*.{js,jsx,mjs}'], ['app', 'pages', 'features', 'entities']),
+  restrictedLayerImports(['src/entities/**/*.{js,jsx,mjs}'], ['app', 'pages', 'features', 'feedback']),
+  restrictedLayerImports(['src/features/**/*.{js,jsx,mjs}'], ['app', 'pages']),
   {
     files: ['src/pages/**/*.{js,jsx,mjs}'],
     plugins: { architecture: pageBoundaries },
