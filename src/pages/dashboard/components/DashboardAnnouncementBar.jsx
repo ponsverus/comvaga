@@ -1,54 +1,23 @@
-import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import MarqueeAnnouncementBar from '../../../shared/ui/announcements/MarqueeAnnouncementBar.js';
 
-export default function DashboardAnnouncementBar({ announcements }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const count = announcements.length;
+const linkClass = 'text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4';
 
-  useEffect(() => {
-    if (count < 2 || paused) return undefined;
-    const timer = window.setInterval(() => {
-      setActiveIndex((index) => (index + 1) % count);
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, [count, paused]);
-
-  const announcement = announcements[activeIndex % count];
-  if (!announcement) return null;
-  const toneClass = announcement.tone === 'danger'
-    ? 'border-red-500/30 bg-[#1a0b0b] text-red-100'
-    : announcement.id === 'clock'
-      ? 'border-primary/25 bg-[#151106] text-white'
-      : 'border-primary/25 bg-[#151106] text-primary';
-  const actionLabel = announcement.actionLabel || 'Ver planos';
-  const canAct = typeof announcement.onAction === 'function' && !announcement.hideAction;
-
+export default function DashboardAnnouncementBar({ businessSlug, supportHref }) {
   return (
-    <div
-      role={count === 1 && announcement.id === 'clock' ? 'alert' : undefined}
-      className={`border-b ${toneClass}`}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
-      }}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 text-xs sm:text-sm font-normal">
-        <div className="flex flex-row flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center">
-          <span className={announcement.id === 'clock' ? undefined : 'uppercase'}>{announcement.text}</span>
-          {canAct ? (
-            <button
-              type="button"
-              onClick={announcement.onAction}
-              disabled={announcement.actionLoading}
-              className="inline-flex items-center justify-center font-normal uppercase text-primary transition-colors hover:text-primary/80 disabled:cursor-wait disabled:opacity-60"
-            >
-              {announcement.actionLoading ? 'Verificando...' : actionLabel}
-            </button>
-          ) : null}
-        </div>
-      </div>
-    </div>
+    <MarqueeAnnouncementBar
+      className="left-1/2 right-1/2 -mx-[50vw] mb-8 w-screen border-y border-yellow-300/50 bg-yellow-400"
+      repeat={12}
+      renderItem={(isCopy) => (
+        <>
+          <span className="text-black font-bold text-sm uppercase mx-4">Clique para ir</span>
+          <span className="text-black mx-4">●</span>
+          <Link to={'/v/' + businessSlug} target="_blank" tabIndex={isCopy ? -1 : undefined} className={linkClass}>Ver vitrine</Link>
+          <span className="text-black mx-4">●</span>
+          <a href={supportHref} target="_blank" rel="noreferrer" tabIndex={isCopy ? -1 : undefined} className={linkClass}>Suporte</a>
+          <span className="text-black mx-4">●</span>
+        </>
+      )}
+    />
   );
 }

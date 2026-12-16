@@ -4,6 +4,7 @@
   import App from './App.jsx';
   import { readPublicBusinessSnapshot } from './pages/showcase/publicBusinessPage.js';
   import './index.css';
+  import './shared/ui/announcements/announcements.css';
 
   const rootElement = document.getElementById('root');
 

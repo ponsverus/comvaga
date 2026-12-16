@@ -16,8 +16,9 @@ import { useSupportHref } from '../../shared/lib/support/supportContext';
 import BusinessGroupNotice from '../../shared/ui/BusinessGroupNotice';
 import ServiceModal from './components/ServiceModal';
 import ProfessionalModal from './components/ProfessionalModal';
+import DashboardAlertBar from './alerts/DashboardAlertBar';
 import DashboardAnnouncementBar from './components/DashboardAnnouncementBar';
-import { getDashboardAnnouncements } from './Announcements';
+import { getDashboardAlerts } from './alerts/dashboardAlerts';
 import DashboardSummaryCards from './components/DashboardSummaryCards';
 import OverviewSection from './sections/OverviewSection';
 import AppointmentsSection from './sections/AppointmentsSection';
@@ -425,7 +426,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     </div>
   );
 
-  const announcements = getDashboardAnnouncements({
+  const dashboardAlerts = getDashboardAlerts({
     isOwner,
     billingStatusLoadError,
     billingLoading,
@@ -441,7 +442,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     <div className="min-h-screen bg-black text-white">
 
       <div className="sticky top-0 z-50">
-        <DashboardAnnouncementBar announcements={announcements} />
+        <DashboardAlertBar alerts={dashboardAlerts} />
 
         <header className="bg-dark-100 border-b border-gray-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -499,24 +500,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
           sectionTitle={sectionTitle}
         />
 
-        <div className="relative left-1/2 right-1/2 -mx-[50vw] w-screen bg-yellow-400 border-y border-yellow-300/50 mb-8 overflow-hidden h-10 flex items-center">
-          <div className="announcement-bar-wrapper flex">
-            {[1, 2].map((i) => (
-              <div key={i} className="announcement-bar-track flex items-center shrink-0 whitespace-nowrap" aria-hidden={i === 2}>
-                {[...Array(12)].map((_, index) => (
-                  <div key={index} className="flex items-center">
-                    <span className="text-black font-bold text-sm uppercase mx-4">Clique para ir</span>
-                    <span className="text-black mx-4">●</span>
-                    <Link to={`/v/${business.slug}`} target="_blank" className="text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4">Ver vitrine</Link>
-                    <span className="text-black mx-4">●</span>
-                    <a href={supportHref} target="_blank" rel="noreferrer" className="text-black font-normal text-sm uppercase hover:underline underline-offset-4 transition-all mx-4">Suporte</a>
-                    <span className="text-black mx-4">●</span>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
+        <DashboardAnnouncementBar businessSlug={business.slug} supportHref={supportHref} />
 
         <div className="bg-dark-100 border border-gray-800 rounded-custom overflow-visible">
           <div className="flex overflow-x-auto border-b border-gray-800">

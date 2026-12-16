@@ -1,0 +1,49 @@
+@keyframes marquee-announcement-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.marquee-announcement-motion {
+  width: max-content;
+  animation: marquee-announcement-scroll 50s linear infinite;
+}
+
+.marquee-announcement[data-distributed] .marquee-announcement-motion {
+  animation-duration: 40s;
+}
+
+.marquee-announcement[data-distributed] .marquee-announcement-track {
+  min-width: 100vw;
+  justify-content: space-between;
+}
+
+.marquee-announcement:hover .marquee-announcement-motion {
+  animation-play-state: paused;
+}
+
+.marquee-announcement:focus-within {
+  overflow: clip;
+}
+
+.marquee-announcement:focus-within .marquee-announcement-motion {
+  animation: none;
+}
+
+.marquee-announcement-track a {
+  position: relative;
+  z-index: 10;
+  cursor: pointer;
+  display: inline-block;
+}
+
+@media (max-width: 30rem) {
+  .marquee-announcement:focus-within .marquee-announcement-track:first-child > div:first-child > :is(span, a) {
+    margin-inline: 0.125rem;
+    font-size: 0.75rem;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-announcement-motion { animation: none; }
+}
