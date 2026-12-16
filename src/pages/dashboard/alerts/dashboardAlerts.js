@@ -1,5 +1,5 @@
-import { ptBR } from '../../feedback/messages/ptBR.js';
-import { hasPaymentHistory, isCancellationScheduled, isScheduledDowngradeSync } from './utils';
+import { ptBR } from '../../../feedback/messages/ptBR.js';
+import { hasPaymentHistory, isCancellationScheduled, isScheduledDowngradeSync } from '../utils';
 
 function interpolateMessage(value, params) {
   return String(value || '').replace(/\{(\w+)\}/g, (_, key) => {
@@ -37,14 +37,14 @@ function getPendingPlanChangeSuffix(status) {
   });
 }
 
-function getBillingAnnouncements(status) {
+function getBillingAlerts(status) {
   if (!status) return [];
-  const announcements = [];
+  const alerts = [];
   const providerSyncStatus = String(status.provider_sync_status || '').toLowerCase();
   if (status.provider_sync_pending && (providerSyncStatus === 'failed' || !isScheduledDowngradeSync(status))) {
     const syncFailed = providerSyncStatus === 'failed';
     const syncRetrying = providerSyncStatus === 'retryable';
-    announcements.push({
+    alerts.push({
       id: 'billing-sync',
       tone: syncFailed ? 'danger' : 'warning',
       text: dashboardBillingMessage(syncFailed
@@ -56,12 +56,12 @@ function getBillingAnnouncements(status) {
     });
   }
 
-  const statusAnnouncement = getBillingStatusAnnouncement(status);
-  if (statusAnnouncement) announcements.push({ ...statusAnnouncement, id: 'billing-status' });
-  return announcements;
+  const statusAlert = getBillingStatusAlert(status);
+  if (statusAlert) alerts.push({ ...statusAlert, id: 'billing-status' });
+  return alerts;
 }
 
-function getBillingStatusAnnouncement(status) {
+function getBillingStatusAlert(status) {
   const current = String(status.status || '').toLowerCase();
   const paymentStatus = String(status.payment_method_status || '').toLowerCase();
   const providerStatus = String(status.provider_status || '').toUpperCase();
@@ -190,7 +190,7 @@ function getBillingStatusAnnouncement(status) {
   return null;
 }
 
-export function getDashboardAnnouncements({
+export function getDashboardAlerts({
   isOwner,
   billingStatusLoadError,
   billingLoading,
@@ -201,7 +201,7 @@ export function getDashboardAnnouncements({
   clockUnavailable,
   reloadFull,
 }) {
-  const billingAnnouncements = isOwner
+  const billingAlerts = isOwner
     ? billingStatusLoadError
       ? [{
         id: 'billing-load-error',
@@ -209,11 +209,11 @@ export function getDashboardAnnouncements({
         text: dashboardBillingMessage('billing_status_load_error_inline'),
         actionLabel: dashboardBillingMessage('billing_status_retry_action'),
       }]
-      : getBillingAnnouncements(billingStatus)
+      : getBillingAlerts(billingStatus)
     : [];
-  const announcements = [
-    ...billingAnnouncements.map((announcement) => ({
-      ...announcement,
+  const alerts = [
+    ...billingAlerts.map((alert) => ({
+      ...alert,
       onAction: billingStatusLoadError
         ? reloadBillingStatus
         : activeTab !== 'plans'
@@ -229,5 +229,5 @@ export function getDashboardAnnouncements({
       onAction: reloadFull,
     }] : []),
   ];
-  return announcements;
+  return alerts;
 }

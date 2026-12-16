@@ -16,8 +16,8 @@ import { useSupportHref } from '../../shared/lib/support/supportContext';
 import BusinessGroupNotice from '../../shared/ui/BusinessGroupNotice';
 import ServiceModal from './components/ServiceModal';
 import ProfessionalModal from './components/ProfessionalModal';
-import DashboardAnnouncementBar from './components/DashboardAnnouncementBar';
-import { getDashboardAnnouncements } from './Announcements';
+import DashboardAlertBar from './alerts/DashboardAlertBar';
+import { getDashboardAlerts } from './alerts/dashboardAlerts';
 import DashboardSummaryCards from './components/DashboardSummaryCards';
 import OverviewSection from './sections/OverviewSection';
 import AppointmentsSection from './sections/AppointmentsSection';
@@ -425,7 +425,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     </div>
   );
 
-  const announcements = getDashboardAnnouncements({
+  const dashboardAlerts = getDashboardAlerts({
     isOwner,
     billingStatusLoadError,
     billingLoading,
@@ -441,7 +441,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     <div className="min-h-screen bg-black text-white">
 
       <div className="sticky top-0 z-50">
-        <DashboardAnnouncementBar announcements={announcements} />
+        <DashboardAlertBar alerts={dashboardAlerts} />
 
         <header className="bg-dark-100 border-b border-gray-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
