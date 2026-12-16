@@ -5,8 +5,8 @@ import WhatsAppFloatingButton from './features/support/WhatsAppFloatingButton';
 import PublicBusinessPreview from './pages/showcase/components/PublicBusinessPreview.js';
 import HomePublicPreview from './pages/home/components/HomePublicPreview.jsx';
 import FeedbackProvider from './feedback/FeedbackProvider';
-import { getSupportHref } from './features/support/support';
-import { SupportHrefContext } from './features/support/supportContext';
+import { getSupportHref } from './shared/lib/support/support';
+import { SupportHrefContext } from './shared/lib/support/supportContext';
 
 import Home                   from './pages/home/Home';
 import Login                  from './pages/auth/Login';
