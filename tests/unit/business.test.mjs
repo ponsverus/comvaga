@@ -1,4 +1,5 @@
-import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError, hasBusinessAnnouncementControlCharacters, limitFieldText, normalizeBusinessAddressFields } from '../../src/shared/lib/fieldLimits.js';
+import { FIELD_LIMITS, exceedsFieldLimit, getBusinessFormatError, hasBusinessAnnouncementControlCharacters, limitFieldText, normalizeBusinessAddressFields } from '../../src/shared/lib/fieldLimits.js';
+import { getBusinessConstraintAlert, getBusinessTextLimitError } from '../../src/feedback/businessFieldFeedback.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildServicePagesByProfessional, flattenServicePages, mapShowcaseServiceRow } from '../../src/entities/service/servicePages.js';

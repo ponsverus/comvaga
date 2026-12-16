@@ -1,4 +1,4 @@
-import SectionLoadStatus from '../../../shared/ui/SectionLoadStatus';
+import SectionLoadStatus from '../../../feedback/ui/SectionLoadStatus';
 import { IMAGE_ACCEPT } from '../../../shared/lib/media/imageProcessing';
 import { useEffect, useRef, useState } from 'react';
 import { useFeedback } from '../../../feedback/useFeedback';

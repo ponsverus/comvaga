@@ -6,7 +6,7 @@ import { useSectionLoadFeedback } from '../../src/feedback/useSectionLoadFeedbac
 import { fetchAppointmentsBusiness } from '../../src/pages/dashboard/api/dashboardAppointmentsApi';
 import { fetchBusinessById } from '../../src/pages/dashboard/api/dashboardBusinessApi';
 import { fetchGallery } from '../../src/pages/dashboard/api/dashboardGalleryApi';
-import { fetchOfficialDate } from '../../src/shared/lib/date/officialDate';
+import { fetchOfficialDate } from '../../src/shared/lib/date/officialClock';
 import { fetchProfessionalsWithStatus, fetchTeamProfessionals } from '../../src/pages/dashboard/api/dashboardProfessionalsApi';
 import { fetchServicesFirstPages, fetchServicesPage } from '../../src/pages/dashboard/api/dashboardServicesApi';
 import { useDashboardBootstrap } from '../../src/pages/dashboard/hooks/useDashboardBootstrap';
@@ -20,7 +20,7 @@ vi.mock('../../src/pages/dashboard/api/dashboardBusinessApi', () => ({
   fetchPartnerBusinessIds: vi.fn(),
 }));
 vi.mock('../../src/pages/dashboard/api/dashboardGalleryApi', () => ({ fetchGallery: vi.fn() }));
-vi.mock('../../src/shared/lib/date/officialDate', async (importOriginal) => ({
+vi.mock('../../src/shared/lib/date/officialClock', async (importOriginal) => ({
   ...await importOriginal(),
   fetchOfficialDate: vi.fn(),
 }));

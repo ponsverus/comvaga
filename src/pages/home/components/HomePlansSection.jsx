@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { CheckIcon, ZapIcon } from '../../../shared/ui/icons';
 import { getCustomPlanHref } from '../../../shared/lib/support/support';
-import { planSignupPath, saveSelectedPlanIntent } from '../../../shared/lib/plans';
+import { planSignupPath, saveSelectedPlanIntent } from '../../../shared/lib/planSelection';
 import { HOME_PLANS, formatHomePlanPrice } from '../homePlans';
 
 export default function HomePlansSection({ plansSectionRef }) {

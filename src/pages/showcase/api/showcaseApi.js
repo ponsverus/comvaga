@@ -1,7 +1,7 @@
 import { supabase } from '../../../shared/api/supabase';
 import { withAuthRetry, withPublicAuthRetry } from '../../../shared/lib/auth/authSession';
 import { invokeProtectedAction } from '../../../shared/api/protectedAction';
-import { fetchOfficialDatePayload } from '../../../shared/lib/date/officialDate';
+import { fetchOfficialDatePayload } from '../../../shared/lib/date/officialClock';
 import { mapPublicBusinessProfile } from '../publicBusinessPage';
 import { getEffectiveServicePrice } from '../../../shared/lib/money';
 import { mapShowcaseServiceRow, SERVICES_PAGE_SIZE } from '../../../entities/service/servicePages';

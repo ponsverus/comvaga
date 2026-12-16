@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router';
 import { LogOut } from 'lucide-react';
 import { SearchIcon, TimePastIcon, UserIcon } from '../../shared/ui/icons';
 import AppFooter from '../../shared/ui/AppFooter';
-import SectionLoadStatus from '../../shared/ui/SectionLoadStatus';
+import SectionLoadStatus from '../../feedback/ui/SectionLoadStatus';
 import { ptBR } from '../../feedback/messages/ptBR';
 import { useSectionLoadFeedback } from '../../feedback/useSectionLoadFeedback';
 import MobileImagePickerButton from '../../shared/ui/MobileImagePickerButton';

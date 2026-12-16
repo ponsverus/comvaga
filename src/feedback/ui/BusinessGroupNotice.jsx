@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import FullScreenMessageView from '../../feedback/ui/FullScreenMessageView';
-import { useFeedbackState } from '../../feedback/useFeedback';
+import FullScreenMessageView from './FullScreenMessageView';
+import { useFeedbackState } from '../useFeedback';
 
 const loadError = {
   type: 'confirm',

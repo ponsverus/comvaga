@@ -1,11 +1,67 @@
+import { dirname, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
 import globals from 'globals';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 
-const upperLayerPattern = String.raw`(^|\x2F)(pages|features|entities|app)(\x2F|$)`;
-const sharedUpperLayerMessage = 'Shared modules must not import from pages, features, entities or app. Move reusable code to a shared module.';
+const pagesRoot = fileURLToPath(new URL('./src/pages/', import.meta.url));
+
+function restrictedLayerImports(files, layers) {
+  const pattern = String.raw`(^|\x2F)(`+layers.join('|')+String.raw`)(\x2F|$)`;
+  const message = 'This layer must not import from ' + layers.join(', ') + '.';
+  return {
+    files,
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ regex: pattern, message }] }],
+      'no-restricted-syntax': ['error', {
+        selector: 'ImportExpression[source.value=/' + pattern + '/]',
+        message,
+      }, {
+        selector: 'ImportExpression > TemplateLiteral.source[expressions.length=0] > TemplateElement[value.raw=/' + pattern + '/]',
+        message,
+      }],
+    },
+  };
+}
+
+const pageBoundaries = {
+  rules: {
+    'no-cross-page-imports': {
+      meta: {
+        schema: [],
+        messages: { crossPage: 'Keep {{from}} independent of {{to}}. Move reusable code to a lower layer.' },
+      },
+      create(context) {
+        const currentPage = relative(pagesRoot, context.filename).split(sep)[0];
+
+        function check(node) {
+          const source = node.source;
+          const specifier = source?.type === 'Literal' ? source.value
+            : source?.type === 'TemplateLiteral' && source.expressions.length === 0
+              ? source.quasis[0].value.cooked : null;
+          if (typeof specifier !== 'string') return;
+          const destination = specifier.startsWith('.')
+            ? resolve(dirname(context.filename), specifier)
+            : specifier.startsWith('/src/') ? resolve(pagesRoot, '../..', specifier.slice(1)) : null;
+          if (!destination) return;
+          const [targetPage, ...members] = relative(pagesRoot, destination).split(sep);
+          if (members.length && targetPage !== '..' && currentPage !== targetPage) {
+            context.report({ node: source, messageId: 'crossPage', data: { from: currentPage, to: targetPage } });
+          }
+        }
+
+        return {
+          ImportDeclaration: check,
+          ExportNamedDeclaration: check,
+          ExportAllDeclaration: check,
+          ImportExpression: check,
+        };
+      },
+    },
+  },
+};
 
 export default [
   {
@@ -50,20 +106,12 @@ export default [
       'react-hooks/exhaustive-deps': 'error',
     },
   },
+  restrictedLayerImports(['src/shared/**/*.{js,jsx,mjs}'], ['app', 'pages', 'features', 'entities', 'feedback']),
+  restrictedLayerImports(['src/feedback/**/*.{js,jsx,mjs}'], ['app', 'pages', 'features', 'entities']),
   {
-    files: ['src/shared/**/*.{js,jsx,mjs,ts,tsx}'],
-    rules: {
-      'no-restricted-imports': ['error', {
-        patterns: [{ regex: upperLayerPattern, message: sharedUpperLayerMessage }],
-      }],
-      'no-restricted-syntax': ['error', {
-        selector: 'ImportExpression[source.value=/' + upperLayerPattern + '/]',
-        message: sharedUpperLayerMessage,
-      }, {
-        selector: 'ImportExpression > TemplateLiteral.source[expressions.length=0] > TemplateElement[value.raw=/' + upperLayerPattern + '/]',
-        message: sharedUpperLayerMessage,
-      }],
-    },
+    files: ['src/pages/**/*.{js,jsx,mjs}'],
+    plugins: { architecture: pageBoundaries },
+    rules: { 'architecture/no-cross-page-imports': 'error' },
   },
   {
     files: ['api/**/*.js', 'server/**/*.js', 'tests/**/*.mjs'],

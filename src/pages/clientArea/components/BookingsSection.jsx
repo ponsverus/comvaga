@@ -10,7 +10,7 @@ import { useFeedback } from '../../../feedback/useFeedback';
 import { bookingTime, useBookingDeadline } from '../../../features/appointments/useBookingDeadline';
 import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '../../../features/appointments/appointmentPdf';
 import { formatMoneyBR, getAppointmentPrice } from '../../../shared/lib/money';
-import { fetchOfficialDate } from '../../../shared/lib/date/officialDate';
+import { fetchOfficialDate } from '../../../shared/lib/date/officialClock';
 import { FIELD_LIMITS } from '../../../shared/lib/fieldLimits';
 import { CalendarIcon } from '../../../shared/ui/icons';
 import ReviewStar from './ReviewStar';

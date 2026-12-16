@@ -5,7 +5,7 @@ import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { getSignupRequestAlert, requestSignup, SIGNUP_NAME_LIMIT_MESSAGE } from '../../features/signup/signupRequest';
 import { useFeedback } from '../../feedback/useFeedback';
 import { ProfessionalIcon } from '../../shared/ui/icons';
-import { DEFAULT_PLAN_CODE, getPlanFromSearch, getSelectedPlanIntent, saveSelectedPlanIntent } from '../../shared/lib/plans';
+import { DEFAULT_PLAN_CODE, getPlanFromSearch, getSelectedPlanIntent, saveSelectedPlanIntent } from '../../shared/lib/planSelection';
 
 
 function onlyTrim(v) {

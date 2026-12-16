@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { fetchOfficialDate } from '../../../shared/lib/date/officialDate';
+import { fetchOfficialDate } from '../../../shared/lib/date/officialClock';
 import { isAuthSessionError } from '../../../shared/lib/auth/authSession';
 import { useDashboardDayRollover } from './useDashboardDayRollover';
 
