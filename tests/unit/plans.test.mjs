@@ -6,7 +6,7 @@ import { PUBLIC_ORIGIN } from '../../src/shared/lib/seo/seoMetadata.js';
 import {
   DEFAULT_PLAN_CODE, normalizePlanCode, getPlanFromSearch, planSignupPath,
   saveSelectedPlanIntent, getSelectedPlanIntent, clearSelectedPlanIntent,
-} from '../../src/shared/lib/plans.js';
+} from '../../src/shared/lib/planSelection.js';
 
 test('planos: plano inicial profissional', () => assert.equal(DEFAULT_PLAN_CODE, 'professional'));
 test('planos: normaliza maiúsculas e brancos', () => assert.equal(normalizePlanCode(' PREMIUM '), 'premium'));

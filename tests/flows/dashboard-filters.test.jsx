@@ -6,7 +6,8 @@ import { useDashboardClients } from '../../src/pages/dashboard/hooks/useDashboar
 import { useDashboardHistory } from '../../src/pages/dashboard/hooks/useDashboardHistory';
 import { useDashboardMetrics } from '../../src/pages/dashboard/hooks/useDashboardMetrics';
 import { useDashboardTabs } from '../../src/pages/dashboard/hooks/useDashboardTabs';
-import { HISTORY_PAGE_SIZE } from '../../src/pages/dashboard/utils';
+import { useDashboardForms } from '../../src/pages/dashboard/hooks/useDashboardForms';
+import { HISTORY_PAGE_SIZE } from '../../src/pages/dashboard/rules/appointmentRules';
 
 vi.mock('../../src/pages/dashboard/api/dashboardAppointmentsApi', () => ({ fetchAppointmentsBusiness: vi.fn() }));
 vi.mock('../../src/pages/dashboard/api/dashboardReportingApi', () => ({
@@ -177,4 +178,17 @@ it('respeita as abas da rota e limpa o contador ao abrir os agendamentos', () =>
   act(() => result.current.selectTab('appointments'));
   expect(result.current.activeTab).toBe('appointments');
   expect(result.current.notifAppointments).toBe(0);
+});
+
+it('preenche o formulário do negócio atual sem levar o rascunho do negócio anterior', () => {
+  const first = { id: 'first', name: 'Primeiro negócio', announcement: 'Primeiro aviso' };
+  const { result, rerender } = renderHook(useDashboardForms, { initialProps: first });
+  expect(result.current.formInfo.name).toBe('Primeiro negócio');
+
+  act(() => result.current.setFormInfo((draft) => ({ ...draft, name: 'Rascunho' })));
+  rerender(first);
+  expect(result.current.formInfo.name).toBe('Rascunho');
+
+  rerender({ id: 'second', name: 'Negócio atual', theme: 'light' });
+  expect(result.current.formInfo).toMatchObject({ name: 'Negócio atual', theme: 'light', announcement: '' });
 });

@@ -1,4 +1,5 @@
-import { getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError } from '../../shared/lib/fieldLimits';
+import { getBusinessFormatError } from '../../shared/lib/fieldLimits';
+import { getBusinessConstraintAlert, getBusinessTextLimitError } from '../../feedback/businessFieldFeedback';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchAppointmentsBusiness } from '../api/dashboardAppointmentsApi';
-import { getAppointmentDate } from '../utils';
+import { getAppointmentDate } from '../rules/appointmentRules';
 
 const APPOINTMENTS_PAGE_SIZE = 50;
 const EMPTY_APPOINTMENT_PAGE = { rows: [], hasMore: false, date: '', version: 0 };

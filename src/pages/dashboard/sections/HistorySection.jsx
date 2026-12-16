@@ -6,14 +6,8 @@ import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '.
 import { formatMoneyBR, getAppointmentPrice } from '../../../shared/lib/money';
 import { ptBR } from '../../../feedback/messages/ptBR.js';
 import { useFeedback } from '../../../feedback/useFeedback';
-import {
-  computeStatusFromDb,
-  getAppointmentDate,
-  getAppointmentStartTime,
-  getBizLabel,
-  isCancelStatus,
-  isDoneStatus,
-} from '../utils';
+import { computeStatusFromDb, getAppointmentDate, getAppointmentStartTime, isCancelStatus, isDoneStatus } from '../rules/appointmentRules';
+import { getBizLabel } from '../dashboardViewData';
 
 export default function HistorySection({
   businessName = '',

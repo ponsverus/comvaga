@@ -1,10 +1,9 @@
 import { formatDateBR } from '../../src/shared/lib/date/formatDateBR.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  getDowFromDateSP, buildGoogleCalendarUrl, buildIcsEvent,
-  sanitizeTel, getCalendarPlatformMode,
-} from '../../src/pages/showcase/utils.js';
+import { getDowFromDateSP } from '../../src/shared/lib/date/calendarLabels.js';
+import { buildGoogleCalendarUrl, buildIcsEvent, getCalendarPlatformMode } from '../../src/pages/showcase/booking/calendarExport.js';
+import { sanitizeTel } from '../../src/shared/lib/phone.js';
 
 const event = { title: 'Corte, barba', dateISO: '2026-11-16', startHHMM: '09:00', durationMinutes: 45, eventDetails: 'Linha 1\nLinha 2', formatted_address: 'Rua A; 10' };
 

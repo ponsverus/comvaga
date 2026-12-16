@@ -1,8 +1,9 @@
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { useState } from 'react';
 import { normalizeSeoText } from '../../../shared/lib/seo/businessSeoRules';
-import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError, hasBusinessAnnouncementControlCharacters, normalizeBusinessAddressFields } from '../../../shared/lib/fieldLimits';
-import { toUpperClean } from '../utils';
+import { FIELD_LIMITS, exceedsFieldLimit, getBusinessFormatError, hasBusinessAnnouncementControlCharacters, normalizeBusinessAddressFields } from '../../../shared/lib/fieldLimits';
+import { getBusinessConstraintAlert, getBusinessTextLimitError } from '../../../feedback/businessFieldFeedback';
+import { toUpperClean } from '../rules/formValues';
 import { deleteGalleryItem } from '../api/dashboardGalleryApi';
 import { deleteBusinessSafely, updateBusinessInfo, updateBusinessTheme } from '../api/dashboardBusinessApi';
 import { convertImageToWebp, MEDIA_LIMITS } from '../../../shared/lib/media/imageProcessing';

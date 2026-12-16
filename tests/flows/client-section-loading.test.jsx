@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import ClientArea from '../../src/pages/clientArea/ClientArea';
-import { PAGE_SIZE } from '../../src/pages/clientArea/utils';
+import { PAGE_SIZE } from '../../src/pages/clientArea/activityPagination';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
 import { ptBR } from '../../src/feedback/messages/ptBR.js';
 import { dismissFeedback, getFeedbackState } from '../../src/feedback/feedbackStore';

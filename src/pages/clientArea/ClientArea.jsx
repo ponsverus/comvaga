@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router';
 import { LogOut } from 'lucide-react';
 import { SearchIcon, TimePastIcon, UserIcon } from '../../shared/ui/icons';
 import AppFooter from '../../shared/ui/AppFooter';
-import SectionLoadStatus from '../../shared/ui/SectionLoadStatus';
+import SectionLoadStatus from '../../feedback/ui/SectionLoadStatus';
 import { ptBR } from '../../feedback/messages/ptBR';
 import { useSectionLoadFeedback } from '../../feedback/useSectionLoadFeedback';
 import MobileImagePickerButton from '../../shared/ui/MobileImagePickerButton';
@@ -22,10 +22,9 @@ import SearchResults from './components/SearchResults';
 import { useClientAccount } from './hooks/useClientAccount';
 import { useClientActivity } from './hooks/useClientActivity';
 import { useClientSearch } from './hooks/useClientSearch';
-import {
-  PAGE_SIZE,
-  maskedPrivateValue,
-} from './utils';
+import { PAGE_SIZE } from './activityPagination';
+
+const maskedPrivateValue = '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022';
 
 export default function ClientArea({ user, onLogout, userType = 'client' }) {
   const navigate = useNavigate();

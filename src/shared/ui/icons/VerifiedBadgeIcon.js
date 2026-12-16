@@ -1,5 +1,5 @@
 import React from 'react';
-export default function CheckedIcon({ className = "", title, ...props }) {
+export default function VerifiedBadgeIcon({ className = "", title, ...props }) {
 	delete props.style;
 	const cx = 12;
 	const cy = 12;

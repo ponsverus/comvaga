@@ -1,7 +1,7 @@
 import ShowcaseAnnouncementBar from '../components/ShowcaseAnnouncementBar.js';
 import React from 'react';
 import { ArrowLeft, Phone } from "lucide-react";
-import CheckedIcon from "../../../shared/ui/icons/CheckedIcon.js";
+import VerifiedBadgeIcon from "../../../shared/ui/icons/VerifiedBadgeIcon.js";
 import ProfessionalIcon from "../../../shared/ui/icons/ProfessionalIcon.js";
 import LocationIcon from "../../../shared/ui/icons/LocationIcon.js";
 import { formatPhoneForDisplay } from "../../../shared/lib/phone.js";
@@ -94,7 +94,7 @@ export default function ShowcaseTopSection({ header, business, actions }) {
 		src: business.logoUrl,
 		alt: "Logo",
 		className: "w-full h-full object-cover"
-	})) : /* @__PURE__ */ React.createElement("div", { className: "w-20 h-20 sm:w-24 sm:h-24 bg-vprimary rounded-full flex items-center justify-center text-vprimary-text" }, /* @__PURE__ */ React.createElement(ProfessionalIcon, { className: "w-12 h-12 sm:w-14 sm:h-14" })), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("h1", { className: "text-3xl sm:text-4xl md:text-5xl font-normal" }, business.business.name), /* @__PURE__ */ React.createElement(CheckedIcon, {
+	})) : /* @__PURE__ */ React.createElement("div", { className: "w-20 h-20 sm:w-24 sm:h-24 bg-vprimary rounded-full flex items-center justify-center text-vprimary-text" }, /* @__PURE__ */ React.createElement(ProfessionalIcon, { className: "w-12 h-12 sm:w-14 sm:h-14" })), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("h1", { className: "text-3xl sm:text-4xl md:text-5xl font-normal" }, business.business.name), /* @__PURE__ */ React.createElement(VerifiedBadgeIcon, {
 		title: "Negócio verificado",
 		className: "w-6 h-6 sm:w-7 sm:h-7 shrink-0 text-vprimary"
 	})), /* @__PURE__ */ React.createElement("p", { className: "text-base sm:text-lg text-vsub mb-4 font-normal" }, business.business.about), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-4 sm:gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(StarChar, {

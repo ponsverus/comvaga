@@ -1,11 +1,3 @@
-export function getDowFromDateSP(dateStr) {
-  if (!dateStr) return null;
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr).trim());
-  if (!match) return null;
-  const [, year, month, day] = match;
-  return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))).getUTCDay();
-}
-
 function pad2(value) {
   return String(value).padStart(2, '0');
 }
@@ -97,10 +89,4 @@ export function buildIcsEvent({ title, dateISO, startHHMM, endHHMM, durationMinu
     content,
     filename: `${slugifyFilePart(title)}-${String(dateISO || '').replace(/-/g, '')}.ics`,
   };
-}
-
-export function sanitizeTel(raw) {
-  const v = String(raw || '').trim();
-  if (!v) return '';
-  return v.replace(/[^\d+]/g, '');
 }

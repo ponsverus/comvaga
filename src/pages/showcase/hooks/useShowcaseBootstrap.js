@@ -5,17 +5,16 @@ import {
   fetchShowcaseReviews,
   fetchShowcaseServicesFirstPages,
   fetchShowcaseServicesPage,
-  fetchShowcaseGallery,
   fetchShowcaseBusinessBySlug,
   fetchShowcaseProfessionals,
 } from '../api/showcaseApi';
 import { getRequestErrorKey } from '../../../shared/lib/errors/requestError';
 import { usePageRequests } from '../../../shared/hooks/usePageRequests';
 import { useSectionLoads } from '../../../shared/hooks/useSectionLoads';
+import { useShowcaseGallery } from './useShowcaseGallery';
 import { buildServicePagesByProfessional, flattenServicePages, SERVICES_PAGE_SIZE } from '../../../entities/service/servicePages';
 
 const EMPTY_NOW = { ts: null, dow: 0, date: '', source: 'db', minutes: 0 };
-const GALLERY_PAGE_SIZE = 12;
 const REVIEWS_PAGE_SIZE = 12;
 
 function getLastItem(rows) {
@@ -36,15 +35,11 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
   const initialBusinessRef = useRef(initialBusiness);
   const [professionals, setProfessionals] = useState([]);
   const { sections, loadSection, resetSections } = useSectionLoads();
-  const [galleryPageRetry, setGalleryPageRetry] = useState(null);
   const [servicePagesByProfessional, setServicePagesByProfessional] = useState({});
   const services = useMemo(() => flattenServicePages(servicePagesByProfessional), [servicePagesByProfessional]);
   const [reviews, setReviews] = useState([]);
   const [reviewsHasMore, setReviewsHasMore] = useState(false);
   const [reviewsLoadingMore, setReviewsLoadingMore] = useState(false);
-  const [galleryItems, setGalleryItems] = useState([]);
-  const [galleryHasMore, setGalleryHasMore] = useState(false);
-  const [galleryLoadingMore, setGalleryLoadingMore] = useState(false);
   const [billingStatus, setBillingStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -114,22 +109,6 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
       throw error;
     }
   }, [abortPage, applyReviewsPage, slug]);
-
-  const applyGalleryPage = useCallback((rows, mode = 'replace') => {
-    const safeRows = rows || [];
-    const visibleRows = safeRows.slice(0, GALLERY_PAGE_SIZE);
-    setGalleryHasMore(safeRows.length > GALLERY_PAGE_SIZE);
-
-    if (mode === 'append') {
-      setGalleryItems((current) => {
-        const existingIds = new Set(current.map((item) => item.id));
-        return [...current, ...visibleRows.filter((item) => !existingIds.has(item.id))];
-      });
-      return;
-    }
-
-    setGalleryItems(visibleRows);
-  }, []);
 
   const applyServiceFirstPages = useCallback((rows, professionalIds) => {
     setServicePagesByProfessional((current) => buildServicePagesByProfessional(rows, professionalIds, current));
@@ -211,36 +190,16 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
   }, [runShowcasePage, servicePagesByProfessional]);
 
   const businessId = business?.id;
-  const loadMoreGallery = useCallback(async () => {
-    if (!businessId || !galleryHasMore || galleryPageRetry) return;
-    const runId = loadRunRef.current;
-    const retry = async () => {
-      if (runId !== loadRunRef.current) return null;
-      const loaded = await loadPage({
-        section: 'gallery',
-        request: (signal) => fetchShowcaseGallery(businessId, {
-          limit: GALLERY_PAGE_SIZE + 1,
-          cursor: getLastItem(galleryItems),
-          signal,
-        }),
-        apply: (rows) => {
-          applyGalleryPage(rows, 'append');
-          setGalleryPageRetry(null);
-        },
-        setLoadingMore: setGalleryLoadingMore,
-      });
-      return loaded === false ? true : loaded;
-    };
-
-    try {
-      await retry();
-    } catch (error) {
-      if (runId !== loadRunRef.current) return;
-      console.warn('Showcase gallery page load error:', error);
-      setGalleryPageRetry(() => retry);
-    }
-  }, [applyGalleryPage, businessId, galleryHasMore, galleryItems, galleryPageRetry, loadPage]);
-
+  const {
+    galleryItems,
+    galleryHasMore,
+    galleryLoadingMore,
+    galleryPageRetry,
+    loadMoreGallery,
+    loadInitialGallery,
+    applyGalleryPage,
+    resetGallery,
+  } = useShowcaseGallery({ businessId, loadPage, loadRunRef });
   const loadMoreReviews = useCallback(async () => {
     if (!businessId || !reviewsHasMore) return null;
     return loadPage({
@@ -262,12 +221,9 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
     setReviews([]);
     setReviewsHasMore(false);
     setReviewsLoadingMore(false);
-    setGalleryItems([]);
-    setGalleryHasMore(false);
-    setGalleryLoadingMore(false);
+    resetGallery();
     setBillingStatus(null);
-    setGalleryPageRetry(null);
-  }, []);
+  }, [resetGallery]);
 
   const fetchShowcase = useCallback(async () => {
     const runId = ++loadRunRef.current;
@@ -313,7 +269,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
 
       loadSection('gallery', {
         isActive: isCurrent,
-        load: () => fetchShowcaseGallery(businessId, { limit: GALLERY_PAGE_SIZE + 1, cursor: null }),
+        load: () => loadInitialGallery(businessId),
         apply: applyGalleryPage,
       });
       loadSection('reviews', {
@@ -348,7 +304,7 @@ export function useShowcaseBootstrap({ slug, rpcSequence, getMsg, authUserId = n
       clearTimeout(watchdog);
       if (isCurrent()) setLoading(false);
     }
-  }, [applyReviewsPage, applyServiceFirstPages, applyGalleryPage, authUserId, getMsg, loadSection, resetSections, slug]);
+  }, [applyReviewsPage, applyServiceFirstPages, applyGalleryPage, authUserId, getMsg, loadInitialGallery, loadSection, resetSections, slug]);
 
   const [previousSource, setPreviousSource] = useState({ slug, authUserId });
   if (previousSource.slug !== slug || previousSource.authUserId !== authUserId) {

@@ -3,7 +3,8 @@ import { supabase } from '../../../shared/api/supabase';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { getRequestErrorKey } from '../../../shared/lib/errors/requestError';
 import { cancelClientAppointment, fetchClientAppointments } from '../api/clientAreaApi';
-import { PAGE_SIZE, getHasMoreRows, getVisiblePageRows, mergeById, sortByDateThenTimeDesc } from '../utils';
+import { PAGE_SIZE, getHasMoreRows, getVisiblePageRows, mergeById } from '../activityPagination';
+import { sortByDateThenTimeDesc } from '../bookingPresentation';
 
 export function useClientAppointments({ clientId, clientIdRef, appointmentsReady, checkAppointmentReviews, uiAlert, uiConfirm, feedback, navigate }) {
   const [appointments, setAppointments] = useState([]);

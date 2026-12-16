@@ -4,9 +4,10 @@ import { setBusinessPlan } from '../../../entities/business/businessesApi';
 import { completeOwnerBusinessOnboarding } from '../../../features/businessOnboarding/createBusinessApi';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { fetchUserAccessProfile } from '../../../shared/lib/auth/profileAccess';
-import { FIELD_LIMITS, exceedsFieldLimit, getBusinessConstraintAlert, getBusinessFormatError, getBusinessTextLimitError } from '../../../shared/lib/fieldLimits';
+import { FIELD_LIMITS, exceedsFieldLimit, getBusinessFormatError } from '../../../shared/lib/fieldLimits';
+import { getBusinessConstraintAlert, getBusinessTextLimitError } from '../../../feedback/businessFieldFeedback';
 import { normalizeBrazilPhone } from '../../../shared/lib/phone';
-import { DEFAULT_PLAN_CODE, clearSelectedPlanIntent, getSelectedPlanIntent, normalizePlanCode } from '../../../shared/lib/plans';
+import { DEFAULT_PLAN_CODE, clearSelectedPlanIntent, getSelectedPlanIntent, normalizePlanCode } from '../../../shared/lib/planSelection';
 
 const onlyTrim = (value) => String(value || '').trim();
 

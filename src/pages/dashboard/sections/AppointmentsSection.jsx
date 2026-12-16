@@ -3,13 +3,7 @@ import { useMemo } from 'react';
 import { bookingTime, useBookingDeadline } from '../../../features/appointments/useBookingDeadline';
 import { formatPhoneForWhatsAppLink } from '../../../shared/lib/phone';
 import { formatMoneyBR, getAppointmentPrice } from '../../../shared/lib/money';
-import {
-  computeStatusFromDb,
-  getAppointmentDate,
-  getAppointmentStartTime,
-  isCancelStatus,
-  isDoneStatus,
-} from '../utils';
+import { computeStatusFromDb, getAppointmentDate, getAppointmentStartTime, isCancelStatus, isDoneStatus } from '../rules/appointmentRules';
 
 function formatReminderTime(value) {
   const [hourRaw, minuteRaw] = String(value || '').split(':');

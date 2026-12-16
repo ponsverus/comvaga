@@ -10,7 +10,7 @@ import { ptBR } from '../../feedback/messages/ptBR';
 import { useBusinessGroup } from '../../entities/business/useBusinessGroup';
 import { getPublicUrl } from './api/showcaseApi';
 import { isRateLimitError } from '../../shared/lib/errors/errorUtils';
-import { NOW_RPC_SEQUENCE } from '../../shared/lib/date/officialDate';
+import { NOW_RPC_SEQUENCE } from '../../shared/lib/date/officialClock';
 import { useShowcaseBootstrap } from './hooks/useShowcaseBootstrap';
 import { useShowcaseBooking } from './hooks/useShowcaseBooking';
 import { useShowcaseInteractions } from './hooks/useShowcaseInteractions';
@@ -24,18 +24,14 @@ import ShowcaseTopSection from './sections/ShowcaseTopSection.js';
 import { applyMetadata, applyBusinessMetadataWithImage, buildBusinessMetadata, businessLogoUrl } from '../../shared/lib/seo/seoMetadata.js';
 import { applyBusinessStructuredData } from './businessSeo.js';
 import PublicBusinessPreview from './components/PublicBusinessPreview.js';
-import BusinessGroupNotice from '../../shared/ui/BusinessGroupNotice';
+import BusinessGroupNotice from '../../feedback/ui/BusinessGroupNotice';
 import { SelectionBar } from './components/ShowcaseOverlays';
 import ShowcaseFeedbackOverlay from './components/ShowcaseFeedbackOverlay';
 import { useFeedback } from '../../feedback/useFeedback';
 import { discardFeedbackByPresentation } from '../../feedback/feedbackStore';
-import {
-  getDowFromDateSP,
-  getCalendarPlatformMode,
-  buildGoogleCalendarUrl,
-  buildIcsEvent,
-  sanitizeTel,
-} from './utils';
+import { getDowFromDateSP } from '../../shared/lib/date/calendarLabels';
+import { getCalendarPlatformMode, buildGoogleCalendarUrl, buildIcsEvent } from './booking/calendarExport';
+import { sanitizeTel } from '../../shared/lib/phone';
 
 export default function Showcase({ user, userType, professionalRole = null, onLogout, initialBusiness = null }) {
   const { slug } = useParams();
