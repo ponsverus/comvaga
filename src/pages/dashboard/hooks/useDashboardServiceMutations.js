@@ -1,7 +1,7 @@
 import { ptBR } from '../../../feedback/messages/ptBR.js';
 import { FIELD_LIMITS, exceedsFieldLimit } from '../../../shared/lib/fieldLimits';
 import { useState } from 'react';
-import { EMPTY_SERVICE_FORM, toNumberOrNull, toUpperClean } from '../utils';
+import { EMPTY_SERVICE_FORM, toNumberOrNull, toUpperClean } from '../rules/formValues';
 import { activateService, deleteServiceSafely, deactivateService, insertService, updateServiceById } from '../api/dashboardServicesApi';
 import { getRequestErrorKey } from '../../../shared/lib/errors/requestError';
 

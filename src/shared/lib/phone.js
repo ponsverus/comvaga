@@ -24,3 +24,9 @@ export function formatPhoneForDisplay(e164) {
 export function formatPhoneForWhatsAppLink(e164) {
   return onlyDigits(e164);
 }
+
+export function sanitizeTel(raw) {
+  const v = String(raw || '').trim();
+  if (!v) return '';
+  return v.replace(/[^\d+]/g, '');
+}

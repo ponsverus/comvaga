@@ -1,10 +1,8 @@
 import { formatDateBR } from '../../src/shared/lib/date/formatDateBR.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  PAGE_SIZE,
-  mergeById, getStatusText, getStatusColor, sortByDateThenTimeDesc,
-} from '../../src/pages/clientArea/utils.js';
+import { PAGE_SIZE, mergeById } from '../../src/pages/clientArea/activityPagination.js';
+import { getStatusText, getStatusColor, sortByDateThenTimeDesc } from '../../src/pages/clientArea/bookingPresentation.js';
 import { formatMoneyBR, getAppointmentPrice, getEffectiveServicePrice } from '../../src/shared/lib/money.js';
 
 test('página: limite de itens definido', () => assert.equal(PAGE_SIZE, 50));

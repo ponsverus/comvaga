@@ -29,13 +29,9 @@ import { SelectionBar } from './components/ShowcaseOverlays';
 import ShowcaseFeedbackOverlay from './components/ShowcaseFeedbackOverlay';
 import { useFeedback } from '../../feedback/useFeedback';
 import { discardFeedbackByPresentation } from '../../feedback/feedbackStore';
-import {
-  getDowFromDateSP,
-  getCalendarPlatformMode,
-  buildGoogleCalendarUrl,
-  buildIcsEvent,
-  sanitizeTel,
-} from './utils';
+import { getDowFromDateSP } from '../../shared/lib/date/calendarLabels';
+import { getCalendarPlatformMode, buildGoogleCalendarUrl, buildIcsEvent } from './booking/calendarExport';
+import { sanitizeTel } from '../../shared/lib/phone';
 
 export default function Showcase({ user, userType, professionalRole = null, onLogout, initialBusiness = null }) {
   const { slug } = useParams();

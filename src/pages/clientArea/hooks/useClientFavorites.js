@@ -3,7 +3,7 @@ import { setFavorite } from '../../../features/favorites/favorites';
 import { usePageRequests } from '../../../shared/hooks/usePageRequests';
 import { isRateLimitError } from '../../../shared/lib/errors/errorUtils';
 import { fetchClientFavorites } from '../api/clientAreaApi';
-import { PAGE_SIZE, getHasMoreRows, getVisiblePageRows, mergeById } from '../utils';
+import { PAGE_SIZE, getHasMoreRows, getVisiblePageRows, mergeById } from '../activityPagination';
 
 export function useClientFavorites({ clientId, clientIdRef, uiAlert }) {
   const [favorites, setFavorites] = useState([]);

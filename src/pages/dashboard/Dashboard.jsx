@@ -8,7 +8,6 @@ import { ptBR } from '../../feedback/messages/ptBR';
 import { useSectionLoadFeedback } from '../../feedback/useSectionLoadFeedback';
 import MobileImagePickerButton from '../../shared/ui/MobileImagePickerButton';
 import { Eye, LogOut, AlertCircle } from 'lucide-react';
-import { formatPhoneForDisplay } from '../../shared/lib/phone';
 import { NOW_RPC_SEQUENCE } from '../../shared/lib/date/officialClock';
 import { useFeedback } from '../../feedback/useFeedback';
 import { useBusinessGroup } from '../../entities/business/useBusinessGroup';
@@ -28,11 +27,8 @@ import ServicesSection from './sections/ServicesSection';
 import ProfessionalsSection from './sections/ProfessionalsSection';
 import BusinessInfoSection from './sections/BusinessInfoSection';
 import PlansSection from './sections/PlansSection';
-import { DEFAULT_PROFESSIONAL_AVAILABILITY, WEEKDAYS } from '../../entities/professional/availability';
-import {
-  EMPTY_SERVICE_FORM,
-  getBizLabel,
-} from './utils';
+import { WEEKDAYS } from '../../entities/professional/availability';
+import { getBizLabel } from './dashboardViewData';
 import { getPublicUrl } from '../../shared/api/storageUrls';
 import {
   groupAppointmentsByProfessional,
@@ -48,6 +44,8 @@ import { useDashboardMetrics } from './hooks/useDashboardMetrics';
 import { useDashboardMutations } from './hooks/useDashboardMutations';
 import { useDashboardRealtime } from './hooks/useDashboardRealtime';
 import { useDashboardTabs } from './hooks/useDashboardTabs';
+import { useDashboardForms } from './hooks/useDashboardForms';
+import { EMPTY_SERVICE_FORM } from './rules/formValues';
 
 export default function Dashboard({ user, onLogout, userType = 'professional', professionalRole = null }) {
   const navigate = useNavigate();
@@ -161,58 +159,22 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     onLoadError: handleMetricsLoadError,
   });
 
-  const [showNewService, setShowNewService]       = useState(false);
-  const [editingServiceId, setEditingServiceId]     = useState(null);
-
-  const [formService, setFormService] = useState(EMPTY_SERVICE_FORM);
-
-  const [formInfo, setFormInfo] = useState({
-    name: '',
-    about: '',
-    meta_title: '',
-    meta_description: '',
-    phone: '',
-    zip_code: '',
-    street: '',
-    number: '',
-    complement: '',
-    neighborhood: '',
-    city: '',
-    state: '',
-    instagram: '',
-    facebook: '',
-    theme: 'dark',
-    announcement: '',
-  });
-
-  const [showEditProfessional, setShowEditProfessional]       = useState(false);
-  const [editingProfessionalId, setEditingProfessionalId]     = useState(null);
-  const [formProfessional, setFormProfessional] = useState({ name: '', occupation: '', years_experience: '', availability: DEFAULT_PROFESSIONAL_AVAILABILITY });
-
-  const [previousBusiness, setPreviousBusiness] = useState(null);
-  if (business !== previousBusiness) {
-    setPreviousBusiness(business);
-    if (business) {
-      setFormInfo({
-        name: business.name || '',
-        about: business.about || '',
-        meta_title: business.meta_title || '',
-        meta_description: business.meta_description || '',
-        phone: formatPhoneForDisplay(business.phone) || '',
-        zip_code: business.zip_code || '',
-        street: business.street || '',
-        number: business.number || '',
-        complement: business.complement || '',
-        neighborhood: business.neighborhood || '',
-        city: business.city || '',
-        state: business.state || '',
-        instagram: business.instagram || '',
-        facebook: business.facebook || '',
-        theme: business.theme || 'dark',
-        announcement: business.announcement || '',
-      });
-    }
-  }
+  const {
+    showNewService,
+    setShowNewService,
+    editingServiceId,
+    setEditingServiceId,
+    formService,
+    setFormService,
+    formInfo,
+    setFormInfo,
+    showEditProfessional,
+    setShowEditProfessional,
+    editingProfessionalId,
+    setEditingProfessionalId,
+    formProfessional,
+    setFormProfessional,
+  } = useDashboardForms(business);
 
   const { group: businessGroup, status: businessGroupStatus, retry: retryBusinessGroup } =
     useBusinessGroup(business?.business_type, null, business?.id);

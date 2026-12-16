@@ -2,7 +2,7 @@ import { ptBR } from '../../../feedback/messages/ptBR';
 import { FIELD_LIMITS, exceedsFieldLimit } from '../../../shared/lib/fieldLimits';
 import { useState } from 'react';
 import { getWorkingDaysFromAvailability } from '../../../entities/professional/availability';
-import { timeToMinutes, toUpperClean } from '../utils';
+import { timeToMinutes, toUpperClean } from '../rules/formValues';
 import {
   approvePartnerProfessional,
   deletePartnerProfessional,

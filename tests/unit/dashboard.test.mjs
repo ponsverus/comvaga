@@ -1,10 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  EMPTY_SERVICE_FORM, timeToMinutes,
-  toNumberOrNull, compareAppointmentDateTimeDesc, normalizeStatus,
-  isCancelStatus, isDoneStatus,
-} from '../../src/pages/dashboard/utils.js';
+import { EMPTY_SERVICE_FORM, timeToMinutes, toNumberOrNull } from '../../src/pages/dashboard/rules/formValues.js';
+import { compareAppointmentDateTimeDesc, normalizeStatus, isCancelStatus, isDoneStatus } from '../../src/pages/dashboard/rules/appointmentRules.js';
 import { isCancellationScheduled, isScheduledDowngradeSync } from '../../src/pages/dashboard/rules/planRules.js';
 import {
   DEFAULT_PROFESSIONAL_AVAILABILITY, normalizeProfessionalAvailability, getAvailabilityForDay,

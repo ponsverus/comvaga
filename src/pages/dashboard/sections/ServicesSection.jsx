@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { formatMoneyBR, getEffectiveServicePrice } from '../../../shared/lib/money';
 import { SERVICES_PAGE_SIZE } from '../../../entities/service/servicePages';
-import { EMPTY_SERVICE_FORM } from '../utils';
+import { EMPTY_SERVICE_FORM } from '../rules/formValues';
 
 function ProfessionalServicesBlock({
   professional,

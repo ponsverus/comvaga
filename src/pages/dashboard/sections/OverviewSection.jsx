@@ -3,7 +3,7 @@ import MonthSelect from '../components/MonthSelect';
 import NextDaySchedule from '../components/NextDaySchedule';
 import FutureBookings from '../components/FutureBookings';
 import ScrollableCardsRow from '../components/ScrollableCardsRow';
-import { getAppointmentStartTime } from '../utils';
+import { getAppointmentStartTime } from '../rules/appointmentRules';
 import { formatMoneyBR } from '../../../shared/lib/money';
 
 function PeriodRevenueBadge({ value }) {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { HISTORY_PAGE_SIZE, compareAppointmentDateTimeDesc } from '../utils';
+import { HISTORY_PAGE_SIZE, compareAppointmentDateTimeDesc } from '../rules/appointmentRules';
 import { fetchAppointmentsBusiness } from '../api/dashboardAppointmentsApi';
 import { useFeedback } from '../../../feedback/useFeedback';
 

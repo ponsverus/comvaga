@@ -1,4 +1,5 @@
-import { compareAppointmentDateTimeDesc } from './utils';
+import { ptBR } from '../../feedback/messages/ptBR.js';
+import { compareAppointmentDateTimeDesc } from './rules/appointmentRules';
 
 export function groupAppointmentsByProfessional(appointments, professionals, partnerProfessionalId) {
   const visibleAppointments = partnerProfessionalId
@@ -53,3 +54,6 @@ export function getProfessionalRevenue(rows, { includePeriodStats = false } = {}
   }
   return revenue.sort((a, b) => b[1] - a[1]);
 }
+
+export const getBizLabel = (group, key) =>
+  ptBR?.dashboard?.business?.[key]?.[group] ?? '';

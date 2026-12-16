@@ -14,10 +14,7 @@ import { fetchOfficialDate } from '../../../shared/lib/date/officialClock';
 import { FIELD_LIMITS } from '../../../shared/lib/fieldLimits';
 import { CalendarIcon } from '../../../shared/ui/icons';
 import ReviewStar from './ReviewStar';
-import {
-  getStatusColor,
-  getStatusText,
-} from '../utils';
+import { getStatusColor, getStatusText } from '../bookingPresentation';
 
 function BookingGroup({
   title,

@@ -1,3 +1,4 @@
+import { sanitizeTel } from '../../../shared/lib/phone.js';
 import { createElement as h } from 'react';
 import { DEFAULT_SEO_IMAGE } from '../../../shared/lib/seo/seoMetadata.js';
 import { ptBR } from '../../../feedback/messages/ptBR.js';
@@ -35,7 +36,7 @@ export default function PublicBusinessPreview({ business }) {
     },
     actions: {
       onBack: () => globalThis.history?.back(),
-      sanitizeTel: (phone) => String(phone || '').replace(/[^\d+]/g, ''),
+      sanitizeTel,
     },
   }),
   h(ShowcaseProfessionalsSection, {
