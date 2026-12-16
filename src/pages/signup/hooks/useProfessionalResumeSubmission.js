@@ -1,3 +1,4 @@
+import { getRequiredBusinessAddressError } from '../../../features/businessOnboarding/businessFormRules';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { setBusinessPlan } from '../../../entities/business/businessesApi';
@@ -25,16 +26,6 @@ export function useProfessionalResumeSubmission({
     accessScopeRef.current = { reading: false };
     return () => { accessScopeRef.current = null; };
   }, [user?.id]);
-
-  const validateCompleteAddress = () => {
-    if (!onlyTrim(formData.street)) return 'signupProfessional.address_street_required';
-    if (!onlyTrim(formData.number)) return 'signupProfessional.address_number_required';
-    if (!onlyTrim(formData.neighborhood)) return 'signupProfessional.address_neighborhood_required';
-    if (!onlyTrim(formData.city)) return 'signupProfessional.address_city_required';
-    if (!onlyTrim(formData.state)) return 'signupProfessional.address_state_required';
-    if (!onlyTrim(formData.zip_code)) return 'signupProfessional.address_zip_required';
-    return null;
-  };
 
   const loadSavedAccess = async (businessId, isCurrent) => {
     let profile;
@@ -106,7 +97,7 @@ export function useProfessionalResumeSubmission({
       if (!businessName) { showMessage('signupProfessional.business_name_required'); return; }
       if (!businessType) { showMessage('signupProfessional.business_type_required'); return; }
 
-      const localKey = validateCompleteAddress();
+      const localKey = getRequiredBusinessAddressError(formData);
       if (localKey) { showMessage(localKey); return; }
       const formatError = getBusinessFormatError({ ...formData, slug });
       if (formatError) { showMessage(formatError); return; }

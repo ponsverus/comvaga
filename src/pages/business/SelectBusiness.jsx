@@ -1,21 +1,8 @@
+import { formatBusinessAddress } from './businessAddress';
 import { useNavigate } from 'react-router';
 import { ProfessionalIcon, UserIcon } from '../../shared/ui/icons';
 import { LogOut, Plus } from 'lucide-react';
 import { getPublicUrl } from '../../shared/api/storageUrls';
-
-function formatBusinessAddress(business) {
-  const street = String(business?.street || '').trim();
-  const number = String(business?.number || '').trim();
-  const neighborhood = String(business?.neighborhood || '').trim();
-  const city = String(business?.city || '').trim();
-  const state = String(business?.state || '').trim().toUpperCase();
-
-  return [
-    street && number ? `${street}, ${number}` : street,
-    neighborhood,
-    state || (!neighborhood ? city : ''),
-  ].filter(Boolean).join(' - ');
-}
 
 export default function SelectBusiness({ onLogout, professionalRole = null, businesses }) {
   const navigate = useNavigate();

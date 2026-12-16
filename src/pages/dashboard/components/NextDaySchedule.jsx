@@ -1,3 +1,4 @@
+import { formatDateBR } from '../../../shared/lib/date/formatDateBR.js';
 import { useRef, useState } from 'react';
 
 function formatDurationFromMinutes(value) {
@@ -12,13 +13,6 @@ function formatDurationFromMinutes(value) {
 
 function formatPercent(value) {
   return `${Number(value || 0).toFixed(1)}%`;
-}
-
-function formatDateDots(value) {
-  if (!value) return 'Selecionar';
-  const [year, month, day] = String(value).split('-');
-  if (!year || !month || !day) return String(value);
-  return `${day}.${month}.${year}`;
 }
 
 function MetricCard({ label, value, tone = 'text-white', subtle }) {
@@ -113,7 +107,7 @@ export default function NextDaySchedule({
           <h3 className="text-lg font-normal uppercase">Agenda dia seguinte</h3>
         </div>
         <div className="inline-flex items-center self-start rounded-full border border-gray-700 bg-dark-100 px-3 py-1 text-sm text-gray-300">
-          {formatDateDots(data?.tomorrow_date)}
+          {formatDateBR(data?.tomorrow_date, 'Selecionar')}
         </div>
       </div>
 

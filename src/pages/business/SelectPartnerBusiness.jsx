@@ -1,3 +1,4 @@
+import { formatBusinessAddress } from './businessAddress';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowRight, LogOut, RefreshCw, Send } from 'lucide-react';
@@ -11,20 +12,6 @@ import { getPublicUrl } from '../../shared/api/storageUrls';
 import { usePartnerBusinessSearch } from './hooks/usePartnerBusinessSearch';
 
 const msgs = ptBR.partnerBusinessCenter;
-
-function formatBusinessAddress(business) {
-  const street = String(business?.street || '').trim();
-  const number = String(business?.number || '').trim();
-  const neighborhood = String(business?.neighborhood || '').trim();
-  const city = String(business?.city || '').trim();
-  const state = String(business?.state || '').trim().toUpperCase();
-
-  return [
-    street && number ? `${street}, ${number}` : street,
-    neighborhood,
-    state || (!neighborhood ? city : ''),
-  ].filter(Boolean).join(' - ');
-}
 
 function normalizeTag(row) {
   const status = String(row?.status || '').toLowerCase();

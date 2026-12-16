@@ -1,15 +1,9 @@
+import { formatDateBR } from '../../../shared/lib/date/formatDateBR.js';
 import ScrollableCardsRow from './ScrollableCardsRow';
 import { formatMoneyBR } from '../../../shared/lib/money';
 
 function formatCurrency(value) {
   return `R$ ${formatMoneyBR(value)}`;
-}
-
-function formatDateDots(value) {
-  if (!value) return 'Selecionar';
-  const [year, month, day] = String(value).split('-');
-  if (!year || !month || !day) return String(value);
-  return `${day}.${month}.${year}`;
 }
 
 function MetricCard({ label, value, tone = 'text-white', subtle }) {
@@ -46,7 +40,7 @@ export default function FutureBookings({
           <h3 className="text-lg font-normal uppercase">Receita Futura Projetada</h3>
         </div>
         <div className="inline-flex items-center self-start rounded-full border border-gray-700 bg-dark-100 px-3 py-1 text-sm text-gray-300">
-          {formatDateDots(data?.tomorrow_date)}
+          {formatDateBR(data?.tomorrow_date, 'Selecionar')}
         </div>
       </div>
 

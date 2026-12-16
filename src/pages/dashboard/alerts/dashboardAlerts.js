@@ -1,12 +1,6 @@
+import { interpolateMessage } from '../../../feedback/messages/interpolateMessage.js';
 import { ptBR } from '../../../feedback/messages/ptBR.js';
 import { hasPaymentHistory, isCancellationScheduled, isScheduledDowngradeSync } from '../rules/planRules';
-
-function interpolateMessage(value, params) {
-  return String(value || '').replace(/\{(\w+)\}/g, (_, key) => {
-    const next = params?.[key];
-    return next === undefined || next === null ? '' : String(next);
-  });
-}
 
 function dashboardBillingMessage(key, params) {
   const entry = ptBR.dashboard?.[key];

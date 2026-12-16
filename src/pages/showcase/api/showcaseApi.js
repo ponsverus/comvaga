@@ -1,3 +1,4 @@
+import { mapAvailabilityRow } from '../../../entities/professional/availability.js';
 import { supabase } from '../../../shared/api/supabase';
 import { withAuthRetry, withPublicAuthRetry } from '../../../shared/lib/auth/authSession';
 import { invokeProtectedAction } from '../../../shared/api/protectedAction';
@@ -23,18 +24,6 @@ export async function fetchOfficialDate(rpcSequence) {
   };
 }
 
-function mapShowcaseAvailabilityRow(row) {
-  return {
-    id: row.id,
-    day_of_week: row.day_of_week,
-    is_active: row.is_active,
-    start_time: row.start_time,
-    end_time: row.end_time,
-    break_start_time: row.break_start_time,
-    break_end_time: row.break_end_time,
-  };
-}
-
 function mapShowcaseProfessionalRow(row) {
   return {
     id: row.id,
@@ -42,7 +31,7 @@ function mapShowcaseProfessionalRow(row) {
     name: row.name,
     occupation: row.occupation,
     years_experience: row.years_experience,
-    availability: Array.isArray(row.availability) ? row.availability.map(mapShowcaseAvailabilityRow) : [],
+    availability: Array.isArray(row.availability) ? row.availability.map(mapAvailabilityRow) : [],
     avatar_path: row.avatar_path,
     status: row.status,
     status_key: row.status_key,

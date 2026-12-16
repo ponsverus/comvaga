@@ -22,6 +22,7 @@ test('moeda: apresenta duas casas e separador decimal', () => assert.equal(forma
 test('moeda: entrada inválida retorna zero', () => assert.equal(formatMoneyBR('inválido'), '0,00'));
 test('data: apresenta no formato brasileiro', () => assert.equal(formatDateBR('2026-11-14'), '14.11.2026'));
 test('data: vazia', () => assert.equal(formatDateBR(''), ''));
+test('data: permite manter o rótulo da tela se estiver vazia', () => assert.equal(formatDateBR(null, 'Selecionar'), 'Selecionar'));
 test('lista: combina sem duplicar IDs e preserva o primeiro registro', () => assert.deepEqual(mergeById([{ id: 1, price: 'original' }], [{ id: 1, price: 'nova' }, { id: 2 }]), [{ id: 1, price: 'original' }, { id: 2 }]));
 test('lista: descarta entradas sem ID', () => assert.deepEqual(mergeById([], [{ name: 'sem ID' }, { id: 'a' }]), [{ id: 'a' }]));
 test('status: cancelamento profissional retorna cancelado', () => assert.equal(getStatusText('canceled_by_professional'), 'Cancelado'));

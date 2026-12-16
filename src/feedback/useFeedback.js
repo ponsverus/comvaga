@@ -1,3 +1,4 @@
+import { interpolateMessage } from './messages/interpolateMessage.js';
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 import { ptBR } from './messages/ptBR.js';
@@ -20,27 +21,20 @@ function getByPath(obj, path) {
   return cur || null;
 }
 
-function interpolate(str, params) {
-  return String(str || '').replace(/\{(\w+)\}/g, (_, k) => {
-    const v = params?.[k];
-    return (v === undefined || v === null) ? '' : String(v);
-  });
-}
-
 function buildPayloadFromKey(key, params) {
   const base = getByPath(ptBR, key);
   if (!base) {
     return {
       ...ptBR.alerts.missing_message,
-      body: interpolate(ptBR.alerts.missing_message.body, { key }),
+      body: interpolateMessage(ptBR.alerts.missing_message.body, { key }),
       buttonText: ptBR.alerts.actions.ok,
     };
   }
 
   return {
     ...base,
-    title: interpolate(base.title, params),
-    body: interpolate(base.body, params),
+    title: interpolateMessage(base.title, params),
+    body: interpolateMessage(base.body, params),
   };
 }
 

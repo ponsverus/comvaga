@@ -1,3 +1,4 @@
+import { mapAvailabilityRow } from '../../../entities/professional/availability.js';
 import { supabase } from '../../../shared/api/supabase';
 import { withAuthRetry } from '../../../shared/lib/auth/authSession';
 import { invokeProtectedAction } from '../../../shared/api/protectedAction';
@@ -5,18 +6,6 @@ import { insertWithStableId } from './insertWithStableId';
 
 function isAdminExcludedProfessional(row) {
   return row?.status === 'deleted';
-}
-
-function mapDashboardAvailabilityRow(row) {
-  return {
-    id: row.id,
-    day_of_week: row.day_of_week,
-    is_active: row.is_active,
-    start_time: row.start_time,
-    end_time: row.end_time,
-    break_start_time: row.break_start_time,
-    break_end_time: row.break_end_time,
-  };
 }
 
 function mapAvailabilityToDb(row) {
@@ -44,7 +33,7 @@ export async function fetchProfessionalsWithStatus(businessId) {
       name: row.name,
       occupation: row.occupation,
       years_experience: row.years_experience,
-      availability: Array.isArray(row.availability) ? row.availability.map(mapDashboardAvailabilityRow) : [],
+      availability: Array.isArray(row.availability) ? row.availability.map(mapAvailabilityRow) : [],
       status: row.status,
       inactive_reason: row.inactive_reason,
       created_at: row.created_at,
@@ -67,7 +56,7 @@ export async function fetchTeamProfessionals(businessId) {
     name: row.name,
     occupation: row.occupation,
     years_experience: row.years_experience,
-    availability: Array.isArray(row.availability) ? row.availability.map(mapDashboardAvailabilityRow) : [],
+    availability: Array.isArray(row.availability) ? row.availability.map(mapAvailabilityRow) : [],
     status: row.status,
     created_at: row.created_at,
     status_key: row.status_key,
