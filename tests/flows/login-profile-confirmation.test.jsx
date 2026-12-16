@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import App from '../../src/App.jsx';
 import { supabase } from '../../src/shared/api/supabase';
-import { getSupportHref } from '../../src/features/support/support.js';
+import { getSupportHref } from '../../src/shared/lib/support/support.js';
 
 vi.mock('../../src/shared/api/supabase', () => ({
   supabase: {
