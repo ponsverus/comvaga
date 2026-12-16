@@ -12,7 +12,7 @@ import { formatPhoneForDisplay } from '../../shared/lib/phone';
 import { NOW_RPC_SEQUENCE } from '../../shared/lib/date/officialDate';
 import { useFeedback } from '../../feedback/useFeedback';
 import { useBusinessGroup } from '../../entities/business/useBusinessGroup';
-import { useSupportHref } from '../../features/support/supportContext';
+import { useSupportHref } from '../../shared/lib/support/supportContext';
 import BusinessGroupNotice from '../../shared/ui/BusinessGroupNotice';
 import ServiceModal from './components/ServiceModal';
 import ProfessionalModal from './components/ProfessionalModal';
