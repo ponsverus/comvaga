@@ -1,5 +1,5 @@
 import { ptBR } from '../../../feedback/messages/ptBR.js';
-import { formatMoneyBR } from '../../../shared/lib/money';
+import { formatMoneyBR } from '../../../shared/lib/money.js';
 
 export function isScheduledDowngradeSync(status) {
   return Boolean(status?.plan_change_scheduled)
