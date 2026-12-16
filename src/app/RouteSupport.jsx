@@ -6,7 +6,7 @@ import { isAuthSessionError, withAuthRetry } from '../shared/lib/auth/authSessio
 import { ptBR } from '../feedback/messages/ptBR.js';
 import FullScreenMessageView from '../feedback/ui/FullScreenMessageView';
 import { useFeedbackState } from '../feedback/useFeedback';
-import { useSupportHref } from '../features/support/supportContext';
+import { useSupportHref } from '../shared/lib/support/supportContext';
 import PublicBusinessPreview from '../pages/showcase/components/PublicBusinessPreview.js';
 import { SelectBusiness } from './lazyPages';
 
