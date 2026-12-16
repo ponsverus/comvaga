@@ -1,5 +1,5 @@
 import { ptBR } from '../../../feedback/messages/ptBR.js';
-import { hasPaymentHistory, isCancellationScheduled, isScheduledDowngradeSync } from '../utils';
+import { hasPaymentHistory, isCancellationScheduled, isScheduledDowngradeSync } from '../rules/planRules';
 
 function interpolateMessage(value, params) {
   return String(value || '').replace(/\{(\w+)\}/g, (_, key) => {
