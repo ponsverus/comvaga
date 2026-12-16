@@ -12,7 +12,6 @@ import { setBusinessPlan } from '../../../entities/business/businessesApi';
 import { getRequestErrorKey } from '../../../shared/lib/errors/requestError';
 import { useFeedback } from '../../../feedback/useFeedback';
 import { ptBR } from '../../../feedback/messages/ptBR';
-import { isScheduledDowngradeSync } from '../utils';
 import {
   billingRateLimitMessage,
   getAccessDateLabel,
@@ -26,6 +25,7 @@ import {
   isCanceledOrCancellationScheduled,
   messageBody,
   SUSPENDED_SUBSCRIPTION_STATUSES,
+  isScheduledDowngradeSync,
 } from '../rules/planRules';
 
 const EMPTY_PLANS = [];

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {
   EMPTY_SERVICE_FORM, timeToMinutes,
   toNumberOrNull, compareAppointmentDateTimeDesc, normalizeStatus,
-  isCancelStatus, isDoneStatus, isCancellationScheduled, isScheduledDowngradeSync,
+  isCancelStatus, isDoneStatus,
 } from '../../src/pages/dashboard/utils.js';
+import { isCancellationScheduled, isScheduledDowngradeSync } from '../../src/pages/dashboard/rules/planRules.js';
 import {
   DEFAULT_PROFESSIONAL_AVAILABILITY, normalizeProfessionalAvailability, getAvailabilityForDay,
   getWorkingDaysFromAvailability, formatAvailabilitySummary,

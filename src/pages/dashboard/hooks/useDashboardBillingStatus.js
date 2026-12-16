@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchBusinessBillingStatus } from '../api/dashboardBillingApi';
-import { isScheduledDowngradeSync } from '../utils';
+import { isScheduledDowngradeSync } from '../rules/planRules';
 
 const CHECKOUT_MESSAGE_KEYS = {
   success: 'dashboard.billing_checkout_success',

@@ -37,30 +37,6 @@ export const isCancelStatus = (s) => normalizeStatus(s).includes('canceled');
 export const isDoneStatus = (s) => normalizeStatus(s) === 'completed';
 export const computeStatusFromDb = (a) => String(a?.status || '');
 
-export function isScheduledDowngradeSync(status) {
-  return Boolean(status?.plan_change_scheduled)
-    && String(status?.pending_plan_change_type || '').toLowerCase() === 'downgrade'
-    && String(status?.provider_sync_operation || '').toLowerCase() === 'apply_downgrade'
-    && ['pending', 'retryable'].includes(String(status?.provider_sync_status || '').toLowerCase());
-}
-export function isCancellationScheduled(status) {
-  return Boolean(status?.cancellation_scheduled)
-    || (
-      String(status?.status || '').toLowerCase() === 'active'
-      && Boolean(status?.canceled_at)
-      && Boolean(status?.access_ends_label || status?.access_ends_on)
-    );
-}
-
-export function hasPaymentHistory(status) {
-  return Boolean(
-    status?.provider_subscription_id
-    || status?.current_period_start
-    || status?.current_period_end
-    || Number(status?.current_period_price_cents || 0) > 0
-  );
-}
-
 export const toUpperClean = (s) => String(s || '').trim().replace(/\s+/g, ' ').toUpperCase();
 export const getBizLabel = (group, key) =>
   ptBR?.dashboard?.business?.[key]?.[group] ?? '';
