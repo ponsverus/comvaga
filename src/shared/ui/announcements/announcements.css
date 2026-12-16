@@ -36,6 +36,12 @@
   display: inline-block;
 }
 
+@media (max-width: 30rem) {
+  .marquee-announcement:focus-within .marquee-announcement-track:first-child > div:first-child > :is(span, a) {
+    margin-inline: 0.25rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-announcement-motion { animation: none; }
 }
