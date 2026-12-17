@@ -209,6 +209,11 @@ export function getDowngradeCancelErrorMessage(error) {
   return messageBody('dashboard.billing_cancel_downgrade_error');
 }
 
+export function isPaidUpgradeApplicationPending(error) {
+  const raw = `${error?.code || ''} ${error?.message || ''} ${error?.details || ''}`.toLowerCase();
+  return raw.includes('paid_upgrade_application_pending');
+}
+
 export function getPlanChangeErrorMessage(error) {
   const raw = `${error?.code || ''} ${error?.message || ''} ${error?.details || ''}`.toLowerCase();
   if (raw.includes('reactivation_future_invoice_requires_support')

@@ -1,10 +1,23 @@
-import { act, renderHook } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { usePlansController } from '../../src/pages/dashboard/hooks/usePlansController';
+import { getFeedbackState, dismissFeedback } from '../../src/feedback/feedbackStore';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
 import { ptBR } from '../../src/feedback/messages/ptBR';
-import { fetchBusinessBillingStatus } from '../../src/pages/dashboard/api/dashboardBillingApi';
+import { createAsaasCheckout, fetchBillingPlans, fetchBusinessBillingStatus } from '../../src/pages/dashboard/api/dashboardBillingApi';
 import { useBillingCheckoutFeedback, useDashboardBillingStatus } from '../../src/pages/dashboard/hooks/useDashboardBillingStatus';
 
-vi.mock('../../src/pages/dashboard/api/dashboardBillingApi', () => ({ fetchBusinessBillingStatus: vi.fn() }));
+vi.mock('../../src/entities/business/businessesApi', () => ({ setBusinessPlan: vi.fn() }));
+
+vi.mock('../../src/pages/dashboard/api/dashboardBillingApi', () => ({
+  fetchBusinessBillingStatus: vi.fn(),
+  fetchBillingPlans: vi.fn(),
+  createAsaasCheckout: vi.fn(),
+  cancelAsaasCheckout: vi.fn(),
+  cancelAsaasPlanDowngrade: vi.fn(),
+  cancelAsaasSubscription: vi.fn(),
+  recoverAsaasSubscriptionPayment: vi.fn(),
+  reactivateAsaasSubscription: vi.fn(),
+}));
 
 const paidMessage = 'dashboard.billing_paid_upgrade_pending';
 const checkoutMessage = 'dashboard.billing_checkout_success';
@@ -71,5 +84,37 @@ it('checks the paid upgrade status until the new plan appears', async () => {
   } finally {
     visibility.mockRestore();
     vi.useRealTimers();
+  }
+});
+
+afterEach(() => {
+  act(() => {
+    while (getFeedbackState().open) dismissFeedback();
+  });
+});
+
+it.each(['message', 'code', 'details'])('uses the existing informational alert for a pending paid upgrade in %s', async (field) => {
+  const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+  fetchBillingPlans.mockResolvedValue([
+    { code: 'professional', sort_order: 2, max_professionals: 3 },
+    { code: 'premium', sort_order: 3, max_professionals: null },
+  ]);
+  createAsaasCheckout.mockRejectedValue({ [field]: 'paid_upgrade_application_pending' });
+  const reloadBillingStatus = vi.fn().mockResolvedValue({ paid_upgrade_pending_id: 'upgrade-1' });
+  try {
+    const { result } = renderHook(() => usePlansController({
+      businessId: 'business',
+      billingStatus: { status: 'active', plan_code: 'professional', payment_method_status: 'valid' },
+      reloadBillingStatus,
+    }));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(async () => result.current.handleSelectPlan('premium'));
+    expect(reloadBillingStatus).toHaveBeenCalledTimes(1);
+    expect(getFeedbackState().payload).toMatchObject(ptBR.dashboard.billing_paid_upgrade_pending);
+    expect(getFeedbackState().payload.variant).toBe('info');
+    expect(getFeedbackState().hasNext).toBe(false);
+    expect(result.current.savingPlan).toBe('');
+  } finally {
+    errorLog.mockRestore();
   }
 });
