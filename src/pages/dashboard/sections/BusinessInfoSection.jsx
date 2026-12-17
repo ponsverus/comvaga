@@ -1,3 +1,4 @@
+import { maskedPrivateValue } from '../../../shared/lib/textValues.js';
 import SectionLoadStatus from '../../../feedback/ui/SectionLoadStatus';
 import { IMAGE_ACCEPT } from '../../../shared/lib/media/imageProcessing';
 import { useEffect, useRef, useState } from 'react';
@@ -37,7 +38,6 @@ const inputClass = 'w-full bg-transparent px-0 py-2 text-[14px] text-white place
 const editButtonClass = 'shrink-0 rounded-full bg-primary px-3 py-1 text-[12px] font-normal uppercase text-black transition-colors hover:bg-primary/90 disabled:opacity-50';
 const saveButtonClass = 'shrink-0 rounded-full border border-primary/30 px-3 py-1 text-[12px] font-normal uppercase text-primary transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-40';
 const iconButtonClass = 'inline-flex shrink-0 items-center justify-center p-1 text-gray-400 transition-colors hover:text-primary';
-const maskedPrivateValue = '••••••••';
 const aboutFields = [
   'about',
   'zip_code',

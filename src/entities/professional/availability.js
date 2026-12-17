@@ -60,29 +60,6 @@ export function getWorkingDaysFromAvailability(availability) {
     .sort((a, b) => a - b);
 }
 
-export function formatAvailabilitySummary(availability, highlightedDay = null) {
-  const active = (Array.isArray(availability) ? availability : []).filter((h) => h?.is_active !== false);
-  if (!active.length) return 'Sem dias ativos';
-
-  const highlighted = getAvailabilityForDay(active, highlightedDay);
-  if (highlighted) {
-    const label = WEEKDAYS.find((w) => w.value === Number(highlightedDay))?.label || '';
-    const range = `${String(highlighted.start_time || '08:00').slice(0, 5)} - ${String(highlighted.end_time || '18:00').slice(0, 5)}`;
-    return highlighted.is_active !== false
-      ? `${label} ${range}`
-      : `${label} INATIVO`;
-  }
-
-  const groups = new Map();
-  for (const h of active) {
-    const key = `${String(h.start_time || '08:00').slice(0, 5)}-${String(h.end_time || '18:00').slice(0, 5)}`;
-    groups.set(key, [...(groups.get(key) || []), Number(h.day_of_week)]);
-  }
-  const [range, days] = [...groups.entries()].sort((a, b) => b[1].length - a[1].length)[0];
-  const labels = days.map((d) => WEEKDAYS.find((w) => w.value === d)?.label).filter(Boolean).join(' • ');
-  return groups.size === 1 ? `${labels} ${range.replace('-', ' - ')}` : `${labels} ${range.replace('-', ' - ')} + OUTROS`;
-}
-
 export function getWeekSummary(availability, highlightedDay = null) {
   return WEEKDAYS.map((day) => {
     const item = (Array.isArray(availability) ? availability : []).find((h) => Number(h?.day_of_week) === day.value);

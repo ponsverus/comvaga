@@ -1,3 +1,4 @@
+import { onlyTrim } from '../../../shared/lib/textValues.js';
 import { getRequiredBusinessAddressError } from '../../../features/businessOnboarding/businessFormRules';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -9,8 +10,6 @@ import { FIELD_LIMITS, exceedsFieldLimit, getBusinessFormatError } from '../../.
 import { getBusinessConstraintAlert, getBusinessTextLimitError } from '../../../feedback/businessFieldFeedback';
 import { normalizeBrazilPhone } from '../../../shared/lib/phone';
 import { DEFAULT_PLAN_CODE, clearSelectedPlanIntent, getSelectedPlanIntent, normalizePlanCode } from '../../../shared/lib/planSelection';
-
-const onlyTrim = (value) => String(value || '').trim();
 
 export function useProfessionalResumeSubmission({
   user, onLogin, showMessage, showSectionFailure, profileName, selectedBusinessId, formData, isWaitingRoom,

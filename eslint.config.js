@@ -33,6 +33,7 @@ const architecture = {
         schema: [],
         messages: {
           appEntry: 'Only the application entry point should import App.',
+          entryPoint: 'Application entry points must not be imported by lower layers.',
           pageApp: 'Pages must not import from app. Move reusable code to a lower layer.',
           crossPage: 'Keep {{from}} independent of {{to}}. Move reusable code to a lower layer.',
         },
@@ -55,6 +56,10 @@ const architecture = {
           const target = relative(sourceRoot, destination);
           if (target === 'App' || target === 'App.jsx') {
             context.report({ node: source, messageId: 'appEntry' });
+            return;
+          }
+          if (['main', 'main.jsx', 'entry-server', 'entry-server.jsx'].includes(target)) {
+            context.report({ node: source, messageId: 'entryPoint' });
             return;
           }
           if (currentLayer !== 'pages') return;

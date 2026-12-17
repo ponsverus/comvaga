@@ -15,6 +15,18 @@ test('o lint preserva a direção dos imports da aplicação', async () => {
     ['src/main.jsx', "import './App.jsx';", null],
   ];
 
+  for (const layer of ['pages', 'shared', 'features', 'feedback', 'entities']) {
+    for (const entry of ['main', 'entry-server']) {
+      for (const code of [
+        `import '../../${entry}.jsx';`,
+        `export * from '../../${entry}';`,
+        'void import(`/src/' + entry + '.jsx?raw`);',
+      ]) {
+        cases.push([`src/${layer}/example/check.js`, code, 'entryPoint']);
+      }
+    }
+  }
+
   for (const [filePath, code, messageId] of cases) {
     const [result] = await eslint.lintText(code, { filePath });
     const errors = result.messages.filter((message) => message.severity === 2);

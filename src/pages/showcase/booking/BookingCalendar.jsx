@@ -1,3 +1,4 @@
+import { getWorkingDaysFromAvailability } from '../../../entities/professional/availability.js';
 import { parseISO, toISO, daysInMonth, firstDayOfMonth } from '../../../shared/lib/date/calendarDate.js';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, Loader2 } from 'lucide-react';
@@ -17,10 +18,7 @@ function isoLt(a, b)        { return String(a) < String(b); }
 function isoEq(a, b)        { return String(a) === String(b); }
 function getWorkingDays(professional) {
   if (Array.isArray(professional?.availability) && professional.availability.length) {
-    return professional.availability
-      .filter((h) => h?.is_active !== false)
-      .map((h) => Number(h.day_of_week))
-      .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+    return getWorkingDaysFromAvailability(professional.availability);
   }
   return [1, 2, 3, 4, 5];
 }

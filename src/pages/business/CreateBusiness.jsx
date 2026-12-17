@@ -1,3 +1,4 @@
+import { onlyTrim } from '../../shared/lib/textValues.js';
 import { generateBusinessSlug, getRequiredBusinessAddressError } from '../../features/businessOnboarding/businessFormRules';
 import { getBusinessFormatError } from '../../shared/lib/fieldLimits';
 import { getBusinessConstraintAlert, getBusinessTextLimitError } from '../../feedback/businessFieldFeedback';
@@ -9,10 +10,6 @@ import { normalizeBrazilPhone } from '../../shared/lib/phone';
 import { sleep } from '../../shared/lib/sleep';
 import { createOwnerBusiness } from '../../features/businessOnboarding/createBusinessApi.js';
 import { fetchOwnerBusinessCount } from '../../entities/business/businessesApi.js';
-
-function onlyTrim(v) {
-  return String(v || '').trim();
-}
 
 function FieldRow({ label, children, last = false, alignStart = false }) {
   return (

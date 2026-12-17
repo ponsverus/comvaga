@@ -43,6 +43,32 @@ afterEach(() => {
 });
 
 describe('Calendário de agendamento com backend totalmente simulado', () => {
+  it.each([undefined, []])('usa dias úteis quando falta disponibilidade (%j)', (availability) => {
+    render(<BookingCalendar {...base} professional={{ ...base.professional, availability }} />);
+    expect(screen.getByRole('button', { name: /16 de novembro de 2026/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /20 de novembro de 2026/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /21 de novembro de 2026/i })).toBeDisabled();
+  });
+
+  it('preserva dias desativados quando a disponibilidade está preenchida', () => {
+    render(<BookingCalendar {...base} professional={{ ...base.professional, availability: [
+      { day_of_week: 1, is_active: false },
+      { day_of_week: 5, is_active: false },
+    ] }} />);
+    expect(screen.getByRole('button', { name: /16 de novembro de 2026/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /20 de novembro de 2026/i })).toBeDisabled();
+  });
+
+  it('usa os dias definidos pelo profissional mesmo recebidos fora de ordem', () => {
+    render(<BookingCalendar {...base} professional={{ ...base.professional, availability: [
+      { day_of_week: 5, is_active: true },
+      { day_of_week: 1, is_active: true },
+    ] }} />);
+    expect(screen.getByRole('button', { name: /16 de novembro de 2026/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /20 de novembro de 2026/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /17 de novembro de 2026/i })).toBeDisabled();
+  });
+
   it('exibe o valor efetivo fornecido ao calendário', () => {
     render(<BookingCalendar {...base} service={{ ...base.service, effective_price: 80 }} />);
 

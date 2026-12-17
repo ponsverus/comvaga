@@ -1,3 +1,4 @@
+import { onlyTrim } from '../../shared/lib/textValues.js';
 import { generateBusinessSlug } from '../../features/businessOnboarding/businessFormRules';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -8,10 +9,6 @@ import { ptBR } from '../../feedback/messages/ptBR';
 import { ProfessionalIcon } from '../../shared/ui/icons';
 import { formatPhoneForDisplay } from '../../shared/lib/phone';
 import { useProfessionalResumeSubmission } from './hooks/useProfessionalResumeSubmission';
-
-function onlyTrim(v) {
-  return String(v || '').trim();
-}
 
 function businessLocationFields(business) {
   if (!business) {
