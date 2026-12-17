@@ -20,6 +20,7 @@ import {
   getDowngradeCancelErrorMessage,
   getPlanCancelErrorMessage,
   getPlanChangeErrorMessage,
+  isPaidUpgradeApplicationPending,
   getPlanLimit,
   getPlanLimitMessage,
   isCanceledOrCancellationScheduled,
@@ -170,15 +171,20 @@ export function usePlansController({
       }
     } catch (err) {
       console.error('Billing plan action failed:', err);
-      if (err?.payload?.billing_status) {
-        onBillingStatusChange?.(err.payload.billing_status);
+      let refreshedStatus = err?.payload?.billing_status;
+      if (refreshedStatus) {
+        onBillingStatusChange?.(refreshedStatus);
       } else {
-        try { await reloadBillingStatus?.(); } catch (refreshError) {
+        try { refreshedStatus = await reloadBillingStatus?.(); } catch (refreshError) {
           console.error('billing status refresh failed:', refreshError);
         }
       }
       const requestKey = getRequestErrorKey(err);
-      if (requestKey === 'alerts.request_timeout') {
+      if (isPaidUpgradeApplicationPending(err)) {
+        if (!refreshedStatus?.paid_upgrade_pending_id) {
+          feedback.showMessage('dashboard.billing_paid_upgrade_pending');
+        }
+      } else if (requestKey === 'alerts.request_timeout') {
         showPlanAlert(freeAccessOpen ? messageBody('dashboard.billing_plan_change_error') : messageBody('dashboard.billing_checkout_timeout'));
       } else if (requestKey === 'alerts.rate_limit_exceeded') {
         showPlanAlert(billingRateLimitMessage(err), 'warning');
