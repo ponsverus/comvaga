@@ -1,16 +1,10 @@
-import { useEffect, useState } from 'react';
-
 import FullScreenMessage from './ui/FullScreenMessageView';
-import { getFeedbackState, retryFeedback, subscribeFeedback } from './feedbackStore';
-import { useFeedback } from './useFeedback';
+import { retryFeedback } from './feedbackStore';
+import { useFeedback, useFeedbackState } from './useFeedback';
 
 export default function FeedbackProvider({ children }) {
-  const [st, setSt] = useState(() => getFeedbackState());
+  const st = useFeedbackState();
   const { close, next, previous } = useFeedback();
-
-  useEffect(() => {
-    return subscribeFeedback(setSt);
-  }, []);
 
   return (
     <>

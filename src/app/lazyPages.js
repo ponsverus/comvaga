@@ -13,11 +13,10 @@ function isRecoverableLazyLoadError(error) {
     || text.includes("cannot read properties of undefined (reading 'default')");
 }
 
-function reloadOnceForLazyRoute(pageName) {
-  if (typeof window === 'undefined') return false;
+function reloadOnceForLazyRoute(key) {
+  if (typeof window === 'undefined' || !key) return false;
 
   try {
-    const key = `${LAZY_RELOAD_STORAGE_KEY}:${window.location.pathname}:${pageName}`;
     if (window.sessionStorage?.getItem(key) === '1') return false;
     window.sessionStorage?.setItem(key, '1');
     window.location.reload();
@@ -29,12 +28,24 @@ function reloadOnceForLazyRoute(pageName) {
 
 function lazyRoute(loader, pageName) {
   return lazy(async () => {
+    const reloadKey = typeof window === 'undefined'
+      ? null
+      : `${LAZY_RELOAD_STORAGE_KEY}:${window.location.pathname}:${pageName}`;
     try {
       const mod = await loader();
-      if (mod?.default) return mod;
+      if (mod?.default) {
+        if (reloadKey) {
+          try {
+            window.sessionStorage?.removeItem(reloadKey);
+          } catch {
+            // A storage restriction must not prevent a valid route from loading.
+          }
+        }
+        return mod;
+      }
       throw new TypeError(`Lazy route "${pageName}" did not return a default export.`);
     } catch (error) {
-      if (isRecoverableLazyLoadError(error) && reloadOnceForLazyRoute(pageName)) {
+      if (isRecoverableLazyLoadError(error) && reloadOnceForLazyRoute(reloadKey)) {
         return new Promise(() => {});
       }
       throw error;
