@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { useFeedback } from '../../src/feedback/useFeedback';
 import { usePlansController } from '../../src/pages/dashboard/hooks/usePlansController';
 import { getFeedbackState, dismissFeedback } from '../../src/feedback/feedbackStore';
 import { act, renderHook, waitFor } from '@testing-library/react';
@@ -100,7 +102,7 @@ it.each(['message', 'code', 'details'])('uses the existing informational alert f
     { code: 'premium', sort_order: 3, max_professionals: null },
   ]);
   createAsaasCheckout.mockRejectedValue({ [field]: 'paid_upgrade_application_pending' });
-  const reloadBillingStatus = vi.fn().mockResolvedValue({ paid_upgrade_pending_id: 'upgrade-1' });
+  const reloadBillingStatus = vi.fn().mockResolvedValue(null);
   try {
     const { result } = renderHook(() => usePlansController({
       businessId: 'business',
@@ -114,6 +116,37 @@ it.each(['message', 'code', 'details'])('uses the existing informational alert f
     expect(getFeedbackState().payload.variant).toBe('info');
     expect(getFeedbackState().hasNext).toBe(false);
     expect(result.current.savingPlan).toBe('');
+  } finally {
+    errorLog.mockRestore();
+  }
+});
+
+it('opens one informational alert when the status refresh also reports the pending upgrade', async () => {
+  const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+  fetchBillingPlans.mockResolvedValue([{ code: 'premium', sort_order: 3 }]);
+  createAsaasCheckout.mockRejectedValue(new Error('paid_upgrade_application_pending'));
+  try {
+    const { result } = renderHook(() => {
+      const [billingStatus, setBillingStatus] = useState({ status: 'active', plan_code: 'professional' });
+      const feedback = useFeedback();
+      useBillingCheckoutFeedback({
+        feedback, location: { ...path, search: '' }, navigate: () => {},
+        isOwner: true, loading: false, paidUpgradePendingId: billingStatus.paid_upgrade_pending_id,
+      });
+      return usePlansController({
+        businessId: 'business', billingStatus,
+        reloadBillingStatus: async () => {
+          const status = { ...billingStatus, paid_upgrade_pending_id: 'upgrade-1' };
+          setBillingStatus(status);
+          return status;
+        },
+      });
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(async () => result.current.handleSelectPlan('premium'));
+    expect(getFeedbackState().payload).toMatchObject(ptBR.dashboard.billing_paid_upgrade_pending);
+    act(() => dismissFeedback());
+    expect(getFeedbackState().open).toBe(false);
   } finally {
     errorLog.mockRestore();
   }
