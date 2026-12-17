@@ -1,3 +1,4 @@
+import { maskedPrivateValue } from '../../shared/lib/textValues.js';
 import { fetchCurrentClientId } from '../../entities/client/clientsApi';
 import { IMAGE_ACCEPT } from '../../shared/lib/media/imageProcessing';
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -24,7 +25,6 @@ import { useClientActivity } from './hooks/useClientActivity';
 import { useClientSearch } from './hooks/useClientSearch';
 import { PAGE_SIZE } from './activityPagination';
 
-const maskedPrivateValue = '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022';
 
 export default function ClientArea({ user, onLogout, userType = 'client' }) {
   const navigate = useNavigate();

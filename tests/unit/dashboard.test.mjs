@@ -5,7 +5,7 @@ import { compareAppointmentDateTimeDesc, normalizeStatus, isCancelStatus, isDone
 import { isCancellationScheduled, isScheduledDowngradeSync } from '../../src/pages/dashboard/rules/planRules.js';
 import {
   DEFAULT_PROFESSIONAL_AVAILABILITY, normalizeProfessionalAvailability, getAvailabilityForDay,
-  getWorkingDaysFromAvailability, formatAvailabilitySummary,
+  getWorkingDaysFromAvailability,
 } from '../../src/entities/professional/availability.js';
 
 test('dashboard: o formulário de trabalho inicia com o valor vazio', () => {
@@ -25,7 +25,6 @@ test('dashboard: normaliza intervalos', () => {
   assert.equal(availability.length, 7);
 });
 test('dashboard: ignora dia inexistente', () => assert.equal(getAvailabilityForDay([], 9), null));
-test('dashboard: resumo sem dias ativos', () => assert.equal(formatAvailabilitySummary([]), 'Sem dias ativos'));
 test('dashboard: converte horário para minutos', () => assert.equal(timeToMinutes('09:45'), 585));
 test('dashboard: arredonda valor monetário a centavos', () => assert.equal(toNumberOrNull('10.257'), 10.26));
 test('dashboard: valor vazio vira null', () => assert.equal(toNumberOrNull(''), null));

@@ -1,5 +1,4 @@
-const onlyTrim = (value) => String(value || '').trim();
-
+import { onlyTrim } from '../../shared/lib/textValues.js';
 export function generateBusinessSlug(text) {
   return String(text || '')
     .toLowerCase()

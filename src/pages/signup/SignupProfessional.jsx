@@ -1,3 +1,4 @@
+import { onlyTrim } from '../../shared/lib/textValues.js';
 import { FIELD_LIMITS, exceedsFieldLimit } from '../../shared/lib/fieldLimits';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -7,10 +8,6 @@ import { useFeedback } from '../../feedback/useFeedback';
 import { ProfessionalIcon } from '../../shared/ui/icons';
 import { DEFAULT_PLAN_CODE, getPlanFromSearch, getSelectedPlanIntent, saveSelectedPlanIntent } from '../../shared/lib/planSelection';
 
-
-function onlyTrim(v) {
-  return String(v || '').trim();
-}
 
 function SignupFieldRow({ label, children, last = false }) {
   return (
