@@ -99,7 +99,7 @@ export default function HistorySection({
             return (
               <div key={a.id} className={`bg-dark-200 border rounded-custom p-4 ${isCancel ? 'border-red-500/30' : 'border-gray-800'}`}>
                 <div className="flex items-start justify-between gap-2 mb-1">
-                  <p className="text-base font-normal text-white truncate uppercase">{a.client?.name || '—'}</p>
+                  <p className="text-sm font-normal text-white truncate uppercase">{a.client?.name || '—'}</p>
                   <div className={`uppercase px-3 py-1 rounded-button text-sm shrink-0 ${isCancel ? 'bg-red-500/20 border border-red-500/50 text-red-300' : isDone ? 'bg-green-500/20 border border-green-500/50 text-green-300' : 'bg-blue-500/20 border border-blue-500/50 text-blue-300'}`}>
                     {isCancel ? 'Cancelado' : isDone ? 'Concluído' : 'Agendado'}
                   </div>
