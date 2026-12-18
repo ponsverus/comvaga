@@ -1,4 +1,4 @@
-import { formatDateBR } from '../../../shared/lib/date/formatDateBR.js';
+import DatePicker from './DatePicker';
 import { useRef, useState } from 'react';
 
 function formatDurationFromMinutes(value) {
@@ -57,12 +57,17 @@ function ProfessionalCountPill({ label, value, tone = 'text-white', border = 'bo
   );
 }
 
-export default function NextDaySchedule({
+export default function DaySchedule({
   isOwner,
-  nextDayScheduleMetrics,
-  nextDayScheduleMetricsLoading,
+  date,
+  onDateChange,
+  today,
+  failed,
+  dayScheduleMetrics,
+  dayScheduleMetricsLoading,
 }) {
-  const data = nextDayScheduleMetrics?.next_day_schedule || {};
+  const unavailable = failed ? '—' : '...';
+  const data = dayScheduleMetrics?.day_schedule || {};
   const porProfessional = Array.isArray(data?.by_professional) ? data.by_professional : [];
   const scrollerRef = useRef(null);
   const [activePage, setActivePage] = useState(0);
@@ -104,37 +109,35 @@ export default function NextDaySchedule({
     <div className="bg-dark-200 border border-gray-800 rounded-custom p-5">
       <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3 mb-4">
         <div>
-          <h3 className="text-lg font-normal uppercase">Agenda dia seguinte</h3>
+          <h3 className="text-lg font-normal uppercase">Agenda do dia</h3>
         </div>
-        <div className="inline-flex items-center self-start rounded-full border border-gray-700 bg-dark-100 px-3 py-1 text-sm text-gray-300">
-          {formatDateBR(data?.tomorrow_date, 'Selecionar')}
-        </div>
+        <DatePicker value={date} onChange={onDateChange} todayISO={today} minDateISO={today} />
       </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-start">
         <MetricCard
           label="Tempo disponível"
           tone="text-yellow-400"
-          value={nextDayScheduleMetricsLoading ? '...' : formatDurationFromMinutes(data?.idle_minutes)}
+          value={(dayScheduleMetricsLoading || failed) ? unavailable : formatDurationFromMinutes(data?.idle_minutes)}
         />
         <MetricCard
           label="Tempo ocupado"
           tone="text-green-400"
-          value={nextDayScheduleMetricsLoading ? '...' : formatDurationFromMinutes(data?.occupied_minutes)}
+          value={(dayScheduleMetricsLoading || failed) ? unavailable : formatDurationFromMinutes(data?.occupied_minutes)}
         />
         <MetricCard
           label="Agenda reservada"
           tone="text-primary"
-          value={nextDayScheduleMetricsLoading ? '...' : formatPercent(data?.reserved_time_percent)}
+          value={(dayScheduleMetricsLoading || failed) ? unavailable : formatPercent(data?.reserved_time_percent)}
         />
         <MetricCard
           label="Tempo total"
-          value={nextDayScheduleMetricsLoading ? '...' : formatDurationFromMinutes(data?.total_minutes)}
+          value={(dayScheduleMetricsLoading || failed) ? unavailable : formatDurationFromMinutes(data?.total_minutes)}
         />
         <MetricCard
           label="Agendamentos"
-          value={nextDayScheduleMetricsLoading ? '...' : Number(data?.valid_appointments || 0)}
-          subtle={nextDayScheduleMetricsLoading ? null : (
+          value={(dayScheduleMetricsLoading || failed) ? unavailable : Number(data?.valid_appointments || 0)}
+          subtle={(dayScheduleMetricsLoading || failed) ? null : (
             <>
               <span className="text-red-400">{Number(data?.canceled || 0)}</span>
               <span className="text-gray-400">cancelado(s)</span>

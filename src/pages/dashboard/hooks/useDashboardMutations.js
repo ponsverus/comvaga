@@ -153,6 +153,7 @@ export function useDashboardMutations({
     updateProfessional,
     approvePartner,
   } = useDashboardProfessionalMutations({
+    refreshOverview,
     getActionScope,
     refreshSavedAction,
     userId,

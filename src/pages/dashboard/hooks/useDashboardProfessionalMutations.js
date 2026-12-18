@@ -20,6 +20,7 @@ export function useDashboardProfessionalMutations({
   getActionScope,
   refreshSavedAction,
   catalogLabel,
+  refreshOverview,
   reloadProfessionals,
   reloadServices,
   checkProfessionalAccess,
@@ -38,15 +39,25 @@ export function useDashboardProfessionalMutations({
 
   const { professionals: professionalsLabel } = ptBR.alerts.action_refresh_targets;
   const loadProfessionals = (isCurrent) => reloadProfessionals(business.id, business.owner_id, isCurrent);
-  const refreshTeam = (successKey, isCurrent) => refreshSavedAction({
-    successKey,
-    label: professionalsLabel,
-    refresh: async () => {
-      const professionals = await loadProfessionals(isCurrent);
-      return Array.isArray(professionals) ? true : professionals;
-    },
-    isCurrent,
-  });
+  const refreshTeam = (successKey, isCurrent) => {
+    let outstanding = [
+      async () => {
+        const professionals = await loadProfessionals(isCurrent);
+        return Array.isArray(professionals) ? true : professionals;
+      },
+      () => refreshOverview ? refreshOverview({ isActive: isCurrent }) : true,
+    ];
+    return refreshSavedAction({
+      successKey,
+      label: `${professionalsLabel}, ${ptBR.alerts.action_refresh_targets.overview}`,
+      refresh: async () => {
+        const results = await Promise.allSettled(outstanding.map((load) => load()));
+        outstanding = outstanding.filter((_, index) => results[index].status !== 'fulfilled' || results[index].value !== true);
+        return outstanding.length === 0;
+      },
+      isCurrent,
+    });
+  };
 
   const registerOwnerAsProfessional = async () => {
     if (!business?.id || !userId || submittingAdminProf) return;
@@ -145,9 +156,10 @@ export function useDashboardProfessionalMutations({
         return;
       }
       let professionalIds;
+      let catalogReady = false;
       await refreshSavedAction({
         successKey: isSelfProfessional ? 'dashboard.professional_self_deleted' : 'dashboard.professional_deleted',
-        label: () => professionalIds ? catalogLabel : professionalsLabel,
+        label: () => catalogReady ? ptBR.alerts.action_refresh_targets.overview : professionalIds ? catalogLabel : professionalsLabel,
         isCurrent,
         refresh: async () => {
           if (!professionalIds) {
@@ -156,7 +168,12 @@ export function useDashboardProfessionalMutations({
             if (!Array.isArray(professionals)) return professionals;
             professionalIds = professionals.map(({ id }) => id);
           }
-          return reloadServices(business.id, professionalIds, isCurrent);
+          if (!catalogReady) {
+            const result = await reloadServices(business.id, professionalIds, isCurrent);
+            if (result !== true) return result;
+            catalogReady = true;
+          }
+          return refreshOverview ? refreshOverview({ isActive: isCurrent }) : true;
         },
       });
     } finally {

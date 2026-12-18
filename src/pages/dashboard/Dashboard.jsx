@@ -41,6 +41,7 @@ import { useBillingCheckoutFeedback, useDashboardBillingStatus } from './hooks/u
 import { useDashboardClients } from './hooks/useDashboardClients';
 import { useDashboardHistory } from './hooks/useDashboardHistory';
 import { useDashboardMetrics } from './hooks/useDashboardMetrics';
+import { useDashboardDayProjection } from './hooks/useDashboardDayProjection';
 import { useDashboardMutations } from './hooks/useDashboardMutations';
 import { useDashboardRealtime } from './hooks/useDashboardRealtime';
 import { useDashboardTabs } from './hooks/useDashboardTabs';
@@ -141,15 +142,11 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     metricsTopCards,
     metricsDay,
     periodMetrics,
-    nextDayScheduleMetrics,
-    metricsFutureBookings,
     nextAppointment,
     metricsTopCardsLoading,
     dailyMetricsLoading,
     periodMetricsLoading,
-    nextDayScheduleMetricsLoading,
-    metricsFutureBookingsLoading,
-    refreshOverview,
+    refreshOverview: refreshOverviewMetrics,
   } = useDashboardMetrics({
     businessId: business?.id,
     today,
@@ -158,6 +155,22 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     partnerProfessionalId,
     onLoadError: handleMetricsLoadError,
   });
+
+  const {
+    projectionDate, setProjectionDate, dayScheduleMetrics, projectedRevenueMetrics,
+    projectionLoading, projectionFailed, refreshDayProjection,
+  } = useDashboardDayProjection({ businessId: business?.id, today, partnerProfessionalId });
+
+  const refreshOverview = useCallback(async (options = {}) => {
+    const results = await Promise.all([
+      refreshOverviewMetrics(options),
+      refreshDayProjection({ ...options, silent: !options.announceProjectionFailure }),
+    ]);
+    return results.every((result) => result === true);
+  }, [refreshOverviewMetrics, refreshDayProjection]);
+  const refreshRealtimeOverview = useCallback((options) => (
+    refreshOverview({ ...options, announceProjectionFailure: true })
+  ), [refreshOverview]);
 
   const {
     showNewService,
@@ -220,7 +233,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     partnerProfessionalId,
     hasProfessionals: professionals.length > 0,
     refreshAppointments: refreshReadyAppointments,
-    refreshOverview,
+    refreshOverview: refreshRealtimeOverview,
     setNotifAppointments,
   });
   const {
@@ -502,10 +515,13 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                 periodMetrics={periodMetrics}
                 periodMetricsLoading={periodMetricsLoading}
                 periodProfessionalRevenue={periodProfessionalRevenue}
-                nextDayScheduleMetrics={nextDayScheduleMetrics}
-                nextDayScheduleMetricsLoading={nextDayScheduleMetricsLoading}
-                metricsFutureBookings={metricsFutureBookings}
-                metricsFutureBookingsLoading={metricsFutureBookingsLoading}
+                projectionDate={projectionDate}
+                setProjectionDate={setProjectionDate}
+                projectionFailed={projectionFailed}
+                dayScheduleMetrics={dayScheduleMetrics}
+                dayScheduleMetricsLoading={projectionLoading}
+                projectedRevenueMetrics={projectedRevenueMetrics}
+                projectedRevenueMetricsLoading={projectionLoading}
                 counterSingular={counterSingular}
               />
             )}

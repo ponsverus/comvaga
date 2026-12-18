@@ -154,6 +154,7 @@ export const dashboard = {
   billing_status_load_error_inline: plans.billing_status_load_error_inline,
   billing_status_retry_action: plans.billing_status_retry_action,
   metrics_load_error: overview.metrics_load_error,
+  day_projection_load_error: overview.day_projection_load_error,
   service_offer_price_invalid: business.service_offer_price_invalid,
   service_price_invalid: business.service_price_invalid,
   service_name_required: business.service_name_required,

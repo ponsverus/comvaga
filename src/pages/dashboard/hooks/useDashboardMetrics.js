@@ -20,8 +20,6 @@ export function useDashboardMetrics({
   const [metricsTopCards, setMetricsTopCards] = useState(null);
   const [metricsDay, setMetricsDay] = useState(null);
   const [periodMetrics, setPeriodMetrics] = useState(null);
-  const [nextDayScheduleMetrics, setNextDayScheduleMetrics] = useState(null);
-  const [metricsFutureBookings, setMetricsFutureBookings] = useState(null);
   const [nextAppointment, setNextAppointment] = useState(null);
   const scopeRef = useRef(null);
   const filters = useMemo(() => ({
@@ -35,8 +33,6 @@ export function useDashboardMetrics({
     setMetricsTopCards(null);
     setMetricsDay(null);
     setPeriodMetrics(null);
-    setNextDayScheduleMetrics(null);
-    setMetricsFutureBookings(null);
     setNextAppointment(null);
   }, []);
 
@@ -58,8 +54,6 @@ export function useDashboardMetrics({
       setMetricsTopCards(overview.metricsTopCards);
       setMetricsDay(overview.metricsDay);
       setPeriodMetrics(overview.periodMetrics);
-      setNextDayScheduleMetrics(overview.nextDayScheduleMetrics);
-      setMetricsFutureBookings(overview.metricsFutureBookings);
       setNextAppointment(overview.nextAppointment);
       return true;
     }).catch((error) => {
@@ -102,15 +96,11 @@ export function useDashboardMetrics({
     metricsTopCards,
     metricsDay,
     periodMetrics,
-    nextDayScheduleMetrics,
-    metricsFutureBookings,
     nextAppointment,
     todayMetricsLoading: loading,
     metricsTopCardsLoading: loading,
     dailyMetricsLoading: loading,
     periodMetricsLoading: loading,
-    nextDayScheduleMetricsLoading: loading,
-    metricsFutureBookingsLoading: loading,
     nextAppointmentLoading: loading,
     refreshOverview,
   };
