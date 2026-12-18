@@ -107,15 +107,15 @@ export default function HistorySection({
                 <p className="text-xs text-gray-500 truncate mb-0.5 uppercase">Prof: {a.professionals?.name || '—'}</p>
                 <p className="text-xs text-primary truncate mb-3">{a.services?.name || '—'}</p>
                 <div className="grid grid-cols-3 gap-4 mb-4">
-                  <div><div className="uppercase text-xs text-gray-500">Data</div><div className="text-sm">{formatDateBR(getAppointmentDate(a), 'Selecionar')}</div></div>
-                  <div><div className="uppercase text-xs text-gray-500">Horário</div><div className="text-sm">{getAppointmentStartTime(a)}</div></div>
-                  <div><div className="uppercase text-xs text-gray-500">Valor</div><div className="text-sm">R$ {formatMoneyBR(actualPrice)}</div></div>
+                  <div><div className="uppercase text-xs text-gray-500">Data</div><div className="text-xs">{formatDateBR(getAppointmentDate(a), 'Selecionar')}</div></div>
+                  <div><div className="uppercase text-xs text-gray-500">Horário</div><div className="text-xs">{getAppointmentStartTime(a)}</div></div>
+                  <div><div className="uppercase text-xs text-gray-500">Valor</div><div className="text-xs">R$ {formatMoneyBR(actualPrice)}</div></div>
                 </div>
                 <button
                   type="button"
                   onClick={() => shareAppointment(a)}
                   disabled={sharingId !== null || !pdfRenderer || !getBizLabel(businessGroup, 'item_singular')}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-primary/50 bg-primary/20 py-3 px-4 text-sm font-normal uppercase text-primary hover:bg-primary/30 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-primary/50 bg-primary/20 py-3 px-4 text-xs font-normal uppercase text-primary hover:bg-primary/30 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <Share2 size={18} aria-hidden="true" className="shrink-0" />
                   {pdfPreparationError ? 'PDF indisponível' : !pdfRenderer ? 'Preparando PDF...' : sharingId === a.id ? 'Compartilhando...' : 'Compartilhar'}
