@@ -1,4 +1,9 @@
 export const overview = {
+  day_projection_load_error: {
+    title: 'Agenda e receita indisponíveis',
+    body: 'Houve um erro ao buscar a agenda e a receita prevista para o dia escolhido. Tente novamente.',
+    successTitle: 'Agenda e receita atualizadas',
+  },
   inline_errors: {
     session_expired: 'Login expirado. Entre novamente na sua conta.',
     session_invalid: 'Acesso inválido. Entre novamente.',

@@ -10,7 +10,7 @@ function formatDisplay(iso) {
   return `${String(p.day).padStart(2, '0')}.${String(p.month).padStart(2, '0')}.${p.year}`;
 }
 
-export default function DatePicker({ value, onChange, todayISO }) {
+export default function DatePicker({ value, onChange, todayISO, minDateISO }) {
 
   const today = parseISO(todayISO);
   const selected = parseISO(value);
@@ -73,7 +73,9 @@ export default function DatePicker({ value, onChange, todayISO }) {
   }
 
   function selectDay(day) {
-    onChange(toISO(viewYear, viewMonth, day));
+    const date = toISO(viewYear, viewMonth, day);
+    if (minDateISO && date < minDateISO) return;
+    onChange(date);
     setOpen(false);
   }
 
@@ -134,6 +136,8 @@ export default function DatePicker({ value, onChange, todayISO }) {
 
           if (day === null) return <div key={`e-${i}`} />;
 
+          const disabled = Boolean(minDateISO && toISO(viewYear, viewMonth, day) < minDateISO);
+
           const isSelected =
             selected &&
             selected.year === viewYear &&
@@ -151,8 +155,9 @@ export default function DatePicker({ value, onChange, todayISO }) {
               type="button"
               key={day}
               onClick={() => selectDay(day)}
+              disabled={disabled}
               className={[
-                'h-9 w-full flex items-center justify-center text-sm font-normal transition-colors select-none rounded-full',
+                'h-9 w-full flex items-center justify-center text-sm font-normal transition-colors select-none rounded-full disabled:opacity-30 disabled:cursor-not-allowed',
                 isSelected
                   ? 'bg-primary text-black'
                   : isToday && !isSelected

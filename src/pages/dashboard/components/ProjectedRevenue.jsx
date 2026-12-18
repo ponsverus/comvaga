@@ -1,4 +1,4 @@
-import { formatDateBR } from '../../../shared/lib/date/formatDateBR.js';
+import DatePicker from './DatePicker';
 import ScrollableCardsRow from './ScrollableCardsRow';
 import { formatMoneyBR } from '../../../shared/lib/money';
 
@@ -25,39 +25,42 @@ function ProfessionalInfoPill({ label, value, tone = 'text-white', border = 'bor
   );
 }
 
-export default function FutureBookings({
+export default function ProjectedRevenue({
   isOwner,
-  metricsFutureBookings,
-  metricsFutureBookingsLoading,
+  date,
+  onDateChange,
+  today,
+  failed,
+  projectedRevenueMetrics,
+  projectedRevenueMetricsLoading,
 }) {
-  const data = metricsFutureBookings?.future_bookings || {};
+  const unavailable = failed ? '—' : '...';
+  const data = projectedRevenueMetrics?.projected_revenue_metrics || {};
   const porProfessional = Array.isArray(data?.by_professional) ? data.by_professional : [];
 
   return (
     <div className="bg-dark-200 border border-gray-800 rounded-custom p-5">
       <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3 mb-4">
         <div>
-          <h3 className="text-lg font-normal uppercase">Receita Futura Projetada</h3>
+          <h3 className="text-lg font-normal uppercase">Receita projetada</h3>
         </div>
-        <div className="inline-flex items-center self-start rounded-full border border-gray-700 bg-dark-100 px-3 py-1 text-sm text-gray-300">
-          {formatDateBR(data?.tomorrow_date, 'Selecionar')}
-        </div>
+        <DatePicker value={date} onChange={onDateChange} todayISO={today} minDateISO={today} />
       </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start">
         <MetricCard
           label="Receita projetada"
           tone="text-primary"
-          value={metricsFutureBookingsLoading ? '...' : formatCurrency(data?.projected_revenue)}
+          value={(projectedRevenueMetricsLoading || failed) ? unavailable : formatCurrency(data?.projected_revenue)}
         />
         <MetricCard
-          label="Agendamentos futuros"
-          value={metricsFutureBookingsLoading ? '...' : Number(data?.total_appointments || 0)}
+          label="Agendamentos previstos"
+          value={(projectedRevenueMetricsLoading || failed) ? unavailable : Number(data?.total_appointments || 0)}
         />
         <MetricCard
-          label="Ticket médio futuro"
+          label="Ticket médio previsto"
           tone="text-green-400"
-          value={metricsFutureBookingsLoading ? '...' : formatCurrency(data?.average_ticket)}
+          value={(projectedRevenueMetricsLoading || failed) ? unavailable : formatCurrency(data?.average_ticket)}
         />
       </div>
 

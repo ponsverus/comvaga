@@ -9,7 +9,7 @@ export function useSectionLoads() {
     setSections({});
   }, []);
 
-  const loadSection = useCallback((key, { load, apply, isActive, handleError }) => {
+  const loadSection = useCallback((key, { load, apply, isActive, handleError, announce = true }) => {
     const request = { sequence: Symbol(key) };
     const isCurrent = () => isActive() && requests.current.get(key) === request;
     const retry = async () => {
@@ -31,10 +31,11 @@ export function useSectionLoads() {
 
     requests.current.set(key, request);
     setSections((current) => ({ ...current, [key]: { status: 'loading' } }));
-    void retry().then((result) => {
+    return retry().then((result) => {
       if (result === false && isCurrent()) {
-        setSections((current) => ({ ...current, [key]: { status: 'failed', sequence: request.sequence, retry, isCurrent } }));
+        setSections((current) => ({ ...current, [key]: { status: 'failed', announce, sequence: request.sequence, retry, isCurrent } }));
       }
+      return result;
     });
   }, []);
 

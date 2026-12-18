@@ -82,11 +82,10 @@ function mapDashboardPeriodMetrics(p) {
   };
 }
 
-function mapDashboardNextDaySchedule(n) {
+function mapDashboardDaySchedule(n) {
   if (!n) return null;
   return {
-    ref_date: n.ref_date,
-    tomorrow_date: n.tomorrow_date,
+    date: n.date,
     total_minutes: n.total_minutes,
     available_minutes: n.available_minutes,
     occupied_minutes: n.occupied_minutes,
@@ -120,11 +119,10 @@ function mapDashboardNextDaySchedule(n) {
   };
 }
 
-function mapDashboardFutureBookings(f) {
+function mapDashboardProjectedRevenue(f) {
   if (!f) return null;
   return {
-    ref_date: f.ref_date,
-    tomorrow_date: f.tomorrow_date,
+    date: f.date,
     total_appointments: f.total_appointments,
     projected_revenue: f.projected_revenue,
     projected_revenue_str: f.projected_revenue_str,
@@ -207,8 +205,34 @@ export async function fetchDashboardOverview({
     metricsTopCards: mapDashboardTopCards(data?.top_cards),
     metricsDay: { selected_day: mapDashboardDayMetrics(data?.selected_day) },
     periodMetrics: { period: mapDashboardPeriodMetrics(data?.period) },
-    nextDayScheduleMetrics: { next_day_schedule: mapDashboardNextDaySchedule(data?.next_day_schedule) },
-    metricsFutureBookings: { future_bookings: mapDashboardFutureBookings(data?.future_bookings) },
     nextAppointment: data?.next_appointment ? mapAppointmentRow(data.next_appointment) : null,
+  };
+}
+
+export async function fetchDashboardDayProjection({ businessId, dateISO, professionalId = null, signal }) {
+  const { data, error } = await withAuthRetry(
+    () => supabase.rpc('get_dashboard_day_projection', {
+      p_business_id: businessId,
+      p_date: dateISO,
+      p_professional_id: professionalId,
+    }),
+    7000,
+    'dashboard-day-projection',
+    signal,
+  );
+  if (error) throw error;
+  if (data?.error) throw new Error(String(data.error));
+  const schedule = data?.day_schedule;
+  const revenue = data?.projected_revenue_metrics;
+  const hasNumbers = (object, fields) => fields.every((field) => typeof object?.[field] === 'number' && Number.isFinite(object[field]));
+  if (data?.date !== dateISO || schedule?.date !== dateISO || revenue?.date !== dateISO
+    || !hasNumbers(schedule, ['total_minutes', 'idle_minutes', 'occupied_minutes', 'reserved_time_percent', 'valid_appointments', 'canceled_appointments'])
+    || !hasNumbers(revenue, ['total_appointments', 'projected_revenue', 'average_ticket'])
+    || !Array.isArray(schedule?.by_professional) || !Array.isArray(revenue?.by_professional)) {
+    throw new Error('dashboard_day_projection_unconfirmed');
+  }
+  return {
+    dayScheduleMetrics: { day_schedule: mapDashboardDaySchedule(data.day_schedule) },
+    projectedRevenueMetrics: { projected_revenue_metrics: mapDashboardProjectedRevenue(data.projected_revenue_metrics) },
   };
 }

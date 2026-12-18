@@ -1,7 +1,7 @@
 import DatePicker from '../components/DatePicker';
 import MonthSelect from '../components/MonthSelect';
-import NextDaySchedule from '../components/NextDaySchedule';
-import FutureBookings from '../components/FutureBookings';
+import DaySchedule from '../components/DaySchedule';
+import ProjectedRevenue from '../components/ProjectedRevenue';
 import ScrollableCardsRow from '../components/ScrollableCardsRow';
 import { getAppointmentStartTime } from '../rules/appointmentRules';
 import { formatMoneyBR } from '../../../shared/lib/money';
@@ -70,10 +70,13 @@ export default function OverviewSection({
   periodMetrics,
   periodMetricsLoading,
   periodProfessionalRevenue,
-  nextDayScheduleMetrics,
-  nextDayScheduleMetricsLoading,
-  metricsFutureBookings,
-  metricsFutureBookingsLoading,
+  projectionDate,
+  setProjectionDate,
+  projectionFailed,
+  dayScheduleMetrics,
+  dayScheduleMetricsLoading,
+  projectedRevenueMetrics,
+  projectedRevenueMetricsLoading,
   counterSingular,
 }) {
   const monthlyPartnerPercentageChange = !isOwner && periodProfessionalRevenue.length > 0
@@ -97,15 +100,23 @@ export default function OverviewSection({
           renderItem={([name, price]) => <ProfessionalRevenueCard name={name} price={price} />}
         />
       )}
-      <NextDaySchedule
+      <DaySchedule
+        date={projectionDate}
+        onDateChange={setProjectionDate}
+        today={today}
+        failed={projectionFailed}
         isOwner={isOwner}
-        nextDayScheduleMetrics={nextDayScheduleMetrics}
-        nextDayScheduleMetricsLoading={nextDayScheduleMetricsLoading}
+        dayScheduleMetrics={dayScheduleMetrics}
+        dayScheduleMetricsLoading={dayScheduleMetricsLoading}
       />
-      <FutureBookings
+      <ProjectedRevenue
+        date={projectionDate}
+        onDateChange={setProjectionDate}
+        today={today}
+        failed={projectionFailed}
         isOwner={isOwner}
-        metricsFutureBookings={metricsFutureBookings}
-        metricsFutureBookingsLoading={metricsFutureBookingsLoading}
+        projectedRevenueMetrics={projectedRevenueMetrics}
+        projectedRevenueMetricsLoading={projectedRevenueMetricsLoading}
       />
       <div className="bg-dark-200 border border-gray-800 rounded-custom p-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4"><h3 className="text-lg font-normal flex items-center gap-2 uppercase"><span className="font-condensed font-normal text-2xl">$</span>Faturamento</h3><DatePicker value={revenueByDate} onChange={(iso) => setRevenueByDate(iso)} todayISO={today} /></div>
