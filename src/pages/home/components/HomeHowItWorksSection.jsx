@@ -108,7 +108,7 @@ function FutureDemo() {
           </div>
         </div>
       ))}
-      <Rows rows={[['Equipe', '22 AGENDAMENTOS', 'R$ 810,00', 'RECEITA PROJETADA']]} />
+      <Rows rows={[['Equipe', '22 AGENDAMENTOS', 'R$ 870,00', 'RECEITA PROJETADA']]} />
     </>
   );
 }
@@ -176,7 +176,7 @@ const STEPS = [
     rows: [
       ['09:00', 'CONFIRMADO', 'Ocupado', null, 'red'],
       ['09:40', 'ENCOSTADO 09:00', 'Sugerido primeiro', null, 'solid'],
-      ['14:00', 'ISOLADO NO DIA', 'Livre', null, 'green'],
+      ['14:00', 'BAIXA PRIORIDADE', 'Livre', null, 'green'],
     ],
   },
   {
@@ -198,7 +198,7 @@ const STEPS = [
     rows: [
       ['10:00', 'PRIMEIRO CLIENTE', 'Confirmado', null, 'green'],
       ['10:00', 'SEGUNDO CLIENTE', 'Indisponível', null, 'red'],
-      ['10:40', 'PRÓXIMA VAGA LIVRE', 'Disponível', null, 'outline'],
+      ['10:40', 'VAGA LIVRE', 'Disponível', null, 'outline'],
     ],
   },
 ];
