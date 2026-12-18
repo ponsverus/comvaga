@@ -64,7 +64,7 @@ const SPLITS = [
 ];
 
 function ReuseDemo() {
-  const [selected, setSelected] = useState(SPLITS[2]);
+  const [selected, setSelected] = useState(SPLITS[1]);
 
   return (
     <>

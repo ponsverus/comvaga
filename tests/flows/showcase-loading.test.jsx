@@ -489,6 +489,7 @@ it('pausa a busca automática por mais fotos e repete somente o lote que falhou'
     .mockResolvedValueOnce(galleryRows('fim', 1));
   loadStorefront();
   await screen.findByRole('button', { name: 'Ampliar imagem 12 da galeria' });
+  await waitFor(() => expect(callbacks).toHaveLength(1));
 
   act(() => callbacks[0]([{ isIntersecting: true }]));
   const warning = await screen.findByRole('dialog', { name: 'Erro ao carregar mais fotos' });
@@ -510,7 +511,7 @@ it('pausa a busca automática por mais fotos e repete somente o lote que falhou'
   expect(await screen.findByRole('button', { name: 'Ampliar imagem 24 da galeria' })).toBeVisible();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(api.gallery).toHaveBeenCalledTimes(4);
-  expect(callbacks).toHaveLength(2);
+  await waitFor(() => expect(callbacks).toHaveLength(2));
   act(() => callbacks[1]([{ isIntersecting: true }]));
   expect(await screen.findByRole('button', { name: 'Ampliar imagem 25 da galeria' })).toBeVisible();
   expect(api.gallery).toHaveBeenCalledTimes(5);
@@ -522,6 +523,7 @@ it('fechar o aviso da galeria mantém a pausa e as fotos que já chegaram', asyn
     .mockRejectedValueOnce(new Error('consulta indisponível'));
   loadStorefront();
   await screen.findByRole('button', { name: 'Ampliar imagem 12 da galeria' });
+  await waitFor(() => expect(callbacks).toHaveLength(1));
 
   act(() => callbacks[0]([{ isIntersecting: true }]));
   const warning = await screen.findByRole('dialog', { name: 'Erro ao carregar mais fotos' });
