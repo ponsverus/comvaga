@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ZapIcon } from '../../../shared/ui/icons';
 
 function useAnimateOnView(threshold = 0.6) {
   const ref = useRef(null);
@@ -82,15 +83,15 @@ function ReuseDemo() {
           </button>
         ))}
       </div>
-      <Rows rows={selected.times.map((time) => [time, '↻ Reaproveitado', `${selected.minutes} min`, null, 'outline'])} />
+      <Rows rows={selected.times.map((time) => [time, <span key="reused" className="inline-flex items-center gap-1"><ZapIcon className="w-3 h-3 text-primary" /> Reaproveitado</span>, `${selected.minutes} min`, null, 'outline'])} />
     </>
   );
 }
 
 const TEAM = [
   { name: 'Rafael', percent: '75,0%', width: 'w-[75%]' },
-  { name: 'Bruno', percent: '62,5%', width: 'w-[62.5%]' },
-  { name: 'Diego', percent: '50,0%', width: 'w-[50%]' },
+  { name: 'Bruno', percent: '50,0%', width: 'w-[50%]' },
+  { name: 'Diego', percent: '70,0%', width: 'w-[70%]' },
 ];
 
 function FutureDemo() {
@@ -107,7 +108,7 @@ function FutureDemo() {
           </div>
         </div>
       ))}
-      <Rows rows={[['Equipe', '18 agendamentos · 62,5% comprometida', 'R$ 810,00', 'receita futura projetada']]} />
+      <Rows rows={[['Equipe', '18 agendamentos · 65,0% comprometida', 'R$ 810,00', 'receita futura projetada']]} />
     </>
   );
 }
@@ -134,9 +135,9 @@ const STEPS = [
     title: 'Zona de calor',
     text: 'Em vez de espalhar clientes aleatoriamente pelo dia, o sistema prioriza horários encostados em agendamentos já confirmados, compactando o expediente e eliminando buracos na agenda.',
     rows: [
-      ['09:00', 'Confirmado', 'Ocupado', null, 'outline'],
+      ['09:00', 'Confirmado', 'Ocupado', null, 'red'],
       ['09:40', 'Encostado nas 09:00', 'Sugerido primeiro', null, 'solid'],
-      ['14:00', 'Isolado no dia', 'Livre', null, 'outline'],
+      ['14:00', 'Isolado no dia', 'Livre', null, 'green'],
     ],
   },
   {
