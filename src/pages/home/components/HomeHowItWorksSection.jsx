@@ -87,11 +87,37 @@ function ReuseDemo() {
   );
 }
 
+const TEAM = [
+  { name: 'Rafael', percent: '75,0%', width: 'w-[75%]' },
+  { name: 'Bruno', percent: '62,5%', width: 'w-[62.5%]' },
+  { name: 'Diego', percent: '50,0%', width: 'w-[50%]' },
+];
+
+function FutureDemo() {
+  return (
+    <>
+      <Rows rows={[['Amanhã', 'Agenda do dia seguinte', '18 agendamentos', null, 'outline']]} />
+      {TEAM.map(({ name, percent, width }) => (
+        <div key={name} className="border-t border-gray-800 py-3">
+          <div className="flex items-center justify-between gap-3">
+            <span className="uppercase text-white">{name}</span>
+            <Tag tone="outline">{percent}</Tag>
+          </div>
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-800">
+            <div className={`h-full rounded-full bg-primary ${width}`} />
+          </div>
+        </div>
+      ))}
+      <Rows rows={[['Equipe', '62,5% comprometida', 'R$ 810,00', 'receita futura projetada']]} />
+    </>
+  );
+}
+
 const STEPS = [
   {
     num: '01',
     title: 'Rotina real',
-    text: 'Cada profissional tem seus próprios dias, horários e pausas. A agenda se adapta à rotina de cada um.',
+    text: 'Cada profissional trabalha com seus próprios dias, horários e pausas. A agenda se adapta à rotina individual de cada um, permitindo fluxos de trabalho independentes.',
     rows: [
       ['Rafael', 'Seg a sáb', '09:00 – 18:00', 'pausa 12:00'],
       ['Bruno', 'Ter a dom', '12:00 – 20:00', 'pausa 16:00'],
@@ -101,17 +127,13 @@ const STEPS = [
   {
     num: '02',
     title: 'Futuro',
-    text: 'A Comvaga calcula o volume da agenda e o valor em receita, sem soma manual.',
-    rows: [
-      ['Hoje', '9 agendamentos', 'R$ 385,00'],
-      ['Amanhã', '7 agendamentos', 'R$ 290,00'],
-      ['Quinta', '9 agendamentos', 'R$ 420,00'],
-    ],
+    text: 'Pule a contagem manual de horários para prever seus resultados. A Comvaga calcula automaticamente quanto da agenda do dia seguinte já está comprometida, em %, e o valor exato da receita futura projetada.',
+    Demo: FutureDemo,
   },
   {
     num: '03',
     title: 'Zona de calor',
-    text: 'O sistema prioriza horários encostados nos já confirmados, compactando o expediente.',
+    text: 'Em vez de espalhar clientes aleatoriamente pelo dia, o sistema prioriza horários encostados em agendamentos já confirmados, compactando o expediente e eliminando buracos na agenda.',
     rows: [
       ['09:00', 'Confirmado', 'Ocupado', null, 'outline'],
       ['09:40', 'Encostado nas 09:00', 'Sugerido primeiro', null, 'solid'],
@@ -120,8 +142,8 @@ const STEPS = [
   },
   {
     num: '04',
-    title: 'Agendamento múltiplo',
-    text: 'O sistema soma os trabalhos e a margem, e só confirma se o bloco inteiro couber no turno.',
+    title: 'Agendamento múltiplo sequencial',
+    text: 'Quando o cliente seleciona mais de um trabalho, o sistema soma o tempo de cada um, adiciona a margem operacional entre atendimentos e só confirma se o bloco inteiro couber no turno do profissional.',
     rows: [
       ['Corte', 'Trabalho 1', '40 min'],
       ['Margem', 'Entre os trabalhos', '10 min'],
@@ -131,13 +153,14 @@ const STEPS = [
   },
   {
     num: '05',
-    title: 'Reaproveitamento',
-    text: 'Cancelou? A janela volta para a vitrine, inteira ou dividida. Toque para ver.',
+    title: 'Reaproveitamento inteligente',
+    text: 'Cancelou? O sistema reage em milissegundos e redistribui a janela vaga na vitrine como novas oportunidades: um horário de 60 minutos pode ser reservado inteiro ou virar três de 20 ou dois de 30, sempre identificado com um ícone discreto para o cliente.',
+    Demo: ReuseDemo,
   },
   {
     num: '06',
     title: 'Controle de conflitos',
-    text: 'Dois agendamentos nunca colidem: horário confirmado deixa de estar disponível.',
+    text: 'Por trás de tudo isso está a mesma lógica de integridade usada em bancos de dados relacionais de alta performance, garantindo que dois agendamentos nunca colidam.',
     rows: [
       ['10:00', 'Primeiro cliente', 'Confirmado', null, 'green'],
       ['10:00', 'Segundo cliente', 'Indisponível', null, 'red'],
@@ -190,7 +213,7 @@ export default function HomeHowItWorksSection() {
         </div>
 
         <div className="w-full bg-gray-800 border-y border-gray-800 grid md:grid-cols-2 lg:grid-cols-3 gap-px">
-          {STEPS.map(({ num, title, text, rows }) => (
+          {STEPS.map(({ num, title, text, rows, Demo }) => (
             <div key={num} className="bg-dark-100 flex flex-col items-start px-4 py-8 sm:px-8 md:p-10 lg:px-12">
               <div className="w-14 h-14 bg-gradient-to-br from-primary to-yellow-600 rounded-full flex items-center justify-center text-black font-normal text-xl shadow-lg shadow-primary/50 mb-6 shrink-0">
                 {num}
@@ -198,7 +221,7 @@ export default function HomeHowItWorksSection() {
               <h3 className="text-2xl font-normal mb-3 text-white">{title}</h3>
               <p className="text-gray-400 leading-relaxed">{text}</p>
               <div className="w-full mt-auto pt-7">
-                {rows ? <Rows rows={rows} /> : <ReuseDemo />}
+                {Demo ? <Demo /> : <Rows rows={rows} />}
               </div>
             </div>
           ))}
