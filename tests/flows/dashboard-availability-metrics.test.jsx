@@ -1,7 +1,14 @@
+import { useDashboardDayProjection } from '../../src/pages/dashboard/hooks/useDashboardDayProjection';
+import { fetchDashboardDayProjection } from '../../src/pages/dashboard/api/dashboardReportingApi';
+import { useFeedback } from '../../src/feedback/useFeedback';
+import { dismissFeedback, getFeedbackState } from '../../src/feedback/feedbackStore';
+import { ptBR } from '../../src/feedback/messages/ptBR';
 import { act, renderHook } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { useDashboardProfessionalMutations } from '../../src/pages/dashboard/hooks/useDashboardProfessionalMutations';
 import { updateProfessionalWithAvailability } from '../../src/pages/dashboard/api/dashboardProfessionalsApi';
+
+vi.mock('../../src/pages/dashboard/api/dashboardReportingApi', () => ({ fetchDashboardDayProjection: vi.fn() }));
 
 vi.mock('../../src/pages/dashboard/api/dashboardProfessionalsApi', () => ({
   updateProfessionalWithAvailability: vi.fn().mockResolvedValue({ ok: true }),
@@ -29,4 +36,41 @@ it('refreshes metrics after saving availability and retries only the failed metr
   expect(reloadProfessionals).toHaveBeenCalledTimes(1);
   expect(refreshOverview).toHaveBeenCalledTimes(2);
   expect(updateProfessionalWithAvailability).toHaveBeenCalledTimes(1);
+});
+
+it.each([true, false])('preserves post-action feedback when the other overview result is %s', async (overviewResult) => {
+  while (getFeedbackState().open) dismissFeedback();
+  const previous = Promise.withResolvers();
+  const current = Promise.withResolvers();
+  const data = (date) => ({ dayScheduleMetrics: { day_schedule: { date } }, projectedRevenueMetrics: { projected_revenue_metrics: { date } } });
+  fetchDashboardDayProjection.mockResolvedValueOnce(data('2026-12-21')).mockReturnValueOnce(previous.promise).mockReturnValueOnce(current.promise);
+  const { result } = renderHook(() => {
+    const projection = useDashboardDayProjection({ businessId: 'business', partnerProfessionalId: 'professional', today: '2026-12-20' });
+    const feedback = useFeedback();
+    return { ...projection, afterSavedAction: () => feedback.refreshAfterAction({
+      successKey: 'dashboard.professional_updated',
+      errorKey: 'alerts.action_refresh_failed',
+      refreshSuccessKey: 'alerts.action_refresh_succeeded',
+      isCurrent: () => true,
+      params: { data: ptBR.alerts.action_refresh_targets.overview },
+      refresh: async () => {
+        const outcomes = await Promise.all([Promise.resolve(overviewResult), projection.refreshDayProjection({ silent: true })]);
+        return outcomes.every((value) => value === true);
+      },
+    }) };
+  });
+  await act(async () => {});
+  let action;
+  act(() => { action = result.current.afterSavedAction(); });
+  act(() => dismissFeedback());
+  expect(getFeedbackState().open).toBe(false);
+  act(() => result.current.setProjectionDate('2026-12-22'));
+  await act(async () => current.resolve(data('2026-12-22')));
+  await act(async () => { previous.resolve(data('2026-12-21')); await action; });
+  expect(result.current.dayScheduleMetrics.day_schedule.date).toBe('2026-12-22');
+  expect(getFeedbackState().open).toBe(!overviewResult);
+  if (!overviewResult) expect(getFeedbackState().payload.title).toBe(ptBR.alerts.action_refresh_failed.title);
+  expect(fetchDashboardDayProjection).toHaveBeenCalledTimes(3);
+  while (getFeedbackState().open) dismissFeedback();
+  fetchDashboardDayProjection.mockClear();
 });

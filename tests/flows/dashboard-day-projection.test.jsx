@@ -157,3 +157,69 @@ it('maps a date rejection during a retry to the same specific notice', async () 
   expect(await options.retry.run()).toBe(false);
   expect(options.retry.failure()).toEqual(expect.objectContaining({ title: 'Escolha outra data', retry: undefined }));
 });
+
+it('waits for the new selected date after a post-action refresh is discarded', async () => {
+  const oldRefresh = Promise.withResolvers();
+  const selectedDate = Promise.withResolvers();
+  fetchDashboardDayProjection.mockResolvedValueOnce(data('2026-12-21'))
+    .mockReturnValueOnce(oldRefresh.promise).mockReturnValueOnce(selectedDate.promise);
+  const { result } = renderHook(() => useDashboardDayProjection(base));
+  await act(async () => {});
+  let refresh;
+  let settled = false;
+  act(() => { refresh = result.current.refreshDayProjection({ silent: true }).then((value) => { settled = true; return value; }); });
+  act(() => result.current.setProjectionDate('2026-12-22'));
+  await act(async () => oldRefresh.resolve(data('2026-12-21')));
+  expect(settled).toBe(false);
+  let outcome;
+  await act(async () => { selectedDate.resolve(data('2026-12-22', 200)); outcome = await refresh; });
+  expect(outcome).toBe(true);
+  expect(result.current.dayScheduleMetrics.day_schedule.date).toBe('2026-12-22');
+  expect(result.current.projectedRevenueMetrics.projected_revenue_metrics.projected_revenue).toBe(200);
+  expect(fetchDashboardDayProjection).toHaveBeenCalledTimes(3);
+});
+
+it('reports a genuine failure in the replacement date request', async () => {
+  const oldRefresh = Promise.withResolvers();
+  const selectedDate = Promise.withResolvers();
+  fetchDashboardDayProjection.mockResolvedValueOnce(data('2026-12-21'))
+    .mockReturnValueOnce(oldRefresh.promise).mockReturnValueOnce(selectedDate.promise);
+  const { result } = renderHook(() => useDashboardDayProjection(base));
+  await act(async () => {});
+  let refresh;
+  act(() => { refresh = result.current.refreshDayProjection({ silent: true }); });
+  act(() => result.current.setProjectionDate('2026-12-22'));
+  await act(async () => oldRefresh.resolve(data('2026-12-21')));
+  let outcome;
+  await act(async () => { selectedDate.reject(new Error('network')); outcome = await refresh; });
+  expect(outcome).toBe(false);
+  expect(result.current.projectionFailed).toBe(true);
+  expect(result.current.dayScheduleMetrics).toBeNull();
+  expect(feedback.showSectionFailure).toHaveBeenCalled();
+  expect(fetchDashboardDayProjection).toHaveBeenCalledTimes(3);
+});
+
+it('joins a newer refresh for the same date and stops after leaving its business', async () => {
+  const oldRefresh = Promise.withResolvers();
+  const newerRefresh = Promise.withResolvers();
+  fetchDashboardDayProjection.mockResolvedValueOnce(data('2026-12-21'))
+    .mockReturnValueOnce(oldRefresh.promise).mockReturnValueOnce(newerRefresh.promise)
+    .mockResolvedValueOnce(data('2026-12-21', 900));
+  const { result, rerender } = renderHook(useDashboardDayProjection, { initialProps: base });
+  await act(async () => {});
+  let first;
+  let second;
+  let firstSettled = false;
+  act(() => {
+    first = result.current.refreshDayProjection().then((value) => { firstSettled = true; return value; });
+    second = result.current.refreshDayProjection();
+  });
+  await act(async () => oldRefresh.resolve(data('2026-12-21', 100)));
+  expect(firstSettled).toBe(false);
+  await act(async () => rerender({ ...base, businessId: 'other' }));
+  let outcomes;
+  await act(async () => { newerRefresh.resolve(data('2026-12-21', 200)); outcomes = await Promise.all([first, second]); });
+  expect(outcomes).toEqual([null, null]);
+  expect(result.current.projectedRevenueMetrics.projected_revenue_metrics.projected_revenue).toBe(900);
+  expect(fetchDashboardDayProjection).toHaveBeenCalledTimes(4);
+});

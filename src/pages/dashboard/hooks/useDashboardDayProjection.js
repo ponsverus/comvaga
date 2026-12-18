@@ -41,7 +41,7 @@ export function useDashboardDayProjection({ businessId, today, partnerProfession
     scope.controller?.abort();
     const controller = new AbortController();
     scope.controller = controller;
-    return loadSection(scope.key, {
+    const pending = loadSection(scope.key, {
       announce: !silent,
       load: () => fetchDashboardDayProjection({
         businessId: scope.businessId,
@@ -52,6 +52,8 @@ export function useDashboardDayProjection({ businessId, today, partnerProfession
       apply: (data) => setResult({ key: scope.key, data }),
       isActive: () => scopeRef.current === scope && scope.controller === controller && isActive(),
     });
+    scope.pending = pending;
+    return pending;
   }, [loadSection]);
 
   useEffect(() => {
@@ -66,10 +68,23 @@ export function useDashboardDayProjection({ businessId, today, partnerProfession
     };
   }, [businessId, date, today, partnerProfessionalId, key, load, resetSections]);
 
-  const refreshDayProjection = useCallback((options) => {
+  const refreshDayProjection = useCallback(async (options = {}) => {
     const scope = scopeRef.current;
-    if (!scope || scope.key !== key) return Promise.resolve(null);
-    return load(scope, options);
+    if (!scope || scope.key !== key) return null;
+    const isActive = options.isActive || (() => true);
+    if (!isActive()) return null;
+    let pending = load(scope, options);
+
+    // A date change or a newer refresh owns its own request. Join that request
+    // after a discard so callers receive a confirmed result without another query.
+    while (true) {
+      const result = await pending;
+      const current = scopeRef.current;
+      if (!isActive() || !current || current.businessId !== scope.businessId
+        || current.professionalId !== scope.professionalId) return null;
+      if (result !== null || current.pending === pending) return result;
+      pending = current.pending;
+    }
   }, [key, load]);
 
   const section = sections[key];
