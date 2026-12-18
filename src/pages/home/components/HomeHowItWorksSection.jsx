@@ -113,16 +113,42 @@ function FutureDemo() {
   );
 }
 
+const JOBS = [
+  { name: 'Corte', detail: '40 MIN • R$ 40,00' },
+  { name: 'Barba', detail: '20 MIN • R$ 30,00' },
+  { name: 'Sobrancelha', detail: '15 MIN • R$ 20,00' },
+];
+
 function MultiDemo() {
+  const [selected, setSelected] = useState(['Corte', 'Barba']);
+
+  const toggle = (name) =>
+    setSelected((current) => (current.includes(name) ? current.filter((item) => item !== name) : [...current, name]));
+
   return (
     <>
-      <div className="mb-1 text-xs text-gray-500">Turno do Rafael: 09:00 – 18:00</div>
-      <Rows
-        rows={[
-          ['16:30', 'Termina às 17:35', 'Cabe', null, 'green'],
-          ['17:00', 'Terminaria às 18:05', 'Não cabe', null, 'red'],
-        ]}
-      />
+      {JOBS.map(({ name, detail }) => {
+        const active = selected.includes(name);
+        return (
+          <div key={name} className="flex items-center justify-between gap-3 border-t border-gray-800 py-3">
+            <div>
+              <div className="uppercase text-white">{name}</div>
+              <div className="text-xs text-gray-500">{detail}</div>
+            </div>
+            <button
+              type="button"
+              aria-pressed={active}
+              onClick={() => toggle(name)}
+              className={`rounded-full border px-4 py-2 text-xs uppercase transition-colors ${
+                active ? 'bg-primary border-primary text-black' : 'border-gray-700 text-gray-300 hover:border-primary'
+              }`}
+            >
+              {active ? 'Selecionado' : 'Selecionar'}
+            </button>
+          </div>
+        );
+      })}
+      <Rows rows={[['Margem', 'Uma vez, no fim do bloco', '5 min']]} />
     </>
   );
 }
@@ -133,9 +159,9 @@ const STEPS = [
     title: 'Rotina real',
     text: 'Cada profissional trabalha com seus próprios dias, horários e pausas. A agenda se adapta à rotina individual de cada um, permitindo fluxos de trabalho independentes.',
     rows: [
-      ['Rafael', 'Seg a sáb', '09:00 – 18:00', 'pausa 12:00'],
-      ['Bruno', 'Ter a dom', '12:00 – 20:00', 'pausa 16:00'],
-      ['Diego', 'Seg, qua, sex, sáb', '08:00 – 14:00', 'pausa 11:00'],
+      ['Rafael', 'SEG-SÁB', '09:00 – 18:00', 'PAUSA 12:00'],
+      ['Bruno', 'TER-DOM', '12:00 – 20:00', 'PAUSA 16:00'],
+      ['Diego', 'SEG, QUA, SEX, SÁB', '08:00 – 14:00', 'PAUSA 11:00'],
     ],
   },
   {
@@ -149,9 +175,9 @@ const STEPS = [
     title: 'Zona de calor',
     text: 'Em vez de espalhar clientes aleatoriamente pelo dia, o sistema prioriza horários encostados em agendamentos já confirmados, compactando o expediente e eliminando buracos na agenda.',
     rows: [
-      ['09:00', 'Confirmado', 'Ocupado', null, 'red'],
-      ['09:40', 'Encostado nas 09:00', 'Sugerido primeiro', null, 'solid'],
-      ['14:00', 'Isolado no dia', 'Livre', null, 'green'],
+      ['09:00', 'CONFIRMADO', 'Ocupado', null, 'red'],
+      ['09:40', 'ENCOSTADO 09:00', 'Sugerido primeiro', null, 'solid'],
+      ['14:00', 'ISOLADO NO DIA', 'Livre', null, 'green'],
     ],
   },
   {
@@ -171,9 +197,9 @@ const STEPS = [
     title: 'Controle de conflitos',
     text: 'Por trás de tudo isso está a mesma lógica de integridade usada em bancos de dados relacionais de alta performance, garantindo que dois agendamentos nunca colidam.',
     rows: [
-      ['10:00', 'Primeiro cliente', 'Confirmado', null, 'green'],
-      ['10:00', 'Segundo cliente', 'Indisponível', null, 'red'],
-      ['10:40', 'Próxima vaga livre', 'Disponível', null, 'outline'],
+      ['10:00', 'PRIMEIRO CLIENTE', 'Confirmado', null, 'green'],
+      ['10:00', 'SEGUNDO CLIENTE', 'Indisponível', null, 'red'],
+      ['10:40', 'PRÓXIMA VAGA LIVRE', 'Disponível', null, 'outline'],
     ],
   },
 ];
