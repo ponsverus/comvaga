@@ -96,9 +96,8 @@ const TEAM = [
 function FutureDemo() {
   return (
     <>
-      <Rows rows={[['Equipe', 'Agenda do dia seguinte', '18 agendamentos', null, 'outline']]} />
       {TEAM.map(({ name, percent, width }) => (
-        <div key={name} className="border-t border-gray-800 py-3">
+        <div key={name} className="border-t border-gray-800 py-2.5">
           <div className="flex items-center justify-between gap-3">
             <span className="uppercase text-white">{name}</span>
             <Tag tone="outline">{percent}</Tag>
@@ -108,7 +107,7 @@ function FutureDemo() {
           </div>
         </div>
       ))}
-      <Rows rows={[['Equipe', '62,5% comprometida', 'R$ 810,00', 'receita futura projetada']]} />
+      <Rows rows={[['Equipe', '18 agendamentos · 62,5% comprometida', 'R$ 810,00', 'receita futura projetada']]} />
     </>
   );
 }
