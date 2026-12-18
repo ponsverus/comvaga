@@ -77,7 +77,7 @@ export default function AppointmentsSection({
                   return (
                     <div key={a.id} className="bg-dark-200 border border-gray-800 rounded-custom p-4">
                       <div className="flex items-start justify-between gap-2 mb-1">
-                        <p className="text-base font-normal text-white truncate uppercase">{a.client?.name || '—'}</p>
+                        <p className="text-sm font-normal text-white truncate uppercase">{a.client?.name || '—'}</p>
                         <div className="shrink-0">
                           {isCancel ? <div className="uppercase px-3 py-1 rounded-button text-sm bg-red-500/20 text-red-300">Cancelado</div>
                             : isDone ? <div className="uppercase px-3 py-1 rounded-button text-sm bg-green-500/20 text-green-400">Concluído</div>
