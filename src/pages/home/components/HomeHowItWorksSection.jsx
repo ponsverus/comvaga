@@ -83,7 +83,7 @@ function ReuseDemo() {
           </button>
         ))}
       </div>
-      <Rows rows={selected.times.map((time) => [time, <span key="reused" className="inline-flex items-center gap-1"><ZapIcon className="w-3 h-3 text-primary" /> Reaproveitado</span>, `${selected.minutes} min`, null, 'outline'])} />
+      <Rows rows={selected.times.map((time) => [time, <span key="reused" className="inline-flex items-center gap-1"><ZapIcon className="w-3 h-3 text-primary" /> REAPROVEITADO</span>, `${selected.minutes} min`, null, 'outline'])} />
     </>
   );
 }
@@ -109,6 +109,20 @@ function FutureDemo() {
         </div>
       ))}
       <Rows rows={[['Equipe', '18 agendamentos · 65,0% comprometida', 'R$ 810,00', 'receita futura projetada']]} />
+    </>
+  );
+}
+
+function MultiDemo() {
+  return (
+    <>
+      <div className="mb-1 text-xs text-gray-500">Turno do Rafael: 09:00 – 18:00</div>
+      <Rows
+        rows={[
+          ['16:30', 'Termina às 17:35', 'Cabe', null, 'green'],
+          ['17:00', 'Terminaria às 18:05', 'Não cabe', null, 'red'],
+        ]}
+      />
     </>
   );
 }
@@ -143,13 +157,8 @@ const STEPS = [
   {
     num: '04',
     title: 'Agendamento múltiplo sequencial',
-    text: 'Quando o cliente seleciona mais de um trabalho, o sistema soma o tempo de cada um, adiciona a margem operacional entre atendimentos e só confirma se o bloco inteiro couber no turno do profissional.',
-    rows: [
-      ['Corte', 'Trabalho 1', '40 min'],
-      ['Margem', 'Entre os trabalhos', '10 min'],
-      ['Barba', 'Trabalho 2', '20 min'],
-      ['Bloco', 'Cabe no turno', '70 min', null, 'solid'],
-    ],
+    text: 'Quando o cliente seleciona mais de um trabalho, o sistema soma o tempo de cada um, adiciona a margem operacional no fim do bloco e o trata como um único agendamento, só confirmando se o bloco inteiro couber no turno do profissional.',
+    Demo: MultiDemo,
   },
   {
     num: '05',
