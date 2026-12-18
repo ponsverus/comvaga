@@ -43,14 +43,14 @@ function Rows({ rows }) {
     <div key={`${label}-${detail}`} className="flex items-center justify-between gap-3 border-t border-gray-800 py-3">
       <div>
         <div className="uppercase text-white">{label}</div>
-        <div className="text-xs text-gray-500">{detail}</div>
+        <div className="text-xs uppercase text-gray-500">{detail}</div>
       </div>
       {tone ? (
         <Tag tone={tone}>{value}</Tag>
       ) : (
         <div className="text-right">
           <div className="text-xl text-white">{value}</div>
-          {extra && <div className="text-xs text-gray-500">{extra}</div>}
+          {extra && <div className="text-xs uppercase text-gray-500">{extra}</div>}
         </div>
       )}
     </div>
@@ -83,7 +83,7 @@ function ReuseDemo() {
           </button>
         ))}
       </div>
-      <Rows rows={selected.times.map((time) => [time, <span key="reused" className="inline-flex items-center gap-1"><ZapIcon className="w-3 h-3 text-primary" /> REAPROVEITADO</span>, `${selected.minutes} min`, null, 'outline'])} />
+      <Rows rows={selected.times.map((time) => [time, <span key="reused" className="inline-flex items-center gap-1"><ZapIcon className="w-3 h-3 text-primary" /> Reaproveitado</span>, `${selected.minutes} min`, null, 'outline'])} />
     </>
   );
 }
@@ -108,7 +108,7 @@ function FutureDemo() {
           </div>
         </div>
       ))}
-      <Rows rows={[['Equipe', '22 AGENDAMENTOS', 'R$ 870,00', 'RECEITA PROJETADA']]} />
+      <Rows rows={[['Equipe', '22 agendamentos', 'R$ 870,00', 'Receita projetada']]} />
     </>
   );
 }
@@ -158,9 +158,9 @@ const STEPS = [
     title: 'Rotina real',
     text: 'Cada profissional trabalha com seus próprios dias, horários e pausas. A agenda se adapta à rotina individual de cada um, permitindo fluxos de trabalho independentes.',
     rows: [
-      ['Rafael', 'SEG-SÁB', '09:00 – 18:00', 'PAUSA 12:00'],
-      ['Bruno', 'TER-DOM', '12:00 – 20:00', 'PAUSA 16:00'],
-      ['Diego', 'SEG, QUA, SEX, SÁB', '08:00 – 14:00', 'PAUSA 11:00'],
+      ['Rafael', 'Seg-sáb', '09:00 – 18:00', 'Pausa 12:00'],
+      ['Bruno', 'Ter-dom', '12:00 – 20:00', 'Pausa 16:00'],
+      ['Diego', 'Seg, qua, sex, sáb', '08:00 – 14:00', 'Pausa 11:00'],
     ],
   },
   {
@@ -174,9 +174,9 @@ const STEPS = [
     title: 'Zona de calor',
     text: 'Em vez de espalhar clientes aleatoriamente pelo dia, o sistema prioriza horários encostados em agendamentos já confirmados, compactando o expediente e eliminando buracos na agenda.',
     rows: [
-      ['09:00', 'CONFIRMADO', 'Ocupado', null, 'green'],
-      ['09:40', 'ENCOSTADO 09:00', 'Sugerido primeiro', null, 'solid'],
-      ['14:00', 'BAIXA PRIORIDADE', 'Livre', null, 'outline'],
+      ['09:00', 'Confirmado', 'Ocupado', null, 'green'],
+      ['09:40', 'Encostado 09:00', 'Sugerido primeiro', null, 'solid'],
+      ['14:00', 'Baixa prioridade', 'Livre', null, 'outline'],
     ],
   },
   {
@@ -196,9 +196,9 @@ const STEPS = [
     title: 'Controle de conflitos',
     text: 'Por trás de tudo isso está a mesma lógica de integridade usada em bancos de dados relacionais de alta performance, garantindo que dois agendamentos nunca colidam.',
     rows: [
-      ['10:00', 'PRIMEIRO CLIENTE', 'Confirmado', null, 'green'],
-      ['10:00', 'SEGUNDO CLIENTE', 'Indisponível', null, 'red'],
-      ['10:40', 'VAGA LIVRE', 'Disponível', null, 'outline'],
+      ['10:00', 'Primeiro cliente', 'Confirmado', null, 'green'],
+      ['10:00', 'Segundo cliente', 'Indisponível', null, 'red'],
+      ['10:40', 'Vaga livre', 'Disponível', null, 'outline'],
     ],
   },
 ];
