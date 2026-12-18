@@ -38,7 +38,7 @@ function Tag({ tone, children }) {
 }
 
 function Rows({ rows }) {
-  return rows.map(([label, detail, value, extra, tone, valueClass = 'text-white']) => (
+  return rows.map(([label, detail, value, extra, tone]) => (
     <div key={`${label}-${detail}`} className="flex items-center justify-between gap-3 border-t border-gray-800 py-3">
       <div>
         <div className="uppercase text-white">{label}</div>
@@ -48,7 +48,7 @@ function Rows({ rows }) {
         <Tag tone={tone}>{value}</Tag>
       ) : (
         <div className="text-right">
-          <div className={`text-xl ${valueClass}`}>{value}</div>
+          <div className="text-xl text-white">{value}</div>
           {extra && <div className="text-xs text-gray-500">{extra}</div>}
         </div>
       )}
@@ -96,7 +96,7 @@ const TEAM = [
 function FutureDemo() {
   return (
     <>
-      <Rows rows={[['Amanhã', 'Agenda do dia seguinte', '18 agendamentos', null, 'outline']]} />
+      <Rows rows={[['Equipe', 'Agenda do dia seguinte', '18 agendamentos', null, 'outline']]} />
       {TEAM.map(({ name, percent, width }) => (
         <div key={name} className="border-t border-gray-800 py-3">
           <div className="flex items-center justify-between gap-3">
@@ -108,7 +108,7 @@ function FutureDemo() {
           </div>
         </div>
       ))}
-      <Rows rows={[['Equipe', '62,5% comprometida', 'R$ 810,00', 'receita futura projetada', null, 'text-green-400']]} />
+      <Rows rows={[['Equipe', '62,5% comprometida', 'R$ 810,00', 'receita futura projetada']]} />
     </>
   );
 }
@@ -135,9 +135,9 @@ const STEPS = [
     title: 'Zona de calor',
     text: 'Em vez de espalhar clientes aleatoriamente pelo dia, o sistema prioriza horários encostados em agendamentos já confirmados, compactando o expediente e eliminando buracos na agenda.',
     rows: [
-      ['09:00', 'Confirmado', 'Ocupado', null, 'red'],
+      ['09:00', 'Confirmado', 'Ocupado', null, 'outline'],
       ['09:40', 'Encostado nas 09:00', 'Sugerido primeiro', null, 'solid'],
-      ['14:00', 'Isolado no dia', 'Livre', null, 'green'],
+      ['14:00', 'Isolado no dia', 'Livre', null, 'outline'],
     ],
   },
   {
