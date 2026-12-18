@@ -24,6 +24,7 @@ export function useSectionLoads() {
       } catch (error) {
         if (!isCurrent()) return null;
         if (handleError?.(error)) return null;
+        request.error = error;
         console.warn('Falha ao carregar área:', key, error);
         return false;
       }
@@ -33,7 +34,7 @@ export function useSectionLoads() {
     setSections((current) => ({ ...current, [key]: { status: 'loading' } }));
     return retry().then((result) => {
       if (result === false && isCurrent()) {
-        setSections((current) => ({ ...current, [key]: { status: 'failed', announce, sequence: request.sequence, retry, isCurrent } }));
+        setSections((current) => ({ ...current, [key]: { status: 'failed', error: request.error, getError: () => request.error, announce, sequence: request.sequence, retry, isCurrent } }));
       }
       return result;
     });

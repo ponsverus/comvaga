@@ -10,7 +10,7 @@ function formatDisplay(iso) {
   return `${String(p.day).padStart(2, '0')}.${String(p.month).padStart(2, '0')}.${p.year}`;
 }
 
-export default function DatePicker({ value, onChange, todayISO, minDateISO }) {
+export default function DatePicker({ value, onChange, todayISO, minDateISO, maxDateISO }) {
 
   const today = parseISO(todayISO);
   const selected = parseISO(value);
@@ -72,9 +72,13 @@ export default function DatePicker({ value, onChange, todayISO, minDateISO }) {
     }
   }
 
+  function isOutsideRange(date) {
+    return Boolean((minDateISO && date < minDateISO) || (maxDateISO && date > maxDateISO));
+  }
+
   function selectDay(day) {
     const date = toISO(viewYear, viewMonth, day);
-    if (minDateISO && date < minDateISO) return;
+    if (isOutsideRange(date)) return;
     onChange(date);
     setOpen(false);
   }
@@ -136,7 +140,8 @@ export default function DatePicker({ value, onChange, todayISO, minDateISO }) {
 
           if (day === null) return <div key={`e-${i}`} />;
 
-          const disabled = Boolean(minDateISO && toISO(viewYear, viewMonth, day) < minDateISO);
+          const dayISO = toISO(viewYear, viewMonth, day);
+          const disabled = isOutsideRange(dayISO);
 
           const isSelected =
             selected &&
@@ -177,13 +182,15 @@ export default function DatePicker({ value, onChange, todayISO, minDateISO }) {
 
           <button
             type="button"
+            disabled={isOutsideRange(todayISO)}
             onClick={() => {
+              if (isOutsideRange(todayISO)) return;
               onChange(todayISO);
               setViewYear(today.year);
               setViewMonth(today.month);
               setOpen(false);
             }}
-            className="w-full py-2 rounded-full border border-gray-700 bg-dark-200 text-gray-300 text-sm font-normal uppercase hover:border-gray-500 hover:text-white transition-colors"
+            className="w-full py-2 rounded-full border border-gray-700 bg-dark-200 text-gray-300 text-sm font-normal uppercase hover:border-gray-500 hover:text-white transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >
             Hoje
           </button>

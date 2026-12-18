@@ -60,6 +60,7 @@ function ProfessionalCountPill({ label, value, tone = 'text-white', border = 'bo
 export default function DaySchedule({
   isOwner,
   date,
+  maxDate,
   onDateChange,
   today,
   failed,
@@ -111,7 +112,7 @@ export default function DaySchedule({
         <div>
           <h3 className="text-lg font-normal uppercase">Agenda do dia</h3>
         </div>
-        <DatePicker value={date} onChange={onDateChange} todayISO={today} minDateISO={today} />
+        <DatePicker value={date} onChange={onDateChange} todayISO={today} minDateISO={today} maxDateISO={maxDate} />
       </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-start">

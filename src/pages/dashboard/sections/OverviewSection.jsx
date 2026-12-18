@@ -71,6 +71,7 @@ export default function OverviewSection({
   periodMetricsLoading,
   periodProfessionalRevenue,
   projectionDate,
+  projectionMaxDate,
   setProjectionDate,
   projectionFailed,
   dayScheduleMetrics,
@@ -102,6 +103,7 @@ export default function OverviewSection({
       )}
       <DaySchedule
         date={projectionDate}
+        maxDate={projectionMaxDate}
         onDateChange={setProjectionDate}
         today={today}
         failed={projectionFailed}
@@ -111,6 +113,7 @@ export default function OverviewSection({
       />
       <ProjectedRevenue
         date={projectionDate}
+        maxDate={projectionMaxDate}
         onDateChange={setProjectionDate}
         today={today}
         failed={projectionFailed}
