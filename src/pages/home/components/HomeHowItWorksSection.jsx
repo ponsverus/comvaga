@@ -38,7 +38,7 @@ function Tag({ tone, children }) {
 }
 
 function Rows({ rows }) {
-  return rows.map(([label, detail, value, extra, tone]) => (
+  return rows.map(([label, detail, value, extra, tone, valueClass = 'text-white']) => (
     <div key={`${label}-${detail}`} className="flex items-center justify-between gap-3 border-t border-gray-800 py-3">
       <div>
         <div className="uppercase text-white">{label}</div>
@@ -48,7 +48,7 @@ function Rows({ rows }) {
         <Tag tone={tone}>{value}</Tag>
       ) : (
         <div className="text-right">
-          <div className="text-xl text-white">{value}</div>
+          <div className={`text-xl ${valueClass}`}>{value}</div>
           {extra && <div className="text-xs text-gray-500">{extra}</div>}
         </div>
       )}
@@ -82,7 +82,7 @@ function ReuseDemo() {
           </button>
         ))}
       </div>
-      <Rows rows={selected.times.map((time) => [time, '↻ Horário reaberto', `${selected.minutes} min`, null, 'outline'])} />
+      <Rows rows={selected.times.map((time) => [time, '↻ Reaproveitado', `${selected.minutes} min`, null, 'outline'])} />
     </>
   );
 }
@@ -108,7 +108,7 @@ function FutureDemo() {
           </div>
         </div>
       ))}
-      <Rows rows={[['Equipe', '62,5% comprometida', 'R$ 810,00', 'receita futura projetada']]} />
+      <Rows rows={[['Equipe', '62,5% comprometida', 'R$ 810,00', 'receita futura projetada', null, 'text-green-400']]} />
     </>
   );
 }
@@ -127,7 +127,7 @@ const STEPS = [
   {
     num: '02',
     title: 'Futuro',
-    text: 'Pule a contagem manual de horários para prever seus resultados. A Comvaga calcula automaticamente quanto da agenda do dia seguinte já está comprometida, em %, e o valor exato da receita futura projetada.',
+    text: 'Pule a contagem manual de horários para prever seus resultados. A Comvaga calcula automaticamente o volume da sua agenda preenchida e o valor exato em receita.',
     Demo: FutureDemo,
   },
   {
@@ -135,9 +135,9 @@ const STEPS = [
     title: 'Zona de calor',
     text: 'Em vez de espalhar clientes aleatoriamente pelo dia, o sistema prioriza horários encostados em agendamentos já confirmados, compactando o expediente e eliminando buracos na agenda.',
     rows: [
-      ['09:00', 'Confirmado', 'Ocupado', null, 'outline'],
+      ['09:00', 'Confirmado', 'Ocupado', null, 'red'],
       ['09:40', 'Encostado nas 09:00', 'Sugerido primeiro', null, 'solid'],
-      ['14:00', 'Isolado no dia', 'Livre', null, 'outline'],
+      ['14:00', 'Isolado no dia', 'Livre', null, 'green'],
     ],
   },
   {
@@ -154,7 +154,7 @@ const STEPS = [
   {
     num: '05',
     title: 'Reaproveitamento inteligente',
-    text: 'Cancelou? O sistema reage em milissegundos e redistribui a janela vaga na vitrine como novas oportunidades: um horário de 60 minutos pode ser reservado inteiro ou virar três de 20 ou dois de 30, sempre identificado com um ícone discreto para o cliente.',
+    text: 'Cancelou? O sistema reage em milissegundos e redistribui a janela vaga na vitrine como novas oportunidades: um horário de 60 minutos pode ser reservado inteiro ou dois de 30 ou virar três de 20, sempre identificado com um ícone discreto para o cliente.',
     Demo: ReuseDemo,
   },
   {
@@ -164,7 +164,7 @@ const STEPS = [
     rows: [
       ['10:00', 'Primeiro cliente', 'Confirmado', null, 'green'],
       ['10:00', 'Segundo cliente', 'Indisponível', null, 'red'],
-      ['10:40', 'Próxima opção livre', 'Disponível', null, 'outline'],
+      ['10:40', 'Próxima vaga livre', 'Disponível', null, 'outline'],
     ],
   },
 ];
