@@ -108,15 +108,15 @@ function FutureDemo() {
           </div>
         </div>
       ))}
-      <Rows rows={[['Equipe', '18 agendamentos · 65,0% comprometida', 'R$ 810,00', 'receita futura projetada']]} />
+      <Rows rows={[['Equipe', '22 AGENDAMENTOS', 'R$ 810,00', 'RECEITA PROJETADA']]} />
     </>
   );
 }
 
 const JOBS = [
-  { name: 'Corte', detail: '40 MIN • R$ 40,00' },
-  { name: 'Barba', detail: '20 MIN • R$ 30,00' },
-  { name: 'Sobrancelha', detail: '15 MIN • R$ 20,00' },
+  { name: 'Corte'},
+  { name: 'Barba'},
+  { name: 'Sobrancelha' },
 ];
 
 function MultiDemo() {
@@ -148,7 +148,6 @@ function MultiDemo() {
           </div>
         );
       })}
-      <Rows rows={[['Margem', 'Uma vez, no fim do bloco', '5 min']]} />
     </>
   );
 }
