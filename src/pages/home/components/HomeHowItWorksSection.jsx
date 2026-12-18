@@ -22,6 +22,130 @@ function useAnimateOnView(threshold = 0.6) {
   return [ref, active];
 }
 
+const TAGS = {
+  solid: 'bg-primary border-primary text-black',
+  outline: 'border-primary text-primary',
+  green: 'bg-green-500/10 border-transparent text-green-400',
+  red: 'bg-red-500/10 border-transparent text-red-400',
+};
+
+function Tag({ tone, children }) {
+  return (
+    <span className={`inline-block whitespace-nowrap rounded-full border px-3 py-1 text-xs uppercase ${TAGS[tone]}`}>
+      {children}
+    </span>
+  );
+}
+
+function Rows({ rows }) {
+  return rows.map(([label, detail, value, extra, tone]) => (
+    <div key={`${label}-${detail}`} className="flex items-center justify-between gap-3 border-t border-gray-800 py-3">
+      <div>
+        <div className="uppercase text-white">{label}</div>
+        <div className="text-xs text-gray-500">{detail}</div>
+      </div>
+      {tone ? (
+        <Tag tone={tone}>{value}</Tag>
+      ) : (
+        <div className="text-right">
+          <div className="text-xl text-white">{value}</div>
+          {extra && <div className="text-xs text-gray-500">{extra}</div>}
+        </div>
+      )}
+    </div>
+  ));
+}
+
+const SPLITS = [
+  { label: '1 de 60', minutes: 60, times: ['10:50'] },
+  { label: '2 de 30', minutes: 30, times: ['10:50', '11:20'] },
+  { label: '3 de 20', minutes: 20, times: ['10:50', '11:10', '11:30'] },
+];
+
+function ReuseDemo() {
+  const [selected, setSelected] = useState(SPLITS[2]);
+
+  return (
+    <>
+      <div className="flex flex-wrap gap-2 mb-3">
+        {SPLITS.map((split) => (
+          <button
+            key={split.label}
+            type="button"
+            aria-pressed={split === selected}
+            onClick={() => setSelected(split)}
+            className={`rounded-full border px-4 py-2 text-xs uppercase transition-colors ${
+              split === selected ? 'bg-primary border-primary text-black' : 'border-gray-700 text-gray-300 hover:border-primary'
+            }`}
+          >
+            {split.label}
+          </button>
+        ))}
+      </div>
+      <Rows rows={selected.times.map((time) => [time, '↻ Horário reaberto', `${selected.minutes} min`, null, 'outline'])} />
+    </>
+  );
+}
+
+const STEPS = [
+  {
+    num: '01',
+    title: 'Rotina real',
+    text: 'Cada profissional tem seus próprios dias, horários e pausas. A agenda se adapta à rotina de cada um.',
+    rows: [
+      ['Rafael', 'Seg a sáb', '09:00 – 18:00', 'pausa 12:00'],
+      ['Bruno', 'Ter a dom', '12:00 – 20:00', 'pausa 16:00'],
+      ['Diego', 'Seg, qua, sex, sáb', '08:00 – 14:00', 'pausa 11:00'],
+    ],
+  },
+  {
+    num: '02',
+    title: 'Futuro',
+    text: 'A Comvaga calcula o volume da agenda e o valor em receita, sem soma manual.',
+    rows: [
+      ['Hoje', '9 agendamentos', 'R$ 385,00'],
+      ['Amanhã', '7 agendamentos', 'R$ 290,00'],
+      ['Quinta', '9 agendamentos', 'R$ 420,00'],
+    ],
+  },
+  {
+    num: '03',
+    title: 'Zona de calor',
+    text: 'O sistema prioriza horários encostados nos já confirmados, compactando o expediente.',
+    rows: [
+      ['09:00', 'Confirmado', 'Ocupado', null, 'outline'],
+      ['09:40', 'Encostado nas 09:00', 'Sugerido primeiro', null, 'solid'],
+      ['14:00', 'Isolado no dia', 'Livre', null, 'outline'],
+    ],
+  },
+  {
+    num: '04',
+    title: 'Agendamento múltiplo',
+    text: 'O sistema soma os trabalhos e a margem, e só confirma se o bloco inteiro couber no turno.',
+    rows: [
+      ['Corte', 'Trabalho 1', '40 min'],
+      ['Margem', 'Entre os trabalhos', '10 min'],
+      ['Barba', 'Trabalho 2', '20 min'],
+      ['Bloco', 'Cabe no turno', '70 min', null, 'solid'],
+    ],
+  },
+  {
+    num: '05',
+    title: 'Reaproveitamento',
+    text: 'Cancelou? A janela volta para a vitrine, inteira ou dividida. Toque para ver.',
+  },
+  {
+    num: '06',
+    title: 'Controle de conflitos',
+    text: 'Dois agendamentos nunca colidem: horário confirmado deixa de estar disponível.',
+    rows: [
+      ['10:00', 'Primeiro cliente', 'Confirmado', null, 'green'],
+      ['10:00', 'Segundo cliente', 'Indisponível', null, 'red'],
+      ['10:40', 'Próxima opção livre', 'Disponível', null, 'outline'],
+    ],
+  },
+];
+
 export default function HomeHowItWorksSection() {
   const [problemTagRef, problemTagActive] = useAnimateOnView();
   const [solvedTagRef, solvedTagActive] = useAnimateOnView();
@@ -66,44 +190,16 @@ export default function HomeHowItWorksSection() {
         </div>
 
         <div className="w-full bg-gray-800 border-y border-gray-800 grid md:grid-cols-2 lg:grid-cols-3 gap-px">
-          {[
-            {
-              num: '01',
-              title: 'Rotina real',
-              text: 'Cada profissional trabalha com seus próprios dias, horários e pausas. A agenda se adapta à rotina individual de cada um, permitindo fluxos de trabalho independentes.',
-            },
-            {
-              num: '02',
-              title: 'Futuro',
-              text: 'Pule a contagem manual de horários para prever seus resultados. A Comvaga calcula automaticamente o volume da sua agenda preenchida e o valor exato em receita.',
-            },
-            {
-              num: '03',
-              title: 'Zona de calor',
-              text: 'Em vez de espalhar clientes aleatoriamente pelo dia, o sistema prioriza horários encostados em agendamentos já confirmados, compactando o expediente e eliminando buracos na agenda.',
-            },
-            {
-              num: '04',
-              title: 'Agendamento múltiplo sequencial',
-              text: 'Quando o cliente seleciona mais de um trabalho, o sistema soma o tempo de cada um, adiciona a margem operacional entre atendimentos e só confirma se o bloco inteiro couber no turno do profissional.',
-            },
-            {
-              num: '05',
-              title: 'Reaproveitamento inteligente',
-              text: 'Cancelou? O sistema reage em milissegundos e redistribui a janela vaga na vitrine como novas oportunidades: um horário de 60 minutos pode ser reservado inteiro ou virar três de 20 ou dois de 30, sempre identificado com um ícone discreto para o cliente.',
-            },
-            {
-              num: '06',
-              title: 'Controle de conflitos',
-              text: 'Por trás de tudo isso está a mesma lógica de integridade usada em bancos de dados relacionais de alta performance, garantindo que dois agendamentos nunca colidam.',
-            },
-          ].map(({ num, title, text }) => (
-            <div key={num} className="bg-dark-100 p-8 md:p-10 flex flex-col px-4 sm:px-8 md:px-10 lg:px-12">
+          {STEPS.map(({ num, title, text, rows }) => (
+            <div key={num} className="bg-dark-100 flex flex-col items-start px-4 py-8 sm:px-8 md:p-10 lg:px-12">
               <div className="w-14 h-14 bg-gradient-to-br from-primary to-yellow-600 rounded-full flex items-center justify-center text-black font-normal text-xl shadow-lg shadow-primary/50 mb-6 shrink-0">
                 {num}
               </div>
               <h3 className="text-2xl font-normal mb-3 text-white">{title}</h3>
               <p className="text-gray-400 leading-relaxed">{text}</p>
+              <div className="w-full mt-auto pt-7">
+                {rows ? <Rows rows={rows} /> : <ReuseDemo />}
+              </div>
             </div>
           ))}
         </div>
