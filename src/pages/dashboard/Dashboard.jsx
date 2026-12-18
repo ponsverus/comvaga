@@ -157,7 +157,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   });
 
   const {
-    projectionDate, setProjectionDate, dayScheduleMetrics, projectedRevenueMetrics,
+    projectionDate, projectionMaxDate, setProjectionDate, dayScheduleMetrics, projectedRevenueMetrics,
     projectionLoading, projectionFailed, refreshDayProjection,
   } = useDashboardDayProjection({ businessId: business?.id, today, partnerProfessionalId });
 
@@ -516,6 +516,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                 periodMetricsLoading={periodMetricsLoading}
                 periodProfessionalRevenue={periodProfessionalRevenue}
                 projectionDate={projectionDate}
+                projectionMaxDate={projectionMaxDate}
                 setProjectionDate={setProjectionDate}
                 projectionFailed={projectionFailed}
                 dayScheduleMetrics={dayScheduleMetrics}

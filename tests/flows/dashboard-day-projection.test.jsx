@@ -5,7 +5,7 @@ import { useDashboardDayProjection } from '../../src/pages/dashboard/hooks/useDa
 import DaySchedule from '../../src/pages/dashboard/components/DaySchedule';
 import ProjectedRevenue from '../../src/pages/dashboard/components/ProjectedRevenue';
 
-const feedback = vi.hoisted(() => ({ showSectionFailure: vi.fn() }));
+const feedback = vi.hoisted(() => ({ showSectionFailure: vi.fn(), showCustom: vi.fn() }));
 vi.mock('../../src/feedback/useFeedback', () => ({ useFeedback: () => feedback }));
 vi.mock('../../src/pages/dashboard/api/dashboardReportingApi', () => ({ fetchDashboardDayProjection: vi.fn() }));
 
@@ -22,7 +22,7 @@ it('loads tomorrow once and both date controls update the same pair', async () =
   fetchDashboardDayProjection.mockImplementation(async ({ dateISO }) => data(dateISO));
   function Pair() {
     const p = useDashboardDayProjection(base);
-    const shared = { date: p.projectionDate, onDateChange: p.setProjectionDate, today: base.today, failed: p.projectionFailed };
+    const shared = { date: p.projectionDate, onDateChange: p.setProjectionDate, today: base.today, maxDate: p.projectionMaxDate, failed: p.projectionFailed };
     return <><DaySchedule {...shared} dayScheduleMetrics={p.dayScheduleMetrics} dayScheduleMetricsLoading={p.projectionLoading} />
       <ProjectedRevenue {...shared} projectedRevenueMetrics={p.projectedRevenueMetrics} projectedRevenueMetricsLoading={p.projectionLoading} /></>;
   }
@@ -122,4 +122,38 @@ it('refreshes the selected date after a mutation without restoring tomorrow', as
   await act(async () => { outcome = await result.current.refreshDayProjection(); });
   expect(outcome).toBe(true);
   expect(fetchDashboardDayProjection).toHaveBeenLastCalledWith(expect.objectContaining({ dateISO: '2026-12-24', professionalId: 'professional' }));
+});
+
+it('accepts day 180 and ignores day 181 without querying again', async () => {
+  fetchDashboardDayProjection.mockImplementation(async ({ dateISO }) => data(dateISO));
+  const { result } = renderHook(() => useDashboardDayProjection(base));
+  await act(async () => {});
+  expect(result.current.projectionMaxDate).toBe('2027-06-18');
+  await act(async () => result.current.setProjectionDate('2027-06-18'));
+  expect(result.current.projectionDate).toBe('2027-06-18');
+  await act(async () => result.current.setProjectionDate('2027-06-19'));
+  expect(result.current.projectionDate).toBe('2027-06-18');
+  expect(fetchDashboardDayProjection).toHaveBeenCalledTimes(2);
+});
+
+it('shows the specific date notice without offering a retry for a rejected date', async () => {
+  fetchDashboardDayProjection.mockRejectedValue(new Error('invalid_projection_date'));
+  const { result } = renderHook(() => useDashboardDayProjection(base));
+  await act(async () => {});
+  expect(result.current.projectionFailed).toBe(true);
+  expect(feedback.showSectionFailure).not.toHaveBeenCalled();
+  expect(feedback.showCustom).toHaveBeenCalledWith(expect.objectContaining({
+    title: 'Escolha outra data',
+    body: 'Selecione uma data entre hoje e os próximos 180 dias para consultar a agenda e a receita prevista.',
+  }));
+  expect(feedback.showCustom.mock.calls[0][0].retry).toBeUndefined();
+});
+
+it('maps a date rejection during a retry to the same specific notice', async () => {
+  fetchDashboardDayProjection.mockRejectedValueOnce(new Error('network')).mockRejectedValueOnce(new Error('invalid_projection_date'));
+  renderHook(() => useDashboardDayProjection(base));
+  await act(async () => {});
+  const options = feedback.showSectionFailure.mock.calls[0][1];
+  expect(await options.retry.run()).toBe(false);
+  expect(options.retry.failure()).toEqual(expect.objectContaining({ title: 'Escolha outra data', retry: undefined }));
 });

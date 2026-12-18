@@ -28,6 +28,7 @@ function ProfessionalInfoPill({ label, value, tone = 'text-white', border = 'bor
 export default function ProjectedRevenue({
   isOwner,
   date,
+  maxDate,
   onDateChange,
   today,
   failed,
@@ -44,7 +45,7 @@ export default function ProjectedRevenue({
         <div>
           <h3 className="text-lg font-normal uppercase">Receita projetada</h3>
         </div>
-        <DatePicker value={date} onChange={onDateChange} todayISO={today} minDateISO={today} />
+        <DatePicker value={date} onChange={onDateChange} todayISO={today} minDateISO={today} maxDateISO={maxDate} />
       </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start">

@@ -4,27 +4,38 @@ import { useSectionLoads } from '../../../shared/hooks/useSectionLoads';
 import { useSectionLoadFeedback } from '../../../feedback/useSectionLoadFeedback';
 import { ptBR } from '../../../feedback/messages/ptBR';
 
-function followingDay(today) {
+function isInvalidProjectionDate(error) {
+  return error?.message === 'invalid_projection_date';
+}
+
+function projectionRetryFailure(error) {
+  return isInvalidProjectionDate(error)
+    ? { ...ptBR.dashboard.projection_date_invalid, retry: undefined }
+    : ptBR.alerts.section_refresh_failed;
+}
+
+function offsetDate(today, days) {
   if (!today) return '';
   const date = new Date(`${today}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + 1);
+  date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }
 
 export function useDashboardDayProjection({ businessId, today, partnerProfessionalId }) {
   const [selection, setSelection] = useState(null);
+  const maxDate = offsetDate(today, 180);
   const date = selection?.businessId === businessId && selection?.professionalId === partnerProfessionalId
     ? (selection.date < today ? today : selection.date)
-    : followingDay(today);
+    : offsetDate(today, 1);
   const [result, setResult] = useState(null);
   const { sections, loadSection, resetSections } = useSectionLoads();
   const scopeRef = useRef(null);
   const key = `${businessId}:${partnerProfessionalId || ''}:${date}:${today}`;
 
   const selectDate = useCallback((value) => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < today) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < today || value > maxDate) return;
     setSelection({ businessId, professionalId: partnerProfessionalId, date: value });
-  }, [businessId, partnerProfessionalId, today]);
+  }, [businessId, partnerProfessionalId, today, maxDate]);
 
   const load = useCallback((scope, { isActive = () => true, silent = false } = {}) => {
     scope.controller?.abort();
@@ -62,10 +73,16 @@ export function useDashboardDayProjection({ businessId, today, partnerProfession
   }, [key, load]);
 
   const section = sections[key];
-  useSectionLoadFeedback(section?.announce !== false ? section : null, ptBR.dashboard.day_projection_load_error);
+  const invalidDate = isInvalidProjectionDate(section?.error);
+  useSectionLoadFeedback(
+    section?.announce !== false ? section : null,
+    invalidDate ? ptBR.dashboard.projection_date_invalid : ptBR.dashboard.day_projection_load_error,
+    { retryable: !invalidDate, failure: projectionRetryFailure },
+  );
   const ready = section?.status === 'ready' && result?.key === key;
   return {
     projectionDate: date,
+    projectionMaxDate: maxDate,
     setProjectionDate: selectDate,
     dayScheduleMetrics: ready ? result.data.dayScheduleMetrics : null,
     projectedRevenueMetrics: ready ? result.data.projectedRevenueMetrics : null,
