@@ -174,9 +174,9 @@ const STEPS = [
     title: 'Zona de calor',
     text: 'Em vez de espalhar clientes aleatoriamente pelo dia, o sistema prioriza horários encostados em agendamentos já confirmados, compactando o expediente e eliminando buracos na agenda.',
     rows: [
-      ['09:00', 'CONFIRMADO', 'Ocupado', null, 'red'],
+      ['09:00', 'CONFIRMADO', 'Ocupado', null, 'green'],
       ['09:40', 'ENCOSTADO 09:00', 'Sugerido primeiro', null, 'solid'],
-      ['14:00', 'BAIXA PRIORIDADE', 'Livre', null, 'green'],
+      ['14:00', 'BAIXA PRIORIDADE', 'Livre', null, 'outline'],
     ],
   },
   {
