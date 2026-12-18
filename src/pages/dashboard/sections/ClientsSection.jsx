@@ -30,17 +30,17 @@ function ClientCard({ client, itemLabel, onBookForClient }) {
       </div>
 
       <div className="mb-4 space-y-3">
-        <div className="text-xs text-gray-500 uppercase mb-3">Último agendamento</div>
+        <div className="text-sm text-gray-500 uppercase mb-3">Último agendamento</div>
         <div className="min-w-0">
           <div className="text-primary text-sm leading-snug break-words">{client.latest_service_name || <span className="uppercase">{itemLabel || 'Serv'}</span>}</div>
         </div>
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div className="min-w-0">
-            <div className="uppercase text-xs text-gray-500 mb-1">Data</div>
+            <div className="uppercase text-sm text-gray-500 mb-1">Data</div>
             <div className="text-white truncate">{formatDateBR(client.latest_date, 'Selecionar')}</div>
           </div>
           <div className="min-w-0">
-            <div className="uppercase text-xs text-gray-500 mb-1">Valor</div>
+            <div className="uppercase text-sm text-gray-500 mb-1">Valor</div>
             <div className="text-white truncate">R$ {formatMoneyBR(client.latest_price)}</div>
           </div>
         </div>

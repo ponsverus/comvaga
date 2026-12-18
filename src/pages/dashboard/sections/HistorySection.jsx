@@ -99,17 +99,17 @@ export default function HistorySection({
             return (
               <div key={a.id} className={`bg-dark-200 border rounded-custom p-4 ${isCancel ? 'border-red-500/30' : 'border-gray-800'}`}>
                 <div className="flex items-start justify-between gap-2 mb-1">
-                  <p className="text-sm font-normal text-white truncate uppercase">{a.client?.name || '—'}</p>
-                  <div className={`uppercase px-3 py-1 rounded-button text-xs shrink-0 ${isCancel ? 'bg-red-500/20 border border-red-500/50 text-red-300' : isDone ? 'bg-green-500/20 border border-green-500/50 text-green-300' : 'bg-blue-500/20 border border-blue-500/50 text-blue-300'}`}>
+                  <p className="text-base font-normal text-white truncate uppercase">{a.client?.name || '—'}</p>
+                  <div className={`uppercase px-3 py-1 rounded-button text-sm shrink-0 ${isCancel ? 'bg-red-500/20 border border-red-500/50 text-red-300' : isDone ? 'bg-green-500/20 border border-green-500/50 text-green-300' : 'bg-blue-500/20 border border-blue-500/50 text-blue-300'}`}>
                     {isCancel ? 'Cancelado' : isDone ? 'Concluído' : 'Agendado'}
                   </div>
                 </div>
-                <p className="text-xs text-gray-500 truncate mb-0.5 uppercase">Prof: {a.professionals?.name || '—'}</p>
-                <p className="text-xs text-primary truncate mb-3">{a.services?.name || '—'}</p>
+                <p className="text-sm text-gray-500 truncate mb-0.5 uppercase">Prof: {a.professionals?.name || '—'}</p>
+                <p className="text-sm text-primary truncate mb-3">{a.services?.name || '—'}</p>
                 <div className="grid grid-cols-3 gap-4 mb-4">
-                  <div><div className="uppercase text-xs text-gray-500">Data</div><div className="text-xs">{formatDateBR(getAppointmentDate(a), 'Selecionar')}</div></div>
-                  <div><div className="uppercase text-xs text-gray-500">Horário</div><div className="text-xs">{getAppointmentStartTime(a)}</div></div>
-                  <div><div className="uppercase text-xs text-gray-500">Valor</div><div className="text-xs">R$ {formatMoneyBR(actualPrice)}</div></div>
+                  <div><div className="uppercase text-sm text-gray-500">Data</div><div className="text-sm">{formatDateBR(getAppointmentDate(a), 'Selecionar')}</div></div>
+                  <div><div className="uppercase text-sm text-gray-500">Horário</div><div className="text-sm">{getAppointmentStartTime(a)}</div></div>
+                  <div><div className="uppercase text-sm text-gray-500">Valor</div><div className="text-sm">R$ {formatMoneyBR(actualPrice)}</div></div>
                 </div>
                 <button
                   type="button"
