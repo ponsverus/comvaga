@@ -77,20 +77,20 @@ export default function AppointmentsSection({
                   return (
                     <div key={a.id} className="bg-dark-200 border border-gray-800 rounded-custom p-4">
                       <div className="flex items-start justify-between gap-2 mb-1">
-                        <p className="text-sm font-normal text-white truncate uppercase">{a.client?.name || '—'}</p>
+                        <p className="text-base font-normal text-white truncate uppercase">{a.client?.name || '—'}</p>
                         <div className="shrink-0">
-                          {isCancel ? <div className="uppercase px-3 py-1 rounded-button text-xs bg-red-500/20 text-red-300">Cancelado</div>
-                            : isDone ? <div className="uppercase px-3 py-1 rounded-button text-xs bg-green-500/20 text-green-400">Concluído</div>
-                            : isFuture ? <div className="uppercase px-3 py-1 rounded-button text-xs bg-yellow-500/20 text-yellow-300">Futuro</div>
-                            : <div className="uppercase px-3 py-1 rounded-button text-xs bg-blue-500/20 text-blue-400">Agendado</div>}
+                          {isCancel ? <div className="uppercase px-3 py-1 rounded-button text-sm bg-red-500/20 text-red-300">Cancelado</div>
+                            : isDone ? <div className="uppercase px-3 py-1 rounded-button text-sm bg-green-500/20 text-green-400">Concluído</div>
+                            : isFuture ? <div className="uppercase px-3 py-1 rounded-button text-sm bg-yellow-500/20 text-yellow-300">Futuro</div>
+                            : <div className="uppercase px-3 py-1 rounded-button text-sm bg-blue-500/20 text-blue-400">Agendado</div>}
                         </div>
                       </div>
-                      <p className="text-xs text-gray-500 truncate mb-0.5 uppercase">Prof: {a.professionals?.name || '—'}</p>
-                      <p className="text-xs text-primary truncate mb-3">{a.services?.name || '—'}</p>
+                      <p className="text-sm text-gray-500 truncate mb-0.5 uppercase">Prof: {a.professionals?.name || '—'}</p>
+                      <p className="text-sm text-primary truncate mb-3">{a.services?.name || '—'}</p>
                       <div className="grid grid-cols-3 gap-4 mb-4">
-                        <div><div className="uppercase text-xs text-gray-500">Data</div><div className="text-xs">{formatDateBR(getAppointmentDate(a), 'Selecionar')}</div></div>
-                        <div><div className="uppercase text-xs text-gray-500">Horário</div><div className="text-xs">{getAppointmentStartTime(a)}</div></div>
-                        <div><div className="uppercase text-xs text-gray-500">Valor</div><div className="text-xs">R$ {formatMoneyBR(actualPrice)}</div></div>
+                        <div><div className="uppercase text-sm text-gray-500">Data</div><div className="text-sm">{formatDateBR(getAppointmentDate(a), 'Selecionar')}</div></div>
+                        <div><div className="uppercase text-sm text-gray-500">Horário</div><div className="text-sm">{getAppointmentStartTime(a)}</div></div>
+                        <div><div className="uppercase text-sm text-gray-500">Valor</div><div className="text-sm">R$ {formatMoneyBR(actualPrice)}</div></div>
                       </div>
                       {actionCount > 0 && (
                           <div className={`grid grid-cols-1 ${actionCount === 2 ? 'sm:grid-cols-2' : ''} gap-2`}>
