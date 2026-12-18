@@ -176,7 +176,7 @@ const STEPS = [
     rows: [
       ['09:00', 'Confirmado', 'Ocupado', null, 'green'],
       ['09:40', 'Encostado 09:00', 'Sugerido primeiro', null, 'solid'],
-      ['14:00', 'Baixa prioridade', 'Livre', null, 'outline'],
+      ['14:00', 'Sugerido depois', 'Livre', null, 'outline'],
     ],
   },
   {
