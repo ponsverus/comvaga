@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ESLint } from 'eslint';
 
-test('o lint preserva a direção dos imports da aplicação', async () => {
+test('o lint preserva a ordem dos imports do projeto', async () => {
   const eslint = new ESLint();
   const cases = [
     ['src/pages/dashboard/example.js', "import '../../app/useAppSession.js';", 'pageApp'],
