@@ -2,8 +2,9 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import ModalDialog from '../../../shared/ui/ModalDialog';
 import { X } from 'lucide-react';
 
-const GRID_HOURS = Array.from({ length: 24 }, (_, i) => i);
-const GRID_MINUTES = Array.from({ length: 12 }, (_, i) => i * 5);
+const WHEEL_ITEM = 36;
+const WHEEL_HOURS = Array.from({ length: 24 }, (_, i) => i);
+const WHEEL_MINUTES = Array.from({ length: 12 }, (_, i) => i * 5);
 
 export default function TimePicker({ value, onChange, triggerClassName = '' }) {
   const [open, setOpen] = useState(false);
@@ -16,6 +17,9 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
   const titleId = useId();
   const transitionRef = useRef(null);
   const canvasRef = useRef(null);
+  const hourWheelRef = useRef(null);
+  const minuteWheelRef = useRef(null);
+  const settlingRef = useRef(false);
   const dragging = useRef(false);
   const modeRef = useRef('h');
   const hourRef = useRef(8);
@@ -187,6 +191,24 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
     return () => cancelAnimationFrame(frame);
   }, [open, view, draw]);
 
+  useEffect(() => {
+    if (!open || view !== 'grid') return undefined;
+    let settleTimer;
+    const frame = requestAnimationFrame(() => {
+      settlingRef.current = true;
+      if (hourWheelRef.current) hourWheelRef.current.scrollTop = hourRef.current * WHEEL_ITEM;
+      if (minuteWheelRef.current) {
+        minuteWheelRef.current.scrollTop = Math.min(11, Math.round(minuteRef.current / 5)) * WHEEL_ITEM;
+      }
+      settleTimer = setTimeout(() => { settlingRef.current = false; }, 120);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(settleTimer);
+      settlingRef.current = false;
+    };
+  }, [open, view]);
+
   const cancelTransition = useCallback(() => {
     clearTimeout(transitionRef.current);
     transitionRef.current = null;
@@ -236,6 +258,29 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
   function pickMinute(n) {
     setMinute(n);
     minuteRef.current = n;
+  }
+
+  function handleWheelScroll(kind, e) {
+    if (settlingRef.current) return;
+    const index = Math.round(e.currentTarget.scrollTop / WHEEL_ITEM);
+    if (kind === 'h') {
+      const next = Math.min(23, Math.max(0, index));
+      if (next !== hourRef.current) pickHour(next);
+    } else {
+      const next = WHEEL_MINUTES[Math.min(11, Math.max(0, index))];
+      if (next !== minuteRef.current) pickMinute(next);
+    }
+  }
+
+  function handleWheelKey(e) {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const step = e.key === 'ArrowDown' ? WHEEL_ITEM : -WHEEL_ITEM;
+    e.currentTarget.scrollBy({ top: step, behavior: 'smooth' });
+  }
+
+  function scrollWheelTo(e, index) {
+    e.currentTarget.parentElement?.scrollTo?.({ top: index * WHEEL_ITEM, behavior: 'smooth' });
   }
 
   function closePicker() {
@@ -368,37 +413,44 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
             onPointerCancel={cancelTransition}
           />
         ) : (
-          <div className="min-h-[256px]">
-            <div className="mb-1.5 text-xs uppercase tracking-[0.06em] text-[#727272]">Hora</div>
-            <div role="group" aria-label="Hora" className="mb-3 grid grid-cols-6 gap-1.5">
-              {GRID_HOURS.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={hour === n}
-                  onClick={() => pickHour(n)}
-                  className={`cursor-pointer rounded-full border py-[7px] text-[13px] tabular-nums transition-colors ${
-                    hour === n ? 'border-[#d4a017] bg-[#d4a017] text-black' : 'border-[#3a3a3c] bg-transparent text-[#aaa]'
-                  }`}
-                >
-                  {pad(n)}
-                </button>
-              ))}
+          <div className="flex min-h-[256px] flex-col justify-center">
+            <div className="mb-1 flex justify-center gap-2.5 text-xs uppercase tracking-[0.06em] text-[#727272]">
+              <span className="w-[90px] text-center">Hora</span>
+              <span className="w-3" />
+              <span className="w-[90px] text-center">Minutos</span>
             </div>
-            <div className="mb-1.5 text-xs uppercase tracking-[0.06em] text-[#727272]">Minutos</div>
-            <div role="group" aria-label="Minutos" className="grid grid-cols-4 gap-1.5">
-              {GRID_MINUTES.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={minute === n}
-                  onClick={() => pickMinute(n)}
-                  className={`cursor-pointer rounded-full border py-[7px] text-[13px] tabular-nums transition-colors ${
-                    minute === n ? 'border-[#d4a017] bg-[#d4a017] text-black' : 'border-[#3a3a3c] bg-transparent text-[#aaa]'
-                  }`}
-                >
-                  {pad(n)}
-                </button>
+            <div className="relative flex justify-center gap-2.5">
+              <div className="pointer-events-none absolute inset-x-0 top-[72px] h-9 border-y border-[#d4a017]" />
+              {[
+                { kind: 'h', label: 'Hora', ref: hourWheelRef, items: WHEEL_HOURS, selected: hour },
+                { kind: 'm', label: 'Minutos', ref: minuteWheelRef, items: WHEEL_MINUTES, selected: Math.min(11, Math.round(minute / 5)) },
+              ].map(({ kind, label, ref, items, selected }, col) => (
+                <div key={kind} className="contents">
+                  {col === 1 && <span className="self-center text-[28px] text-white">:</span>}
+                  <div
+                    ref={ref}
+                    role="listbox"
+                    tabIndex={0}
+                    aria-label={label}
+                    onScroll={(e) => handleWheelScroll(kind, e)}
+                    onKeyDown={handleWheelKey}
+                    className="h-[180px] w-[90px] snap-y snap-mandatory overflow-y-auto overscroll-contain py-[72px] text-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  >
+                    {items.map((n, index) => (
+                      <div
+                        key={n}
+                        role="option"
+                        aria-selected={kind === 'h' ? hour === n : selected === index}
+                        onClick={(e) => scrollWheelTo(e, index)}
+                        className={`h-9 cursor-pointer snap-center text-[22px] leading-9 tabular-nums transition-colors ${
+                          (kind === 'h' ? hour === n : selected === index) ? 'text-white' : 'text-[#727272]'
+                        }`}
+                      >
+                        {pad(n)}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </div>
