@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import {
   autoUpdate, flip, FloatingFocusManager, FloatingPortal, offset, shift, size,
   useDismiss, useFloating, useInteractions, useRole,
@@ -6,10 +6,16 @@ import {
 
 const EDGE_PADDING = 8;
 
-export default function FloatingPopover({ anchorRef, onClose, id, labelledBy, className, children }) {
+export default function FloatingPopover({ anchorRef, onClose, id, labelledBy, className, matchReferenceWidth = false, maxHeight, children }) {
+  const [portalRoot, setPortalRoot] = useState(null);
   const { refs: { setReference, setFloating }, floatingStyles, context, isPositioned } = useFloating({
     open: true,
-    onOpenChange: (open) => { if (!open) onClose(); },
+    onOpenChange: (open, event, reason) => {
+      if (!open) {
+        if (reason === 'escape-key') event.preventDefault();
+        onClose();
+      }
+    },
     placement: 'bottom-end',
     strategy: 'fixed',
     whileElementsMounted: autoUpdate,
@@ -19,10 +25,11 @@ export default function FloatingPopover({ anchorRef, onClose, id, labelledBy, cl
       shift({ padding: EDGE_PADDING, crossAxis: true }),
       size({
         padding: EDGE_PADDING,
-        apply({ availableWidth, availableHeight, elements }) {
+        apply({ availableWidth, availableHeight, elements, rects }) {
           Object.assign(elements.floating.style, {
+            ...(matchReferenceWidth ? { width: `${rects.reference.width}px` } : {}),
             maxWidth: `${Math.max(0, availableWidth)}px`,
-            maxHeight: `${Math.max(0, availableHeight)}px`,
+            maxHeight: maxHeight ? `min(${maxHeight}, ${Math.max(0, availableHeight)}px)` : `${Math.max(0, availableHeight)}px`,
           });
         },
       }),
@@ -33,11 +40,13 @@ export default function FloatingPopover({ anchorRef, onClose, id, labelledBy, cl
   const { getFloatingProps } = useInteractions([dismiss, role]);
 
   useLayoutEffect(() => {
-    setReference(anchorRef.current);
+    const anchor = anchorRef.current;
+    setReference(anchor);
+    setPortalRoot(anchor?.closest('dialog') || document.body);
   }, [anchorRef, setReference]);
 
   return (
-    <FloatingPortal>
+    <FloatingPortal root={portalRoot}>
       <FloatingFocusManager context={context} modal={false} initialFocus={-1}>
         <div
           ref={setFloating}

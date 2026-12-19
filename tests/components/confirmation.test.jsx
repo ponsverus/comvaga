@@ -22,6 +22,13 @@ describe('BookingConfirmedModal', () => {
     expect(screen.getByText('09:00')).toBeInTheDocument();
     expect(screen.getByText(/16\.11\.2026/)).toBeInTheDocument();
   });
+  it('closes with Escape through the shared dialog', () => {
+    const onClose = vi.fn();
+    render(<BookingConfirmedModal {...defaultProps} open onClose={onClose} />);
+    const dialog = screen.getByRole('dialog', { name: 'Agendado :)' });
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
   it('executa o download do evento quando solicitado', () => {
     const primaryAction = vi.fn();
     render(<BookingConfirmedModal {...defaultProps} calendarActionConfig={{ ...defaultProps.calendarActionConfig, primaryAction }} open />);
