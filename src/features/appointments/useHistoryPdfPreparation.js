@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFeedback } from '../../feedback/useFeedback';
-import { deferPreloadReload, isRecoverableLazyLoadError, reloadCurrentPage, subscribePreloadRecovery } from '../../shared/lib/preloadRecovery';
+import { capturePreloadContext, deferPreloadReload, isRecoverableLazyLoadError, reloadCurrentPage, subscribePreloadRecovery } from '../../shared/lib/preloadRecovery';
 import { loadHistoryPdfRenderer } from './appointmentPdf';
 
 const recoveryNoticeMs = 2000;
@@ -10,9 +10,10 @@ export function useHistoryPdfPreparation(section) {
   const [renderer, setRenderer] = useState(null);
   const [failed, setFailed] = useState(false);
   const alertShown = useRef(false);
+  const contextRef = useRef(() => true);
 
   const showRecoveryNotice = useCallback(() => {
-    if (!deferPreloadReload(recoveryNoticeMs)) return false;
+    if (!contextRef.current() || !deferPreloadReload(recoveryNoticeMs)) return false;
     setFailed(true);
     if (!alertShown.current) {
       alertShown.current = true;
@@ -22,6 +23,7 @@ export function useHistoryPdfPreparation(section) {
   }, [feedback]);
 
   const reportFailure = useCallback((context, error) => {
+    if (!contextRef.current()) return;
     setFailed(true);
     if (showRecoveryNotice() || alertShown.current) return;
     alertShown.current = true;
@@ -39,11 +41,13 @@ export function useHistoryPdfPreparation(section) {
 
   useEffect(() => {
     let active = true;
-    const unsubscribe = subscribePreloadRecovery(showRecoveryNotice);
+    const isCurrent = capturePreloadContext({ pathnameOnly: true });
+    contextRef.current = () => active && isCurrent();
+    const unsubscribe = subscribePreloadRecovery(showRecoveryNotice, { kind: 'pdf', isCurrent: contextRef.current });
     loadHistoryPdfRenderer().then((value) => {
-      if (active) setRenderer(value);
+      if (active && isCurrent()) setRenderer(value);
     }).catch((error) => {
-      if (active) reportFailure('Falha ao preparar o PDF.', error);
+      if (active && isCurrent()) reportFailure('Falha ao preparar o PDF.', error);
     }).finally(unsubscribe);
     return () => { active = false; unsubscribe(); };
   }, [reportFailure, showRecoveryNotice]);

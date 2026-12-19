@@ -1,28 +1,16 @@
 import { lazy } from 'react';
-import { isPreloadReloadPending, isRecoverableLazyLoadError } from '../shared/lib/preloadRecovery';
+import { capturePreloadContext, isPreloadReloadPending, isRecoverableLazyLoadError, loadPreloadModule, requestPreloadReload } from '../shared/lib/preloadRecovery';
 
 const LAZY_RELOAD_STORAGE_KEY = 'comvaga:lazy-route-reload:v1';
 
-function reloadOnceForLazyRoute(key) {
-  if (typeof window === 'undefined' || !key) return false;
-
-  try {
-    if (window.sessionStorage?.getItem(key) === '1') return false;
-    window.sessionStorage?.setItem(key, '1');
-    window.location.reload();
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function lazyRoute(loader, pageName) {
   return lazy(async () => {
+    const isCurrent = capturePreloadContext();
     const reloadKey = typeof window === 'undefined'
       ? null
       : `${LAZY_RELOAD_STORAGE_KEY}:${window.location.pathname}:${pageName}`;
     try {
-      const mod = await loader();
+      const mod = await loadPreloadModule(loader, { kind: 'route', isCurrent, retryKey: reloadKey });
       if (mod?.default) {
         if (reloadKey) {
           try {
@@ -35,8 +23,9 @@ function lazyRoute(loader, pageName) {
       }
       throw new TypeError(`Lazy route "${pageName}" did not return a default export.`);
     } catch (error) {
+      if (!isCurrent()) throw error;
       if (isPreloadReloadPending()) return new Promise(() => {});
-      if (isRecoverableLazyLoadError(error) && reloadOnceForLazyRoute(reloadKey)) {
+      if (isRecoverableLazyLoadError(error) && requestPreloadReload({ kind: 'route', retryKey: reloadKey })) {
         return new Promise(() => {});
       }
       throw error;

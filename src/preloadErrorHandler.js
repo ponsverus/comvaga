@@ -1,5 +1,3 @@
-import { requestPreloadReload } from './shared/lib/preloadRecovery';
+import { handlePreloadError } from './shared/lib/preloadRecovery';
 
-window.addEventListener('vite:preloadError', (event) => {
-  if (requestPreloadReload()) event.preventDefault();
-});
+window.addEventListener('vite:preloadError', handlePreloadError);
