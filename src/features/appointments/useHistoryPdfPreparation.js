@@ -3,7 +3,7 @@ import { useFeedback } from '../../feedback/useFeedback';
 import { deferPreloadReload, isRecoverableLazyLoadError, reloadCurrentPage, subscribePreloadRecovery } from '../../shared/lib/preloadRecovery';
 import { loadHistoryPdfRenderer } from './appointmentPdf';
 
-const recoveryNoticeMs = 1500;
+const recoveryNoticeMs = 2000;
 
 export function useHistoryPdfPreparation(section) {
   const feedback = useFeedback();
