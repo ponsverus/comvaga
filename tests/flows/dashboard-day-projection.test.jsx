@@ -31,10 +31,11 @@ it('loads tomorrow once and both date controls update the same pair', async () =
   expect(fetchDashboardDayProjection).toHaveBeenCalledTimes(1);
   expect(screen.getAllByRole('button', { name: '21.12.2026' })).toHaveLength(2);
   fireEvent.click(screen.getAllByRole('button', { name: '21.12.2026' })[0]);
-  expect(screen.getByRole('button', { name: '19' })).toBeDisabled();
+  expect(await screen.findByRole('button', { name: '19' })).toBeDisabled();
   await act(async () => fireEvent.click(screen.getByRole('button', { name: '22' })));
   expect(screen.getAllByRole('button', { name: '22.12.2026' })).toHaveLength(2);
   fireEvent.click(screen.getAllByRole('button', { name: '22.12.2026' })[1]);
+  await screen.findByRole('button', { name: '23' });
   await act(async () => fireEvent.click(screen.getByRole('button', { name: '23' })));
   expect(screen.getAllByRole('button', { name: '23.12.2026' })).toHaveLength(2);
   expect(fetchDashboardDayProjection).toHaveBeenCalledTimes(3);

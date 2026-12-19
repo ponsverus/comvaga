@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import FloatingPopover from '../../../shared/ui/FloatingPopover';
+import { useId, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const MONTH_NAMES = [
@@ -55,7 +56,7 @@ export default function MonthSelect({ value, onChange, todayISO }) {
   const [viewYear, setViewYear] = useState(selected.year);
 
   const buttonRef = useRef(null);
-  const popoverRef = useRef(null);
+  const triggerId = useId();
 
   const [previousSelection, setPreviousSelection] = useState({ value, todayYear });
   if (previousSelection.value !== value || previousSelection.todayYear !== todayYear) {
@@ -63,24 +64,6 @@ export default function MonthSelect({ value, onChange, todayISO }) {
     setViewYear(selected.year);
   }
 
-
-  useEffect(() => {
-    if (!open) return;
-
-    function handle(event) {
-      if (
-        popoverRef.current &&
-        !popoverRef.current.contains(event.target) &&
-        buttonRef.current &&
-        !buttonRef.current.contains(event.target)
-      ) {
-        setOpen(false);
-      }
-    }
-
-    document.addEventListener('mousedown', handle);
-    return () => document.removeEventListener('mousedown', handle);
-  }, [open]);
 
   function selectMonth(month) {
     const nextMonth = monthISO(viewYear, month);
@@ -93,9 +76,12 @@ export default function MonthSelect({ value, onChange, todayISO }) {
   const displayValue = formatDisplay(selectedMonth);
 
   const popover = (
-    <div
-      ref={popoverRef}
-      className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-[284px] rounded-custom border border-gray-800 bg-dark-100 p-4 shadow-2xl"
+    <FloatingPopover
+      anchorRef={buttonRef}
+      onClose={() => setOpen(false)}
+      id={`${triggerId}-popover`}
+      labelledBy={triggerId}
+      className="w-[284px] rounded-custom border border-gray-800 bg-dark-100 p-4 shadow-2xl"
     >
       <div className="mb-4 flex items-center justify-between">
         <button
@@ -152,13 +138,17 @@ export default function MonthSelect({ value, onChange, todayISO }) {
           );
         })}
       </div>
-    </div>
+    </FloatingPopover>
   );
 
   return (
     <div className="relative inline-block">
       <button
         ref={buttonRef}
+        id={triggerId}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-controls={open ? `${triggerId}-popover` : undefined}
         type="button"
         onClick={() => setOpen((next) => !next)}
         className="inline-flex min-w-[112px] items-center justify-center gap-2 rounded-full border border-gray-800 bg-dark-200 px-4 py-1.5 text-sm font-normal text-white transition-colors hover:border-primary/50 focus:border-primary/50 focus:outline-none"
