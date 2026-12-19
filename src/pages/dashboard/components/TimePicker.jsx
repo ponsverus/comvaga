@@ -1,14 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import ModalDialog from '../../../shared/ui/ModalDialog';
 import { X } from 'lucide-react';
+
+const GRID_HOURS = Array.from({ length: 24 }, (_, i) => i);
+const GRID_MINUTES = Array.from({ length: 12 }, (_, i) => i * 5);
 
 export default function TimePicker({ value, onChange, triggerClassName = '' }) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState('h');
+  const [view, setView] = useState('clock');
   const [hour, setHour] = useState(8);
   const [minute, setMinute] = useState(0);
 
   const triggerRef = useRef(null);
+  const titleId = useId();
+  const transitionRef = useRef(null);
   const canvasRef = useRef(null);
   const dragging = useRef(false);
   const modeRef = useRef('h');
@@ -148,6 +154,7 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
     }
 
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const cx = size / 2;
@@ -175,10 +182,21 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
   }, [drawHand, drawHours, drawMinutes, mode]);
 
   useEffect(() => {
-    if (open) requestAnimationFrame(draw);
-  }, [open, draw]);
+    if (!open || view !== 'clock') return;
+    const frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [open, view, draw]);
+
+  const cancelTransition = useCallback(() => {
+    clearTimeout(transitionRef.current);
+    transitionRef.current = null;
+    dragging.current = false;
+  }, []);
+
+  useEffect(() => () => cancelTransition(), [cancelTransition]);
 
   function openPicker() {
+    cancelTransition();
     if (value) {
       const [h, m] = String(value).split(':').map(Number);
       if (Number.isFinite(h)) {
@@ -198,29 +216,50 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
     setMode('h');
     modeRef.current = 'h';
     dragging.current = false;
+    setView('clock');
     setOpen(true);
   }
 
+  function switchView(next) {
+    if (next === view) return;
+    cancelTransition();
+    setMode('h');
+    modeRef.current = 'h';
+    setView(next);
+  }
+
+  function pickHour(n) {
+    setHour(n);
+    hourRef.current = n;
+  }
+
+  function pickMinute(n) {
+    setMinute(n);
+    minuteRef.current = n;
+  }
+
   function closePicker() {
+    cancelTransition();
     setOpen(false);
   }
 
   function clearPicker() {
     onChange('');
-    setOpen(false);
+    closePicker();
   }
 
   function confirmPicker() {
     onChange(`${pad(hourRef.current)}:${pad(minuteRef.current)}`);
-    setOpen(false);
+    closePicker();
   }
 
   function getPoint(e) {
     const canvas = canvasRef.current;
     if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    if (!rect.width || !rect.height) return null;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
     return {
       x: (clientX - rect.left) * (256 / rect.width) - 128,
       y: (clientY - rect.top) * (256 / rect.height) - 128,
@@ -251,10 +290,13 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
 
   function handlePointerDown(e) {
     e.preventDefault();
+    cancelTransition();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     dragging.current = true;
     resolveSelection(e);
     if (modeRef.current === 'h') {
-      setTimeout(() => {
+      transitionRef.current = setTimeout(() => {
+        transitionRef.current = null;
         setMode('m');
         modeRef.current = 'm';
         dragging.current = false;
@@ -275,36 +317,92 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
     if (modeRef.current === 'm') resolveSelection(e);
   }
 
-  const portal = open && createPortal(
-    <>
+  const portal = (
+    <ModalDialog open={open} onDismiss={closePicker} labelledBy={titleId} overlayClassName="bg-black/55">
       <div
         onClick={closePicker}
-        className="fixed inset-0 z-[9998] bg-black/55"
+        className="fixed inset-0"
       />
 
       <div
-        className="fixed left-1/2 top-1/2 z-[9999] w-[292px] -translate-x-1/2 -translate-y-1/2 rounded-custom border border-[#2e2e30] bg-[#1c1c1e] px-4 pb-3.5 pt-4 shadow-[0_20px_60px_rgba(0,0,0,0.75)]"
+        className="relative z-[1] max-h-[calc(100dvh-2rem)] w-[292px] max-w-full overflow-y-auto overscroll-contain rounded-custom border border-[#2e2e30] bg-[#1c1c1e] px-4 pb-3.5 pt-4 shadow-[0_20px_60px_rgba(0,0,0,0.75)]"
       >
+        <h2 id={titleId} className="sr-only">Horário</h2>
         <div className="mb-2.5 flex justify-end">
           <button
             type="button"
             onClick={closePicker}
+            aria-label="Fechar"
             className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[#888] transition-colors hover:text-white"
           >
             <X size={18} />
           </button>
         </div>
 
-        <canvas
-          ref={canvasRef}
-          className="mx-auto block h-[256px] w-[256px] cursor-pointer rounded-full touch-none"
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onTouchStart={handlePointerDown}
-          onTouchMove={handlePointerMove}
-          onTouchEnd={handlePointerUp}
-        />
+        <div className="mb-3 flex rounded-full bg-[#2a2a2d] p-[3px]">
+          {[
+            ['clock', 'Relógio'],
+            ['grid', 'Horários'],
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={view === key}
+              onClick={() => switchView(key)}
+              className={`flex-1 cursor-pointer rounded-full border-0 py-2 text-xs uppercase tracking-[0.06em] transition-colors ${
+                view === key ? 'bg-[#d4a017] font-semibold text-black' : 'bg-transparent text-[#888]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {view === 'clock' ? (
+          <canvas
+            ref={canvasRef}
+            className="mx-auto block aspect-square h-auto w-[256px] max-w-full cursor-pointer rounded-full touch-none"
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={cancelTransition}
+          />
+        ) : (
+          <div className="min-h-[256px]">
+            <div className="mb-1.5 text-xs uppercase tracking-[0.06em] text-[#727272]">Hora</div>
+            <div role="group" aria-label="Hora" className="mb-3 grid grid-cols-6 gap-1.5">
+              {GRID_HOURS.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={hour === n}
+                  onClick={() => pickHour(n)}
+                  className={`cursor-pointer rounded-full border py-[7px] text-[13px] tabular-nums transition-colors ${
+                    hour === n ? 'border-[#d4a017] bg-[#d4a017] text-black' : 'border-[#3a3a3c] bg-transparent text-[#aaa]'
+                  }`}
+                >
+                  {pad(n)}
+                </button>
+              ))}
+            </div>
+            <div className="mb-1.5 text-xs uppercase tracking-[0.06em] text-[#727272]">Minutos</div>
+            <div role="group" aria-label="Minutos" className="grid grid-cols-4 gap-1.5">
+              {GRID_MINUTES.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={minute === n}
+                  onClick={() => pickMinute(n)}
+                  className={`cursor-pointer rounded-full border py-[7px] text-[13px] tabular-nums transition-colors ${
+                    minute === n ? 'border-[#d4a017] bg-[#d4a017] text-black' : 'border-[#3a3a3c] bg-transparent text-[#aaa]'
+                  }`}
+                >
+                  {pad(n)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="mt-3.5 flex justify-between">
           <button
@@ -323,8 +421,7 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
           </button>
         </div>
       </div>
-    </>,
-    document.body
+    </ModalDialog>
   );
 
   return (
