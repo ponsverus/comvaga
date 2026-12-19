@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-const route = vi.hoisted(() => ({ error: null }));
+const route = vi.hoisted(() => ({ error: null, missing: false }));
 vi.mock('react', () => ({ lazy: (loader) => loader }));
 vi.mock('../../src/pages/dashboard/Dashboard', () => ({
   get default() {
     if (route.error) throw route.error;
-    return () => null;
+    return route.missing ? undefined : () => null;
   },
 }));
 
@@ -21,6 +21,7 @@ async function loadDashboard() {
 
 beforeEach(() => {
   route.error = null;
+  route.missing = false;
   storage = new Map();
   reload = vi.fn();
   vi.stubGlobal('window', {
@@ -110,4 +111,43 @@ it('does not recover a failed route after leaving its navigation context', async
   await expect(loading).rejects.toThrow(route.error);
   expect(reload).not.toHaveBeenCalled();
   expect(storage.size).toBe(0);
+});
+
+it('recovers a missing route export through its explicit code', async () => {
+  route.missing = true;
+  const loader = await loadDashboard();
+  void loader();
+  await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
+  expect(storage.get(key)).toBe('1');
+});
+
+it('preserves the coded missing-export error when the cooldown blocks recovery', async () => {
+  route.missing = true;
+  storage.set('comvaga-preload-reload', String(Date.now()));
+  const loader = await loadDashboard();
+  await expect(loader()).rejects.toMatchObject({
+    name: 'TypeError',
+    code: 'LAZY_ROUTE_MISSING_EXPORT',
+    message: 'Lazy route "Dashboard" did not return a default export.',
+  });
+  expect(reload).not.toHaveBeenCalled();
+});
+
+it('does not reload for a missing export after leaving that route', async () => {
+  route.missing = true;
+  const loader = await loadDashboard();
+  const loading = loader();
+  window.location.pathname = '/minha-area';
+  await expect(loading).rejects.toHaveProperty('code', 'LAZY_ROUTE_MISSING_EXPORT');
+  expect(reload).not.toHaveBeenCalled();
+});
+
+it.each([
+  'Lazy route did not return a default export.',
+  "Cannot read properties of undefined (reading 'default')",
+])('does not use the unstructured phrase as a route reload trigger: %s', async (message) => {
+  route.error = new TypeError(message);
+  const loader = await loadDashboard();
+  await expect(loader()).rejects.toBe(route.error);
+  expect(reload).not.toHaveBeenCalled();
 });

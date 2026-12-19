@@ -15,14 +15,13 @@ function isObject(value) {
 }
 
 export function isRecoverableLazyLoadError(error) {
+  if (error?.code === 'LAZY_ROUTE_MISSING_EXPORT') return true;
   const text = `${error?.name || ''} ${error?.message || ''}`.toLowerCase();
   return text.includes('failed to fetch dynamically imported module')
     || text.includes('importing a module script failed')
     || text.includes('error loading dynamically imported module')
     || text.includes('loading chunk')
-    || text.includes('chunkloaderror')
-    || text.includes('did not return a default export')
-    || text.includes("cannot read properties of undefined (reading 'default')");
+    || text.includes('chunkloaderror');
 }
 
 export function capturePreloadContext({ pathnameOnly = false } = {}) {

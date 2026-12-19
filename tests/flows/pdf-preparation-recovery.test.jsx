@@ -139,3 +139,15 @@ it('keeps preparation active when the same page only cleans its query string', a
   unmount();
   window.history.replaceState(null, '', initialUrl);
 });
+
+it.each([
+  'did not return a default export',
+  "Cannot read properties of undefined (reading 'default')",
+])('keeps an unstructured programming error in the PDF preparation treatment: %s', async (message) => {
+  mocks.load.mockRejectedValue(new TypeError(message));
+  mountSection('dashboard');
+  expect(await screen.findByText(ptBR.alerts.pdf_prepare_error.body)).toBeVisible();
+  expect(getFeedbackState().payload.variant).toBe('danger');
+  expect(mocks.reload).not.toHaveBeenCalled();
+  expect(screen.queryByRole('button', { name: 'Recarregar' })).toBeNull();
+});

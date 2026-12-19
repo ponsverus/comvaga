@@ -21,7 +21,9 @@ function lazyRoute(loader, pageName) {
         }
         return mod;
       }
-      throw new TypeError(`Lazy route "${pageName}" did not return a default export.`);
+      const error = new TypeError(`Lazy route "${pageName}" did not return a default export.`);
+      error.code = 'LAZY_ROUTE_MISSING_EXPORT';
+      throw error;
     } catch (error) {
       if (!isCurrent()) throw error;
       if (isPreloadReloadPending()) return new Promise(() => {});

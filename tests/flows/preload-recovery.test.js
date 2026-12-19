@@ -237,3 +237,43 @@ it('notifies only the new PDF consumer when a shared import finishes after navig
   vi.runAllTimers();
   expect(reload).toHaveBeenCalledOnce();
 });
+
+it('recognizes the explicit missing-export code without depending on message wording', () => {
+  const error = Object.assign(new TypeError('An unrelated diagnostic message'), { code: 'LAZY_ROUTE_MISSING_EXPORT' });
+  expect(recovery.isRecoverableLazyLoadError(error)).toBe(true);
+});
+
+it.each([
+  'Failed to fetch dynamically imported module',
+  'Importing a module script failed',
+  'Error loading dynamically imported module',
+  'Loading chunk 7 failed',
+  'ChunkLoadError',
+])('preserves the specific loading fallback: %s', (message) => {
+  expect(recovery.isRecoverableLazyLoadError(new Error(message))).toBe(true);
+});
+
+it.each([
+  'Lazy route did not return a default export.',
+  "Cannot read properties of undefined (reading 'default')",
+])('propagates an unstructured broad error without requesting reload: %s', async (message) => {
+  const error = new TypeError(message);
+  expect(recovery.isRecoverableLazyLoadError(error)).toBe(false);
+  await expect(recovery.loadPreloadModule(() => Promise.reject(error), { kind: 'route', isCurrent: () => true })).rejects.toBe(error);
+  vi.runAllTimers();
+  expect(reload).not.toHaveBeenCalled();
+});
+
+it('still honors a Vite loading event even when its payload has the removed phrase', async () => {
+  const pending = Promise.withResolvers();
+  const loading = recovery.loadPreloadModule(() => pending.promise, { kind: 'route', isCurrent: () => true });
+  const error = new TypeError("Cannot read properties of undefined (reading 'default')");
+  const event = new Event('vite:preloadError', { cancelable: true });
+  event.payload = error;
+  window.dispatchEvent(event);
+  const rejection = expect(loading).rejects.toBe(error);
+  pending.reject(error);
+  await rejection;
+  vi.runAllTimers();
+  expect(reload).toHaveBeenCalledOnce();
+});
