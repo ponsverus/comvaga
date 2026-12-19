@@ -48,7 +48,7 @@ export default function HomePlansSection({ plansSectionRef }) {
                 },
                 {
                   title: 'Comprometimento da agenda e receita futura projetada',
-                  text: 'Acompanhe quanto da agenda já está preenchido e quanto já está projetado de receita para o dia seguinte.',
+                  text: 'Acompanhe quanto da agenda já está preenchido e quanto está projetado de receita para o dia escolhido.',
                 },
                 {
                   title: 'Agendamento assistido pelo profissional',
