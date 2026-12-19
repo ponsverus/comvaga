@@ -164,6 +164,7 @@ export const dashboard = {
   professional_activity_label: professionals.professional_activity_label,
   professional_updated: professionals.professional_updated,
   professional_update_error: professionals.professional_update_error,
+  professional_closing_time_invalid: professionals.professional_closing_time_invalid,
   professional_delete_confirm: professionals.professional_delete_confirm,
   professional_self_delete_confirm: professionals.professional_self_delete_confirm,
   professional_deleted: professionals.professional_deleted,

@@ -7,6 +7,13 @@ export const professionals = {
     screen: 'light',
     buttonText: 'OK',
   },
+  professional_closing_time_invalid: {
+    title: 'Confira os horários',
+    body: 'O horário de fechamento deve ser posterior ao de abertura. Ajuste os horários desse dia.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'Entendi',
+  },
   professional_update_error: {
     title: 'Erro',
     body: 'Erro ao atualizar o profissional agora. Tente novamente.',
