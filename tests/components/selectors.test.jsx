@@ -13,24 +13,24 @@ describe('ProfessionalSelect', () => {
     render(<ProfessionalSelect value={null} onChange={() => {}} professionals={professionals} />);
     expect(screen.getByRole('button', { name: /selecione/i })).toBeInTheDocument();
   });
-  it('oculta profissionais inativos automaticamente', () => {
+  it('oculta profissionais inativos automaticamente', async () => {
     render(<ProfessionalSelect value={null} onChange={() => {}} professionals={professionals} />);
     fireEvent.click(screen.getByRole('button', { name: /selecione/i }));
-    expect(screen.getByRole('button', { name: /ana/i })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /ana/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /bruno/i })).not.toBeInTheDocument();
   });
-  it('seleciona profissional e fecha lista', () => {
+  it('seleciona profissional e fecha lista', async () => {
     const onChange = vi.fn();
     render(<ProfessionalSelect value={null} onChange={onChange} professionals={professionals} />);
     fireEvent.click(screen.getByRole('button', { name: /selecione/i }));
-    fireEvent.click(screen.getByRole('button', { name: /ana/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /ana/i }));
     expect(onChange).toHaveBeenCalledWith('p1');
     expect(screen.getAllByRole('button')).toHaveLength(1);
   });
-  it('pode mostrar profissionais inativos se configurado', () => {
+  it('pode mostrar profissionais inativos se configurado', async () => {
     render(<ProfessionalSelect value={null} onChange={() => {}} activeOnly={false} professionals={professionals} />);
     fireEvent.click(screen.getByRole('button', { name: /selecione/i }));
-    expect(screen.getByRole('button', { name: /bruno/i })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /bruno/i })).toBeInTheDocument();
   });
 });
 

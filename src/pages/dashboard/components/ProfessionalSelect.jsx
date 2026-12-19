@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
+import FloatingPopover from '../../../shared/ui/FloatingPopover';
 import { ChevronDown } from 'lucide-react';
 import { CheckIcon } from '../../../shared/ui/icons';
 
@@ -12,23 +13,14 @@ export default function ProfessionalSelect({
   buttonClassName = '',
 }) {
   const [open, setOpen] = useState(false);
-  const containerRef = useRef(null);
-  const listRef = useRef(null);
+  const triggerRef = useRef(null);
+  const triggerId = useId();
 
   const visibleProfessionals = activeOnly
     ? (professionals || []).filter(p => p.status === 'active')
     : (professionals || []);
 
   const selected = visibleProfessionals.find(p => p.id === value) || null;
-
-  useEffect(() => {
-    if (!open) return;
-    function handle(e) {
-      if (containerRef.current && !containerRef.current.contains(e.target)) setOpen(false);
-    }
-    document.addEventListener('mousedown', handle);
-    return () => document.removeEventListener('mousedown', handle);
-  }, [open]);
 
   function select(id) {
     onChange(id);
@@ -40,8 +32,13 @@ export default function ProfessionalSelect({
   }
 
   return (
-    <div className="relative" ref={containerRef}>
+    <div className="relative">
       <button
+        ref={triggerRef}
+        id={triggerId}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-controls={open ? `${triggerId}-popover` : undefined}
         type="button"
         onClick={() => setOpen(o => !o)}
         className={buttonClassName || [
@@ -69,9 +66,14 @@ export default function ProfessionalSelect({
       </button>
 
       {open && (
-        <div
-          ref={listRef}
-          className="absolute left-0 right-0 mt-1 z-50 bg-dark-100 border border-gray-800 rounded-custom shadow-2xl py-1 max-h-52 overflow-y-auto"
+        <FloatingPopover
+          anchorRef={triggerRef}
+          onClose={() => setOpen(false)}
+          id={`${triggerId}-popover`}
+          labelledBy={triggerId}
+          matchReferenceWidth
+          maxHeight="13rem"
+          className="bg-dark-100 border border-gray-800 rounded-custom shadow-2xl py-1"
         >
           {visibleProfessionals.length === 0 ? (
             <div className="px-4 py-3 text-sm text-gray-500">:(</div>
@@ -102,7 +104,7 @@ export default function ProfessionalSelect({
               );
             })
           )}
-        </div>
+        </FloatingPopover>
       )}
     </div>
   );

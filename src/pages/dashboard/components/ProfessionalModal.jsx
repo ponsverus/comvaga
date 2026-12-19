@@ -1,3 +1,5 @@
+import { useId } from 'react';
+import ModalDialog from '../../../shared/ui/ModalDialog';
 import { X } from 'lucide-react';
 import TimePicker from './TimePicker';
 import { DEFAULT_PROFESSIONAL_AVAILABILITY } from '../../../entities/professional/availability';
@@ -33,6 +35,7 @@ export default function ProfessionalModal({
   onClose,
   onSubmit,
 }) {
+  const titleId = useId();
   if (!show) return null;
 
   const availability = Array.isArray(formProfessional.availability) && formProfessional.availability.length === 7
@@ -47,11 +50,11 @@ export default function ProfessionalModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
+    <ModalDialog open={show} onDismiss={() => { if (!submittingProfessional) onClose(); }} labelledBy={titleId} overlayClassName="bg-black/90">
       <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-custom border border-gray-800 bg-dark-100">
         <div className="flex items-center justify-between border-b border-gray-800 px-8 py-6">
-          <h3 className="uppercase text-2xl font-normal">Editar profissional</h3>
-          <button type="button" onClick={onClose} className="text-gray-400 hover:text-white">
+          <h3 id={titleId} className="uppercase text-2xl font-normal">Editar profissional</h3>
+          <button type="button" onClick={onClose} disabled={submittingProfessional} aria-label="Fechar" className="text-gray-400 hover:text-white disabled:opacity-50">
             <X className="h-6 w-6" />
           </button>
         </div>
@@ -166,6 +169,6 @@ export default function ProfessionalModal({
           </div>
         </form>
       </div>
-    </div>
+    </ModalDialog>
   );
 }
