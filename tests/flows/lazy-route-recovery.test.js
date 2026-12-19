@@ -33,7 +33,7 @@ beforeEach(() => {
   });
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 it('allows another recovery after the route loads successfully', async () => {
   route.error = new Error('Failed to fetch dynamically imported module');
@@ -85,4 +85,18 @@ it('propagates errors unrelated to loading a route', async () => {
   await expect(loader()).rejects.toThrow(route.error);
   expect(reload).not.toHaveBeenCalled();
   expect(storage.size).toBe(0);
+});
+
+it('leaves a pending global recovery in charge instead of requesting another reload', async () => {
+  vi.useFakeTimers();
+  route.error = new Error('Failed to fetch dynamically imported module');
+  const loader = await loadDashboard();
+  const { requestPreloadReload } = await import('../../src/shared/lib/preloadRecovery');
+  requestPreloadReload();
+  void loader();
+  await Promise.resolve();
+  expect(storage.has(key)).toBe(false);
+  expect(reload).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(0);
+  expect(reload).toHaveBeenCalledOnce();
 });

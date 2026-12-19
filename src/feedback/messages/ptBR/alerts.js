@@ -20,6 +20,21 @@ export const alerts = {
     variant: 'danger',
     screen: 'dark',
   },
+  pdf_reloading: {
+    title: 'Preparando o PDF',
+    body: 'Vamos recarregar a página rapidinho para deixar o PDF pronto para quando você precisar. Aguarde um instante.',
+    variant: 'info',
+    screen: 'dark',
+    buttonText: 'Entendi',
+  },
+  pdf_reload_required: {
+    title: 'PDF indisponível no momento',
+    body: 'Recarregue a página e tente gerar o PDF novamente.',
+    variant: 'info',
+    screen: 'dark',
+    confirmText: 'Recarregar',
+    cancelText: 'Fechar',
+  },
   pdf_prepare_error: {
     ...pdfError,
     title: '{section}',

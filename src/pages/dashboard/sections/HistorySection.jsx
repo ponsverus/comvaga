@@ -2,10 +2,11 @@ import { formatDateBR } from '../../../shared/lib/date/formatDateBR';
 import { useEffect, useRef, useState } from 'react';
 import { Share2 } from 'lucide-react';
 import DatePicker from '../components/DatePicker';
-import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '../../../features/appointments/appointmentPdf';
+import { createHistoryPdfFile, shareHistoryPdf } from '../../../features/appointments/appointmentPdf';
 import { formatMoneyBR, getAppointmentPrice } from '../../../shared/lib/money';
 import { ptBR } from '../../../feedback/messages/ptBR.js';
 import { useFeedback } from '../../../feedback/useFeedback';
+import { useHistoryPdfPreparation } from '../../../features/appointments/useHistoryPdfPreparation';
 import { computeStatusFromDb, getAppointmentDate, getAppointmentStartTime, isCancelStatus, isDoneStatus } from '../rules/appointmentRules';
 import { getBizLabel } from '../dashboardViewData';
 
@@ -24,23 +25,8 @@ export default function HistorySection({
   const feedback = useFeedback();
   const shareLock = useRef(false);
   const [sharingId, setSharingId] = useState(null);
-  const [pdfRenderer, setPdfRenderer] = useState(null);
-  const [pdfPreparationError, setPdfPreparationError] = useState(false);
+  const { renderer: pdfRenderer, failed: pdfPreparationError } = useHistoryPdfPreparation(ptBR.dashboard.alert_titles.history);
   const historyErrorMessage = historyError ? ptBR.dashboard?.history_load_error : null;
-
-  useEffect(() => {
-    let active = true;
-    loadHistoryPdfRenderer().then((renderer) => {
-      if (active) setPdfRenderer(renderer);
-    }).catch((error) => {
-      console.error('Falha ao preparar o PDF do historico.', { name: error?.name, message: error?.message });
-      if (active) {
-        setPdfPreparationError(true);
-        feedback.showMessage('alerts.pdf_prepare_error', { section: ptBR.dashboard.alert_titles.history });
-      }
-    });
-    return () => { active = false; };
-  }, [feedback]);
 
   useEffect(() => {
     if (historyError) feedback.showMessage(historyError);

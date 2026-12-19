@@ -1,5 +1,5 @@
 import { formatDateBR } from '../../../shared/lib/date/formatDateBR';
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Share2 } from 'lucide-react';
 import { supabase } from '../../../shared/api/supabase';
@@ -7,8 +7,9 @@ import { withAuthRetry } from '../../../shared/lib/auth/authSession';
 import { normalizeBusinessGroup } from '../../../entities/business/businessGroupResolution';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { useFeedback } from '../../../feedback/useFeedback';
+import { useHistoryPdfPreparation } from '../../../features/appointments/useHistoryPdfPreparation';
 import { bookingTime, useBookingDeadline } from '../../../features/appointments/useBookingDeadline';
-import { createHistoryPdfFile, loadHistoryPdfRenderer, shareHistoryPdf } from '../../../features/appointments/appointmentPdf';
+import { createHistoryPdfFile, shareHistoryPdf } from '../../../features/appointments/appointmentPdf';
 import { formatMoneyBR, getAppointmentPrice } from '../../../shared/lib/money';
 import { fetchOfficialDate } from '../../../shared/lib/date/officialClock';
 import { FIELD_LIMITS } from '../../../shared/lib/fieldLimits';
@@ -259,34 +260,14 @@ export default function BookingsSection({
     };
   }, [hasDeadlines]);
 
-  const [renderer, setRenderer] = useState(null);
+  const { renderer, failed: preparationFailed, reportFailure: reportPreparationFailure } = useHistoryPdfPreparation(ptBR.clientArea.bookings_title);
   const [groupsByType, setGroupsByType] = useState({});
-  const [preparationFailed, setPreparationFailed] = useState(false);
   const [sharingId, setSharingId] = useState(null);
   const shareLock = useRef(false);
-  const preparationAlertShownRef = useRef(false);
   const typeRequests = useRef(new Map());
   const typesKey = JSON.stringify([...new Set([...groups.completed, ...groups.canceled]
     .map((booking) => booking.professionals?.businesses?.business_type)
     .filter((type) => typeof type === 'string' && type.trim()))].sort());
-
-  const reportPreparationFailure = useCallback((context, error) => {
-    console.error(context, error);
-    setPreparationFailed(true);
-    if (preparationAlertShownRef.current) return;
-    preparationAlertShownRef.current = true;
-    feedback.showMessage('alerts.pdf_prepare_error', { section: ptBR.clientArea.bookings_title });
-  }, [feedback]);
-
-  useEffect(() => {
-    let active = true;
-    loadHistoryPdfRenderer().then((value) => {
-      if (active) setRenderer(value);
-    }).catch((error) => {
-      if (active) reportPreparationFailure('Falha ao preparar PDF do cliente.', error);
-    });
-    return () => { active = false; };
-  }, [reportPreparationFailure]);
 
   useEffect(() => {
     let active = true;
