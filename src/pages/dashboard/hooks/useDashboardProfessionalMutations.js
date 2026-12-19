@@ -198,7 +198,8 @@ export function useDashboardProfessionalMutations({
           const end = timeToMinutes(h.end_time);
           const breakStart = h.break_start_time ? timeToMinutes(h.break_start_time) : null;
           const breakEnd = h.break_end_time ? timeToMinutes(h.break_end_time) : null;
-          if (!Number.isFinite(start) || !Number.isFinite(end) || start >= end) throw new Error('invalid_professional_availability');
+          if (!Number.isFinite(start) || !Number.isFinite(end)) throw new Error('invalid_professional_availability');
+          if (start >= end) throw new Error('professional_closing_time_invalid');
           if ((breakStart == null) !== (breakEnd == null)) throw new Error('invalid_professional_availability');
           if (breakStart != null && (breakStart >= breakEnd || breakStart < start || breakEnd > end)) throw new Error('invalid_professional_availability');
         }
@@ -231,7 +232,7 @@ export function useDashboardProfessionalMutations({
       } catch (e) {
         if (!isCurrent()) return;
         const msg = String(e?.message || '');
-        if (msg.includes('invalid_professional_availability') || msg.includes('professional_availability_no_active_days')) await uiAlert('dashboard.professional_update_error', 'error');
+        if (msg === 'professional_closing_time_invalid') await uiAlert('dashboard.professional_closing_time_invalid', 'warning');
         else if (msg.includes('professional_break_blocked')) await uiAlert('dashboard.professional_break_blocked', 'error');
         else if (msg.includes('professional_day_blocked')) await uiAlert('dashboard.professional_day_blocked', 'error');
         else if (msg.includes('professional_schedule_blocked')) await uiAlert('dashboard.professional_schedule_blocked', 'error');

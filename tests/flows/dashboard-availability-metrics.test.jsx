@@ -74,3 +74,50 @@ it.each([true, false])('preserves post-action feedback when the other overview r
   while (getFeedbackState().open) dismissFeedback();
   fetchDashboardDayProjection.mockClear();
 });
+
+function professionalFormProps(availability) {
+  return {
+    business: { id: 'business', owner_id: 'owner' },
+    getActionScope: () => () => true,
+    checkProfessionalAccess: async () => true,
+    formProfessional: { name: 'Nome', availability },
+    editingProfessionalId: 'professional',
+    refreshSavedAction: vi.fn(),
+    setShowEditProfessional: vi.fn(),
+    setEditingProfessionalId: vi.fn(),
+    uiAlert: vi.fn(),
+  };
+}
+
+it.each(['07:00', '08:00'])('explains closing at %s when opening is 08:00 without saving', async (endTime) => {
+  updateProfessionalWithAvailability.mockClear();
+  const props = professionalFormProps([{ day_of_week: 1, is_active: true, start_time: '08:00', end_time: endTime }]);
+  const { result } = renderHook(() => useDashboardProfessionalMutations(props));
+  await act(async () => result.current.updateProfessional({ preventDefault() {} }));
+  expect(props.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.professional_closing_time_invalid', 'warning');
+  expect(updateProfessionalWithAvailability).not.toHaveBeenCalled();
+  expect(props.refreshSavedAction).not.toHaveBeenCalled();
+  expect(props.setShowEditProfessional).not.toHaveBeenCalled();
+  expect(props.setEditingProfessionalId).not.toHaveBeenCalled();
+  expect(result.current.submittingProfessional).toBe(false);
+  expect(ptBR.dashboard.professional_closing_time_invalid).toMatchObject({
+    title: 'Confira os horários',
+    body: 'O horário de fechamento deve ser posterior ao de abertura. Ajuste os horários desse dia.',
+    variant: 'warning',
+  });
+});
+
+it.each([
+  ['invalid opening time', { start_time: 'invalid' }],
+  ['incomplete break', { break_start_time: '12:00' }],
+  ['inverted break', { break_start_time: '13:00', break_end_time: '12:00' }],
+  ['break outside working hours', { break_start_time: '07:00', break_end_time: '09:00' }],
+  ['no active day', { is_active: false }],
+])('keeps %s separate from the closing-time warning', async (_case, overrides) => {
+  updateProfessionalWithAvailability.mockClear();
+  const props = professionalFormProps([{ day_of_week: 1, is_active: true, start_time: '08:00', end_time: '17:00', ...overrides }]);
+  const { result } = renderHook(() => useDashboardProfessionalMutations(props));
+  await act(async () => result.current.updateProfessional({ preventDefault() {} }));
+  expect(props.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.professional_update_error', 'error');
+  expect(updateProfessionalWithAvailability).not.toHaveBeenCalled();
+});
