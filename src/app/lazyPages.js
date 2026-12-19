@@ -1,17 +1,7 @@
 import { lazy } from 'react';
+import { isPreloadReloadPending, isRecoverableLazyLoadError } from '../shared/lib/preloadRecovery';
 
 const LAZY_RELOAD_STORAGE_KEY = 'comvaga:lazy-route-reload:v1';
-
-function isRecoverableLazyLoadError(error) {
-  const text = `${error?.name || ''} ${error?.message || ''}`.toLowerCase();
-  return text.includes('failed to fetch dynamically imported module')
-    || text.includes('importing a module script failed')
-    || text.includes('error loading dynamically imported module')
-    || text.includes('loading chunk')
-    || text.includes('chunkloaderror')
-    || text.includes('did not return a default export')
-    || text.includes("cannot read properties of undefined (reading 'default')");
-}
 
 function reloadOnceForLazyRoute(key) {
   if (typeof window === 'undefined' || !key) return false;
@@ -45,6 +35,7 @@ function lazyRoute(loader, pageName) {
       }
       throw new TypeError(`Lazy route "${pageName}" did not return a default export.`);
     } catch (error) {
+      if (isPreloadReloadPending()) return new Promise(() => {});
       if (isRecoverableLazyLoadError(error) && reloadOnceForLazyRoute(reloadKey)) {
         return new Promise(() => {});
       }
