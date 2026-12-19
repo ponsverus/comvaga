@@ -43,7 +43,7 @@ it.each(['dashboard', 'client'])('shows the blue automatic recovery notice in %s
   expect(within(dialog).getByText('Vamos recarregar a página rapidinho para deixar o PDF pronto para quando você precisar. Aguarde um instante.')).toBeVisible();
   expect(getFeedbackState().payload.variant).toBe('info');
   expect(screen.queryByText(ptBR.alerts.pdf_prepare_error.body)).toBeNull();
-  expect(mocks.defer).toHaveBeenCalledWith(1500);
+  expect(mocks.defer).toHaveBeenCalledWith(2000);
   expect(mocks.reload).not.toHaveBeenCalled();
 });
 
