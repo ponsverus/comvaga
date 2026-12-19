@@ -1,5 +1,6 @@
+import FloatingPopover from '../../../shared/ui/FloatingPopover';
 import { parseISO, toISO, daysInMonth, firstDayOfMonth } from '../../../shared/lib/date/calendarDate.js';
-import { useEffect, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CALENDAR_WEEKDAYS_SHORT, formatCalendarMonth } from '../../../shared/lib/date/calendarLabels.js';
 
@@ -23,28 +24,9 @@ export default function DatePicker({ value, onChange, todayISO, minDateISO, maxD
   const [viewMonth, setViewMonth] = useState(initMonth);
   const [open, setOpen] = useState(false);
 
-  const containerRef = useRef(null);
+  const triggerId = useId();
   const buttonRef = useRef(null);
 
-
-  useEffect(() => {
-
-    if (!open) return;
-
-    function handle(e) {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(e.target) &&
-        !buttonRef.current.contains(e.target)
-      ) {
-        setOpen(false);
-      }
-    }
-
-    document.addEventListener('mousedown', handle);
-    return () => document.removeEventListener('mousedown', handle);
-
-  }, [open]);
 
   if (previousValue !== value) {
     setPreviousValue(value);
@@ -94,9 +76,12 @@ export default function DatePicker({ value, onChange, todayISO, minDateISO, maxD
   const displayValue = formatDisplay(value);
 
   const calendar = (
-    <div
-      ref={containerRef}
-      className="absolute right-0 top-[calc(100%+0.5rem)] z-50 bg-dark-100 border border-gray-800 rounded-custom shadow-2xl p-5 w-[300px]"
+    <FloatingPopover
+      anchorRef={buttonRef}
+      onClose={() => setOpen(false)}
+      id={`${triggerId}-popover`}
+      labelledBy={triggerId}
+      className="bg-dark-100 border border-gray-800 rounded-custom shadow-2xl p-5 w-[300px]"
     >
 
       <div className="flex items-center justify-between mb-4">
@@ -198,7 +183,7 @@ export default function DatePicker({ value, onChange, todayISO, minDateISO, maxD
         </div>
       )}
 
-    </div>
+    </FloatingPopover>
   );
 
   return (
@@ -206,6 +191,10 @@ export default function DatePicker({ value, onChange, todayISO, minDateISO, maxD
 
       <button
         ref={buttonRef}
+        id={triggerId}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-controls={open ? `${triggerId}-popover` : undefined}
         type="button"
         onClick={() => setOpen(o => !o)}
         className="flex items-center gap-2 px-3 py-1.5 bg-dark-200 border border-gray-800 rounded-full text-sm font-normal text-white hover:border-primary/50 focus:border-primary/50 focus:outline-none transition-colors"

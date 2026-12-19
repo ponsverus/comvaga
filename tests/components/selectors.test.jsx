@@ -39,19 +39,20 @@ describe('DatePicker', () => {
     render(<DatePicker value="2026-11-16" todayISO="2026-11-14" onChange={() => {}} />);
     expect(screen.getByRole('button', { name: '16.11.2026' })).toBeInTheDocument();
   });
-  it('seleciona dia e retorna ISO', () => {
+  it('seleciona dia e retorna ISO', async () => {
     const onChange = vi.fn();
     render(<DatePicker value="" todayISO="2026-11-14" onChange={onChange} />);
     fireEvent.click(screen.getByRole('button', { name: /selecionar/i }));
+    await screen.findByRole('dialog');
     expect(screen.getByText('nov 2026')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: '20' }));
     expect(onChange).toHaveBeenCalledWith('2026-11-20');
   });
-  it('atalho hoje retorna a data informada', () => {
+  it('atalho hoje retorna a data informada', async () => {
     const onChange = vi.fn();
     render(<DatePicker value="" todayISO="2026-11-14" onChange={onChange} />);
     fireEvent.click(screen.getByRole('button', { name: /selecionar/i }));
-    fireEvent.click(screen.getByRole('button', { name: /^hoje$/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^hoje$/i }));
     expect(onChange).toHaveBeenCalledWith('2026-11-14');
   });
 });
