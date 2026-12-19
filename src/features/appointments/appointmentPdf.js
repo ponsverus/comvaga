@@ -1,9 +1,11 @@
+import { loadPreloadModule } from '../../shared/lib/preloadRecovery';
+
 let rendererPromise;
 
 export function loadHistoryPdfRenderer() {
   if (!rendererPromise) {
     rendererPromise = Promise.all([
-      import('jspdf'),
+      loadPreloadModule(() => import('jspdf'), { kind: 'pdf' }),
       fetch(new URL('../../assets/fonts/RobotoCondensed-Regular.ttf', import.meta.url)).then(async (response) => {
         if (!response.ok) throw new Error('Falha ao carregar a fonte do PDF');
         const bytes = new Uint8Array(await response.arrayBuffer());

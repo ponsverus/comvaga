@@ -105,3 +105,37 @@ it('shows recovery before the original import settles and does not duplicate the
   expect(getFeedbackState().isPaged).toBe(false);
   expect(screen.getAllByRole('dialog')).toHaveLength(1);
 });
+
+it.each(['resolve', 'reject'])('ignores a late PDF %s after navigation even before the old section unmounts', async (outcome) => {
+  const initialUrl = window.location.href;
+  const pending = Promise.withResolvers();
+  mocks.load.mockReturnValue(pending.promise);
+  const { result, unmount } = renderHook(() => useHistoryPdfPreparation('Histórico'));
+  window.history.pushState({ key: 'new-context' }, '', '/other-page');
+  await act(async () => {
+    if (outcome === 'resolve') pending.resolve({ jsPDF: vi.fn() });
+    else pending.reject(new TypeError('Failed to fetch dynamically imported module'));
+  });
+  expect(result.current.renderer).toBeNull();
+  expect(result.current.failed).toBe(false);
+  expect(getFeedbackState().open).toBe(false);
+  expect(mocks.defer).not.toHaveBeenCalled();
+  unmount();
+  window.history.replaceState(null, '', initialUrl);
+});
+
+it('keeps preparation active when the same page only cleans its query string', async () => {
+  const initialUrl = window.location.href;
+  window.history.replaceState({ key: 'checkout' }, '', '/dashboard?checkout=done');
+  const pending = Promise.withResolvers();
+  mocks.load.mockReturnValue(pending.promise);
+  const { result, unmount } = renderHook(() => useHistoryPdfPreparation('Histórico'));
+  window.history.replaceState({ key: 'clean' }, '', '/dashboard');
+  const renderer = { jsPDF: vi.fn() };
+  await act(async () => pending.resolve(renderer));
+  expect(result.current.renderer).toBe(renderer);
+  expect(result.current.failed).toBe(false);
+  expect(getFeedbackState().open).toBe(false);
+  unmount();
+  window.history.replaceState(null, '', initialUrl);
+});

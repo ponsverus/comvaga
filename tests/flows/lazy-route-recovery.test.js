@@ -35,7 +35,7 @@ beforeEach(() => {
 
 afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-it('allows another recovery after the route loads successfully', async () => {
+it('allows another recovery after a successful load and the cooldown', async () => {
   route.error = new Error('Failed to fetch dynamically imported module');
   const firstFailure = await loadDashboard();
   void firstFailure();
@@ -46,6 +46,7 @@ it('allows another recovery after the route loads successfully', async () => {
   const successfulLoad = await loadDashboard();
   expect((await successfulLoad()).default).toBeTypeOf('function');
   expect(storage.has(key)).toBe(false);
+  storage.set('comvaga-preload-reload', String(Date.now() - 60_001));
 
   route.error = new Error('Failed to fetch dynamically imported module');
   const secondFailure = await loadDashboard();
@@ -93,10 +94,20 @@ it('leaves a pending global recovery in charge instead of requesting another rel
   const loader = await loadDashboard();
   const { requestPreloadReload } = await import('../../src/shared/lib/preloadRecovery');
   requestPreloadReload();
-  void loader();
-  await Promise.resolve();
+  const rejected = vi.fn();
+  void loader().catch(rejected);
+  await vi.advanceTimersByTimeAsync(100);
   expect(storage.has(key)).toBe(false);
-  expect(reload).not.toHaveBeenCalled();
-  vi.advanceTimersByTime(0);
   expect(reload).toHaveBeenCalledOnce();
+  expect(rejected).not.toHaveBeenCalled();
+});
+
+it('does not recover a failed route after leaving its navigation context', async () => {
+  route.error = new Error('Failed to fetch dynamically imported module');
+  const loader = await loadDashboard();
+  const loading = loader();
+  window.location.pathname = '/minha-area';
+  await expect(loading).rejects.toThrow(route.error);
+  expect(reload).not.toHaveBeenCalled();
+  expect(storage.size).toBe(0);
 });

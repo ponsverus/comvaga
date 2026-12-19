@@ -13,7 +13,8 @@ beforeEach(async () => {
   reload = vi.fn();
   const browserWindow = new EventTarget();
   Object.assign(browserWindow, {
-    location: { reload },
+    location: { pathname: '/a', search: '', reload },
+    history: { state: { key: 'a' } },
     sessionStorage: {
       getItem: (key) => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, value),
@@ -51,7 +52,7 @@ it('coordinates duplicate import errors into one reload and prevents Vite propag
 });
 
 it('allows the PDF notice to render before the single scheduled reload', () => {
-  preloadError();
+  recovery.requestPreloadReload({ kind: 'pdf' });
   expect(recovery.deferPreloadReload(1500)).toBe(true);
   vi.advanceTimersByTime(1000);
   expect(reload).not.toHaveBeenCalled();
@@ -96,17 +97,143 @@ it('manual reload cancels a pending automatic attempt', () => {
   expect(reload).toHaveBeenCalledOnce();
 });
 
-it('notifies a preparing consumer before navigating and respects unsubscription', () => {
+it('notifies only PDF consumers for PDF recovery and respects unsubscription', () => {
   const dismissed = vi.fn();
   const stop = recovery.subscribePreloadRecovery(dismissed);
   stop();
   const active = vi.fn(() => recovery.deferPreloadReload(1500));
   recovery.subscribePreloadRecovery(active);
-  preloadError();
+  recovery.requestPreloadReload({ kind: 'pdf' });
   expect(dismissed).not.toHaveBeenCalled();
   expect(active).toHaveBeenCalledOnce();
   vi.advanceTimersByTime(0);
   expect(reload).not.toHaveBeenCalled();
   vi.advanceTimersByTime(1500);
+  expect(reload).toHaveBeenCalledOnce();
+});
+
+it('recovers a route failure immediately without notifying a pending PDF consumer', async () => {
+  const pdf = vi.fn(() => recovery.deferPreloadReload(2000));
+  recovery.subscribePreloadRecovery(pdf);
+  const pending = Promise.withResolvers();
+  const loading = recovery.loadPreloadModule(() => pending.promise, { kind: 'route', isCurrent: () => true });
+  const event = preloadError();
+  expect(event.defaultPrevented).toBe(false);
+  const rejection = expect(loading).rejects.toBe(event.payload);
+  pending.reject(event.payload);
+  await rejection;
+  expect(pdf).not.toHaveBeenCalled();
+  expect(recovery.deferPreloadReload(2000)).toBe(false);
+  vi.runAllTimers();
+  expect(reload).toHaveBeenCalledOnce();
+});
+
+it('associates a PDF import failure with the current PDF consumer and keeps its two-second notice', async () => {
+  const pdf = vi.fn(() => recovery.deferPreloadReload(2000));
+  recovery.subscribePreloadRecovery(pdf);
+  const pending = Promise.withResolvers();
+  const loading = recovery.loadPreloadModule(() => pending.promise, { kind: 'pdf' });
+  const event = preloadError();
+  const rejection = expect(loading).rejects.toBe(event.payload);
+  pending.reject(event.payload);
+  await rejection;
+  expect(pdf).toHaveBeenCalledOnce();
+  vi.advanceTimersByTime(1999);
+  expect(reload).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(1);
+  expect(reload).toHaveBeenCalledOnce();
+});
+
+it.each([false, true])('discards a delayed B failure after moving to C or a new B entry (return=%s)', async (returnToB) => {
+  window.location.pathname = '/b';
+  window.history.state.key = 'b-first';
+  const isCurrent = recovery.capturePreloadContext();
+  const pending = Promise.withResolvers();
+  const loading = recovery.loadPreloadModule(() => pending.promise, { kind: 'route', isCurrent });
+  window.location.pathname = '/c';
+  window.history.state.key = 'c';
+  if (returnToB) {
+    window.location.pathname = '/b';
+    window.history.state.key = 'b-second';
+  }
+  const event = preloadError();
+  const rejection = expect(loading).rejects.toBe(event.payload);
+  pending.reject(event.payload);
+  await rejection;
+  vi.runAllTimers();
+  expect(isCurrent()).toBe(false);
+  expect(reload).not.toHaveBeenCalled();
+  expect(storage.size).toBe(0);
+});
+
+it('does not recover a PDF import that has no current consumer', async () => {
+  const pdf = vi.fn();
+  const isCurrent = recovery.capturePreloadContext();
+  recovery.subscribePreloadRecovery(pdf, { kind: 'pdf', isCurrent });
+  const pending = Promise.withResolvers();
+  const loading = recovery.loadPreloadModule(() => pending.promise, { kind: 'pdf' });
+  window.location.pathname = '/other';
+  const event = preloadError();
+  const rejection = expect(loading).rejects.toBe(event.payload);
+  pending.reject(event.payload);
+  await rejection;
+  vi.runAllTimers();
+  expect(pdf).not.toHaveBeenCalled();
+  expect(reload).not.toHaveBeenCalled();
+});
+
+it('gives a current route priority over an already delayed PDF recovery without a second reload', () => {
+  const pdf = vi.fn(() => recovery.deferPreloadReload(2000));
+  recovery.subscribePreloadRecovery(pdf);
+  recovery.requestPreloadReload({ kind: 'pdf' });
+  vi.advanceTimersByTime(500);
+  recovery.requestPreloadReload({ kind: 'route' });
+  expect(recovery.deferPreloadReload(2000)).toBe(false);
+  vi.runAllTimers();
+  expect(pdf).toHaveBeenCalledOnce();
+  expect(reload).toHaveBeenCalledOnce();
+});
+
+it('keeps fallback recovery for an unclaimed event while another managed load is pending', async () => {
+  const pdf = vi.fn();
+  recovery.subscribePreloadRecovery(pdf);
+  const pending = Promise.withResolvers();
+  const loading = recovery.loadPreloadModule(() => pending.promise, { kind: 'pdf' });
+  preloadError();
+  pending.resolve({ default: true });
+  await loading;
+  vi.runAllTimers();
+  expect(pdf).not.toHaveBeenCalled();
+  expect(reload).toHaveBeenCalledOnce();
+});
+
+it('preserves the cooldown for an owned route error', async () => {
+  storage.set(reloadKey, String(Date.now() - 1000));
+  const pending = Promise.withResolvers();
+  const loading = recovery.loadPreloadModule(() => pending.promise, { kind: 'route', isCurrent: () => true });
+  const event = preloadError();
+  const rejection = expect(loading).rejects.toBe(event.payload);
+  pending.reject(event.payload);
+  await rejection;
+  vi.runAllTimers();
+  expect(reload).not.toHaveBeenCalled();
+});
+
+it('notifies only the new PDF consumer when a shared import finishes after navigation', async () => {
+  const oldPdf = vi.fn();
+  recovery.subscribePreloadRecovery(oldPdf, { kind: 'pdf', isCurrent: recovery.capturePreloadContext() });
+  const pending = Promise.withResolvers();
+  const loading = recovery.loadPreloadModule(() => pending.promise, { kind: 'pdf' });
+  window.location.pathname = '/client';
+  window.history.state.key = 'client';
+  const currentPdf = vi.fn(() => recovery.deferPreloadReload(2000));
+  recovery.subscribePreloadRecovery(currentPdf, { kind: 'pdf', isCurrent: recovery.capturePreloadContext() });
+  const event = preloadError();
+  const rejection = expect(loading).rejects.toBe(event.payload);
+  pending.reject(event.payload);
+  await rejection;
+  expect(oldPdf).not.toHaveBeenCalled();
+  expect(currentPdf).toHaveBeenCalledOnce();
+  vi.runAllTimers();
   expect(reload).toHaveBeenCalledOnce();
 });
