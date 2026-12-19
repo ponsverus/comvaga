@@ -19,7 +19,6 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
   const canvasRef = useRef(null);
   const hourWheelRef = useRef(null);
   const minuteWheelRef = useRef(null);
-  const settlingRef = useRef(false);
   const dragging = useRef(false);
   const modeRef = useRef('h');
   const hourRef = useRef(8);
@@ -193,20 +192,13 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
 
   useEffect(() => {
     if (!open || view !== 'grid') return undefined;
-    let settleTimer;
     const frame = requestAnimationFrame(() => {
-      settlingRef.current = true;
       if (hourWheelRef.current) hourWheelRef.current.scrollTop = hourRef.current * WHEEL_ITEM;
       if (minuteWheelRef.current) {
         minuteWheelRef.current.scrollTop = Math.min(11, Math.round(minuteRef.current / 5)) * WHEEL_ITEM;
       }
-      settleTimer = setTimeout(() => { settlingRef.current = false; }, 120);
     });
-    return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(settleTimer);
-      settlingRef.current = false;
-    };
+    return () => cancelAnimationFrame(frame);
   }, [open, view]);
 
   const cancelTransition = useCallback(() => {
@@ -261,7 +253,6 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
   }
 
   function handleWheelScroll(kind, e) {
-    if (settlingRef.current) return;
     const index = Math.round(e.currentTarget.scrollTop / WHEEL_ITEM);
     if (kind === 'h') {
       const next = Math.min(23, Math.max(0, index));
@@ -272,15 +263,24 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
     }
   }
 
-  function handleWheelKey(e) {
-    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-    e.preventDefault();
-    const step = e.key === 'ArrowDown' ? WHEEL_ITEM : -WHEEL_ITEM;
-    e.currentTarget.scrollBy({ top: step, behavior: 'smooth' });
+  function selectWheelIndex(kind, element, index) {
+    const items = kind === 'h' ? WHEEL_HOURS : WHEEL_MINUTES;
+    const next = Math.min(items.length - 1, Math.max(0, index));
+    if (kind === 'h') pickHour(items[next]);
+    else pickMinute(items[next]);
+    element.scrollTo({ top: next * WHEEL_ITEM, behavior: 'auto' });
   }
 
-  function scrollWheelTo(e, index) {
-    e.currentTarget.parentElement?.scrollTo?.({ top: index * WHEEL_ITEM, behavior: 'smooth' });
+  function handleWheelKey(kind, e) {
+    const currentIndex = kind === 'h' ? hourRef.current : Math.round(minuteRef.current / 5);
+    let next;
+    if (e.key === 'ArrowDown') next = currentIndex + 1;
+    else if (e.key === 'ArrowUp') next = currentIndex - 1;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = kind === 'h' ? 23 : 11;
+    else return;
+    e.preventDefault();
+    selectWheelIndex(kind, e.currentTarget, next);
   }
 
   function closePicker() {
@@ -433,15 +433,17 @@ export default function TimePicker({ value, onChange, triggerClassName = '' }) {
                     tabIndex={0}
                     aria-label={label}
                     onScroll={(e) => handleWheelScroll(kind, e)}
-                    onKeyDown={handleWheelKey}
+                    onKeyDown={(e) => handleWheelKey(kind, e)}
+                    aria-activedescendant={`${titleId}-${kind}-${selected}`}
                     className="h-[180px] w-[90px] snap-y snap-mandatory overflow-y-auto overscroll-contain py-[72px] text-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                   >
                     {items.map((n, index) => (
                       <div
                         key={n}
+                        id={`${titleId}-${kind}-${index}`}
                         role="option"
                         aria-selected={kind === 'h' ? hour === n : selected === index}
-                        onClick={(e) => scrollWheelTo(e, index)}
+                        onClick={(e) => selectWheelIndex(kind, e.currentTarget.parentElement, index)}
                         className={`h-9 cursor-pointer snap-center text-[22px] leading-9 tabular-nums transition-colors ${
                           (kind === 'h' ? hour === n : selected === index) ? 'text-white' : 'text-[#727272]'
                         }`}

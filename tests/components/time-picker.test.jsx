@@ -21,19 +21,22 @@ function open(value = '08:30') {
   return { ...view, onChange, trigger, dialog: screen.getByRole('dialog', { name: 'Horário' }) };
 }
 
-it('offers the grid with the current value and confirms a zero-padded time', () => {
+it('opens the wheels at the current time and confirms the selected values', () => {
   const { onChange, dialog } = open('08:30');
   fireEvent.click(within(dialog).getByRole('button', { name: 'Horários' }));
+  act(() => vi.advanceTimersByTime(150));
   expect(within(dialog).getByRole('button', { name: 'Horários' })).toHaveAttribute('aria-pressed', 'true');
   expect(within(dialog).getByRole('button', { name: 'Relógio' })).toHaveAttribute('aria-pressed', 'false');
-  const hours = within(dialog).getByRole('group', { name: 'Hora' });
-  const minutes = within(dialog).getByRole('group', { name: 'Minutos' });
-  expect(within(hours).getAllByRole('button')).toHaveLength(24);
-  expect(within(minutes).getAllByRole('button')).toHaveLength(12);
-  expect(within(hours).getByRole('button', { name: '08' })).toHaveAttribute('aria-pressed', 'true');
-  expect(within(minutes).getByRole('button', { name: '30' })).toHaveAttribute('aria-pressed', 'true');
-  fireEvent.click(within(hours).getByRole('button', { name: '00' }));
-  fireEvent.click(within(minutes).getByRole('button', { name: '05' }));
+  const hours = within(dialog).getByRole('listbox', { name: 'Hora' });
+  const minutes = within(dialog).getByRole('listbox', { name: 'Minutos' });
+  expect(within(hours).getAllByRole('option')).toHaveLength(24);
+  expect(within(minutes).getAllByRole('option')).toHaveLength(12);
+  expect(hours.scrollTop).toBe(8 * 36);
+  expect(minutes.scrollTop).toBe(6 * 36);
+  expect(within(hours).getByRole('option', { name: '08' })).toHaveAttribute('aria-selected', 'true');
+  expect(within(minutes).getByRole('option', { name: '30' })).toHaveAttribute('aria-selected', 'true');
+  fireEvent.scroll(hours, { target: { scrollTop: 0 } });
+  fireEvent.scroll(minutes, { target: { scrollTop: 36 } });
   expect(onChange).not.toHaveBeenCalled();
   fireEvent.click(within(dialog).getByRole('button', { name: 'Definir' }));
   expect(onChange).toHaveBeenCalledWith('00:05');
@@ -81,4 +84,34 @@ it('clears the value and closes the picker', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Limpar' }));
   expect(onChange).toHaveBeenCalledWith('');
   expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+it('applies clicked wheel values before an immediate confirmation', () => {
+  const scrollTo = vi.fn();
+  const { dialog, onChange } = open();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Horários' }));
+  const hours = within(dialog).getByRole('listbox', { name: 'Hora' });
+  hours.scrollTo = scrollTo;
+  fireEvent.click(within(hours).getByRole('option', { name: '09' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Definir' }));
+  expect(onChange).toHaveBeenCalledWith('09:30');
+  expect(scrollTo).toHaveBeenCalledWith({ top: 9 * 36, behavior: 'auto' });
+});
+
+it('supports wheel keyboard selection and clamps the endpoints', () => {
+  const { dialog, onChange } = open();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Horários' }));
+  const hours = within(dialog).getByRole('listbox', { name: 'Hora' });
+  const minutes = within(dialog).getByRole('listbox', { name: 'Minutos' });
+  hours.scrollTo = vi.fn();
+  minutes.scrollTo = vi.fn();
+  fireEvent.keyDown(hours, { key: 'End' });
+  fireEvent.keyDown(hours, { key: 'ArrowDown' });
+  fireEvent.keyDown(minutes, { key: 'Home' });
+  fireEvent.keyDown(minutes, { key: 'ArrowUp' });
+  fireEvent.keyDown(minutes, { key: 'ArrowDown' });
+  expect(within(hours).getByRole('option', { name: '23' })).toHaveAttribute('aria-selected', 'true');
+  expect(minutes).toHaveAttribute('aria-activedescendant', within(minutes).getByRole('option', { name: '05' }).id);
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Definir' }));
+  expect(onChange).toHaveBeenCalledWith('23:05');
 });
