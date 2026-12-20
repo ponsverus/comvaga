@@ -58,7 +58,7 @@ const post = {
       heading: 'A melhor escolha é a que acompanha seu negócio',
       paragraphs: [
         'Se sua empresa precisa apenas anotar horários, uma agenda simples pode bastar. Mas, se você quer organizar profissionais, apresentar seus trabalhos, receber reservas e reduzir horários vagos, uma plataforma completa faz mais sentido.',
-        'Conheça a Comvaga e veja como sua empresa pode ter uma agenda mais organizada, uma vitrine pública atrativa e uma rotina preparada para crescer.'
+        'Descubra a Comvaga e veja como sua empresa pode ter uma agenda mais organizada, uma vitrine pública atrativa e uma rotina preparada para crescer.'
       ]
     }
   ]
