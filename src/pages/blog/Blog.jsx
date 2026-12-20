@@ -18,7 +18,7 @@ export default function Blog() {
             <img src="/comvaga-logo.png" alt="Comvaga" className="h-12 w-auto" />
             <span className="uppercase hidden text-xl font-black sm:inline">Comvaga</span>
           </Link>
-          <Link to="/cadastro" className="rounded-full bg-primary px-5 py-2.5 text-xs font-black uppercase text-black transition hover:shadow-lg hover:shadow-primary/30">Testar grátis</Link>
+          <Link to="/cadastro" className="rounded-full bg-primary px-5 py-2.5 text-xs font-black uppercase text-black transition hover:shadow-lg hover:shadow-primary/30">Criar minha agenda</Link>
         </div>
       </header>
 

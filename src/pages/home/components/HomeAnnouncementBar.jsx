@@ -1,6 +1,6 @@
 import MarqueeAnnouncementBar from '../../../shared/ui/announcements/MarqueeAnnouncementBar.js';
 
-const promotion = 'Teste 30 dias grátis';
+const promotion = 'Sua agenda online começa aqui';
 
 export default function HomeAnnouncementBar() {
   return (

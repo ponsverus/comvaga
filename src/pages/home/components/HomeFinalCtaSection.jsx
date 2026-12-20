@@ -11,7 +11,7 @@ export default function HomeFinalCtaSection() {
           to="/cadastro"
           className="uppercase inline-flex items-center gap-3 px-12 py-6 bg-black text-primary rounded-button font-black text-xl hover:shadow-2xl transition-all"
         >
-          Testar agora <ZapIcon className="w-6 h-6" />
+          Criar minha agenda <ZapIcon className="w-6 h-6" />
         </Link>
         <p className="text-black/60 text-sm mt-6">Eficiência comprovada em barbearias, estúdios e clínicas.</p>
       </div>

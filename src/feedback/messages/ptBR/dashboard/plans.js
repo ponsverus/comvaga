@@ -256,6 +256,9 @@ export const plans = {
   billing_trial_ended_header: {
     body: 'Teste encerrado. Adicione um pagamento.',
   },
+  billing_payment_required_header: {
+    body: 'Adicione um pagamento.',
+  },
   billing_block_countdown_header: {
     body: 'Bloqueio em {days} {dayLabel}.',
   },
