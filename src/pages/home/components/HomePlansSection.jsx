@@ -14,7 +14,7 @@ export default function HomePlansSection({ plansSectionRef }) {
         <h2 className="uppercase text-5xl font-normal mb-4">
           Sem <span className="uppercase text-primary">Burocracia</span>
         </h2>
-        <p className="text-xl text-gray-400">Teste grátis por 30 dias o plano escolhido. Sem compromisso e sem letras miúdas ;)</p>
+        <p className="text-xl text-gray-400">Escolha o plano ideal para o seu negócio e comece a organizar sua agenda.</p>
       </div>
 
       <div className="
@@ -146,7 +146,7 @@ export default function HomePlansSection({ plansSectionRef }) {
                       : 'bg-gradient-to-r from-primary to-yellow-600 text-black hover:shadow-lg hover:shadow-primary/30',
                   ].join(' ')}
                 >
-                  Testar o {plan.name} <ZapIcon className="w-3.5 h-3.5" />
+                  Escolher {plan.name} <ZapIcon className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>

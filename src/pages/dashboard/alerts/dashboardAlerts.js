@@ -144,10 +144,15 @@ function getBillingStatusAlert(status) {
       })
       : '';
     const paymentFailed = ['failed', 'expired'].includes(paymentStatus);
+    const messageKey = paymentFailed
+      ? 'billing_payment_failed_header'
+      : trialDays === 0
+        ? 'billing_payment_required_header'
+        : 'billing_trial_ended_header';
     return {
       tone: 'warning',
       text: joinBillingMessages(
-        dashboardBillingMessage(paymentFailed ? 'billing_payment_failed_header' : 'billing_trial_ended_header'),
+        dashboardBillingMessage(messageKey),
         suffix,
         pendingPlanChangeSuffix
       ),

@@ -63,7 +63,7 @@ export default function BlogPost() {
             <img src="/comvaga-logo.png" alt="Comvaga" className="h-12 w-auto" />
             <span className="uppercase hidden text-xl font-black sm:inline">Comvaga</span>
           </Link>
-          <Link to="/cadastro" className="rounded-full bg-primary px-5 py-2.5 text-xs font-black uppercase text-black transition hover:shadow-lg hover:shadow-primary/30">Testar grátis</Link>
+          <Link to="/cadastro" className="rounded-full bg-primary px-5 py-2.5 text-xs font-black uppercase text-black transition hover:shadow-lg hover:shadow-primary/30">Criar minha agenda</Link>
         </div>
       </header>
 
@@ -122,7 +122,7 @@ export default function BlogPost() {
             to="/cadastro"
             className="inline-flex items-center justify-center rounded-button bg-primary px-6 py-3 text-sm font-normal uppercase text-black transition-colors hover:bg-primary/90"
           >
-            Testar agora
+            Criar minha agenda
           </Link>
           <Link
             to="/"

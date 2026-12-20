@@ -29,7 +29,7 @@ export default function HomeHeroSection() {
             to="/cadastro"
             className="uppercase px-10 py-5 bg-gradient-to-r from-primary to-yellow-600 text-black rounded-button font-black text-lg hover:shadow-2xl hover:shadow-primary/50 transition-all hover:scale-105 flex items-center justify-center gap-3"
           >
-            Testar grátis por 30 dias <ZapIcon className="w-5 h-5" />
+            Criar minha agenda <ZapIcon className="w-5 h-5" />
           </Link>
           <button
             type="button"

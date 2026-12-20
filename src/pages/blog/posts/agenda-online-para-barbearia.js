@@ -65,9 +65,9 @@ const post = {
       ]
     },
     {
-      heading: 'Teste a Comvaga na sua barbearia',
+      heading: 'Organize sua barbearia com a Comvaga',
       paragraphs: [
-        'A Comvaga é a plataforma de agendamento feita para simplificar a rotina da sua barbearia, organizar sua equipe e acabar com os horários vagos. Crie sua vitrine online e teste a Comvaga gratuitamente no seu negócio.'
+        'A Comvaga é a plataforma de agendamento feita para simplificar a rotina da sua barbearia, organizar sua equipe e acabar com os horários vagos. Crie sua vitrine online e escolha um plano para organizar os agendamentos do seu negócio.'
       ]
     }
   ]

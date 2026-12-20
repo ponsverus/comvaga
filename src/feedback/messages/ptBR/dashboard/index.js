@@ -101,6 +101,7 @@ export const dashboard = {
   billing_past_due_header: plans.billing_past_due_header,
   billing_payment_failed_header: plans.billing_payment_failed_header,
   billing_trial_ended_header: plans.billing_trial_ended_header,
+  billing_payment_required_header: plans.billing_payment_required_header,
   billing_block_countdown_header: plans.billing_block_countdown_header,
   billing_day_singular_header: plans.billing_day_singular_header,
   billing_day_plural_header: plans.billing_day_plural_header,
