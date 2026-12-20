@@ -1,6 +1,6 @@
 import MarqueeAnnouncementBar from '../../../shared/ui/announcements/MarqueeAnnouncementBar.js';
 
-const promotion = 'Sua agenda online começa aqui';
+const promotion = 'Sua agenda online em um só lugar';
 
 export default function HomeAnnouncementBar() {
   return (
