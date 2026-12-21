@@ -95,7 +95,7 @@ export default function HomePlansSection({ plansSectionRef }) {
             <div
               key={plan.code}
               className={[
-                'px-4 sm:px-8 md:px-12 lg:px-16 py-8 flex-1 flex flex-col justify-center gap-6 transition-all',
+                'px-4 sm:px-8 md:px-12 lg:px-16 py-8 flex-none flex flex-col justify-center gap-6 transition-all',
                 plan.code === 'professional'
                   ? 'bg-primary/10 border-l-4 border-l-primary shadow-lg shadow-primary/10'
                   : '',
