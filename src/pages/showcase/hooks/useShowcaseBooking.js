@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getEffectiveServicePrice } from '../../../shared/lib/money';
 import { fetchShowcaseServiceById } from '../api/showcaseApi';
+import { getServiceSelectionDurationError } from '../../../entities/service/serviceDuration';
 
 export function useShowcaseBooking({
   user,
@@ -30,6 +31,12 @@ export function useShowcaseBooking({
   const assistedBooking = location.state?.assistedBooking || null;
   const isAssistedBooking = !!(user && userType === 'professional' && assistedBooking?.clientId);
   const bookingAllowed = billingStatus?.booking_allowed !== false;
+  const canBookSelection = useCallback((selection) => {
+    const error = getServiceSelectionDurationError(selection);
+    if (!error) return true;
+    alertKey(error);
+    return false;
+  }, [alertKey]);
 
   const revokeCurrentIcs = useCallback(() => {
     setCalendarExport((prev) => {
@@ -65,6 +72,7 @@ export function useShowcaseBooking({
       }
       if (cancelled || !professional || !service) return;
       rebookAppliedRef.current = rebookKey;
+      if (!canBookSelection([service])) return;
       setSelectedProfessionalId(null);
       setSelectedServices([]);
       revokeCurrentIcs();
@@ -74,7 +82,7 @@ export function useShowcaseBooking({
     return () => {
       cancelled = true;
     };
-  }, [bookingAllowed, services, loading, location.key, location.pathname, location.state, navigate, business?.id, professionals, revokeCurrentIcs]);
+  }, [bookingAllowed, canBookSelection, services, loading, location.key, location.pathname, location.state, navigate, business?.id, professionals, revokeCurrentIcs]);
 
   const requireLogin = useCallback(async () => {
     if (!bookingAllowed) {
@@ -107,11 +115,12 @@ export function useShowcaseBooking({
 
   const handleBookNow = useCallback(async (professional, services) => {
     if (!(await requireLogin())) return;
+    if (!canBookSelection(services)) return;
     setSelectedProfessionalId(null);
     setSelectedServices([]);
     revokeCurrentIcs();
     setFlow({ step: 'booking', professional, selectedServices: services, lastSlot: null });
-  }, [requireLogin, revokeCurrentIcs]);
+  }, [canBookSelection, requireLogin, revokeCurrentIcs]);
 
   const handleToggleSelectedService = useCallback(async (professional, service) => {
     if (!(await requireLogin())) return;
@@ -128,13 +137,14 @@ export function useShowcaseBooking({
 
   const handleConfirmSelectedServices = useCallback(() => {
     if (!selectedServices.length) return;
+    if (!canBookSelection(selectedServices)) return;
     const professional = professionals.find((item) => item.id === selectedProfessionalId);
     if (!professional) return;
     revokeCurrentIcs();
     setFlow({ step: 'booking', professional, selectedServices, lastSlot: null });
     setSelectedProfessionalId(null);
     setSelectedServices([]);
-  }, [professionals, revokeCurrentIcs, selectedProfessionalId, selectedServices]);
+  }, [canBookSelection, professionals, revokeCurrentIcs, selectedProfessionalId, selectedServices]);
 
   const handleClearSelectedServices = useCallback(() => {
     setSelectedProfessionalId(null);

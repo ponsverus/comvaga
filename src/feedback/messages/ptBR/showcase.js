@@ -1,5 +1,20 @@
+const invalidBookingDuration = {
+  title: 'Confira o tempo',
+  body: 'Escolha um tempo em minutos inteiros, de 5 a 1000.',
+  variant: 'warning',
+  buttonText: 'Entendi',
+};
+const bookingDurationLimitExceeded = {
+  title: 'Limite por agendamento',
+  body: 'O limite por agendamento é de 1000 minutos. Remova um item para continuar.',
+  variant: 'warning',
+  buttonText: 'Entendi',
+};
+
 export const showcase = {
   generic_title: 'Aviso',
+  invalid_booking_duration: invalidBookingDuration,
+  booking_duration_limit_exceeded: bookingDurationLimitExceeded,
 
   profile_unconfirmed: {
     title: 'Perfil pendente',
@@ -93,6 +108,8 @@ export const showcase = {
     slots: 'Horários',
   },
   schedule_errors: {
+    invalid_booking_duration: invalidBookingDuration.body,
+    booking_duration_limit_exceeded: bookingDurationLimitExceeded.body,
     no_slots: 'Sem vagas para a data escolhida. Selecione outro dia no calendário para continuar o agendamento.',
     slots_load_error: 'Erro ao buscar horários. Tente novamente.',
     plan_blocked: 'Agenda indisponível. Este negócio precisa ativar um plano para receber novos agendamentos.',
