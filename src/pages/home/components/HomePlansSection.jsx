@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 import { CheckIcon, ZapIcon } from '../../../shared/ui/icons';
-import { getCustomPlanHref } from '../../../shared/lib/support/support';
 import { planSignupPath, saveSelectedPlanIntent } from '../../../shared/lib/planSelection';
 import { HOME_PLANS, formatHomePlanPrice } from '../homePlans';
 
@@ -96,7 +95,7 @@ export default function HomePlansSection({ plansSectionRef }) {
             <div
               key={plan.code}
               className={[
-                'px-4 sm:px-8 md:px-12 lg:px-16 py-8 flex flex-col gap-6 transition-all',
+                'px-4 sm:px-8 md:px-12 lg:px-16 py-8 flex-1 flex flex-col justify-center gap-6 transition-all',
                 plan.code === 'professional'
                   ? 'bg-primary/10 border-l-4 border-l-primary shadow-lg shadow-primary/10'
                   : '',
@@ -151,26 +150,6 @@ export default function HomePlansSection({ plansSectionRef }) {
               </div>
             </div>
           ))}
-
-          <div className="flex-1 flex flex-col items-start justify-center text-left gap-3 px-4 sm:px-8 md:px-12 lg:px-16 py-10 bg-primary/5">
-            <span className="inline-block rounded-full bg-primary/20 border border-primary/30 px-3 py-1 text-[10px] font-normal uppercase tracking-widest text-primary">
-              Personalizado
-            </span>
-            <p className="text-xl md:text-2xl font-normal text-white">
-              Precisa de um plano personalizado?
-            </p>
-            <p className="text-sm text-gray-400 max-w-sm">
-              Precisa de mais limite, recursos específicos ou um formato diferente de atendimento? Fale com nossa equipe e crie um plano pensado exclusivamente para você.
-            </p>
-            <a
-              href={getCustomPlanHref()}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-2 w-full flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary to-yellow-600 text-black text-xs font-normal uppercase tracking-wider rounded-full hover:shadow-lg hover:shadow-primary/30 transition-all"
-            >
-              Falar com suporte <ZapIcon className="w-3.5 h-3.5" />
-            </a>
-          </div>
         </div>
       </div>
     </section>
