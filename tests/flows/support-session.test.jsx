@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router';
 import App from '../../src/App.jsx';
 import { useAppSession } from '../../src/app/useAppSession';
 import HomePublicPreview from '../../src/pages/home/components/HomePublicPreview.jsx';
-import { getCustomPlanHref, getSupportHref } from '../../src/shared/lib/support/support.js';
+import { getSupportHref } from '../../src/shared/lib/support/support.js';
 import { SupportHrefContext } from '../../src/shared/lib/support/supportContext.js';
 
 vi.mock('../../src/app/useAppSession', () => ({ useAppSession: vi.fn() }));
@@ -29,7 +29,7 @@ it.each([
   expect(screen.getByRole('link', { name: 'Fale conosco pelo WhatsApp' })).toHaveAttribute('href', expectedHref);
 });
 
-it('usa a mensagem de acesso no rodapé e a mensagem fixa no plano personalizado', () => {
+it('usa a mensagem de acesso no rodapé sem exibir o plano personalizado', () => {
   const home = (
     <MemoryRouter>
       <HomePublicPreview />
@@ -37,13 +37,17 @@ it('usa a mensagem de acesso no rodapé e a mensagem fixa no plano personalizado
   );
   const { rerender } = render(home);
   const footer = () => screen.getByRole('link', { name: 'Suporte', exact: true });
-  const customPlan = () => screen.getByRole('link', { name: 'Falar com suporte', exact: true });
 
   expect(footer()).toHaveAttribute('href', getSupportHref());
-  expect(customPlan()).toHaveAttribute('href', getCustomPlanHref());
+  for (const plan of ['Essencial', 'Profissional', 'Premium']) {
+    expect(screen.getByRole('link', { name: new RegExp(`Escolher ${plan}`) })).toBeInTheDocument();
+  }
+  expect(screen.queryByText('Precisa de um plano personalizado?')).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Falar com suporte', exact: true })).not.toBeInTheDocument();
 
   rerender(<SupportHrefContext.Provider value={getSupportHref('client')}>{home}</SupportHrefContext.Provider>);
 
   expect(footer()).toHaveAttribute('href', getSupportHref('client'));
-  expect(customPlan()).toHaveAttribute('href', getCustomPlanHref());
+  expect(screen.queryByText('Precisa de um plano personalizado?')).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Falar com suporte', exact: true })).not.toBeInTheDocument();
 });
