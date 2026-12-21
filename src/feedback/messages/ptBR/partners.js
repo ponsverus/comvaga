@@ -1,4 +1,4 @@
-import { emailConfirmationRecoveryHint } from './auth.js';
+import { login } from './auth.js';
 
 export const partnerSignup = {
   alert_title: 'Cadastro parceiro',
@@ -14,9 +14,7 @@ export const partnerLogin = {
   password_too_short:                { body: 'A senha deve ter pelo menos 7 caracteres.', variant: 'danger' },
   credentials_invalid:            { body: 'E-mail ou senha incorretos.', variant: 'danger' },
   email_not_confirmed: {
-    body:
-      'Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada e spam.\n' +
-      emailConfirmationRecoveryHint,
+    body: login.email_not_confirmed.body,
     variant: 'warning',
   },
   rate_limit_exceeded:            { body: 'Muitas tentativas em pouco tempo. Aguarde um minuto e tente novamente.', variant: 'warning' },

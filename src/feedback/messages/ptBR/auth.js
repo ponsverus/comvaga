@@ -1,9 +1,5 @@
 import { FIELD_LIMITS } from '../../../shared/lib/fieldLimits.js';
 
-export const emailConfirmationRecoveryHint =
-  'Se o link expirou ou caso deixe de encontrá-lo, clique em TROCAR SENHA. ' +
-  'Ao abrir o link de troca, você confirma seu e-mail e pode definir uma nova senha.';
-
 export const login = {
   auth_error: {
     title: 'Acesso indisponível no momento.',
@@ -36,9 +32,9 @@ export const login = {
   email_not_confirmed: {
     title: 'Confirme seu e-mail',
     body:
-      'Antes de entrar, confirme seu cadastro pelo link enviado ao seu e-mail.\n' +
-      'Verifique também a pasta de spam.\n' +
-      emailConfirmationRecoveryHint,
+      'Seu e-mail ainda precisa ser confirmado. Abra o link de cadastro enviado à sua caixa de entrada e confira também o spam. ' +
+      'Se o link estiver vencido ou faltar na sua caixa, clique em TROCAR SENHA nesta página de login. ' +
+      'Abra o novo link para confirmar seu e-mail e definir uma nova senha; depois, entre com a nova senha.',
     variant: 'warning',
     screen: 'dark',
     buttonText: 'Entendi',
@@ -170,7 +166,10 @@ export const signupChoice = {
 export const signupRequest = {
   received: {
     title: 'Confira seu e-mail',
-    body: 'Se este for seu primeiro acesso, confira a caixa de entrada e o spam para continuar. Se já tem conta, entre com seu e-mail ou recupere a senha.',
+    body:
+      'Confira sua caixa de entrada e o spam. Se receber um link de cadastro, abra-o para confirmar seu e-mail. ' +
+      'Se o link estiver vencido ou faltar na sua caixa, vá à página de login e clique em TROCAR SENHA — esse link fica somente na página de login. ' +
+      'O novo link permite confirmar seu e-mail e definir uma nova senha. Se já tem conta com e-mail confirmado, entre normalmente.',
     variant: 'info',
     screen: 'light',
     buttonText: 'Entendi',
