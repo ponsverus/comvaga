@@ -87,6 +87,36 @@ describe('Fluxo simulado de escolha e abertura do agendamento', () => {
     });
   });
 
+  it.each([['client', {}], ['professional', { assistedBooking: { clientId: 'client' } }]])('blocks an oversized selection before opening the calendar (%s)', async (userType, state) => {
+    const props = config({ userType, location: { pathname: '/v/teste', key: 'a', state } });
+    const { result } = renderHook(() => useShowcaseBooking(props));
+    await act(async () => result.current.handleBookNow(ana, [{ ...corte, duration_minutes: 600 }, { ...barba, duration_minutes: 401 }]));
+    expect(props.alertKey).toHaveBeenCalledExactlyOnceWith('booking_duration_limit_exceeded');
+    expect(result.current.flow.step).toBe('idle');
+  });
+
+  it('keeps the selection available for correction when its total exceeds 1000', async () => {
+    const props = config();
+    const { result } = renderHook(() => useShowcaseBooking(props));
+    await act(async () => result.current.handleToggleSelectedService(ana, { ...corte, duration_minutes: 600 }));
+    await act(async () => result.current.handleToggleSelectedService(ana, { ...barba, duration_minutes: 401 }));
+    act(() => result.current.handleConfirmSelectedServices());
+    expect(props.alertKey).toHaveBeenCalledWith('booking_duration_limit_exceeded');
+    expect(result.current.selectedServices).toHaveLength(2);
+    expect(result.current.flow.step).toBe('idle');
+    await act(async () => result.current.handleToggleSelectedService(ana, barba));
+    act(() => result.current.handleConfirmSelectedServices());
+    expect(result.current.combinedService.duration_minutes).toBe(600);
+  });
+
+  it('accepts a combined duration of exactly 1000 minutes', async () => {
+    const props = config();
+    const { result } = renderHook(() => useShowcaseBooking(props));
+    await act(async () => result.current.handleBookNow(ana, [{ ...corte, duration_minutes: 600 }, { ...barba, duration_minutes: 400 }]));
+    expect(result.current.combinedService.duration_minutes).toBe(1000);
+    expect(props.alertKey).not.toHaveBeenCalled();
+  });
+
   it('escolhe dois trabalhos e confirma para o calendario', async () => {
     const { result } = renderHook(() => useShowcaseBooking(config()));
     await act(async () => result.current.handleToggleSelectedService(ana, corte));

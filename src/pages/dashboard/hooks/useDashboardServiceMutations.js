@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { EMPTY_SERVICE_FORM, toNumberOrNull, toUpperClean } from '../rules/formValues';
 import { activateService, deleteServiceSafely, deactivateService, insertService, updateServiceById } from '../api/dashboardServicesApi';
 import { getRequestErrorKey } from '../../../shared/lib/errors/requestError';
-
-const MAX_SERVICE_DURATION_MINUTES = 600;
+import { getDurationError } from '../../../entities/service/serviceDuration';
 
 function validateServiceValues(formService) {
   const name = toUpperClean(formService.name);
@@ -15,7 +14,7 @@ function validateServiceValues(formService) {
   }
 
   const durationMinutes = Number(formService.duration_minutes);
-  if (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > MAX_SERVICE_DURATION_MINUTES) {
+  if (getDurationError(durationMinutes)) {
     return { errorKey: 'dashboard.service_duration_invalid' };
   }
 
@@ -109,6 +108,9 @@ export function useDashboardServiceMutations({
         if (!isCurrent()) return;
         const billingKey = getBillingErrorKey(error);
         if (billingKey) await uiAlert(billingKey, 'warning');
+        else if (error?.code === '23514' && `${error?.message || ''} ${error?.details || ''}`.includes('services_duration_minutes_check')) {
+          await uiAlert('dashboard.service_duration_invalid', 'error');
+        }
         else if (isServiceDuplicateNameError(error)) await uiAlert(`dashboard.business.${businessGroup}.service_duplicate_name`, 'warning');
         else {
           const key = serviceId ? 'service_update_error' : 'service_create_error';

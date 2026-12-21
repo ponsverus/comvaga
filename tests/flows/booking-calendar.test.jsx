@@ -43,6 +43,27 @@ afterEach(() => {
 });
 
 describe('Calendário de agendamento com backend totalmente simulado', () => {
+  it.each([[4, 'invalid_booking_duration'], [1001, 'booking_duration_limit_exceeded']])('explains invalid total %s before querying slots', async (minutes, key) => {
+    const onAlert = vi.fn();
+    render(<BookingCalendar {...base} service={{ ...base.service, duration_minutes: minutes }} onAlert={onAlert} />);
+    fireEvent.click(screen.getByRole('button', { name: /16 de novembro de 2026/i }));
+    await waitFor(() => expect(onAlert).toHaveBeenCalledWith(expect.objectContaining({ body: ptBR.showcase.schedule_errors[key], variant: 'warning' })));
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+
+  it.each(['invalid_booking_duration', 'booking_duration_limit_exceeded'])('preserves the duration error returned by the slots RPC (%s)', async (key) => {
+    const onAlert = vi.fn();
+    supabase.rpc.mockResolvedValueOnce({ data: null, error: { code: 'P0001', message: key } });
+    render(<BookingCalendar {...base} onAlert={onAlert} />);
+    fireEvent.click(screen.getByRole('button', { name: /16 de novembro de 2026/i }));
+    await waitFor(() => expect(onAlert).toHaveBeenCalledWith(expect.objectContaining({ body: ptBR.showcase.schedule_errors[key], variant: 'warning' })));
+  });
+
+  it('queries slots for exactly 1000 minutes without adding the buffer in the front', async () => {
+    render(<BookingCalendar {...base} service={{ ...base.service, duration_minutes: 1000 }} />);
+    fireEvent.click(screen.getByRole('button', { name: /16 de novembro de 2026/i }));
+    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith('get_booking_slots', expect.objectContaining({ p_service_minutes: 1000 })));
+  });
   it.each([undefined, []])('usa dias úteis quando falta disponibilidade (%j)', (availability) => {
     render(<BookingCalendar {...base} professional={{ ...base.professional, availability }} />);
     expect(screen.getByRole('button', { name: /16 de novembro de 2026/i })).toBeEnabled();
@@ -368,6 +389,8 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
   });
 
   it.each([
+    ['invalid duration', 'invalid_booking_duration', 'P0001', {}, 'invalid_booking_duration'],
+    ['combined duration limit', 'booking_duration_limit_exceeded', 'P0001', {}, 'booking_duration_limit_exceeded'],
     ['intervalo do profissional', 'booking_conflicts_with_break', 'P0001', {}, 'booking_conflicts_with_break'],
     ['folga do profissional', 'day_off_schedule', 'P0001', {}, 'day_off_schedule'],
     ['profissional indisponível', 'professional_inactive', 'P0001', {}, 'professional_inactive'],

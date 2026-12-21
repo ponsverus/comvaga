@@ -30,6 +30,8 @@ test('protected actions preserve only public database error fields', async (t) =
   for (const [domain, action, code, dbMessage, publicMessage, status, requestKey] of [
     ['bookings', 'create_booking', '23P01', 'internal exclusion constraint name', 'slot_conflict', 400],
     ['bookings', 'create_booking', 'P0001', 'slot_outside_working_hours', 'slot_outside_working_hours', 400],
+    ['bookings', 'create_booking', 'P0001', 'invalid_booking_duration', 'invalid_booking_duration', 400],
+    ['bookings', 'create_multiple_assisted_bookings', 'P0001', 'booking_duration_limit_exceeded', 'booking_duration_limit_exceeded', 400],
     ['bookings', 'cancel_client_booking', 'P0001', 'booking_client_cancel_window_closed', 'booking_client_cancel_window_closed', 400, 'clientArea.booking_cancel_window_closed'],
     ['management', 'delete_service', '42501', 'service_future_bookings_blocked', 'service_future_bookings_blocked', 403],
     ['management', 'approve_partner_professional', 'P0001', 'professional_capacity_review_required: professional capacity review required', 'professional_capacity_review_required: professional capacity review required', 400],

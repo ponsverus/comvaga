@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ptBR } from '../../../feedback/messages/ptBR.js';
 import { supabase } from '../../../shared/api/supabase';
 import { withAuthRetry } from '../../../shared/lib/auth/authSession';
+import { getDurationError } from '../../../entities/service/serviceDuration';
 
 function timeToMin(t) {
   if (!t) return 0;
@@ -69,6 +70,11 @@ export function useBookingSlots({ professional, service, todayISO, todayValid, o
 
     try {
       const durationMinutes = Number(serviceDuration);
+      const durationError = getDurationError(durationMinutes);
+      if (durationError) {
+        reportProblem(ptBR.showcase.schedule_errors[durationError], 'warning');
+        return;
+      }
       const { data, error } = await withAuthRetry(
         () => supabase.rpc('get_booking_slots', {
           p_professional_id: professionalId,
@@ -107,8 +113,12 @@ export function useBookingSlots({ professional, service, todayISO, todayValid, o
       }
 
       setTimeout(() => slotsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
-    } catch {
+    } catch (error) {
       if (!canApply()) return;
+      if (['invalid_booking_duration', 'booking_duration_limit_exceeded'].includes(error?.message)) {
+        reportProblem(ptBR.showcase.schedule_errors[error.message], 'warning');
+        return;
+      }
       reportProblem(ptBR.showcase.schedule_errors.slots_load_error, 'danger');
     } finally {
       if (canApply()) setSlotsLoading(false);

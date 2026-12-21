@@ -267,7 +267,7 @@ export const business = {
   },
   service_duration_invalid: {
     title: 'Tempo inválido',
-    body: 'Informe o tempo em minutos, apenas números inteiros.',
+    body: 'Informe um tempo de 5 a 1000 minutos, usando apenas valores inteiros.',
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',

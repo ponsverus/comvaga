@@ -45,9 +45,10 @@ describe.each(['createService', 'updateService'])('%s', (action) => {
     ['oferta igual ao valor', { offer_price: '50.00' }, 'dashboard.service_offer_price_invalid'],
     ['tempo obrigatória', { duration_minutes: '' }, 'dashboard.service_duration_invalid'],
     ['tempo de zero', { duration_minutes: '0' }, 'dashboard.service_duration_invalid'],
+    ['tempo abaixo de cinco', { duration_minutes: '4' }, 'dashboard.service_duration_invalid'],
     ['tempo negativa', { duration_minutes: '-1' }, 'dashboard.service_duration_invalid'],
     ['tempo fracionária', { duration_minutes: '1.5' }, 'dashboard.service_duration_invalid'],
-    ['tempo acima de 600 minutos', { duration_minutes: '601' }, 'dashboard.service_duration_invalid'],
+    ['tempo acima de 1000 minutos', { duration_minutes: '1001' }, 'dashboard.service_duration_invalid'],
     ['profissional obrigatório', { professional_id: '' }, 'dashboard.business.services.service_professional_required'],
   ])('mostra o aviso de %s diretamente e impede o salvamento', async (_case, fields, messageKey) => {
     const config = props();
@@ -63,7 +64,7 @@ describe.each(['createService', 'updateService'])('%s', (action) => {
     expect(result.current.submittingService).toBe(false);
   });
 
-  it.each(['1', '600'])('aceita %s minuto(s) com valor zero e oferta em branco', async (duration) => {
+  it.each(['5', '540', '1000'])('aceita %s minuto(s) com valor zero e oferta em branco', async (duration) => {
     const config = props();
     Object.assign(config.formService, { duration_minutes: duration, price: '0' });
     const isCreate = action === 'createService';
@@ -98,6 +99,16 @@ describe.each(['createService', 'updateService'])('%s', (action) => {
       isCreate ? 'dashboard.business.services.service_create_error' : 'dashboard.business.services.service_update_error',
       'error',
     );
+  });
+
+  it('explains a duration constraint rejection instead of reporting a generic save error', async () => {
+    const config = props();
+    config.formService.price = '50.00';
+    const save = action === 'createService' ? insertService : updateServiceById;
+    save.mockRejectedValueOnce({ code: '23514', message: 'violates check constraint services_duration_minutes_check' });
+    const { result } = renderHook(() => useDashboardServiceMutations(config));
+    await act(async () => result.current[action]({ preventDefault: vi.fn() }));
+    expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.service_duration_invalid', 'error');
   });
 });
 
