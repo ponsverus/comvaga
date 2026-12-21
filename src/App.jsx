@@ -40,6 +40,7 @@ import {
   ScrollToTopOnRouteChange,
   RecoveryWatcher,
   LogoutRedirectResetter,
+  PostLoginRedirect,
   SelectBusinessRouteGuard,
 } from './app/RouteSupport';
 import { useAppSession } from './app/useAppSession';
@@ -101,7 +102,7 @@ export default function App({ initialBusiness = null }) {
 
             <Route path="/login" element={
               inRecovery ? <ResetPassword defaultRedirect="/login" />
-              : isLoggedIn && userType ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
+              : isLoggedIn && userType ? <PostLoginRedirect userType={userType} fallback={getPostLoginPath(userType, accessState, onboardingStatus)} />
               : <>
                   <Login
                     onLogin={handleLogin}
@@ -114,7 +115,7 @@ export default function App({ initialBusiness = null }) {
 
             <Route path="/cadastro/parceiro" element={
               isLoggedIn && userType
-                ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
+                ? <PostLoginRedirect userType={userType} fallback={getPostLoginPath(userType, accessState, onboardingStatus)} />
                 : <PartnerSignup />
             } />
 
@@ -122,7 +123,7 @@ export default function App({ initialBusiness = null }) {
               inRecovery
                 ? <ResetPassword defaultRedirect="/login/parceiro" />
                 : isLoggedIn && userType
-                  ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
+                  ? <PostLoginRedirect userType={userType} fallback={getPostLoginPath(userType, accessState, onboardingStatus)} />
                   : <>
                       <PartnerLogin
                         onLogin={handleLogin}
@@ -135,17 +136,17 @@ export default function App({ initialBusiness = null }) {
 
             <Route path="/cadastro" element={
               isLoggedIn && userType
-                ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
+                ? <PostLoginRedirect userType={userType} fallback={getPostLoginPath(userType, accessState, onboardingStatus)} />
                 : <SignupChoice />
             } />
 
             <Route path="/cadastro/cliente" element={
-              isLoggedIn && userType ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
+              isLoggedIn && userType ? <PostLoginRedirect userType={userType} fallback={getPostLoginPath(userType, accessState, onboardingStatus)} />
               : <SignupClient />
             } />
 
             <Route path="/cadastro/profissional" element={
-              isLoggedIn && userType ? <Navigate to={getPostLoginPath(userType, accessState, onboardingStatus)} />
+              isLoggedIn && userType ? <PostLoginRedirect userType={userType} fallback={getPostLoginPath(userType, accessState, onboardingStatus)} />
               : <SignupProfessional />
             } />
 

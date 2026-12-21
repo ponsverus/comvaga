@@ -13,6 +13,24 @@ const bookingDurationLimitExceeded = {
 
 export const showcase = {
   generic_title: 'Aviso',
+  booking_resume_unavailable: {
+    title: 'Escolha outro atendimento',
+    body: 'O atendimento escolhido antes do login está indisponível. Consulte esta Vitrine para escolher outro atendimento.',
+    variant: 'warning',
+    buttonText: 'Entendi',
+  },
+  booking_resume_error: {
+    title: 'Retome sua escolha',
+    body: 'Houve um erro ao conferir o atendimento escolhido antes do login. Recarregue esta Vitrine para tentar novamente ou escolha o atendimento na lista.',
+    variant: 'warning',
+    buttonText: 'Entendi',
+  },
+  booking_intent_not_saved: {
+    title: 'Continue após entrar',
+    body: 'Sua escolha ficou sem registro neste navegador. Após entrar, volte a esta Vitrine e selecione o atendimento novamente.',
+    variant: 'warning',
+    buttonText: 'Entendi',
+  },
   invalid_booking_duration: invalidBookingDuration,
   booking_duration_limit_exceeded: bookingDurationLimitExceeded,
 

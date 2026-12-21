@@ -300,7 +300,7 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     alertKey,
     navigate,
     location,
-    loading: loading || !servicesReady,
+    loading: loading || !!error || (!!business && !servicesReady),
     business,
     businessNameLabel,
     professionals,

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getEffectiveServicePrice } from '../../../shared/lib/money';
 import { fetchShowcaseServiceById } from '../api/showcaseApi';
 import { getServiceSelectionDurationError } from '../../../entities/service/serviceDuration';
+import { clearBookingIntent, getBookingIntent, saveBookingIntent } from '../../../features/booking/bookingIntent';
 
 export function useShowcaseBooking({
   user,
@@ -28,9 +29,17 @@ export function useShowcaseBooking({
   const [selectedProfessionalId, setSelectedProfessionalId] = useState(null);
   const [selectedServices, setSelectedServices] = useState([]);
   const rebookAppliedRef = useRef('');
+  const rebookRunRef = useRef(0);
+  const cancelPendingResume = useCallback(() => {
+    rebookRunRef.current += 1;
+    clearBookingIntent();
+  }, []);
   const assistedBooking = location.state?.assistedBooking || null;
   const isAssistedBooking = !!(user && userType === 'professional' && assistedBooking?.clientId);
   const bookingAllowed = billingStatus?.booking_allowed !== false;
+  useEffect(() => () => {
+    rebookRunRef.current += 1;
+  }, [business?.id, location.key, location.pathname, user?.id]);
   const canBookSelection = useCallback((selection) => {
     const error = getServiceSelectionDurationError(selection);
     if (!error) return true;
@@ -52,46 +61,84 @@ export function useShowcaseBooking({
   }, [calendarExport.icsUrl]);
 
   useEffect(() => {
-    const rebook = location.state?.rebook;
-    if (!rebook || loading || !business?.id || !bookingAllowed) return;
-    const rebookKey = `${location.key || location.pathname}:${rebook.professionalId || ''}:${rebook.serviceId || ''}`;
-    if (rebookAppliedRef.current === rebookKey) return;
-    let cancelled = false;
-    (async () => {
-      const professional = professionals.find((item) => item.id === rebook.professionalId);
-      let service = services.find((item) =>
-        item.id === rebook.serviceId &&
-        item.professional_id === rebook.professionalId &&
-        item.is_active !== false
-      );
-      if (!service) {
-        service = await fetchShowcaseServiceById({
-          serviceId: rebook.serviceId,
-          professionalId: rebook.professionalId,
-        }).catch(() => null);
+    const pending = !location.state?.rebook && location.state?.resumeBooking && user?.id && userType === 'client'
+      ? getBookingIntent() : null;
+    const rebook = location.state?.rebook || pending;
+    if (!rebook || loading || (pending && pending.path !== location.pathname)) return;
+    if (pending && (!business || business.id !== pending.businessId || !bookingAllowed)) {
+      if (clearBookingIntent(pending)) {
+        navigate(location.pathname, { replace: true, state: {} });
+        if (business) alertKey(bookingAllowed ? 'booking_resume_unavailable' : 'schedule_blocked');
       }
-      if (cancelled || !professional || !service) return;
-      rebookAppliedRef.current = rebookKey;
-      if (!canBookSelection([service])) return;
-      setSelectedProfessionalId(null);
-      setSelectedServices([]);
-      revokeCurrentIcs();
-      setFlow({ step: 'booking', professional, selectedServices: [service], lastSlot: null });
-      navigate(location.pathname, { replace: true, state: {} });
+      return;
+    }
+    if (!business?.id || !bookingAllowed) return;
+    const rebookKey = `${location.key || location.pathname}:${rebook.professionalId || ''}:${rebook.serviceId || ''}:${pending?.createdAt || ''}`;
+    if (rebookAppliedRef.current === rebookKey) return;
+    const runId = ++rebookRunRef.current;
+    let cancelled = false;
+    const isCurrent = () => !cancelled && runId === rebookRunRef.current;
+    (async () => {
+      try {
+        const professional = professionals.find((item) => item.id === rebook.professionalId);
+        let service = pending ? null : services.find((item) =>
+          item.id === rebook.serviceId &&
+          item.professional_id === rebook.professionalId &&
+          item.is_active !== false
+        );
+        if (professional && !service) {
+          service = await fetchShowcaseServiceById({
+            serviceId: rebook.serviceId,
+            professionalId: rebook.professionalId,
+          });
+        }
+        if (!isCurrent()) return;
+        if (!professional || !service || service.is_active === false
+          || (service.professional_id && service.professional_id !== professional.id)
+          || (service.business_id && service.business_id !== business.id)) {
+          if (pending && clearBookingIntent(pending)) {
+            rebookAppliedRef.current = rebookKey;
+            navigate(location.pathname, { replace: true, state: {} });
+            alertKey('booking_resume_unavailable');
+          }
+          return;
+        }
+        if (pending && !clearBookingIntent(pending)) return;
+        rebookAppliedRef.current = rebookKey;
+        if (!canBookSelection([service])) return;
+        setSelectedProfessionalId(null);
+        setSelectedServices([]);
+        revokeCurrentIcs();
+        setFlow({ step: 'booking', professional, selectedServices: [service], lastSlot: null });
+        navigate(location.pathname, { replace: true, state: {} });
+      } catch {
+        if (!isCurrent() || !pending) return;
+        rebookAppliedRef.current = rebookKey;
+        alertKey('booking_resume_error');
+      }
     })();
-    return () => {
-      cancelled = true;
-    };
-  }, [bookingAllowed, canBookSelection, services, loading, location.key, location.pathname, location.state, navigate, business?.id, professionals, revokeCurrentIcs]);
+    return () => { cancelled = true; };
+  }, [alertKey, bookingAllowed, canBookSelection, services, loading, location.key, location.pathname, location.state, navigate, business, professionals, revokeCurrentIcs, user?.id, userType]);
 
-  const requireLogin = useCallback(async () => {
+  const requireLogin = useCallback(async (professional, service) => {
     if (!bookingAllowed) {
       alertKey('schedule_blocked');
       return false;
     }
     if (!user) {
+      const runId = rebookRunRef.current;
       const ok = await confirmKey('schedule_need_login_confirm');
-      if (ok) navigate('/login');
+      if (runId !== rebookRunRef.current) return false;
+      if (ok) {
+        const saved = saveBookingIntent({
+          path: business?.slug ? `/v/${business.slug}` : location.pathname,
+          businessId: business?.id,
+          professionalId: professional?.id,
+          serviceId: service?.id,
+        });
+        if (!saved) alertKey('booking_intent_not_saved');
+        navigate('/login');
+      }
       return false;
     }
     if (!userType) {
@@ -111,19 +158,21 @@ export function useShowcaseBooking({
       }
     }
     return true;
-  }, [alertKey, bookingAllowed, confirmKey, fetchNowFromDb, isAssistedBooking, navigate, todayISO, user, userType]);
+  }, [alertKey, bookingAllowed, business, confirmKey, fetchNowFromDb, isAssistedBooking, location.pathname, navigate, todayISO, user, userType]);
 
   const handleBookNow = useCallback(async (professional, services) => {
-    if (!(await requireLogin())) return;
+    if (!(await requireLogin(professional, services?.[0]))) return;
     if (!canBookSelection(services)) return;
+    cancelPendingResume();
     setSelectedProfessionalId(null);
     setSelectedServices([]);
     revokeCurrentIcs();
     setFlow({ step: 'booking', professional, selectedServices: services, lastSlot: null });
-  }, [canBookSelection, requireLogin, revokeCurrentIcs]);
+  }, [canBookSelection, cancelPendingResume, requireLogin, revokeCurrentIcs]);
 
   const handleToggleSelectedService = useCallback(async (professional, service) => {
-    if (!(await requireLogin())) return;
+    if (!(await requireLogin(professional, service))) return;
+    cancelPendingResume();
     setSelectedServices((prev) => {
       const hasAnotherProfessional = selectedProfessionalId && selectedProfessionalId !== professional.id;
       if (hasAnotherProfessional) return prev;
@@ -133,18 +182,19 @@ export function useShowcaseBooking({
       else setSelectedProfessionalId(professional.id);
       return next;
     });
-  }, [requireLogin, selectedProfessionalId]);
+  }, [cancelPendingResume, requireLogin, selectedProfessionalId]);
 
   const handleConfirmSelectedServices = useCallback(() => {
     if (!selectedServices.length) return;
     if (!canBookSelection(selectedServices)) return;
+    cancelPendingResume();
     const professional = professionals.find((item) => item.id === selectedProfessionalId);
     if (!professional) return;
     revokeCurrentIcs();
     setFlow({ step: 'booking', professional, selectedServices, lastSlot: null });
     setSelectedProfessionalId(null);
     setSelectedServices([]);
-  }, [canBookSelection, professionals, revokeCurrentIcs, selectedProfessionalId, selectedServices]);
+  }, [canBookSelection, cancelPendingResume, professionals, revokeCurrentIcs, selectedProfessionalId, selectedServices]);
 
   const handleClearSelectedServices = useCallback(() => {
     setSelectedProfessionalId(null);

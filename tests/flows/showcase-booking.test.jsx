@@ -1,3 +1,5 @@
+import { StrictMode } from 'react';
+import { saveBookingIntent, getBookingIntent } from '../../src/features/booking/bookingIntent.js';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
@@ -24,7 +26,11 @@ function config(overrides = {}) {
   };
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  fetchShowcaseServiceById.mockReset();
+  localStorage.clear();
+});
 
 describe('Fluxo simulado de escolha e abertura do agendamento', () => {
   it('cliente autenticado inicia agendamento sem chamar o banco', async () => {
@@ -144,4 +150,134 @@ describe('Fluxo simulado de escolha e abertura do agendamento', () => {
     expect(fetchShowcaseServiceById).toHaveBeenCalledWith({ professionalId: 'p1', serviceId: 'e1' });
     expect(props.navigate).toHaveBeenCalledWith('/v/teste', { replace: true, state: {} });
   });
+});
+
+
+function resumeConfig(overrides = {}) {
+  saveBookingIntent({ path: '/v/teste', businessId: 'n1', professionalId: 'p1', serviceId: 'e1' });
+  return config({ location: { pathname: '/v/teste', key: 'resume', state: { resumeBooking: true } }, ...overrides });
+}
+
+describe('Booking intent after authentication', () => {
+  it('stores the visitor choice without booking a slot', async () => {
+    const props = config({ user: null, userType: null });
+    const { result } = renderHook(() => useShowcaseBooking(props));
+    await act(async () => result.current.handleToggleSelectedService(ana, corte));
+    expect(getBookingIntent()).toMatchObject({ path: '/v/teste', businessId: 'n1', professionalId: 'p1', serviceId: 'e1' });
+    expect(props.navigate).toHaveBeenCalledWith('/login');
+    expect(result.current.flow.step).toBe('idle');
+  });
+
+  it('keeps a declined login free of pending intent', async () => {
+    const props = config({ user: null, confirmKey: vi.fn().mockResolvedValue(false) });
+    const { result } = renderHook(() => useShowcaseBooking(props));
+    await act(async () => result.current.handleBookNow(ana, [corte]));
+    expect(getBookingIntent()).toBeNull();
+    expect(props.navigate).not.toHaveBeenCalled();
+  });
+
+  it('fetches current service data and opens the calendar once in StrictMode', async () => {
+    const fresh = { ...corte, price: 130, offer_price: null, duration_minutes: 45 };
+    fetchShowcaseServiceById.mockResolvedValue(fresh);
+    const props = resumeConfig();
+    const { result } = renderHook(() => useShowcaseBooking(props), { wrapper: StrictMode });
+    await waitFor(() => expect(result.current.flow.step).toBe('booking'));
+    expect(result.current.combinedService).toMatchObject({ price: 130, duration_minutes: 45 });
+    expect(result.current.flow.lastSlot).toBeNull();
+    expect(getBookingIntent()).toBeNull();
+    expect(props.navigate).toHaveBeenCalledExactlyOnceWith('/v/teste', { replace: true, state: {} });
+  });
+
+  it.each([null, { ...corte, is_active: false }, { ...corte, professional_id: 'other' }, { ...corte, business_id: 'other' }])('handles unavailable service %s', async (service) => {
+    fetchShowcaseServiceById.mockResolvedValue(service);
+    const props = resumeConfig();
+    const { result } = renderHook(() => useShowcaseBooking(props));
+    await waitFor(() => expect(props.alertKey).toHaveBeenCalledWith('booking_resume_unavailable'));
+    expect(result.current.flow.step).toBe('idle');
+    expect(getBookingIntent()).toBeNull();
+  });
+
+  it('preserves intent after a lookup failure and retries on a fresh mount', async () => {
+    fetchShowcaseServiceById.mockRejectedValueOnce(new Error('offline')).mockResolvedValue(corte);
+    const props = resumeConfig();
+    const first = renderHook(() => useShowcaseBooking(props));
+    await waitFor(() => expect(props.alertKey).toHaveBeenCalledWith('booking_resume_error'));
+    expect(getBookingIntent()).not.toBeNull();
+    first.rerender();
+    expect(fetchShowcaseServiceById).toHaveBeenCalledTimes(1);
+    first.unmount();
+    const second = renderHook(() => useShowcaseBooking(props));
+    await waitFor(() => expect(second.result.current.flow.step).toBe('booking'));
+    expect(getBookingIntent()).toBeNull();
+  });
+
+  it('ignores a late response after leaving the Vitrine', async () => {
+    let resolve;
+    fetchShowcaseServiceById.mockImplementation(() => new Promise(done => { resolve = done; }));
+    const props = resumeConfig();
+    const { result, rerender } = renderHook(p => useShowcaseBooking(p), { initialProps: props });
+    rerender({ ...props, business: { id: 'n2' }, location: { pathname: '/v/outro', key: 'b', state: {} } });
+    await act(async () => resolve(corte));
+    expect(result.current.flow.step).toBe('idle');
+    expect(props.navigate).not.toHaveBeenCalled();
+    expect(props.alertKey).not.toHaveBeenCalled();
+  });
+
+  it('lets a new manual selection supersede an outstanding resume', async () => {
+    let resolve;
+    fetchShowcaseServiceById.mockImplementation(() => new Promise(done => { resolve = done; }));
+    const props = resumeConfig();
+    const { result } = renderHook(() => useShowcaseBooking(props));
+    await act(async () => result.current.handleBookNow(ana, [barba]));
+    await act(async () => resolve(corte));
+    expect(result.current.combinedService.id).toBe('e2');
+    expect(props.navigate).not.toHaveBeenCalled();
+    expect(getBookingIntent()).toBeNull();
+  });
+
+  it('does not resume for professional accounts', () => {
+    const props = resumeConfig({ userType: 'professional' });
+    const { result } = renderHook(() => useShowcaseBooking(props));
+    expect(result.current.flow.step).toBe('idle');
+    expect(fetchShowcaseServiceById).not.toHaveBeenCalled();
+  });
+
+  it('honors the current billing restriction', () => {
+    const props = resumeConfig({ billingStatus: { booking_allowed: false } });
+    const { result } = renderHook(() => useShowcaseBooking(props));
+    expect(props.alertKey).toHaveBeenCalledWith('schedule_blocked');
+    expect(result.current.flow.step).toBe('idle');
+    expect(getBookingIntent()).toBeNull();
+    expect(fetchShowcaseServiceById).not.toHaveBeenCalled();
+  });
+});
+
+it('waits for the initial service load before resuming', async () => {
+  fetchShowcaseServiceById.mockResolvedValue(corte);
+  const props = resumeConfig({ loading: true });
+  const { result, rerender } = renderHook(p => useShowcaseBooking(p), { initialProps: props });
+  expect(fetchShowcaseServiceById).not.toHaveBeenCalled();
+  expect(getBookingIntent()).not.toBeNull();
+  rerender({ ...props, loading: false });
+  await waitFor(() => expect(result.current.flow.step).toBe('booking'));
+});
+
+it('explains when the selected professional is no longer available', () => {
+  const props = resumeConfig({ professionals: [] });
+  const { result } = renderHook(() => useShowcaseBooking(props));
+  expect(props.alertKey).toHaveBeenCalledWith('booking_resume_unavailable');
+  expect(result.current.flow.step).toBe('idle');
+  expect(getBookingIntent()).toBeNull();
+});
+
+it('does not save a login choice after leaving its original context', async () => {
+  let resolve;
+  const props = config({ user: null, confirmKey: vi.fn(() => new Promise(done => { resolve = done; })) });
+  const { result, rerender } = renderHook(p => useShowcaseBooking(p), { initialProps: props });
+  let login;
+  act(() => { login = result.current.handleBookNow(ana, [corte]); });
+  rerender({ ...props, location: { pathname: '/v/outro', key: 'b', state: {} } });
+  await act(async () => { resolve(true); await login; });
+  expect(getBookingIntent()).toBeNull();
+  expect(props.navigate).not.toHaveBeenCalled();
 });

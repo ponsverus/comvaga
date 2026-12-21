@@ -1,3 +1,4 @@
+import { clearBookingIntent } from '../../features/booking/bookingIntent';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { Eye, EyeOff } from 'lucide-react';
@@ -97,6 +98,7 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
         accessProfile.accessState,
         'partner'
       );
+      clearBookingIntent();
       navigate('/selecionar-negocio-parceiro', { replace: true });
     } catch (e2) {
       const alert = getPartnerLoginAlert(e2, msgs);
