@@ -199,6 +199,7 @@ export const dashboard = {
   partner_approve_error: overview.partner_approve_error,
   partner_plan_unavailable: overview.partner_plan_unavailable,
   plan_professional_limit_reached: professionals.plan_professional_limit_reached,
+  professional_capacity_review_required: professionals.professional_capacity_review_required,
   future_plan_professional_limit_reached: professionals.future_plan_professional_limit_reached,
   plan_professional_limit_current: professionals.plan_professional_limit_current,
 };

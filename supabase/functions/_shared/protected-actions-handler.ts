@@ -65,6 +65,7 @@ const businessErrorMessages = new Set([
   'not_client',
   'partner_not_pending: partner is not pending',
   'plan_professional_limit_reached: plan professional limit reached',
+  'professional_capacity_review_required: professional capacity review required',
   'professional_future_bookings_blocked',
   'professional_inactive',
   'professional_not_found',

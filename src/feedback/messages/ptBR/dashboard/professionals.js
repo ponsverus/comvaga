@@ -136,6 +136,13 @@ export const professionals = {
     screen: 'dark',
     buttonText: 'OK',
   },
+  professional_capacity_review_required: {
+    title: 'Amplie sua equipe',
+    body: 'Sua equipe atingiu o limite de cadastro direto. Fale com o suporte para ampliar a capacidade.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'OK',
+  },
   future_plan_professional_limit_reached: {
     title: 'Limite do plano agendado',
     body: 'Este negócio tem um downgrade agendado e já atingiu o limite de profissionais do plano futuro. Reduza os profissionais ativos ou pendentes antes de continuar.',

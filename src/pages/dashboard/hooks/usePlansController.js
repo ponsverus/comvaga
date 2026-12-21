@@ -127,10 +127,12 @@ export function usePlansController({
       showPlanAlert(messageBody('dashboard.billing_provider_sync_in_progress'), 'warning');
       return;
     }
-    const targetLimit = getPlanLimit(targetPlan);
+    const targetLimit = getPlanLimit(targetPlan, billingStatus);
     if (targetLimit != null && billableProfessionalsCount > targetLimit
       && !(planCode === currentPlanCode && canRequestInvoice)) {
-      showPlanAlert(getPlanLimitMessage(targetPlan, billableProfessionalsCount), 'warning');
+      showPlanAlert(targetPlan?.code === 'premium'
+        ? messageBody('dashboard.professional_capacity_review_required')
+        : getPlanLimitMessage(targetPlan, billableProfessionalsCount, billingStatus), 'warning');
       return;
     }
 

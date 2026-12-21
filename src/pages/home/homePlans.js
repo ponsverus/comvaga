@@ -20,7 +20,7 @@ export const HOME_PLANS = [
   {
     code: 'premium',
     name: 'Premium',
-    capacity: 'Até 9 profissionais',
+    capacity: 'Profissionais ilimitados',
     priceCents: 12999,
     oldPriceCents: null,
     badge: null,

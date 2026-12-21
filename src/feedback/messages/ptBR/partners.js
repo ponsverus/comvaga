@@ -46,6 +46,7 @@ export const partnerBusinessCenter = {
   access_inactive: 'Este vínculo está inativo ou excluído neste negócio.',
   owner_cannot_request_partner_access: 'Parcerias indisponíveis para contas administradoras.',
   plan_professional_limit_reached: 'Este negócio já atingiu o limite de profissionais do plano atual.',
+  professional_capacity_review_required: 'Este negócio atingiu o limite de novos parceiros. O responsável pode falar com o suporte para ampliar a capacidade.',
   future_plan_professional_limit_reached: 'Este negócio tem um downgrade agendado e já atingiu o limite de profissionais do plano futuro.',
   request_error: 'Erro ao solicitar parceria.',
 };
