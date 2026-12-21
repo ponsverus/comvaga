@@ -82,7 +82,8 @@ export default function HomePlansSection({ plansSectionRef }) {
           </div>
         </div>
 
-        <div className="shrink-0 w-[85vw] md:w-auto snap-start bg-dark-200 flex flex-col divide-y divide-gray-800">
+        <div className="shrink-0 w-[85vw] md:w-auto snap-start bg-dark-200">
+          <div className="h-full md:h-auto flex flex-col divide-y divide-gray-800 md:border-b md:border-gray-800 md:[@media(min-height:760px)]:sticky md:[@media(min-height:760px)]:top-0">
           <div className="px-4 sm:px-8 md:px-12 lg:px-16 pt-12 md:pt-16 pb-6">
             <span className="inline-block text-[10px] font-normal uppercase tracking-widest text-primary bg-primary/15 rounded-full px-3 py-1 mb-4">
               Escolha a capacidade
@@ -95,7 +96,7 @@ export default function HomePlansSection({ plansSectionRef }) {
             <div
               key={plan.code}
               className={[
-                'px-4 sm:px-8 md:px-12 lg:px-16 py-8 flex-1 flex flex-col justify-center gap-6 transition-all',
+                'px-4 sm:px-8 md:px-12 lg:px-16 py-8 flex-1 md:flex-none flex flex-col justify-center gap-6 transition-all',
                 plan.code === 'professional'
                   ? 'bg-primary/10 border-l-4 border-l-primary shadow-lg shadow-primary/10'
                   : '',
@@ -150,6 +151,7 @@ export default function HomePlansSection({ plansSectionRef }) {
               </div>
             </div>
           ))}
+          </div>
         </div>
       </div>
     </section>
