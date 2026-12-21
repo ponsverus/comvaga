@@ -32,6 +32,7 @@ test('protected actions preserve only public database error fields', async (t) =
     ['bookings', 'create_booking', 'P0001', 'slot_outside_working_hours', 'slot_outside_working_hours', 400],
     ['bookings', 'cancel_client_booking', 'P0001', 'booking_client_cancel_window_closed', 'booking_client_cancel_window_closed', 400, 'clientArea.booking_cancel_window_closed'],
     ['management', 'delete_service', '42501', 'service_future_bookings_blocked', 'service_future_bookings_blocked', 403],
+    ['management', 'approve_partner_professional', 'P0001', 'professional_capacity_review_required: professional capacity review required', 'professional_capacity_review_required: professional capacity review required', 400],
     ['management', 'delete_professional_account', '23503', 'account_delete_owned_businesses_blocked', 'account_delete_owned_businesses_blocked', 400],
     ['reviews', 'create_professional_review', 'P0001', 'review_already_exists', 'review_already_exists', 400],
     ['management', 'delete_business', '57014', 'canceling statement due to statement timeout', 'request_timeout', 503, 'alerts.request_timeout'],

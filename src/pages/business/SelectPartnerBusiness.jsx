@@ -181,6 +181,8 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
       const raw = String(error?.message || '').toLowerCase();
       if (raw.includes('access_inactive')) {
         showRequestAlert(msgs.access_inactive);
+      } else if (raw.includes('professional_capacity_review_required')) {
+        showRequestAlert(msgs.professional_capacity_review_required);
       } else if (raw.includes('future_plan_professional_limit_reached')) {
         showRequestAlert(msgs.future_plan_professional_limit_reached);
       } else if (raw.includes('plan_professional_limit_reached')) {

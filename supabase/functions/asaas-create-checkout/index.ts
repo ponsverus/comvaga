@@ -356,20 +356,25 @@ Deno.serve(async (req) => {
     if (!business || business.owner_id !== authData.user.id) return jsonResponse({ error: 'access_denied' }, 403, req);
 
     const selectedPlan = plan as BillingPlan;
+    const statusData = await fetchBillingStatus(userClient, businessId);
+    const selectedPlanLimit = selectedPlan.code === statusData?.plan_code
+      && Object.hasOwn(statusData, 'max_professionals')
+      ? statusData.max_professionals
+      : selectedPlan.max_professionals;
 
-    if (selectedPlan.max_professionals != null) {
+    if (selectedPlanLimit != null) {
       const { count, error: countError } = await admin
         .from('professionals')
         .select('id', { count: 'exact', head: true })
         .eq('business_id', businessId)
         .in('status', ['active', 'pending']);
       if (countError) throw countError;
-      if (Number(count || 0) > selectedPlan.max_professionals) {
-        return jsonResponse({ error: 'plan_professional_limit_reached' }, 400, req);
+      if (Number(count || 0) > selectedPlanLimit) {
+        return jsonResponse({ error: selectedPlan.code === 'premium'
+          ? 'professional_capacity_review_required' : 'plan_professional_limit_reached' }, 400, req);
       }
     }
 
-    const statusData = await fetchBillingStatus(userClient, businessId);
     const activeCheckoutPlanCode = normalizePlanCode(statusData?.active_checkout_plan_code);
     if (Boolean(statusData?.has_active_checkout) && activeCheckoutPlanCode && activeCheckoutPlanCode !== selectedPlan.code) {
       return jsonResponse({ error: 'checkout_in_progress', billing_status: statusData }, 409, req);

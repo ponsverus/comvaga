@@ -102,7 +102,7 @@ export default function PlansSection({
           const planChangeBlocksPayment = active && needsPayment && planChangeScheduled && !recoverInvoice;
           const activeWithoutAction = active && currentStatus === 'active' && !activeFreeAccess
             && !needsPayment && !selectedCanceledOrCancellationScheduled;
-          const planLimit = getPlanLimit(plan);
+          const planLimit = getPlanLimit(plan, billingStatus);
           const planLimitBlocked = !active && planLimit != null && billableProfessionalsCount > planLimit;
           const selectedStatusLabel = statusText(billingStatus);
           const selectedStatusClass = statusBadgeClass(billingStatus);

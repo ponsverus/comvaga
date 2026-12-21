@@ -230,6 +230,9 @@ export function getPlanChangeErrorMessage(error) {
   if (raw.includes('reactivation_unavailable') || raw.includes('reactivation_not_available')) {
     return messageBody('dashboard.billing_reactivation_error');
   }
+  if (raw.includes('professional_capacity_review_required')) {
+    return messageBody('dashboard.professional_capacity_review_required');
+  }
   if (raw.includes('future_plan_professional_limit_reached')) {
     return messageBody('dashboard.future_plan_professional_limit_reached');
   }
@@ -308,14 +311,18 @@ export function getCheckoutCancelErrorMessage(error) {
   }
   return messageBody('dashboard.billing_checkout_cancel_error');
 }
-export function getPlanLimit(plan) {
-  if (plan?.max_professionals == null) return null;
-  const value = Number(plan.max_professionals);
+export function getPlanLimit(plan, billingStatus) {
+  const limit = plan?.code === billingStatus?.plan_code && billingStatus
+    && Object.hasOwn(billingStatus, 'max_professionals')
+    ? billingStatus.max_professionals
+    : plan?.max_professionals;
+  if (limit == null) return null;
+  const value = Number(limit);
   return Number.isFinite(value) ? value : null;
 }
 
-export function getPlanLimitMessage(plan, count) {
-  const limit = getPlanLimit(plan);
+export function getPlanLimitMessage(plan, count, billingStatus) {
+  const limit = getPlanLimit(plan, billingStatus);
   if (limit == null) return '';
   return messageBody('dashboard.plan_professional_limit_current', {
     count,
@@ -325,6 +332,7 @@ export function getPlanLimitMessage(plan, count) {
 }
 
 export function getCapacityLabel(plan) {
+  if (plan?.code === 'premium') return 'Profissionais ilimitados';
   const limit = getPlanLimit(plan);
   if (limit == null) return 'Profissionais ilimitados';
   return limit === 1 ? '1 profissional' : `Até ${limit} profissionais`;
