@@ -23,12 +23,12 @@ export default function HomePlansSection({ plansSectionRef }) {
         snap-x snap-mandatory md:snap-none
         [scrollbar-width:none] [&::-webkit-scrollbar]:hidden
       ">
-        <div className="shrink-0 w-[85vw] md:w-auto snap-start bg-dark-100 md:relative">
+        <div className="shrink-0 w-[85vw] md:w-auto snap-start bg-dark-100 relative">
           <div
             tabIndex={0}
             role="region"
             aria-label="Recursos incluídos em todos os planos"
-            className="px-4 sm:px-8 md:px-12 lg:px-16 py-12 md:py-16 md:absolute md:inset-0 md:overflow-y-auto md:[scrollbar-width:thin] md:[scrollbar-color:#4b5563_transparent]"
+            className="px-4 sm:px-8 md:px-12 lg:px-16 py-12 md:py-16 absolute inset-0 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#4b5563_transparent]"
           >
           <span className="inline-block text-[10px] font-normal uppercase tracking-widest text-gray-400 bg-gray-800 rounded-full px-3 py-1 mb-4">
             Todos os planos incluem
