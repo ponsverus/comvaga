@@ -1,5 +1,5 @@
 import { Component, useEffect, useMemo, useState } from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import { supabase } from '../shared/api/supabase';
 import { isPasswordRecoveryUrl } from '../shared/lib/auth/passwordRecovery';
 import { isAuthSessionError, withAuthRetry } from '../shared/lib/auth/authSession';
@@ -9,6 +9,7 @@ import { useFeedbackState } from '../feedback/useFeedback';
 import { useSupportHref } from '../shared/lib/support/supportContext';
 import PublicBusinessPreview from '../pages/showcase/components/PublicBusinessPreview.js';
 import { SelectBusiness } from './lazyPages';
+import { clearBookingIntent, getBookingIntent } from '../features/booking/bookingIntent';
 
 const PRIVATE_PROFILE_PATHS = new Set([
   '/cadastro/profissional/retomada', '/dashboard', '/minha-area',
@@ -158,6 +159,20 @@ export function ScrollToTopOnRouteChange() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return null;
+}
+
+export function PostLoginRedirect({ userType, fallback }) {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const intent = userType === 'client' ? getBookingIntent() : null;
+    if (intent) {
+      navigate(intent.path, { replace: true, state: { resumeBooking: true } });
+    } else {
+      clearBookingIntent();
+      navigate(fallback, { replace: true });
+    }
+  }, [fallback, navigate, userType]);
+  return <FullScreenLoading />;
 }
 
 export function RecoveryWatcher({ onChange }) {
