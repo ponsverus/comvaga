@@ -106,6 +106,9 @@ export function useBookingConfirmation({
         sequence = Symbol('booking-retry');
       } else if (reason === 'blocked: active subscription or payment method required for new bookings') {
         body = messages.plan_blocked;
+      } else if (reason === 'invalid_service') {
+        body = messages.invalid_service;
+        variant = 'warning';
       } else if (reason === 'professional_inactive') {
         body = messages.professional_inactive;
       } else if (reason === 'invalid_client') {
