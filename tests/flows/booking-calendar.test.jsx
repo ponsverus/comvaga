@@ -393,6 +393,9 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     ['combined duration limit', 'booking_duration_limit_exceeded', 'P0001', {}, 'booking_duration_limit_exceeded'],
     ['intervalo do profissional', 'booking_conflicts_with_break', 'P0001', {}, 'booking_conflicts_with_break'],
     ['folga do profissional', 'day_off_schedule', 'P0001', {}, 'day_off_schedule'],
+    ['atendimento desativado durante a reserva', 'invalid_service', 'P0001', {}, 'invalid_service'],
+    ['atendimento desativado no fluxo assistido', 'invalid_service', 'P0001',
+      { assistedBooking: true, assistedClientId: 'cliente-assistido' }, 'invalid_service'],
     ['profissional indisponível', 'professional_inactive', 'P0001', {}, 'professional_inactive'],
     ['perfil do próprio cliente', 'invalid_client', 'P0001', {}, 'invalid_client'],
     ['perfil do cliente no fluxo assistido', 'invalid_client', 'P0001',
@@ -413,6 +416,10 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     await waitFor(() => expect(onAlert).toHaveBeenCalledWith(expect.objectContaining({
       title: 'Agendamento', body: ptBR.showcase.schedule_errors[expectedKey],
     })));
+    expect(base.onConfirm).not.toHaveBeenCalled();
+    if (expectedKey === 'invalid_service') {
+      expect(onAlert).toHaveBeenCalledWith(expect.objectContaining({ variant: 'warning' }));
+    }
   });
 
   function CalendarWithShowcaseFeedback() {

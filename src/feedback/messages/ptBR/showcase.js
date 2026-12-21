@@ -141,6 +141,7 @@ export const showcase = {
     slot_conflict: 'Alguém acabou de reservar esse horário. Escolha outro.',
     booking_conflicts_with_break: 'Esse horário coincide com um intervalo do profissional. Escolha outro horário.',
     day_off_schedule: 'O profissional está de folga nessa data. Escolha outro dia.',
+    invalid_service: 'Este atendimento está indisponível para novos agendamentos. Escolha outro atendimento.',
     professional_inactive: 'Este profissional está indisponível para novos agendamentos. Escolha outro profissional.',
     invalid_client: 'Seu perfil de cliente precisa ser validado. Confira seu cadastro em Minha Área e tente novamente.',
     invalid_assisted_client: 'O cadastro do cliente selecionado precisa ser validado. Selecione outro cliente para continuar.',
