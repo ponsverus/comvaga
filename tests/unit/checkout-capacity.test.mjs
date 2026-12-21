@@ -15,7 +15,7 @@ async function checkout({ count, capacity = 30, selected = 'premium', owner = 'o
     from(table) {
       const filters = {};
       const result = () => {
-        if (table === 'billing_plans') return { data: { code: filters.code, price_cents: 12999, max_professionals: filters.code === 'premium' ? 30 : 3, sort_order: 30 }, error: null };
+        if (table === 'billing_plans') return { data: { code: filters.code, price_cents: 14999, max_professionals: filters.code === 'premium' ? 30 : 3, sort_order: 30 }, error: null };
         if (table === 'businesses') return { data: { id: 'business', owner_id: owner }, error: null };
         if (table === 'professionals') return { count, error: null };
         if (table === 'business_subscriptions') return { data: { id: 'subscription', plan_code: 'premium' }, error: null };
