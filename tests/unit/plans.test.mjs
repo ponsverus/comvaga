@@ -25,6 +25,12 @@ test('planos: gera links de cadastro e ofertas da Home com plan', () => {
   assert.deepEqual(HOME_PLANS.map(({ code }) => planSignupPath(code)), paths);
   assert.deepEqual(buildHomeStructuredData().offers.map(({ url }) => url), paths.map((path) => PUBLIC_ORIGIN + path));
 });
+test('plans: public catalog and structured offers use the new Premium price', () => {
+  assert.deepEqual(HOME_PLANS.map(({ code, priceCents }) => [code, priceCents]), [
+    ['essential', 6999], ['professional', 6999], ['premium', 14999],
+  ]);
+  assert.equal(buildHomeStructuredData().offers[2].price, '149.99');
+});
 test('planos: sem parâmetros retorna null', () => assert.equal(getPlanFromSearch(null), null));
 test('planos: tentativa de salvar escolha sem navegador retorna null', () => assert.equal(saveSelectedPlanIntent('premium'), null));
 test('planos: consulta da escolha sem navegador retorna null', () => assert.equal(getSelectedPlanIntent(), null));

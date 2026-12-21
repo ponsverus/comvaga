@@ -5,6 +5,7 @@ import {
   formatCurrencyFromCents,
   getCapacityLabel,
   getPlanLimit,
+  getPlanPrice,
   PLAN_CONTENT,
   statusBadgeClass,
   statusButtonClass,
@@ -276,7 +277,7 @@ export default function PlansSection({
                       </span>
                     )}
                     <span className={`text-xl font-normal ${content.priceClass}`}>
-                      {formatCurrencyFromCents(plan.price_cents)}
+                      {formatCurrencyFromCents(getPlanPrice(plan, billingStatus))}
                       <span className="text-sm font-normal text-gray-500">/mês</span>
                     </span>
                   </div>

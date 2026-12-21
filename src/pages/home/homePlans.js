@@ -21,7 +21,7 @@ export const HOME_PLANS = [
     code: 'premium',
     name: 'Premium',
     capacity: 'Profissionais ilimitados',
-    priceCents: 12999,
+    priceCents: 14999,
     oldPriceCents: null,
     badge: null,
   },

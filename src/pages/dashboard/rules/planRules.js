@@ -64,6 +64,16 @@ export function formatCurrencyFromCents(value) {
   return `R$ ${formatMoneyBR(Number(value || 0) / 100)}`;
 }
 
+export function getPlanPrice(plan, status) {
+  const periodPrice = Number(status?.current_period_price_cents);
+  const sameContract = plan.code === status?.plan_code
+    && Boolean(status?.provider_subscription_id)
+    && !['DELETED', 'EXPIRED'].includes(String(status?.provider_status || '').toUpperCase());
+  return sameContract && Number.isSafeInteger(periodPrice) && periodPrice > 0
+    ? periodPrice
+    : plan.price_cents;
+}
+
 export function getAccessEndDate(status) {
   return status?.access_ends_label || '';
 }
