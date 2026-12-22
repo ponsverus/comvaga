@@ -46,5 +46,9 @@ export const partnerBusinessCenter = {
   plan_professional_limit_reached: 'Este negócio já atingiu o limite de profissionais do plano atual.',
   professional_capacity_review_required: 'Este negócio atingiu o limite de novos parceiros. O responsável pode falar com o suporte para ampliar a capacidade.',
   future_plan_professional_limit_reached: 'Este negócio tem um downgrade agendado e já atingiu o limite de profissionais do plano futuro.',
+  request_recently_declined: 'Este pedido foi recusado há pouco. Aguarde 24 horas após a recusa antes de pedir acesso novamente.',
+  request_user_rate_limited: 'Você enviou vários pedidos em pouco tempo. Aguarde e tente novamente mais tarde.',
+  request_business_rate_limited: 'Este negócio recebeu muitos pedidos em pouco tempo. Tente novamente mais tarde.',
+  request_queue_full: 'Este negócio precisa revisar os pedidos pendentes antes de receber novos. Tente novamente mais tarde.',
   request_error: 'Erro ao solicitar parceria.',
 };

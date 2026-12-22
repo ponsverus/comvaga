@@ -179,7 +179,15 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
       refreshSearch();
     } catch (error) {
       const raw = String(error?.message || '').toLowerCase();
-      if (raw.includes('access_inactive')) {
+      if (raw.includes('partner_request_recently_declined')) {
+        showRequestAlert(msgs.request_recently_declined);
+      } else if (raw.includes('partner_request_user_rate_limited')) {
+        showRequestAlert(msgs.request_user_rate_limited);
+      } else if (raw.includes('partner_request_business_rate_limited')) {
+        showRequestAlert(msgs.request_business_rate_limited);
+      } else if (raw.includes('partner_request_queue_full')) {
+        showRequestAlert(msgs.request_queue_full);
+      } else if (raw.includes('access_inactive')) {
         showRequestAlert(msgs.access_inactive);
       } else if (raw.includes('professional_capacity_review_required')) {
         showRequestAlert(msgs.professional_capacity_review_required);

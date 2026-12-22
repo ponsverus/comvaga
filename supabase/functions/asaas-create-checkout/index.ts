@@ -367,7 +367,7 @@ Deno.serve(async (req) => {
         .from('professionals')
         .select('id', { count: 'exact', head: true })
         .eq('business_id', businessId)
-        .in('status', ['active', 'pending']);
+        .eq('status', 'active');
       if (countError) throw countError;
       if (Number(count || 0) > selectedPlanLimit) {
         return jsonResponse({ error: selectedPlan.code === 'premium'

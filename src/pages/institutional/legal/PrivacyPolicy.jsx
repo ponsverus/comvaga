@@ -80,7 +80,7 @@ const sections = [
     title: '9. Guarda e desligamento',
     body: [
       'Mantemos dados pelo tempo necessário para operar a conta, prestar o trabalho, cumprir deveres legais, resolver disputas, prevenir fraude, preservar histórico operacional e exercer direitos.',
-      'Pedidos de parceria pendentes podem ser removidos sem guarda histórica quando recusados ou excluídos antes do aceite.',
+      'Pedidos de parceria pendentes podem ser removidos quando recusados ou excluídos antes do aceite. Para conter abuso, dados mínimos de controle desses pedidos podem ser mantidos por cerca de 30 dias.',
       'Registros ligados a agendamentos, pagamentos, histórico do negócio, blindagem e auditoria podem ser mantidos mesmo após desligamento ou pausa de determinados itens, quando necessário para finalidade legítima, dever legal ou exercício de direitos.',
     ],
   },
