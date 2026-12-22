@@ -112,6 +112,16 @@ export const alerts = {
     screen: 'dark',
     buttonText: 'OK',
   },
+  business_instagram_invalid: {
+    title: 'Perfil do Instagram inválido',
+    body: 'Informe um nome de usuário ou um link de perfil do Instagram. Links de outros sites ou de posts ficam fora deste campo.',
+    variant: 'warning', screen: 'dark', buttonText: 'OK',
+  },
+  business_facebook_invalid: {
+    title: 'Perfil do Facebook inválido',
+    body: 'Informe um nome de usuário ou um link de perfil ou página do Facebook. Links de outros sites ou de posts ficam fora deste campo.',
+    variant: 'warning', screen: 'dark', buttonText: 'OK',
+  },
   business_zip_invalid: {
     title: 'CEP inválido',
     body: 'Informe um CEP com oito dígitos, como 12345-678.',

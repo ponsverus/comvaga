@@ -1,3 +1,4 @@
+import { normalizeSocialProfileUrl } from '../../../shared/lib/socialProfiles.js';
 import { ptBR } from '../../../feedback/messages/ptBR';
 import { useState } from 'react';
 import { normalizeSeoText } from '../../../shared/lib/seo/businessSeoRules';
@@ -153,8 +154,8 @@ export function useDashboardBusinessMutations({
           complement: cleanText(formInfo.complement) || null,
           neighborhood: cleanText(formInfo.neighborhood) || null,
           city: cleanText(formInfo.city) || null,
-          instagram: String(formInfo.instagram || '').trim() || null,
-          facebook: String(formInfo.facebook || '').trim() || null,
+          instagram: normalizeSocialProfileUrl(formInfo.instagram, 'instagram'),
+          facebook: normalizeSocialProfileUrl(formInfo.facebook, 'facebook'),
         };
         const limitError = getBusinessTextLimitError(payload);
         if (limitError) {

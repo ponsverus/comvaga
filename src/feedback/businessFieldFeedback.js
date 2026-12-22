@@ -27,6 +27,8 @@ export function getBusinessConstraintAlert(error, phoneAlertKey = 'signupProfess
   const constraint = error.constraint || error.message?.match(/check constraint "([^"]+)"/i)?.[1];
   const keys = {
     businesses_phone_format_check: phoneAlertKey,
+    businesses_instagram_profile_check: 'alerts.business_instagram_invalid',
+    businesses_facebook_profile_check: 'alerts.business_facebook_invalid',
     businesses_zip_code_format_check: 'alerts.business_zip_invalid',
     businesses_state_code_check: 'alerts.business_state_invalid',
     businesses_slug_length_check: 'signupProfessional.business_slug_invalid',
