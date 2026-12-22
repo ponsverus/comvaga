@@ -2,7 +2,8 @@ import { getErrorText, isRateLimitError } from '../../shared/lib/errors/errorUti
 
 function isInvalidCredentialsError(error) {
   const raw = getErrorText(error);
-  return raw.includes('invalid login credentials')
+  return error?.code === 'invalid_credentials'
+    || raw.includes('invalid login credentials')
     || raw.includes('invalid credentials');
 }
 

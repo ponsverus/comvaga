@@ -5,7 +5,8 @@ export const login = {
     title: 'Acesso indisponível no momento.',
     body:
       'Confira seu e-mail, sua senha e o tipo selecionado.\n' +
-      'Se o problema persistir, acesse SUPORTE no rodapé da página para falar com a gente.',
+      'Se estiver tudo certo, aguarde alguns instantes e tente de novo.\n' +
+      'Se o problema persistir, acesse Suporte no rodapé da página.',
     variant: 'warning',
     screen: 'dark',
     buttonText: 'Entendi',
@@ -23,8 +24,9 @@ export const login = {
   credentials_invalid: {
     title: 'E-mail ou senha incorretos',
     body:
-      'Revise seus dados de acesso e tente novamente.\n' +
-      'Se precisar, clique em TROCAR SENHA.',
+      'Confira seu e-mail, sua senha e o tipo de acesso escolhido. ' +
+      'Se esqueceu a senha, use Trocar senha. ' +
+      'Se ainda precisa criar uma conta, use Criar conta.',
     variant: 'warning',
     screen: 'dark',
     buttonText: 'Entendi',
@@ -56,10 +58,10 @@ export const login = {
     buttonText: 'Entendi',
   },
   profile_not_ready: {
-    title: 'Cadastro ainda indisponível',
+    title: 'Perfil indisponível',
     body:
-      'Seu perfil segue em preparo para o acesso.\n' +
-      'Aguarde alguns segundos e tente novamente.',
+      'Seu acesso foi autenticado, mas ainda falta carregar seu perfil. ' +
+      'Aguarde alguns instantes e tente entrar de novo. Se persistir, procure o suporte.',
     variant: 'warning',
     screen: 'dark',
     buttonText: 'Entendi',
@@ -92,10 +94,10 @@ export const login = {
     buttonText: 'OK',
   },
   reset_sent: {
-    title: 'Link enviado',
+    title: 'Confira seu e-mail',
     body:
-      'Confira sua caixa de entrada para redefinir a senha.\n' +
-      'Caso demore, busque o link na pasta de spam.',
+      'Se houver uma conta com esse e-mail, você receberá um link para definir uma nova senha. ' +
+      'Confira a caixa de entrada e o spam.',
     variant: 'success',
     screen: 'light',
     buttonText: 'OK',
@@ -164,6 +166,16 @@ export const signupChoice = {
 };
 
 export const signupRequest = {
+  request_timeout: {
+    title: 'Pedido de cadastro sem retorno',
+    body:
+      'Ainda falta saber se seu pedido foi recebido. Confira seu e-mail e o spam antes de tentar de novo. ' +
+      'Se receber o link de cadastro, abra-o para continuar. ' +
+      'Se já tem conta, entre pela área de acesso correspondente.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'Entendi',
+  },
   received: {
     title: 'Confira seu e-mail',
     body:

@@ -6,7 +6,7 @@ import { supabase } from '../../shared/api/supabase';
 import { ptBR } from '../../feedback/messages/ptBR';
 import { useFeedback } from '../../feedback/useFeedback';
 import { fetchUserAccessProfile } from '../../shared/lib/auth/profileAccess';
-import { getPartnerLoginAlert } from './friendlyErrors';
+import { getPartnerLoginAlert, getPasswordResetRequestAlertKey } from './friendlyErrors';
 
 const msgs = ptBR.partnerLogin;
 
@@ -60,12 +60,7 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
         password: password,
       });
 
-      if (signInErr) {
-        if (String(signInErr.message || '').toLowerCase().includes('invalid')) {
-          return showPartnerAlert(msgs.credentials_invalid);
-        }
-        throw signInErr;
-      }
+      if (signInErr) throw signInErr;
       signedInWithSession = !!signInData?.session;
 
       const uid = signInData?.user?.id;
@@ -124,8 +119,12 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
       });
       if (resetErr) throw resetErr;
       showPartnerAlert(msgs.reset_sent);
-    } catch {
-      showPartnerAlert(msgs.reset_error);
+    } catch (error) {
+      if (getPasswordResetRequestAlertKey(error) === 'alerts.rate_limit_exceeded') {
+        showPartnerAlert(msgs.rate_limit_exceeded);
+      } else {
+        showPartnerAlert(msgs.reset_error);
+      }
     } finally {
       setResetLoading(false);
     }
