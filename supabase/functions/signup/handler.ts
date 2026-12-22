@@ -12,10 +12,11 @@ export type SignupRequest = {
   name: string;
   password: string;
   selectedPlan?: string;
+  username?: string;
 };
 
 type SignupServices = {
-  reserve: (email: string, ip: string | null) => Promise<'reserved' | 'cooldown' | 'rate_limit_exceeded'>;
+  reserve: (email: string, ip: string | null, username?: string) => Promise<'reserved' | 'cooldown' | 'rate_limit_exceeded' | 'username_taken' | 'username_invalid'>;
   process: (signup: SignupRequest) => Promise<void>;
   waitUntil: (task: Promise<void>) => void;
 };
@@ -69,6 +70,8 @@ export function createSignupHandler(services: SignupServices) {
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     const name = typeof body.name === 'string' ? body.name.trim().replace(/\s+/g, ' ') : '';
     const password = typeof body.password === 'string' ? body.password : '';
+    const username = typeof body.username === 'string' ? body.username.trim().replace(/^@/, '').toLowerCase() : '';
+    if (body.username != null && typeof body.username !== 'string' || username.length > 30) return jsonResponse({ error: 'username_invalid' }, 400, req);
     if (accountType !== 'client' && accountType !== 'professional' && accountType !== 'partner') {
       return jsonResponse({ error: 'invalid_signup_request' }, 400, req);
     }
@@ -88,12 +91,14 @@ export function createSignupHandler(services: SignupServices) {
     }
 
     try {
-      const reservation = await services.reserve(email, visitorIp(req));
+      const reservation = await services.reserve(email, visitorIp(req), username || undefined);
+      if (reservation === 'username_taken' || reservation === 'username_invalid') return jsonResponse({ error: reservation }, reservation === 'username_taken' ? 409 : 400, req);
       if (reservation === 'rate_limit_exceeded') {
         return jsonResponse({ error: 'rate_limit_exceeded' }, 429, req);
       }
       if (reservation === 'reserved') {
         const signup: SignupRequest = { accountType, email, name, password };
+        if (username) signup.username = username;
         if (accountType === 'professional') signup.selectedPlan = selectedPlan;
         services.waitUntil(services.process(signup).catch(() => {
           console.error('Signup processing could not be completed.');

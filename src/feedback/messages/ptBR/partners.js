@@ -10,15 +10,15 @@ export const partnerSignup = {
 
 export const partnerLogin = {
   alert_title: 'Login parceiro',
-  email_invalid:                  { body: 'Informe um e-mail válido para continuar.', variant: 'danger' },
+  identifier_required:            { body: 'Informe seu e-mail ou username para entrar.', variant: 'danger' },
   password_too_short:                { body: 'A senha deve ter pelo menos 7 caracteres.', variant: 'danger' },
-  credentials_invalid:            { body: 'E-mail ou senha incorretos. Confira os dados e se está usando a área de acesso correta. Se esqueceu a senha, use Trocar senha. Se ainda precisa se cadastrar como parceiro, use Solicitar acesso.', variant: 'danger' },
+  credentials_invalid:            { body: 'E-mail, username ou senha incorretos. Confira os dados e se está usando a área de acesso correta. Se esqueceu a senha, use Trocar senha. Se ainda precisa se cadastrar como parceiro, use Solicitar acesso.', variant: 'danger' },
   email_not_confirmed: {
     body: login.email_not_confirmed.body,
     variant: 'warning',
   },
   rate_limit_exceeded:            { body: 'Muitas tentativas em pouco tempo. Aguarde um minuto e tente novamente.', variant: 'warning' },
-  auth_error:                     { body: 'Confira seu e-mail, sua senha e se está usando a área de acesso correta. Se estiver tudo certo, aguarde alguns instantes e tente de novo. Se persistir, procure o suporte.', variant: 'danger' },
+  auth_error:                     { body: 'Confira seu e-mail ou username, sua senha e se está usando a área de acesso correta. Se estiver tudo certo, aguarde alguns instantes e tente de novo. Se persistir, procure o suporte.', variant: 'danger' },
   profile_access_unavailable:     { body: 'Ocorreu um erro ao confirmar seu perfil. Tente novamente em alguns segundos.', variant: 'danger' },
   profile_not_ready:              { body: 'Estamos com dificuldades para confirmar seu perfil de acesso. Aguarde alguns instantes e tente entrar novamente. Se o problema continuar, entre em contato com o suporte.', variant: 'warning' },
   not_partner:                    { body: 'Este acesso é exclusivo para parceiros. Volte à página de login e escolha o tipo usado no seu cadastro.', variant: 'danger' },

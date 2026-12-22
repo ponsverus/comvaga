@@ -3,7 +3,7 @@ export const professionalAccount = {
     title: 'Excluir conta',
     body:
       'Tem certeza que deseja excluir sua conta profissional?\n' +
-      'Este processo é irreversível. Você perderá o acesso imediatamente.',
+      'Este processo é irreversível. Você perderá o acesso imediatamente. Se houver um username, ele ficará reservado por 2 dias antes de poder ser usado por outra pessoa.',
     variant: 'danger',
     screen: 'dark',
     confirmText: 'Excluir conta',

@@ -1,3 +1,4 @@
+import { signInWithIdentifier } from '../../src/features/accountIdentity/signIn';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
@@ -6,6 +7,7 @@ import { useFeedback } from '../../src/feedback/useFeedback';
 import { supabase } from '../../src/shared/api/supabase';
 import { fetchUserAccessProfile } from '../../src/shared/lib/auth/profileAccess';
 
+vi.mock('../../src/features/accountIdentity/signIn', () => ({ signInWithIdentifier: vi.fn() }));
 vi.mock('../../src/feedback/useFeedback', () => ({ useFeedback: vi.fn() }));
 vi.mock('../../src/shared/api/supabase', () => ({
   supabase: {
@@ -20,7 +22,7 @@ const authUser = { id: 'user-id' };
 beforeEach(() => {
   vi.resetAllMocks();
   useFeedback.mockReturnValue({ showMessage });
-  supabase.auth.signInWithPassword.mockResolvedValue({
+  signInWithIdentifier.mockResolvedValue({
     data: { user: authUser, session: {} },
     error: null,
   });
@@ -37,7 +39,7 @@ function submitLogin(typeButton) {
     </MemoryRouter>,
   );
   fireEvent.click(screen.getByRole('button', { name: typeButton }));
-  fireEvent.change(screen.getByPlaceholderText('Seu e-mail'), { target: { value: 'demo@example.com' } });
+  fireEvent.change(screen.getByPlaceholderText('E-mail ou username'), { target: { value: 'demo@example.com' } });
   fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'test-password' } });
   fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
   return { onLogin, endAuthFlow };
@@ -60,7 +62,7 @@ it.each([
 
 it('mantém o aviso de credenciais incorretas quando o login falha', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
-  supabase.auth.signInWithPassword.mockResolvedValue({
+  signInWithIdentifier.mockResolvedValue({
     error: new Error('Invalid login credentials'),
   });
   const { onLogin, endAuthFlow } = submitLogin(/Cliente/);

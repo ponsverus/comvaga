@@ -1,3 +1,4 @@
+import UsernameField from '../../features/accountIdentity/UsernameField';
 import { maskedPrivateValue } from '../../shared/lib/textValues.js';
 import { fetchCurrentClientId } from '../../entities/client/clientsApi';
 import { IMAGE_ACCEPT } from '../../shared/lib/media/imageProcessing';
@@ -264,7 +265,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                     type="search"
                     value={searchTerm}
                     onChange={handleSearchChange}
-                    placeholder="Pesquisar negócio ou profissional"
+                    placeholder={ptBR.identity.search_placeholder}
                     className={`placeholder:uppercase ${[
                       'min-w-0 flex-1 bg-transparent pr-4 text-sm uppercase text-white placeholder:text-gray-500 focus:outline-none transition-opacity duration-200',
                       searchOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
@@ -311,7 +312,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                 type="search"
                 value={searchTerm}
                 onChange={handleSearchChange}
-                placeholder="Pesquisar negócio ou profissional"
+                placeholder={ptBR.identity.search_placeholder}
                 className="placeholder:uppercase min-w-0 flex-1 bg-transparent pr-4 text-sm uppercase text-white placeholder:text-gray-500 focus:outline-none"
               />
               {searching && String(searchTerm || '').trim().length >= 3 && (
@@ -427,6 +428,8 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
                   </div>
                   {renderAccountAction('name', saveName, savingProfile)}
                 </div>
+
+                <UsernameField key={userId} userId={userId} />
 
                 <div className="flex items-start gap-3 border-b border-gray-800 px-4 py-3 sm:px-6">
                   <span className="uppercase w-[74px] shrink-0 py-2 text-[14px] leading-5 text-gray-500">E-mail</span>

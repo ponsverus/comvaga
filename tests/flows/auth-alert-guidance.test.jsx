@@ -1,3 +1,4 @@
+import { signInWithIdentifier } from '../../src/features/accountIdentity/signIn';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
@@ -11,6 +12,7 @@ import { ptBR } from '../../src/feedback/messages/ptBR';
 vi.mock('../../src/shared/api/supabase', () => ({ supabase: { auth: {
   signInWithPassword: vi.fn(), signOut: vi.fn(), resetPasswordForEmail: vi.fn(),
 } } }));
+vi.mock('../../src/features/accountIdentity/signIn', () => ({ signInWithIdentifier: vi.fn() }));
 vi.mock('../../src/feedback/useFeedback', () => ({ useFeedback: vi.fn() }));
 vi.mock('../../src/shared/lib/auth/profileAccess', () => ({ fetchUserAccessProfile: vi.fn() }));
 
@@ -30,13 +32,13 @@ function openLogin(kind) {
   const props = { onLogin, beginAuthFlow: () => 1, endAuthFlow: vi.fn() };
   render(<MemoryRouter>{partner ? <PartnerLogin {...props} /> : <Login {...props} />}</MemoryRouter>);
   if (!partner) fireEvent.click(screen.getByRole('button', { name: kind === 'client' ? /Cliente/ : /Profissional/ }));
-  fireEvent.change(screen.getByPlaceholderText('Seu e-mail'), { target: { value: 'fixture@example.test' } });
+  fireEvent.change(screen.getByPlaceholderText('E-mail ou username'), { target: { value: 'fixture@example.test' } });
   fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'fixture-password' } });
   return onLogin;
 }
 
 it.each(['client', 'professional', 'partner'])('offers recovery and signup without disclosing account existence: %s', async kind => {
-  supabase.auth.signInWithPassword.mockResolvedValue({ error: { code: 'invalid_credentials', message: 'Invalid login credentials' } });
+  signInWithIdentifier.mockResolvedValue({ error: { code: 'invalid_credentials', message: 'Invalid login credentials' } });
   const onLogin = openLogin(kind);
   fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
   await waitFor(() => expect(kind === 'partner' ? showCustom : showMessage).toHaveBeenCalled());
@@ -76,7 +78,7 @@ it.each([
   [{ code: 'invalid_credentials', message: 'Provider changed its human-readable wording' }, 'credentials_invalid'],
   [{ code: 'email_not_confirmed', message: 'Email not confirmed' }, 'email_not_confirmed'],
 ])('partner login classifies the actual error rather than any invalid text: %s', async (error, key) => {
-  supabase.auth.signInWithPassword.mockResolvedValue({ error });
+  signInWithIdentifier.mockResolvedValue({ error });
   openLogin('partner');
   fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
   await waitFor(() => expect(showCustom).toHaveBeenCalledTimes(1));
@@ -88,7 +90,7 @@ it.each([
   [{ type: 'client' }, ptBR.partnerLogin.not_partner.body],
   [{ type: 'professional', professionalRole: 'owner' }, ptBR.partnerSignup.owner_cannot_request_partner_access.body],
 ])('partner login directs an authenticated account to its proper login: %s', async (profile, body) => {
-  supabase.auth.signInWithPassword.mockResolvedValue({ data: { user: { id: 'fixture' }, session: {} }, error: null });
+  signInWithIdentifier.mockResolvedValue({ data: { user: { id: 'fixture' }, session: {} }, error: null });
   fetchUserAccessProfile.mockResolvedValue(profile);
   const onLogin = openLogin('partner');
   fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));

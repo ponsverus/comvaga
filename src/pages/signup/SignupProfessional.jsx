@@ -1,3 +1,5 @@
+import UsernameInput from '../../features/accountIdentity/UsernameInput';
+import { ptBR } from '../../feedback/messages/ptBR';
 import { onlyTrim } from '../../shared/lib/textValues.js';
 import { FIELD_LIMITS, exceedsFieldLimit } from '../../shared/lib/fieldLimits';
 import { useEffect, useMemo, useState } from 'react';
@@ -25,7 +27,7 @@ export default function SignupProfessional() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    name: '',
+    name: '', username: '',
     email: '',
     password: '',
   });
@@ -61,7 +63,7 @@ export default function SignupProfessional() {
       if (!email || !email.includes('@')) { showMessage('signupProfessional.email_invalid'); return; }
       if (password.length < 7) { showMessage('signupProfessional.password_too_short'); return; }
 
-      await requestSignup({ accountType: 'professional', email, name, password, selectedPlan: selectedPlanCode });
+      await requestSignup({ accountType: 'professional', email, name, password, username: formData.username, selectedPlan: selectedPlanCode });
       showMessage('signupRequest.received');
       navigate('/login');
     } catch (error) {
@@ -112,6 +114,10 @@ export default function SignupProfessional() {
                 placeholder="Nome completo"
                 required
               />
+            </SignupFieldRow>
+
+            <SignupFieldRow label={ptBR.identity.label}>
+              <UsernameInput placeholder={ptBR.identity.signup_placeholder} value={formData.username} onChange={event => setFormData({ ...formData, username: event.target.value })} className={fieldInputClass} />
             </SignupFieldRow>
 
             <SignupFieldRow label="E-mail">

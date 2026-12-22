@@ -1,3 +1,5 @@
+import UsernameInput from '../../features/accountIdentity/UsernameInput';
+import { ptBR } from '../../feedback/messages/ptBR';
 import { FIELD_LIMITS, exceedsFieldLimit } from '../../shared/lib/fieldLimits';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -11,7 +13,7 @@ export default function SignupClient() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const [formData, setFormData] = useState({ name: '', email: '', password: '' });
+  const [formData, setFormData] = useState({ name: '', username: '', email: '', password: '' });
 
   const navigate = useNavigate();
   const { showMessage } = useFeedback();
@@ -35,7 +37,7 @@ export default function SignupClient() {
       if (!email.includes('@')) { showMessage('signupClient.email_invalid'); return; }
       if (password.length < 7) { showMessage('signupClient.password_too_short'); return; }
 
-      await requestSignup({ accountType: 'client', email, name, password });
+      await requestSignup({ accountType: 'client', email, name, password, username: formData.username });
       showMessage('signupRequest.received');
       navigate('/login');
     } catch (error) {
@@ -93,6 +95,11 @@ export default function SignupClient() {
                 required
               />
             </div>
+
+              <div className={fieldRowClass}>
+                <label className={`uppercase ${fieldLabelClass}`}>{ptBR.identity.label}</label>
+                <UsernameInput placeholder={ptBR.identity.signup_placeholder} value={formData.username} onChange={event => setFormData({ ...formData, username: event.target.value })} className={fieldInputClass} />
+              </div>
 
               <div className={fieldRowClass}>
               <label className={`uppercase ${fieldLabelClass}`}>E-mail</label>

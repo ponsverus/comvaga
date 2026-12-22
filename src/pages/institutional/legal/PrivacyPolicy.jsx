@@ -14,7 +14,7 @@ const sections = [
   {
     title: '2. Dados que podemos coletar',
     body: [
-      'Dados de cadastro: nome, e-mail, senha criptografada, telefone, tipo de conta, identificadores internos e preferências da conta.',
+      'Dados de cadastro: nome, username quando definido, e-mail, senha criptografada, telefone, tipo de conta, identificadores internos e preferências da conta.',
       'Dados de negócio e profissional: nome do negócio, slug, ponto, telefone, logo, fotos, galeria, trabalhos, valores, horários, profissionais vinculados, status de parceria e dados do plano.',
       'Dados de cliente e agendamento: nome, e-mail, telefone, negócio escolhido, profissional, trabalho, data, horário, status do agendamento, cancelamentos, histórico e valores relacionados.',
       'Conteúdos enviados pelo usuário: fotos, textos, depoimentos, nomes de trabalhos, dados de vitrine e demais materiais publicados ou armazenados na plataforma.',
@@ -73,6 +73,7 @@ const sections = [
     title: '8. Conteúdo público e dados visíveis',
     body: [
       'Alguns dados podem ser exibidos publicamente na vitrine do negócio, como nome do negócio, logo, fotos, trabalhos, valores, horários, profissionais, depoimentos e dados de contato configurados pelo responsável.',
+      'O username pode identificar perfis profissionais ativos nas buscas. Contas de clientes ficam fora desses resultados.',
       'O usuário responsável deve garantir que possui aval para publicar fotos, marcas, textos, nomes, imagens de pessoas e demais conteúdos enviados para a plataforma.',
     ],
   },
@@ -80,6 +81,7 @@ const sections = [
     title: '9. Guarda e desligamento',
     body: [
       'Mantemos dados pelo tempo necessário para operar a conta, prestar o trabalho, cumprir deveres legais, resolver disputas, prevenir fraude, preservar histórico operacional e exercer direitos.',
+      'Ao trocar o username ou excluir a conta, o nome anterior fica reservado por 2 dias. O titular pode recuperá-lo nesse prazo enquanto a conta existir. Reservas vencidas passam pela rotina automática de limpeza.',
       'Pedidos de parceria pendentes podem ser removidos quando recusados ou excluídos antes do aceite. Para conter abuso, dados mínimos de controle desses pedidos podem ser mantidos por cerca de 30 dias.',
       'Registros ligados a agendamentos, pagamentos, histórico do negócio, blindagem e auditoria podem ser mantidos mesmo após desligamento ou pausa de determinados itens, quando necessário para finalidade legítima, dever legal ou exercício de direitos.',
     ],
