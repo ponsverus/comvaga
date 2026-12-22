@@ -65,6 +65,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     business,
     setBusiness,
     professionals,
+    serviceProfessionals,
     teamProfessionals,
     services,
     servicePagesByProfessional,
@@ -325,12 +326,12 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
     [appointments, professionals, partnerProfessionalId],
   );
   const servicesByProfessional = useMemo(
-    () => groupServicesByProfessional(professionals, services),
-    [professionals, services],
+    () => groupServicesByProfessional(serviceProfessionals, services),
+    [serviceProfessionals, services],
   );
   const servicesCountByProfessional = useMemo(
-    () => countServicesByProfessional(professionals, servicePagesByProfessional, servicesByProfessional),
-    [professionals, servicePagesByProfessional, servicesByProfessional],
+    () => countServicesByProfessional(serviceProfessionals, servicePagesByProfessional, servicesByProfessional),
+    [serviceProfessionals, servicePagesByProfessional, servicesByProfessional],
   );
   const todayProfessionalRevenue = useMemo(
     () => getProfessionalRevenue(todayMetrics?.today?.by_professional), [todayMetrics],
@@ -582,7 +583,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
                   setEditingServiceId={setEditingServiceId}
                   setFormService={setFormService}
                   btnAddLabel={btnAddLabel}
-                  professionals={professionals}
+                  professionals={serviceProfessionals}
                   servicesByProfessional={servicesByProfessional}
                   servicePagesByProfessional={servicePagesByProfessional}
                   loadServicesPage={loadServicesPage}

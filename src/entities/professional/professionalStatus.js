@@ -8,6 +8,10 @@ const PROFESSIONAL_STATUS_DISPLAY = {
 
 const UNKNOWN_PROFESSIONAL_STATUS = { label: '-', color: 'bg-gray-500' };
 
+export function isAcceptedProfessional(professional) {
+  return professional?.status === 'active' || professional?.status === 'inactive';
+}
+
 export function getProfessionalStatusDisplay(statusKey) {
   return Object.hasOwn(PROFESSIONAL_STATUS_DISPLAY, statusKey)
     ? PROFESSIONAL_STATUS_DISPLAY[statusKey]

@@ -2,6 +2,7 @@ import { ptBR } from '../../../feedback/messages/ptBR';
 import { FIELD_LIMITS, exceedsFieldLimit } from '../../../shared/lib/fieldLimits';
 import { useState } from 'react';
 import { getWorkingDaysFromAvailability } from '../../../entities/professional/availability';
+import { isAcceptedProfessional } from '../../../entities/professional/professionalStatus';
 import { timeToMinutes, toUpperClean } from '../rules/formValues';
 import {
   approvePartnerProfessional,
@@ -169,7 +170,7 @@ export function useDashboardProfessionalMutations({
             const professionals = await loadProfessionals(isCurrent);
             if (!isCurrent()) return null;
             if (!Array.isArray(professionals)) return professionals;
-            professionalIds = professionals.map(({ id }) => id);
+            professionalIds = professionals.filter(isAcceptedProfessional).map(({ id }) => id);
           }
           if (!catalogReady) {
             const result = await reloadServices(business.id, professionalIds, isCurrent);
