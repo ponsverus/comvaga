@@ -32,5 +32,7 @@ export function getSignupRequestAlert(error, group) {
     return ['signupRequest.request_too_large'];
   }
   if (error?.code === 'password_too_long') return ['signupRequest.password_too_long'];
-  return [getRequestErrorKey(error) || 'alerts.action_failed_support'];
+  const requestKey = getRequestErrorKey(error);
+  if (requestKey === 'alerts.request_timeout') return ['signupRequest.request_timeout'];
+  return [requestKey || 'alerts.action_failed_support'];
 }

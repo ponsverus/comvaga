@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import SignupClient from '../../src/pages/signup/SignupClient.jsx';
@@ -76,4 +76,24 @@ it('usa o mesmo aviso quando a tela rejeita o nome antes de chamar a Edge', asyn
   submit(SignupClient, '/cadastro/cliente', 'Á'.repeat(81));
   await waitFor(() => expect(showMessage).toHaveBeenCalledExactlyOnceWith('alerts.text_too_long', { field: 'Nome', limit: 80 }));
   expect(supabase.functions.invoke).not.toHaveBeenCalled();
+});
+
+it.each([
+  [SignupClient, '/cadastro/cliente'],
+  [SignupProfessional, '/cadastro/profissional?plan=premium'],
+  [PartnerSignup, '/cadastro/parceiro'],
+])('orienta sobre o resultado incerto do cadastro em %s', async (Form, path) => {
+  vi.useFakeTimers();
+  try {
+    let finishRequest;
+    supabase.functions.invoke.mockReturnValue(new Promise(resolve => { finishRequest = resolve; }));
+    submit(Form, path);
+    await act(async () => { await vi.advanceTimersByTimeAsync(10000); });
+    expect(showMessage).toHaveBeenCalledExactlyOnceWith('signupRequest.request_timeout');
+    await act(async () => { finishRequest({ data: { accepted: true }, error: null }); });
+    expect(showMessage).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('heading', { name: 'Confira seu e-mail' })).not.toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+  }
 });
