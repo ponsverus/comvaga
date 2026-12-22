@@ -23,11 +23,12 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
-function submit(Form, path, name = 'Pessoa Exemplo') {
+function submit(Form, path, name = 'Pessoa Exemplo', username = '') {
   const { container } = render(<MemoryRouter initialEntries={[path]}><Form /></MemoryRouter>);
   fireEvent.change(screen.getByPlaceholderText(/Nome (completo|profissional)/), { target: { value: name } });
   fireEvent.change(screen.getByPlaceholderText('Seu e-mail'), { target: { value: 'cadastro@example.test' } });
   fireEvent.change(screen.getByPlaceholderText('Mínimo 7 caracteres'), { target: { value: 'senha-de-teste' } });
+  if (username) fireEvent.change(screen.getByPlaceholderText('Username (opcional)'), { target: { value: username } });
   fireEvent.submit(container.querySelector('form'));
 }
 
@@ -96,4 +97,18 @@ it.each([
   } finally {
     vi.useRealTimers();
   }
+});
+
+it.each([
+  [SignupClient, '/cadastro/cliente'],
+  [SignupProfessional, '/cadastro/profissional?plan=premium'],
+  [PartnerSignup, '/cadastro/parceiro'],
+])('places the username below the name and submits its canonical value: %s', async (Form, path) => {
+  submit(Form, path, 'Pessoa Exemplo', '@MY_USERNAME');
+  const username = screen.getByPlaceholderText('Username (opcional)');
+  const name = screen.getByPlaceholderText(/Nome (completo|profissional)/);
+  expect(name.compareDocumentPosition(username) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  await waitFor(() => expect(supabase.functions.invoke).toHaveBeenCalledWith('signup', {
+    body: expect.objectContaining({ username: 'my_username' }),
+  }));
 });

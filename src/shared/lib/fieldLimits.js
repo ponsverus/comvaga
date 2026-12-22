@@ -2,6 +2,8 @@ import { normalizeSocialProfileUrl } from './socialProfiles.js';
 
 export const FIELD_LIMITS = Object.freeze({
   users_name: 80,
+  users_username_min: 3,
+  users_username_max: 30,
   professionals_name: 80,
   services_name: 100,
   professionals_occupation: 80,

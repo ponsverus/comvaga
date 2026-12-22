@@ -1,3 +1,4 @@
+import UsernameInput from '../../features/accountIdentity/UsernameInput';
 import { FIELD_LIMITS, exceedsFieldLimit } from '../../shared/lib/fieldLimits';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router';
@@ -24,6 +25,7 @@ export default function PartnerSignup() {
   const feedback = useFeedback();
 
   const [name, setName] = useState('');
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -57,7 +59,7 @@ export default function PartnerSignup() {
     setLoading(true);
 
     try {
-      await requestSignup({ accountType: 'partner', email: emailClean, name: cleanedName, password });
+      await requestSignup({ accountType: 'partner', email: emailClean, name: cleanedName, password, username });
       setShowAlert(true);
     } catch (error) {
       const notice = getSignupRequestAlert(error, 'partnerSignup');
@@ -112,6 +114,10 @@ export default function PartnerSignup() {
                 className={`placeholder:uppercase ${fieldInputClass} uppercase`}
                 required
               />
+            </FieldRow>
+
+            <FieldRow label={ptBR.identity.label}>
+              <UsernameInput placeholder={ptBR.identity.signup_placeholder} value={username} onChange={event => setUsername(event.target.value)} className={fieldInputClass} />
             </FieldRow>
 
             <FieldRow label="E-mail">

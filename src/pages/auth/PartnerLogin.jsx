@@ -1,3 +1,4 @@
+import { signInWithIdentifier } from '../../features/accountIdentity/signIn';
 import { clearBookingIntent } from '../../features/booking/bookingIntent';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router';
@@ -26,7 +27,7 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
   const navigate = useNavigate();
   const feedback = useFeedback();
 
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -45,9 +46,9 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const emailClean = email.trim().toLowerCase();
+    const emailClean = identifier.trim().toLowerCase();
 
-    if (!emailClean || !emailClean.includes('@')) return showPartnerAlert(msgs.email_invalid);
+    if (!emailClean) return showPartnerAlert(msgs.identifier_required);
     if (password.length < 7) return showPartnerAlert(msgs.password_too_short);
 
     setLoading(true);
@@ -55,8 +56,8 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
     let signedInWithSession = false;
 
     try {
-      const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
-        email: emailClean,
+      const { data: signInData, error: signInErr } = await signInWithIdentifier({
+        identifier: emailClean,
         password: password,
       });
 
@@ -107,9 +108,9 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
 
   const handleForgotPassword = async () => {
     if (resetLoading) return;
-    const emailClean = email.trim().toLowerCase();
-    if (!emailClean || !emailClean.includes('@')) {
-      showPartnerAlert(msgs.reset_email_required);
+    const emailClean = identifier.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailClean)) {
+      feedback.showMessage('identity.recovery_email_required');
       return;
     }
     setResetLoading(true);
@@ -151,12 +152,12 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
           </div>
 
           <div className="overflow-hidden rounded-custom border border-gray-800 bg-dark-100">
-            <FieldRow label="E-mail">
+            <FieldRow label={ptBR.identity.login_label}>
               <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Seu e-mail"
+                type="text"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder={ptBR.identity.login_placeholder}
                 className={`placeholder:uppercase ${fieldInputClass} uppercase`}
                 required
               />

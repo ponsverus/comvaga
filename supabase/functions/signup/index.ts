@@ -14,7 +14,7 @@ function isRegistered(error: { code?: string } | null) {
   return error?.code === 'email_exists' || error?.code === 'user_already_exists';
 }
 
-async function processSignup({ accountType, email, name, password, selectedPlan }: SignupRequest) {
+async function processSignup({ accountType, email, name, password, selectedPlan, username }: SignupRequest) {
   const metadata = accountType === 'client'
     ? { type: 'client', name }
     : accountType === 'partner'
@@ -24,7 +24,7 @@ async function processSignup({ accountType, email, name, password, selectedPlan 
     email,
     password,
     email_confirm: false,
-    user_metadata: metadata,
+    user_metadata: { ...metadata, ...(username ? { signup_username: username } : {}) },
   });
   if (created.error) {
     if (!isRegistered(created.error)) {
@@ -78,11 +78,11 @@ async function processSignup({ accountType, email, name, password, selectedPlan 
 }
 
 Deno.serve(createSignupHandler({
-  reserve: async (email, ip) => {
-    const { data, error } = await admin.rpc('reserve_signup_request', { p_email: email, p_ip: ip });
+  reserve: async (email, ip, username) => {
+    const { data, error } = await admin.rpc('reserve_username_signup', { p_email: email, p_ip: ip, p_username: username || null });
     if (error?.code === 'RATE_LIMIT_EXCEEDED') return 'rate_limit_exceeded';
-    if (error || typeof data !== 'boolean') throw new Error('signup_request_reservation_failed');
-    return data ? 'reserved' : 'cooldown';
+    if (error || !['reserved', 'cooldown', 'username_taken', 'username_invalid'].includes(data)) throw new Error('signup_request_reservation_failed');
+    return data;
   },
   process: processSignup,
   waitUntil: (task) => EdgeRuntime.waitUntil(task),

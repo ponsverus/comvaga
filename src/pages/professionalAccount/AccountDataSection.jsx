@@ -1,3 +1,4 @@
+import UsernameField from '../../features/accountIdentity/UsernameField';
 import { maskedPrivateValue } from '../../shared/lib/textValues.js';
 import { useState } from 'react';
 
@@ -21,6 +22,7 @@ function normalizedFieldValue(value) {
 }
 
 export default function AccountDataSection({
+  userId,
   profileName,
   setProfileName,
   savingProfile,
@@ -97,6 +99,8 @@ export default function AccountDataSection({
           placeholder="Nome completo"
         />
       </DataRow>
+
+      {userId && <UsernameField key={userId} userId={userId} />}
 
       <DataRow label="E-mail" action={editAction('email', saveEmail, savingAccountField)}>
         <input

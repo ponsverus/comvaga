@@ -1,3 +1,4 @@
+import { identity } from './ptBR/identity.js';
 import { alerts } from './ptBR/alerts.js';
 import { fieldLabels } from './ptBR/fieldLabels.js';
 import { dashboard } from './ptBR/dashboard/index.js';
@@ -9,6 +10,7 @@ import { login, signupChoice, signupClient, signupProfessional, signupRequest } 
 import { showcase } from './ptBR/showcase.js';
 
 export const ptBR = {
+  identity,
   alerts,
   fieldLabels,
   dashboard,

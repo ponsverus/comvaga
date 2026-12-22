@@ -1,3 +1,5 @@
+import { ptBR } from '../../feedback/messages/ptBR';
+import { signInWithIdentifier } from '../../features/accountIdentity/signIn';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
@@ -16,7 +18,7 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const [formData, setFormData] = useState({ email: '', password: '' });
+  const [formData, setFormData] = useState({ identifier: '', password: '' });
   const navigate = useNavigate();
   const [resetLoading, setResetLoading] = useState(false);
 
@@ -31,10 +33,10 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
     let signedInWithSession = false;
 
     try {
-      const email = String(formData.email || '').trim();
+      const identifier = String(formData.identifier || '').trim();
 
-      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-        email,
+      const { data: authData, error: authError } = await signInWithIdentifier({
+        identifier,
         password: formData.password,
       });
 
@@ -87,9 +89,9 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
     setResetLoading(true);
 
     try {
-      const email = String(formData.email || '').trim();
-      if (!email) {
-        showMessage('login.reset_email_required');
+      const email = String(formData.identifier || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showMessage('identity.recovery_email_required');
         return;
       }
 
@@ -191,12 +193,12 @@ export default function Login({ onLogin, beginAuthFlow, endAuthFlow }) {
 
                   <div className="overflow-hidden rounded-custom border border-gray-800 bg-dark-100/50 backdrop-blur-sm">
                     <div className="flex items-center gap-3 border-b border-gray-800 px-5 py-3">
-                      <label className="uppercase w-[76px] shrink-0 text-sm tracking-wide text-white-500">E-mail</label>
+                      <label className="uppercase w-[76px] shrink-0 text-sm tracking-wide text-white-500">{ptBR.identity.login_label}</label>
                       <input
-                        type="email"
-                        placeholder="Seu e-mail"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        type="text"
+                        placeholder={ptBR.identity.login_placeholder}
+                        value={formData.identifier}
+                        onChange={(e) => setFormData({ ...formData, identifier: e.target.value })}
                         className="placeholder:uppercase w-full bg-transparent px-0 py-2 text-sm uppercase text-white placeholder-gray-600 outline-none focus:text-white"
                         required
                       />

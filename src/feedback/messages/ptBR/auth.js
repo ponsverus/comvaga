@@ -4,7 +4,7 @@ export const login = {
   auth_error: {
     title: 'Acesso indisponível no momento.',
     body:
-      'Confira seu e-mail, sua senha e o tipo selecionado.\n' +
+      'Confira seu e-mail ou username, sua senha e o tipo selecionado.\n' +
       'Se estiver tudo certo, aguarde alguns instantes e tente de novo.\n' +
       'Se o problema persistir, acesse Suporte no rodapé da página.',
     variant: 'warning',
@@ -22,9 +22,9 @@ export const login = {
     buttonText: 'Entendi',
   },
   credentials_invalid: {
-    title: 'E-mail ou senha incorretos',
+    title: 'Dados de acesso incorretos',
     body:
-      'Confira seu e-mail, sua senha e o tipo de acesso escolhido. ' +
+      'Confira seu e-mail ou username, sua senha e o tipo de acesso escolhido. ' +
       'Se esqueceu a senha, use Trocar senha. ' +
       'Se ainda precisa criar uma conta, use Criar conta.',
     variant: 'warning',

@@ -180,7 +180,7 @@ export const clientArea = {
   },
   account_delete_confirm: {
     title: 'Excluir conta',
-    body: 'Tem certeza que deseja excluir sua conta de cliente?\nIsso excluirá permanentemente seus dados de acesso.',
+    body: 'Tem certeza que deseja excluir sua conta de cliente?\nIsso excluirá permanentemente seus dados de acesso. Se houver um username, ele ficará reservado por 2 dias antes de poder ser usado por outra pessoa.',
     variant: 'danger',
     screen: 'dark',
     confirmText: 'Excluir conta',

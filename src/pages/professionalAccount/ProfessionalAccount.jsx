@@ -250,6 +250,7 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
 
         <div className="overflow-hidden rounded-custom border border-gray-800 bg-dark-100 p-6">
           <AccountDataSection
+            userId={userId}
             profileName={profileName}
             setProfileName={setProfileName}
             savingProfile={savingProfile}

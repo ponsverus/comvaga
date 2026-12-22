@@ -1,3 +1,4 @@
+import { ptBR } from '../../feedback/messages/ptBR';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useFeedback } from '../../feedback/useFeedback';
@@ -78,7 +79,7 @@ function SearchBox({
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Busque um profissional ou negócio :)"
+          placeholder={ptBR.identity.search_placeholder}
           className={`placeholder:uppercase ${[
             'bg-transparent pr-4 text-sm text-white uppercase placeholder:text-gray-500 focus:outline-none transition-all duration-300',
             searchOpen ? 'w-full opacity-100' : 'w-0 opacity-0',
