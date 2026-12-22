@@ -41,6 +41,9 @@ Deno.serve(async (req) => {
     const { data: billingStatus, error: billingStatusError } = await userClient.rpc('get_business_billing_status', {
       p_business_id: businessId,
     });
+    if (billingStatusError?.code === 'P0001' && billingStatusError.message === 'access_denied') {
+      return jsonResponse({ error: 'access_denied' }, 403, req);
+    }
     if (billingStatusError) throw billingStatusError;
 
     const providerSubscriptionId = text(billingStatus?.provider_subscription_id);
