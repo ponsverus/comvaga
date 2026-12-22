@@ -14,7 +14,7 @@ import { NOW_RPC_SEQUENCE } from '../../shared/lib/date/officialClock';
 import { useShowcaseBootstrap } from './hooks/useShowcaseBootstrap';
 import { useShowcaseBooking } from './hooks/useShowcaseBooking';
 import { useShowcaseInteractions } from './hooks/useShowcaseInteractions';
-import { useShowcasePresentation, resolveInstagram, resolveFacebook } from './hooks/useShowcasePresentation';
+import { useShowcasePresentation } from './hooks/useShowcasePresentation';
 import BookingConfirmedModal from './components/BookingConfirmedModal';
 import PublicReviewsSection from '../../features/reviews/PublicReviewsSection';
 import ShowcaseServicesSection from './sections/ShowcaseServicesSection';
@@ -337,8 +337,6 @@ export default function Showcase({ user, userType, professionalRole = null, onLo
     serverNow,
     getPublicUrl,
     getDowFromDateSP,
-    resolveInstagram,
-    resolveFacebook,
   });
 
   useEffect(() => {

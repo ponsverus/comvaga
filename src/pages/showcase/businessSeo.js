@@ -1,3 +1,4 @@
+import { normalizeSocialProfileUrl } from '../../shared/lib/socialProfiles.js';
 import { PUBLIC_ORIGIN, VALID_BUSINESS_SLUG, DEFAULT_SEO_IMAGE } from '../../shared/lib/seo/seoMetadata.js';
 import { applyStructuredData } from '../../shared/lib/seo/structuredData.js';
 
@@ -8,29 +9,6 @@ function formatBrazilianPostalCode(value) {
   if (!/^\d{5}-?\d{3}$/.test(raw)) return null;
   const digits = raw.replace('-', '');
   return `${digits.slice(0, 5)}-${digits.slice(5)}`;
-}
-
-function socialProfileUrl(value, platform) {
-  const raw = typeof value === 'string' ? value.trim() : '';
-  if (!raw) return null;
-  const domain = `${platform}.com`;
-  try {
-    const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${domain}/${raw.replace(/^@/, '')}`);
-    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.port
-      || ![domain, `www.${domain}`, ...(platform === 'facebook' ? [`m.${domain}`] : [])].includes(url.hostname)) return null;
-    const parts = url.pathname.split('/').filter(Boolean);
-    const handle = parts[0]?.toLowerCase();
-    const reserved = ['instagram', 'facebook', 'home', 'login', 'accounts', 'explore', 'p', 'reel', 'reels',
-      'stories', 'share', 'sharer', 'sharer.php', 'watch', 'groups', 'events', 'marketplace', 'help'];
-    if (platform === 'facebook' && handle === 'profile.php') {
-      const id = url.searchParams.get('id');
-      return parts.length === 1 && /^\d+$/.test(id || '') ? `https://${domain}/profile.php?id=${id}` : null;
-    }
-    if (parts.length !== 1 || reserved.includes(handle) || !/^[a-zA-Z0-9._]+$/.test(parts[0])) return null;
-    return `https://${domain}/${parts[0]}`;
-  } catch {
-    return null;
-  }
 }
 
 export function buildBusinessStructuredData(business, image = DEFAULT_SEO_IMAGE) {
@@ -46,7 +24,7 @@ export function buildBusinessStructuredData(business, image = DEFAULT_SEO_IMAGE)
   };
   if (business.about?.trim()) entity.description = business.about.trim();
   if (business.phone?.trim()) entity.telephone = business.phone.trim();
-  const profiles = [socialProfileUrl(business.instagram, 'instagram'), socialProfileUrl(business.facebook, 'facebook')]
+  const profiles = [normalizeSocialProfileUrl(business.instagram, 'instagram'), normalizeSocialProfileUrl(business.facebook, 'facebook')]
     .filter(Boolean);
   if (profiles.length) entity.sameAs = profiles;
   if (image !== DEFAULT_SEO_IMAGE && /^https:\/\//.test(image)) entity.image = image;

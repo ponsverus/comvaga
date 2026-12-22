@@ -1,3 +1,5 @@
+import { normalizeSocialProfileUrl } from './socialProfiles.js';
+
 export const FIELD_LIMITS = Object.freeze({
   users_name: 80,
   professionals_name: 80,
@@ -42,7 +44,7 @@ export function normalizeBusinessAddressFields({ zip_code, state }) {
   };
 }
 
-export function getBusinessFormatError({ slug, zip_code, state }) {
+export function getBusinessFormatError({ slug, zip_code, state, instagram, facebook }) {
   if (slug !== undefined && (
     slug.length < FIELD_LIMITS.businesses_slug_min || slug.length > FIELD_LIMITS.businesses_slug_max || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)
   )) return 'signupProfessional.business_slug_invalid';
@@ -52,6 +54,9 @@ export function getBusinessFormatError({ slug, zip_code, state }) {
 
   const { state: normalizedState } = normalizeBusinessAddressFields({ state });
   if (normalizedState && !BRAZILIAN_STATES.has(normalizedState)) return 'alerts.business_state_invalid';
+
+  if (instagram?.trim() && !normalizeSocialProfileUrl(instagram, 'instagram')) return 'alerts.business_instagram_invalid';
+  if (facebook?.trim() && !normalizeSocialProfileUrl(facebook, 'facebook')) return 'alerts.business_facebook_invalid';
 
   return null;
 }

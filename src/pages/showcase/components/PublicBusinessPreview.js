@@ -1,3 +1,4 @@
+import { normalizeSocialProfileUrl } from '../../../shared/lib/socialProfiles.js';
 import { sanitizeTel } from '../../../shared/lib/phone.js';
 import { createElement as h } from 'react';
 import { DEFAULT_SEO_IMAGE } from '../../../shared/lib/seo/seoMetadata.js';
@@ -5,7 +6,7 @@ import { ptBR } from '../../../feedback/messages/ptBR.js';
 import ShowcaseTopSection from '../sections/ShowcaseTopSection.js';
 import ShowcaseProfessionalsSection from '../sections/ShowcaseProfessionalsSection.js';
 import {
-  buildShowcaseProfessionalCard, getShowcaseTopStyles, resolveInstagram, resolveFacebook,
+  buildShowcaseProfessionalCard, getShowcaseTopStyles,
 } from '../hooks/useShowcasePresentation.js';
 
 export default function PublicBusinessPreview({ business }) {
@@ -32,7 +33,7 @@ export default function PublicBusinessPreview({ business }) {
       averageRating: Number(business.preview_rating || 0).toFixed(1),
       mediaColor: styles.mediaColor, addrClass: styles.addrClass, telClass: styles.telClass,
       socialIconCl: styles.socialIconCl,
-      instagramUrl: resolveInstagram(business.instagram), facebookUrl: resolveFacebook(business.facebook),
+      instagramUrl: normalizeSocialProfileUrl(business.instagram, 'instagram'), facebookUrl: normalizeSocialProfileUrl(business.facebook, 'facebook'),
     },
     actions: {
       onBack: () => globalThis.history?.back(),

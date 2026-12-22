@@ -1,3 +1,4 @@
+import { normalizeSocialProfileUrl } from '../../../shared/lib/socialProfiles.js';
 import { useMemo } from 'react';
 import { getProfessionalStatusDisplay } from '../../../entities/professional/professionalStatus.js';
 
@@ -19,22 +20,6 @@ export function buildShowcaseProfessionalCard(prof, { todayDow, avatarUrl, total
     todayDow,
     totalServices,
   };
-}
-
-export function resolveInstagram(instaRaw) {
-  const raw = String(instaRaw || '').trim();
-  if (!raw) return null;
-  if (raw.startsWith('http://') || raw.startsWith('https://')) return raw;
-  const handle = raw.replace(/^@/, '').replace(/\s+/g, '');
-  return handle ? `https://instagram.com/${handle}` : null;
-}
-
-export function resolveFacebook(fbRaw) {
-  const raw = String(fbRaw || '').trim();
-  if (!raw) return null;
-  if (raw.startsWith('http://') || raw.startsWith('https://')) return raw;
-  const handle = raw.replace(/^@/, '').replace(/\s+/g, '');
-  return handle ? `https://facebook.com/${handle}` : null;
 }
 
 export function getShowcaseTopStyles({ isLight, isProfessional = false, isFavorite = false }) {
@@ -69,12 +54,10 @@ export function useShowcasePresentation({
   serverNow,
   getPublicUrl,
   getDowFromDateSP,
-  resolveInstagram,
-  resolveFacebook,
 }) {
   const logoUrl = useMemo(() => getPublicUrl('logos', business?.logo_path), [getPublicUrl, business?.logo_path]);
-  const instagramUrl = useMemo(() => resolveInstagram(business?.instagram), [business?.instagram, resolveInstagram]);
-  const facebookUrl = useMemo(() => resolveFacebook(business?.facebook), [business?.facebook, resolveFacebook]);
+  const instagramUrl = useMemo(() => normalizeSocialProfileUrl(business?.instagram, 'instagram'), [business?.instagram]);
+  const facebookUrl = useMemo(() => normalizeSocialProfileUrl(business?.facebook, 'facebook'), [business?.facebook]);
 
   const servicesByProfessional = useMemo(() => {
     const map = new Map();
