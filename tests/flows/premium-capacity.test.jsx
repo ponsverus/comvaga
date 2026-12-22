@@ -57,11 +57,24 @@ it('allows checkout for an individually authorized Premium team', async () => {
 it('asks for capacity review instead of telling a Premium owner to remove professionals', async () => {
   fetchBillingPlans.mockResolvedValue([premium]);
   const { result } = renderHook(() => usePlansController({
-    businessId: 'business', professionals: Array.from({ length: 36 }, () => ({ status: 'pending' })),
+    businessId: 'business', professionals: Array.from({ length: 36 }, () => ({ status: 'active' })),
     billingStatus: { plan_code: 'premium', max_professionals: 35, status: 'blocked', payment_method_status: 'missing' },
   }));
   await waitFor(() => expect(result.current.loading).toBe(false));
   await act(async () => result.current.handleSelectPlan('premium'));
   expect(createAsaasCheckout).not.toHaveBeenCalled();
   expect(getFeedbackState().payload).toMatchObject({ body: ptBR.dashboard.professional_capacity_review_required.body, variant: 'warning' });
+});
+
+it('keeps pending and inactive links out of the billable team count', async () => {
+  fetchBillingPlans.mockResolvedValue([premium]);
+  createAsaasCheckout.mockResolvedValue({});
+  const { result } = renderHook(() => usePlansController({
+    businessId: 'business', professionals: [{ status: 'active' }, ...Array(45).fill({ status: 'pending' }), { status: 'inactive' }],
+    billingStatus: { plan_code: 'premium', max_professionals: 1, status: 'blocked', payment_method_status: 'missing' },
+  }));
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  expect(result.current.billableProfessionalsCount).toBe(1);
+  await act(async () => result.current.handleSelectPlan('premium'));
+  expect(createAsaasCheckout).toHaveBeenCalledWith('business', 'premium');
 });

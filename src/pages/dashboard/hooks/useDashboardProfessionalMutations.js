@@ -110,7 +110,10 @@ export function useDashboardProfessionalMutations({
       } catch (error) {
         if (!isCurrent()) return;
         const msg = String(error?.message || '');
-        if (msg.includes('professional_future_bookings_blocked')) {
+        const billingKey = getBillingErrorKey(error);
+        if (billingKey) {
+          await uiAlert(billingKey, 'warning');
+        } else if (msg.includes('professional_future_bookings_blocked')) {
           await uiAlert('dashboard.professional_future_bookings_blocked', 'warning');
         } else {
           await uiAlert('dashboard.professional_toggle_error', 'error');

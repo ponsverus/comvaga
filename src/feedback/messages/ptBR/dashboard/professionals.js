@@ -131,7 +131,7 @@ export const professionals = {
   },
   plan_professional_limit_reached: {
     title: 'Limite do plano',
-    body: 'Limite de profissionais atingido para a capacidade atual. Reduza os profissionais ativos ou pendentes antes de continuar.',
+    body: 'Limite de profissionais atingido para a capacidade atual. Reduza os profissionais ativos antes de continuar.',
     variant: 'warning',
     screen: 'dark',
     buttonText: 'OK',
@@ -145,7 +145,7 @@ export const professionals = {
   },
   future_plan_professional_limit_reached: {
     title: 'Limite do plano agendado',
-    body: 'Este negócio tem um downgrade agendado e já atingiu o limite de profissionais do plano futuro. Reduza os profissionais ativos ou pendentes antes de continuar.',
+    body: 'Este negócio tem um downgrade agendado e já atingiu o limite de profissionais do plano futuro. Reduza os profissionais ativos antes de continuar.',
     variant: 'warning',
     screen: 'dark',
     buttonText: 'OK',

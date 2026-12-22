@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const source = await readFile(new URL('../../supabase/functions/asaas-create-checkout/index.ts', import.meta.url), 'utf8');
 const executable = stripTypeScriptTypes(source.replace(/^import\s[\s\S]*?;\s*/gm, ''));
 
-async function checkout({ count, capacity = 30, selected = 'premium', owner = 'owner' }) {
+async function checkout({ count, statuses, capacity = 30, selected = 'premium', owner = 'owner' }) {
   let handler;
   let providerCalls = 0;
   const status = { plan_code: 'premium', max_professionals: capacity, status: 'active', payment_method_status: 'valid' };
@@ -17,14 +17,16 @@ async function checkout({ count, capacity = 30, selected = 'premium', owner = 'o
       const result = () => {
         if (table === 'billing_plans') return { data: { code: filters.code, price_cents: 14999, max_professionals: filters.code === 'premium' ? 30 : 3, sort_order: 30 }, error: null };
         if (table === 'businesses') return { data: { id: 'business', owner_id: owner }, error: null };
-        if (table === 'professionals') return { count, error: null };
+        if (table === 'professionals') {
+          assert.equal(filters.status, 'active');
+          return { count: statuses ? statuses.filter(status => status === filters.status).length : count, error: null };
+        }
         if (table === 'business_subscriptions') return { data: { id: 'subscription', plan_code: 'premium' }, error: null };
         throw new Error(`Unexpected table ${table}`);
       };
       return {
         select() { return this; },
         eq(key, value) { filters[key] = value; return this; },
-        in(key, values) { assert.equal(key, 'status'); assert.deepEqual(Array.from(values), ['active', 'pending']); return this; },
         maybeSingle() { return Promise.resolve(result()); },
         then(resolve, reject) { return Promise.resolve(result()).then(resolve, reject); },
       };
@@ -72,4 +74,11 @@ test('checkout still requires ownership before reading business capacity', async
   const result = await checkout({ count: 1, owner: 'another-owner' });
   assert.equal(result.status, 403);
   assert.equal(result.payload.error, 'access_denied');
+});
+
+test('pending and inactive links do not consume the checkout capacity', async () => {
+  const result = await checkout({ statuses: ['active', ...Array(40).fill('pending'), 'inactive'], capacity: 1 });
+  assert.equal(result.status, 200);
+  assert.equal(result.payload.action, 'no_change');
+  assert.equal(result.providerCalls, 0);
 });

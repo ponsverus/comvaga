@@ -337,7 +337,7 @@ export function getPlanLimitMessage(plan, count, billingStatus) {
   return messageBody('dashboard.plan_professional_limit_current', {
     count,
     limit,
-    professionalsLabel: limit === 1 ? 'profissional ativo ou pendente' : 'profissionais ativos ou pendentes',
+    professionalsLabel: limit === 1 ? 'profissional ativo' : 'profissionais ativos',
   });
 }
 
