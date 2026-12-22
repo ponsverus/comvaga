@@ -189,12 +189,7 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
         showRequestAlert(msgs.request_queue_full);
       } else if (raw.includes('access_inactive')) {
         showRequestAlert(msgs.access_inactive);
-      } else if (raw.includes('professional_capacity_review_required')) {
-        showRequestAlert(msgs.professional_capacity_review_required);
-      } else if (raw.includes('future_plan_professional_limit_reached')) {
-        showRequestAlert(msgs.future_plan_professional_limit_reached);
-      } else if (raw.includes('plan_professional_limit_reached')) {
-        showRequestAlert(msgs.plan_professional_limit_reached);
+
       } else if (raw.includes('partner_plan_unavailable')) {
         showRequestAlert(ptBR.dashboard.partner_plan_unavailable.body);
       } else if (raw.includes('owner_cannot_request_partner_access')) {
