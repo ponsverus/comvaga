@@ -167,7 +167,7 @@ it.each(['written and loaded', 'written but not loaded', 'rejected'])(
 );
 
 it('repete só a recarga que falhou após excluir um profissional', async () => {
-  const reloadProfessionals = vi.fn().mockResolvedValue([{ id: 'remaining' }]);
+  const reloadProfessionals = vi.fn().mockResolvedValue([{ id: 'remaining', status: 'inactive' }, { id: 'pending', status: 'pending' }]);
   const reloadServices = vi.fn().mockRejectedValueOnce(new Error('Falha na consulta')).mockResolvedValue(true);
   const { result } = renderDashboardMutations({ reloadProfessionals, reloadServices });
   await act(() => result.current.deleteProfessional({ id: 'removed' }));

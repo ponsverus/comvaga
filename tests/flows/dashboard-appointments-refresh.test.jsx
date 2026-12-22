@@ -1,4 +1,4 @@
-import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import FeedbackProvider from '../../src/feedback/FeedbackProvider';
 import { ptBR } from '../../src/feedback/messages/ptBR';
@@ -10,6 +10,7 @@ import { fetchOfficialDate } from '../../src/shared/lib/date/officialClock';
 import { fetchProfessionalsWithStatus, fetchTeamProfessionals } from '../../src/pages/dashboard/api/dashboardProfessionalsApi';
 import { fetchServicesFirstPages, fetchServicesPage } from '../../src/pages/dashboard/api/dashboardServicesApi';
 import { useDashboardBootstrap } from '../../src/pages/dashboard/hooks/useDashboardBootstrap';
+import ServicesSection from '../../src/pages/dashboard/sections/ServicesSection';
 
 vi.mock('../../src/shared/api/supabase', () => ({ supabase: {} }));
 vi.mock('../../src/entities/business/businessesApi', () => ({ fetchOwnerBusinessCount: vi.fn().mockResolvedValue(1) }));
@@ -42,7 +43,7 @@ beforeEach(() => {
   fetchBusinessById.mockResolvedValue({ id: 'business', owner_id: 'owner' });
   fetchGallery.mockResolvedValue({ data: [] });
   fetchOfficialDate.mockResolvedValue({ date: '2026-12-05', ts: '2026-12-05T10:00:00' });
-  fetchProfessionalsWithStatus.mockResolvedValue([{ id: 'professional' }]);
+  fetchProfessionalsWithStatus.mockResolvedValue([{ id: 'professional', status: 'active' }]);
   fetchServicesFirstPages.mockResolvedValue([]);
 });
 
@@ -98,7 +99,7 @@ it('descarta páginas atrasadas da galeria e do catálogo após trocar de negóc
   const olderGallery = Promise.withResolvers();
   const olderServices = Promise.withResolvers();
   fetchBusinessById.mockImplementation(async (id) => ({ id, owner_id: 'owner' }));
-  fetchProfessionalsWithStatus.mockImplementation(async (id) => [{ id: `${id}-professional` }]);
+  fetchProfessionalsWithStatus.mockImplementation(async (id) => [{ id: `${id}-professional`, status: 'active' }]);
   fetchGallery.mockResolvedValueOnce({ data: galleryPage('old') }).mockReturnValueOnce(olderGallery.promise)
     .mockResolvedValueOnce({ data: [{ id: 'new-photo' }] });
   fetchServicesFirstPages
@@ -386,4 +387,45 @@ it('confirma a recarga quando o catálogo fica vazio', async () => {
   await waitFor(() => expect(result.current.services.map(({ id }) => id)).toEqual(['old-service']));
   await act(async () => expect(await result.current.reloadServices('business', ['professional'])).toBe(true));
   expect(result.current.services).toEqual([]);
+});
+
+function catalog(professionals) {
+  return <ServicesSection businessGroup="services" sectionTitle="Servs" btnAddLabel="Novo serv"
+    professionals={professionals} servicesByProfessional={new Map()} counterSingular="serv" counterPlural="servs" emptyListMsg="Sem servs" />;
+}
+
+it('mantém pedidos na equipe mas usa somente vínculos aceitos no catálogo e na busca', async () => {
+  const team = [
+    { id: 'active', name: 'Ativo', status: 'active' },
+    { id: 'inactive', name: 'Inativo', status: 'inactive' },
+    { id: 'pending', name: 'Pedido pendente', status: 'pending' },
+  ];
+  fetchProfessionalsWithStatus.mockResolvedValue(team);
+  const { result } = await renderDashboard();
+  await waitFor(() => expect(result.current.sections.services.status).toBe('ready'));
+  expect(result.current.professionals).toEqual(team);
+  expect(result.current.serviceProfessionals.map(({ id }) => id)).toEqual(['active', 'inactive']);
+  expect(fetchServicesFirstPages).toHaveBeenLastCalledWith({ businessId: 'business', professionalIds: ['active', 'inactive'], limit: 6 });
+  await act(async () => expect(await result.current.reloadServices()).toBe(true));
+  expect(fetchServicesFirstPages).toHaveBeenLastCalledWith({ businessId: 'business', professionalIds: ['active', 'inactive'], limit: 6 });
+  render(catalog(result.current.serviceProfessionals));
+  expect(screen.getByText('Ativo')).toBeVisible();
+  expect(screen.getByText('Inativo')).toBeVisible();
+  expect(screen.queryByText('Pedido pendente')).not.toBeInTheDocument();
+});
+
+it('sem aceitos, deixa de consultar serviços e só inclui o novo parceiro após o aval', async () => {
+  fetchProfessionalsWithStatus.mockResolvedValue([{ id: 'pending', name: 'Novo parceiro', status: 'pending' }]);
+  const { result } = await renderDashboard();
+  await waitFor(() => expect(result.current.sections.services.status).toBe('ready'));
+  expect(fetchServicesFirstPages).not.toHaveBeenCalled();
+  const view = render(catalog(result.current.serviceProfessionals));
+  expect(screen.queryByText('Novo parceiro')).not.toBeInTheDocument();
+  fetchProfessionalsWithStatus.mockResolvedValue([{ id: 'pending', name: 'Novo parceiro', status: 'active' }]);
+  await act(async () => { await result.current.reloadProfessionals('business'); });
+  await act(async () => expect(await result.current.reloadServices()).toBe(true));
+  expect(fetchServicesFirstPages).toHaveBeenLastCalledWith({ businessId: 'business', professionalIds: ['pending'], limit: 6 });
+  view.rerender(catalog(result.current.serviceProfessionals));
+  expect(screen.getByText('Novo parceiro')).toBeVisible();
+  expect(screen.getByText('0 servs')).toBeVisible();
 });

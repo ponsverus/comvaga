@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { isAcceptedProfessional } from '../../../entities/professional/professionalStatus';
 import { fetchBusinessById, fetchOwnerBusiness, fetchPartnerBusinessIds } from '../api/dashboardBusinessApi';
 import { fetchProfessionalsWithStatus, fetchTeamProfessionals } from '../api/dashboardProfessionalsApi';
 import { fetchOwnerBusinessCount } from '../../../entities/business/businessesApi';
@@ -57,6 +58,7 @@ export function useDashboardBootstrap({
   const [partnerProfessional, setPartnerProfessional] = useState(null);
   const [business, setBusiness] = useState(null);
   const [professionals, setProfessionals] = useState([]);
+  const serviceProfessionals = useMemo(() => professionals.filter(isAcceptedProfessional), [professionals]);
   const [teamProfessionals, setTeamProfessionals] = useState([]);
   const { runPageRequest, abortPage, abortPages } = usePageRequests();
   const [ownerBusinessCount, setOwnerBusinessCount] = useState(0);
@@ -65,7 +67,7 @@ export function useDashboardBootstrap({
   const [error, setError] = useState(null);
   const loadDataRunRef = useRef(0);
   const reloadVersionsRef = useRef({ business: 0, gallery: 0 });
-  const professionalIdsRef = useRef([]);
+  const professionalsRef = useRef([]);
   const handleAuthSessionLost = useCallback(async () => {
     await signOutLocalSession();
     setError(ptBR.dashboard.inline_errors.session_expired);
@@ -139,7 +141,7 @@ export function useDashboardBootstrap({
     loadInitialServices,
     applyInitialServices,
     clearServices,
-  } = useDashboardServices({ businessId, professionals, loadDataRunRef, runPageRequest, abortPage, abortPages });
+  } = useDashboardServices({ businessId, professionals: serviceProfessionals, loadDataRunRef, runPageRequest, abortPage, abortPages });
 
   const reloadBusiness = useCallback(async (businessId, isActive) => {
     const id = businessId || business?.id;
@@ -173,7 +175,7 @@ export function useDashboardBootstrap({
     ]);
     if (runId !== loadDataRunRef.current || isActive?.() === false) return null;
     const { scoped, partner } = scopeProfessionals(allProfessionals, businessOwnerId);
-    professionalIdsRef.current = scoped.map(({ id }) => id);
+    professionalsRef.current = scoped;
     setProfessionals(scoped);
     setTeamProfessionals(partner ? equipe : []);
     setPartnerProfessional(partner);
@@ -202,7 +204,7 @@ export function useDashboardBootstrap({
 
     setBootstrapState('loading');
     resetSections();
-    professionalIdsRef.current = [];
+    professionalsRef.current = [];
     resetAppointmentRequests();
     setError(null);
     setPartnerProfessional(null);
@@ -289,7 +291,7 @@ export function useDashboardBootstrap({
 
       setBusiness(businessData);
       setPartnerProfessional(currentProfessional);
-      professionalIdsRef.current = scopedProfs.map(({ id }) => id);
+      professionalsRef.current = scopedProfs;
       setProfessionals(scopedProfs);
       if (isBusinessOwner) {
         loadSection('gallery', {
@@ -307,12 +309,12 @@ export function useDashboardBootstrap({
 
       loadSection('services', {
         ...loadOptions,
-        load: () => loadInitialServices(businessData.id, professionalIdsRef.current),
+        load: () => loadInitialServices(businessData.id, professionalsRef.current.filter(isAcceptedProfessional).map(({ id }) => id)),
         apply: applyInitialServices,
       });
       loadSection('appointments', {
         ...loadOptions,
-        load: () => loadInitialAppointments(businessData.id, professionalIdsRef.current, dataRef),
+        load: () => loadInitialAppointments(businessData.id, professionalsRef.current.map(({ id }) => id), dataRef),
         apply: applyInitialAppointments,
       });
       setBootstrapState('ready');
@@ -387,6 +389,7 @@ export function useDashboardBootstrap({
     business,
     setBusiness,
     professionals,
+    serviceProfessionals,
     teamProfessionals,
     setProfessionals,
     services,
