@@ -13,7 +13,7 @@ test('username contract accepts canonical names and rejects ambiguous or reserve
 const signinSource = stripTypeScriptTypes((await readFile(new URL('../../supabase/functions/sign-in/handler.ts',import.meta.url),'utf8')).replace(/^import\s[\s\S]*?;\s*/gm,'').replace('export function','function'));
 function handler(services) {
   return vm.runInNewContext(`${signinSource}\ncreateSignInHandler(services)`,{
-    services,Response,TextDecoder,Uint8Array,crypto,console:{error(){}},getCorsHeaders:()=>({}),jsonResponse:(body,status)=>Response.json(body,{status}),
+    services,Response,TextDecoder,Uint8Array,crypto,console:{error(){},warn(){}},getCorsHeaders:()=>({}),jsonResponse:(body,status)=>Response.json(body,{status}),
   });
 }
 const request=(body,method='POST')=>new Request('https://fixture.invalid',{method,headers:{'content-type':'application/json'},...(method==='POST'?{body:JSON.stringify(body)}:{})});
