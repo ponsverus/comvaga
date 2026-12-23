@@ -414,7 +414,7 @@ it('mantém pedidos na equipe mas usa somente vínculos aceitos no catálogo e n
   expect(screen.queryByText('Pedido pendente')).not.toBeInTheDocument();
 });
 
-it('sem aceitos, deixa de consultar serviços e só inclui o novo parceiro após o aval', async () => {
+it('sem aceitos, deixa de consultar o catálogo e só inclui o novo parceiro após o aval', async () => {
   fetchProfessionalsWithStatus.mockResolvedValue([{ id: 'pending', name: 'Novo parceiro', status: 'pending' }]);
   const { result } = await renderDashboard();
   await waitFor(() => expect(result.current.sections.services.status).toBe('ready'));
