@@ -20,7 +20,10 @@ async function bodyWithinLimit(req: Request) {
     }
     const bytes = new Uint8Array(size);
     let offset = 0;
-    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
     return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
   } catch { return null; } finally { reader.releaseLock(); }
 }
@@ -36,9 +39,13 @@ export function createSignInHandler(services: Services) {
       return jsonResponse({ error: 'invalid_credentials' }, 400, req);
     }
     try {
-      const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip');
+      const ip = req.headers.get('cf-connecting-ip')?.trim() || 'unknown';
+
+      if (ip === 'unknown') {
+        console.warn('Sign-in: visitor IP unavailable.');
+      }
+
       const { email, ip: visitorIp } = await services.reserve(identifier, ip);
-      // Perform the same Auth operation even when the identifier has no account.
       const target = email || `missing-${crypto.randomUUID()}@invalid.example`;
       const { data, error } = await services.authenticate(target, password, visitorIp && visitorIp !== 'unknown' ? visitorIp : undefined);
       if (error || !email || !data?.session) {
