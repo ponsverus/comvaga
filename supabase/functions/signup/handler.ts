@@ -22,10 +22,13 @@ type SignupServices = {
 };
 
 function visitorIp(req: Request) {
-  return req.headers.get('cf-connecting-ip')?.trim()
-    || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-    || req.headers.get('x-real-ip')?.trim()
-    || null;
+  const ip = req.headers.get('cf-connecting-ip')?.trim() || 'unknown';
+
+  if (ip === 'unknown') {
+    console.warn('Signup: visitor IP unavailable.');
+  }
+
+  return ip;
 }
 
 async function readSignupBody(req: Request) {
