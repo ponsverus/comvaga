@@ -434,8 +434,6 @@ Deno.serve(async (req) => {
       }
 
       if (selectedPlan.sort_order > typedCurrentPlan.sort_order) {
-        const limited = await reserveOwnerAsaasAction(admin, authData.user.id, 'create_checkout', req);
-        if (limited) return limited;
         if (Boolean(statusData?.provider_sync_pending)) {
           return jsonResponse({ error: 'provider_sync_in_progress', billing_status: statusData }, 409, req);
         }
@@ -446,6 +444,9 @@ Deno.serve(async (req) => {
         if (!providerSubscriptionId && String(subscription?.provider || '').toLowerCase() === ASAAS_PROVIDER) {
           return jsonResponse({ error: 'provider_subscription_missing' }, 409, req);
         }
+
+        const limited = await reserveOwnerAsaasAction(admin, authData.user.id, 'create_checkout', req);
+        if (limited) return limited;
 
         if (providerSubscriptionId && String(subscription?.provider || '').toLowerCase() === ASAAS_PROVIDER) {
           try {
