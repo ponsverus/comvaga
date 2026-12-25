@@ -32,7 +32,7 @@ export function useDashboardForms(business) {
 
   const [showEditProfessional, setShowEditProfessional] = useState(false);
   const [editingProfessionalId, setEditingProfessionalId] = useState(null);
-  const [formProfessional, setFormProfessional] = useState({ name: '', occupation: '', years_experience: '', availability: DEFAULT_PROFESSIONAL_AVAILABILITY });
+  const [formProfessional, setFormProfessional] = useState({ occupation: '', years_experience: '', availability: DEFAULT_PROFESSIONAL_AVAILABILITY });
 
   const [formInfo, setFormInfo] = useState(() => businessInfoDraft(null));
   const [previousBusiness, setPreviousBusiness] = useState(null);
