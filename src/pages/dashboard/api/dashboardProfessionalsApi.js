@@ -122,7 +122,6 @@ export async function updateProfessionalWithAvailability(professionalId, payload
   const { error } = await withAuthRetry(
     () => supabase.rpc('update_professional_with_availability', {
       p_professional_id: professionalId,
-      p_name: payload.name,
       p_occupation: payload.occupation,
       p_years_experience: payload.years_experience,
       p_availability: Array.isArray(payload.availability) ? payload.availability.map(mapAvailabilityToDb) : payload.availability,
