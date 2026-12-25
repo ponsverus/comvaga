@@ -208,7 +208,6 @@ export function useDashboardProfessionalMutations({
           if (breakStart != null && (breakStart >= breakEnd || breakStart < start || breakEnd > end)) throw new Error('invalid_professional_availability');
         }
         const payload = {
-          name: String(formProfessional.name || '').trim(),
           occupation: toUpperClean(formProfessional.occupation) || null,
           years_experience: formProfessional.years_experience !== '' ? Number(formProfessional.years_experience) : null,
           availability: availability.map((h) => ({
@@ -220,11 +219,6 @@ export function useDashboardProfessionalMutations({
             break_end_time: h.break_end_time || null,
           })),
         };
-        if (!payload.name) throw new Error('name_required');
-        if (exceedsFieldLimit(payload.name, FIELD_LIMITS.professionals_name)) {
-          await uiAlert('alerts.text_too_long', 'warning', { field: ptBR.fieldLabels.name, limit: FIELD_LIMITS.professionals_name });
-          return;
-        }
         if (exceedsFieldLimit(payload.occupation, FIELD_LIMITS.professionals_occupation)) {
           await uiAlert('alerts.text_too_long', 'warning', {
             field: ptBR.dashboard.professional_activity_label,

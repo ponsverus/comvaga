@@ -23,13 +23,26 @@ it('refreshes metrics after saving availability and retries only the failed metr
     getActionScope: () => () => true,
     checkProfessionalAccess: async () => true,
     refreshSavedAction, refreshOverview, reloadProfessionals,
-    formProfessional: { name: 'Nome', availability: [{ day_of_week: 1, is_active: true, start_time: '08:00', end_time: '17:00' }] },
+    formProfessional: { occupation: '', years_experience: '', availability: [{ day_of_week: 1, is_active: true, start_time: '08:00', end_time: '17:00' }] },
     editingProfessionalId: 'professional',
     setShowEditProfessional: vi.fn(), setEditingProfessionalId: vi.fn(), uiAlert: vi.fn(),
   };
   const { result } = renderHook(() => useDashboardProfessionalMutations(props));
   await act(async () => result.current.updateProfessional({ preventDefault() {} }));
   expect(updateProfessionalWithAvailability).toHaveBeenCalledTimes(1);
+  expect(updateProfessionalWithAvailability).toHaveBeenCalledWith('professional', {
+    occupation: null,
+    years_experience: null,
+    availability: [{
+      day_of_week: 1,
+      is_active: true,
+      start_time: '08:00',
+      end_time: '17:00',
+      break_start_time: null,
+      break_end_time: null,
+    }],
+  });
+  expect(updateProfessionalWithAvailability.mock.calls[0][1]).not.toHaveProperty('name');
   const refresh = refreshSavedAction.mock.calls[0][0].refresh;
   expect(await refresh()).toBe(false);
   expect(await refresh()).toBe(true);
@@ -80,7 +93,7 @@ function professionalFormProps(availability) {
     business: { id: 'business', owner_id: 'owner' },
     getActionScope: () => () => true,
     checkProfessionalAccess: async () => true,
-    formProfessional: { name: 'Nome', availability },
+    formProfessional: { occupation: '', years_experience: '', availability },
     editingProfessionalId: 'professional',
     refreshSavedAction: vi.fn(),
     setShowEditProfessional: vi.fn(),
