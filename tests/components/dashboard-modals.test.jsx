@@ -13,7 +13,7 @@ function Form({ kind, saving = false }) {
     <button onClick={() => setShow(true)}>Open form</button>
     {kind === 'service'
       ? <ServiceModal {...common} formService={{ name: '', professional_id: '', price: '', duration_minutes: '', offer_price: '' }} setFormService={vi.fn()} professionals={professionals} modalNewLabel="Novo serv" submittingService={saving} />
-      : <ProfessionalModal {...common} formProfessional={{ name: '', occupation: '', years_experience: '' }} setFormProfessional={vi.fn()} weekdays={[{ value: 1, label: 'Seg' }]} submittingProfessional={saving} />}
+      : <ProfessionalModal {...common} formProfessional={{ occupation: '', years_experience: '' }} setFormProfessional={vi.fn()} weekdays={[{ value: 1, label: 'Seg' }]} submittingProfessional={saving} />}
   </>;
 }
 
@@ -37,6 +37,18 @@ it.each(['service', 'professional'])('keeps the %s form open during saving', (ki
   expect(within(dialog).getByRole('button', { name: 'Fechar' })).toBeDisabled();
   fireEvent(dialog, new Event('cancel', { cancelable: true }));
   expect(dialog).toHaveAttribute('open');
+});
+
+it('does not expose a name field in the professional edit form', () => {
+  render(<Form kind="professional" />);
+  fireEvent.click(screen.getByRole('button', { name: 'Open form' }));
+  const dialog = screen.getByRole('dialog', { name: 'Editar profissional' });
+
+  expect(within(dialog).queryByText('Nome', { exact: true })).toBeNull();
+  expect(within(dialog).getAllByRole('textbox')).toHaveLength(1);
+  expect(within(dialog).getByPlaceholderText('Ex: barbeiro, manicure...')).toBeInTheDocument();
+  expect(within(dialog).getByPlaceholderText('Anos de experiência')).toBeInTheDocument();
+  expect(within(dialog).getByRole('button', { name: 'Salvar' })).toBeEnabled();
 });
 
 it('keeps the professional popover inside its modal and selects an item', async () => {
