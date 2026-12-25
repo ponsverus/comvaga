@@ -42,7 +42,7 @@ export default function ProfessionalsSection({
           <button
             onClick={registerOwnerAsProfessional}
             disabled={submittingAdminProf}
-            className={`flex items-center gap-2 px-4 py-2 rounded-button text-sm font-normal uppercase border transition-all ${submittingAdminProf ? 'border-gray-800 text-gray-600 cursor-not-allowed' : 'bg-primary/10 hover:bg-primary/20 border-primary/30 text-primary'}`}
+            className={`flex items-center gap-2 px-4 py-2 rounded-button text-sm font-normal uppercase border transition-all ${submittingAdminProf ? 'bg-gray-900 border-gray-800 text-gray-600 cursor-not-allowed' : 'bg-primary/10 hover:bg-primary/20 border-primary/30 text-primary'}`}
           >
             <Plus className="w-4 h-4" />
             {submittingAdminProf ? 'Cadastrando...' : 'Me cadastrar'}

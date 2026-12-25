@@ -97,7 +97,7 @@ export default function ProfessionalModal({
                     >
                       {d.label}
                     </button>
-                    <div aria-hidden="true" className="min-w-0 flex-1 border-t-2 border-dotted border-gray-600" />
+                    <div aria-hidden="true" className={`min-w-0 flex-1 border-t-2 border-dotted ${is_active ? 'border-primary' : 'border-gray-600'}`} />
                     <span className={`text-[11px] uppercase ${is_active ? 'text-primary' : 'text-gray-600'}`}>{is_active ? 'Aberto' : 'Fechado'}</span>
                   </div>
 
