@@ -101,6 +101,7 @@ test('showcase SEO recovery: success keeps the public preview, metadata, and cac
   const res = await request();
   assert.equal(res.statusCode, 200);
   assert.equal(res.headers['vercel-cdn-cache-control'], 'public, max-age=300');
+  assert.equal(res.headers['vercel-cache-tag'], 'showcase:studio');
   assert.equal(res.headers['x-robots-tag'], undefined);
   assert.match(res.body, /data-public-business-preview="studio"/);
   assert.match(res.body, /rel="canonical" href="https:\/\/comvaga.com.br\/v\/studio"/);

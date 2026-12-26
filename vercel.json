@@ -9,6 +9,10 @@
   },
   "rewrites": [
     {
+      "source": "/api/showcase-cache",
+      "destination": "/api/showcase-cache"
+    },
+    {
       "source": "/",
       "destination": "/index.html"
     },
