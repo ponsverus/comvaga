@@ -1,7 +1,7 @@
 {
   "functions": {
     "api/showcase.js": {
-      "includeFiles": "dist/index*.html"
+      "includeFiles": "dist/{app,index.template}.html"
     },
     "api/not-found.js": {
       "includeFiles": "dist/app.html"
