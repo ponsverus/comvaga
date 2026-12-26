@@ -1,6 +1,13 @@
 import { FIELD_LIMITS } from '../../../shared/lib/fieldLimits.js';
 
 export const login = {
+  rate_limit_exceeded: {
+    title: 'Muitas tentativas de acesso',
+    body: 'Há muitas tentativas de acesso em pouco tempo. Aguarde alguns minutos e tente novamente.',
+    variant: 'warning',
+    screen: 'dark',
+    buttonText: 'Entendi',
+  },
   auth_error: {
     title: 'Acesso indisponível no momento.',
     body:

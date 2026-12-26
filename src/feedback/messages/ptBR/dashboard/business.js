@@ -253,7 +253,7 @@ export const business = {
   },
   service_price_invalid: {
     title: 'Valor inválido',
-    body: 'Informe um valor de R$ 0,00 ou mais.',
+    body: `Informe um valor de R$ 0,00 até R$ ${FIELD_LIMITS.services_price_max.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}.`,
     variant: 'danger',
     screen: 'dark',
     buttonText: 'OK',
