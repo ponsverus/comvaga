@@ -50,6 +50,20 @@ it.each(['client', 'professional', 'partner'])('offers recovery and signup witho
   expect(onLogin).not.toHaveBeenCalled();
 });
 
+it.each(['client', 'professional', 'partner'])('uses the shared login rate notice without promising a one-minute recovery: %s', async kind => {
+  signInWithIdentifier.mockRejectedValue({ code: 'rate_limit_exceeded', status: 429 });
+  openLogin(kind);
+  fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+  await waitFor(() => expect(kind === 'partner' ? showCustom : showMessage).toHaveBeenCalled());
+  if (kind === 'partner') {
+    expect(showCustom.mock.calls[0][0].body).toBe(ptBR.login.rate_limit_exceeded.body);
+    expect(showCustom.mock.calls[0][0].variant).toBe('warning');
+  } else expect(showMessage).toHaveBeenCalledWith('login.rate_limit_exceeded');
+  expect(ptBR.login.rate_limit_exceeded.body).toContain('alguns minutos');
+  expect(ptBR.login.rate_limit_exceeded.body).not.toContain('um minuto');
+  expect(fetchUserAccessProfile).not.toHaveBeenCalled();
+});
+
 it.each(['client', 'professional', 'partner'])('password reset success remains conditional: %s', async kind => {
   supabase.auth.resetPasswordForEmail.mockResolvedValue({ error: null });
   openLogin(kind);

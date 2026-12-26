@@ -6,6 +6,7 @@ export const FIELD_LIMITS = Object.freeze({
   users_username_max: 30,
   professionals_name: 80,
   services_name: 100,
+  services_price_max: 100000,
   professionals_occupation: 80,
   businesses_name: 100,
   businesses_business_type: 80,

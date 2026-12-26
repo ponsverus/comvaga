@@ -20,7 +20,7 @@ function validateServiceValues(formService) {
 
   const priceInput = String(formService.price ?? '').trim();
   const price = toNumberOrNull(priceInput);
-  if (price == null || Number(priceInput) < 0) {
+  if (price == null || Number(priceInput) < 0 || Number(priceInput) > FIELD_LIMITS.services_price_max) {
     return { errorKey: 'dashboard.service_price_invalid' };
   }
 
@@ -108,6 +108,9 @@ export function useDashboardServiceMutations({
         if (!isCurrent()) return;
         const billingKey = getBillingErrorKey(error);
         if (billingKey) await uiAlert(billingKey, 'warning');
+        else if (error?.code === '23514' && `${error?.message || ''} ${error?.details || ''}`.includes('services_price_check')) {
+          await uiAlert('dashboard.service_price_invalid', 'error');
+        }
         else if (error?.code === '23514' && `${error?.message || ''} ${error?.details || ''}`.includes('services_duration_minutes_check')) {
           await uiAlert('dashboard.service_duration_invalid', 'error');
         }

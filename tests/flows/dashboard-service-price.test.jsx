@@ -40,6 +40,8 @@ describe.each(['createService', 'updateService'])('%s', (action) => {
   it.each([
     ['valor obrigatório', { price: '' }, 'dashboard.service_price_invalid'],
     ['valor negativo', { price: '-1' }, 'dashboard.service_price_invalid'],
+    ['valor acima do teto', { price: '100000.01' }, 'dashboard.service_price_invalid'],
+    ['valor acima do teto antes do arredondamento', { price: '100000.001' }, 'dashboard.service_price_invalid'],
     ['oferta de zero', { offer_price: '0' }, 'dashboard.service_offer_price_invalid'],
     ['oferta negativa', { offer_price: '-1' }, 'dashboard.service_offer_price_invalid'],
     ['oferta igual ao valor', { offer_price: '50.00' }, 'dashboard.service_offer_price_invalid'],
@@ -99,6 +101,30 @@ describe.each(['createService', 'updateService'])('%s', (action) => {
       isCreate ? 'dashboard.business.services.service_create_error' : 'dashboard.business.services.service_update_error',
       'error',
     );
+  });
+
+  it('accepts the exact maximum price', async () => {
+    const config = props();
+    config.formService.price = '100000.00';
+    const isCreate = action === 'createService';
+    const save = isCreate ? insertService : updateServiceById;
+    const { result } = renderHook(() => useDashboardServiceMutations(config));
+    await act(async () => result.current[action]({ preventDefault: vi.fn() }));
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0][isCreate ? 0 : 2]).toMatchObject({ price: 100000 });
+    expect(config.uiAlert).not.toHaveBeenCalled();
+    expect(config.refreshSavedAction).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['message', 'details'])('explains the database price rejection from %s', async (field) => {
+    const config = props();
+    config.formService.price = '50.00';
+    const save = action === 'createService' ? insertService : updateServiceById;
+    save.mockRejectedValueOnce({ code: '23514', [field]: 'violates check constraint services_price_check' });
+    const { result } = renderHook(() => useDashboardServiceMutations(config));
+    await act(async () => result.current[action]({ preventDefault: vi.fn() }));
+    expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.service_price_invalid', 'error');
+    expect(config.refreshSavedAction).not.toHaveBeenCalled();
   });
 
   it('explains a duration constraint rejection instead of reporting a generic save error', async () => {
