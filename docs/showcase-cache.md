@@ -37,6 +37,15 @@ Deploy the Vercel handler before enabling the database migration. This migration
 belongs to Comvaga only; P2 is not changed. A clone needs its own destination and
 server-only configuration before enabling these triggers.
 
+The production Vercel Firewall has a custom bypass rule restricted to **POST
+`/api/showcase-cache`**, placed **after** the existing global IP rate-limit rule.
+It skips browser bot challenges for this server-to-server webhook. It does not
+disable the Firewall, change other routes, bypass system-level mitigations, or
+replace the handler's HMAC checks. Without this rule, the enabled Bot Protection
+challenges `pg_net` and returns HTML with HTTP 429 before the handler can run.
+Keep the existing global rate limit ahead of this rule when editing Firewall
+configuration. No automation bypass secret or project-wide exemption is used.
+
 ## Verification
 
 - `node --test tests/unit/showcase-cache.test.mjs tests/unit/public-seo.test.mjs`
@@ -47,3 +56,7 @@ server-only configuration before enabling these triggers.
   database helper, inspect the matching `net._http_response`, and verify that
   the next requests regenerate and then cache the public HTML. This requires
   no changes to customer records. Do not log secrets or request signatures.
+
+Production verification on 2026-12-26: the signed database request returned 204;
+the public URL changed from `HIT` before the purge to `REVALIDATED` on the first
+request afterward and `HIT` on the next one. No customer data was edited.
