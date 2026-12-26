@@ -125,10 +125,27 @@ function allowRead(req, res) {
   return false;
 }
 
+function readApplicationHtml() {
+  return readFile(resolve(process.cwd(), 'dist/app.html'), 'utf8');
+}
+
+async function serveShowcaseRecovery(req, res, error, options) {
+  const status = error.rateLimited ? 429 : 503;
+  try {
+    const html = await (options.appTemplate || readApplicationHtml)();
+    send(req, res, status, 'text/html', html);
+  } catch (appError) {
+    console.error('Public business application unavailable:', appError.message);
+    send(req, res, status, 'text/plain', error.rateLimited
+      ? 'Muitas consultas em pouco tempo. Aguarde um minuto e tente novamente.'
+      : 'Página temporariamente indisponível. Tente novamente em instantes.');
+  }
+}
+
 export async function serveNotFound(req, res, options = {}) {
   if (!allowRead(req, res)) return;
   try {
-    const template = await (options.template || (() => readFile(resolve(process.cwd(), 'dist/app.html'), 'utf8')))();
+    const template = await (options.template || readApplicationHtml)();
     send(req, res, 404, 'text/html', renderSeoHtml(template, { title: NOT_FOUND_TITLE, noindex: true }));
   } catch (error) {
     console.error('Not-found page unavailable:', error.message);
@@ -170,9 +187,7 @@ export async function serveShowcase(req, res, options = {}) {
     send(req, res, 200, 'text/html', html, 300);
   } catch (error) {
     console.error('Public business SEO unavailable:', error.message);
-    send(req, res, error.rateLimited ? 429 : 503, 'text/plain', error.rateLimited
-      ? 'Muitas consultas em pouco tempo. Aguarde um minuto e tente novamente.'
-      : 'Página temporariamente indisponível. Tente novamente em instantes.');
+    await serveShowcaseRecovery(req, res, error, options);
   }
 }
 

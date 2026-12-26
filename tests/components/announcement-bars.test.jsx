@@ -1,8 +1,40 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { expect, it } from 'vitest';
+import { act } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import DashboardAnnouncementBar from '../../src/pages/dashboard/components/DashboardAnnouncementBar';
 import ShowcaseAnnouncementBar from '../../src/pages/showcase/components/ShowcaseAnnouncementBar.js';
+
+it('renders one showcase announcement on the server and hydrates the original animation without errors', async () => {
+  const announcement = 'Oferta do dia';
+  const serverHtml = renderToString(<ShowcaseAnnouncementBar announcement={announcement} />);
+  expect(serverHtml.split(announcement)).toHaveLength(2);
+  expect(serverHtml).not.toContain('marquee-announcement-motion');
+
+  const host = document.createElement('div');
+  host.innerHTML = serverHtml;
+  document.body.appendChild(host);
+  const initialClass = host.firstElementChild.className;
+  const hydrationErrors = [];
+  let root;
+  try {
+    await act(async () => {
+      root = hydrateRoot(host, <ShowcaseAnnouncementBar announcement={announcement} />, {
+        onRecoverableError: (error) => hydrationErrors.push(error),
+      });
+    });
+    expect(hydrationErrors).toEqual([]);
+    expect(host.firstElementChild.className).toBe(initialClass);
+    expect(host.querySelectorAll('.marquee-announcement-track')).toHaveLength(2);
+    expect(host.querySelectorAll('.marquee-announcement-track > div')).toHaveLength(40);
+    expect(host.querySelector('.sr-only')).toHaveTextContent(announcement);
+  } finally {
+    if (root) await act(async () => root.unmount());
+    host.remove();
+  }
+});
 
 it('deixa uma cópia de cada atalho do Dashboard na ordem de Tab', () => {
   const supportHref = 'https://wa.me/5500000000000';
