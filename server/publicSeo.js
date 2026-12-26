@@ -16,6 +16,7 @@ import {
 import { STATIC_SEO } from '../src/shared/lib/seo/staticSeo.js';
 import { BLOG_POSTS } from '../src/pages/blog/posts/index.js';
 import { buildBlogMetadata } from '../src/pages/blog/blogSeo.js';
+import { showcaseCacheTag } from './showcaseCache.js';
 
 const START = '<!-- seo:start -->';
 const END = '<!-- seo:end -->';
@@ -173,6 +174,7 @@ export async function serveShowcase(req, res, options = {}) {
       // Exclude the internal rewrite parameter so the canonical URL cannot redirect again.
       url.searchParams.delete('slug');
       res.setHeader('Location', `/v/${slug}${url.search}`);
+      res.setHeader('Vercel-Cache-Tag', showcaseCacheTag(slug));
       send(req, res, 308, 'text/plain', 'Redirecionando para a página oficial da vitrine.', 300);
       return;
     }
@@ -184,6 +186,7 @@ export async function serveShowcase(req, res, options = {}) {
       (() => readFile(resolve(process.cwd(), 'dist/index.template.html'), 'utf8'))
     )();
     const html = renderSeoHtml(template, buildBusinessMetadata(business, [], image), business, env.SUPABASE_URL || env.VITE_SUPABASE_URL);
+    res.setHeader('Vercel-Cache-Tag', showcaseCacheTag(slug));
     send(req, res, 200, 'text/html', html, 300);
   } catch (error) {
     console.error('Public business SEO unavailable:', error.message);
