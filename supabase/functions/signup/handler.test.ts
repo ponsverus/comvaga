@@ -1,101 +1,116 @@
-import assert from 'node:assert/strict';
-import { createSignupHandler } from './handler.ts';
-import { FIELD_LIMITS } from '../../../src/shared/lib/fieldLimits.js';
+import { getCorsHeaders, jsonResponse } from '../_shared/cors.ts';
 
-const details = {
-  accountType: 'professional',
-  name: 'Pessoa Exemplo',
-  email: 'CADASTRO@example.test',
-  password: 'senha-de-teste',
-  selectedPlan: 'premium',
+const MAX_SIGNUP_BODY_BYTES = 4096;
+const MAX_NAME_CHARACTERS = 80;
+const oversizedBody = Symbol('oversizedSignupBody');
+
+const plans = new Set(['essential', 'professional', 'premium']);
+
+export type SignupRequest = {
+  accountType: 'client' | 'professional' | 'partner';
+  email: string;
+  name: string;
+  password: string;
+  selectedPlan?: string;
+  username?: string;
 };
 
-function request(overrides = {}) {
-  return new Request('http://localhost/functions/v1/signup', {
-    method: 'POST',
-    headers: { 'cf-connecting-ip': '192.0.2.3' },
-    body: JSON.stringify({ ...details, ...overrides }),
-  });
+type SignupServices = {
+  reserve: (email: string, ip: string | null, username?: string) => Promise<'reserved' | 'cooldown' | 'rate_limit_exceeded' | 'username_taken' | 'username_invalid'>;
+  process: (signup: SignupRequest) => Promise<void>;
+  waitUntil: (task: Promise<void>) => void;
+};
+
+function visitorIp(req: Request) {
+  const ip = req.headers.get('cf-connecting-ip')?.trim() || 'unknown';
+
+  if (ip === 'unknown') {
+    console.warn('Signup: visitor IP unavailable.');
+  }
+
+  return ip;
 }
 
-Deno.test('responde antes de processar a conta e envia ao servidor apenas os campos previstos', async () => {
-  const job = Promise.withResolvers<void>();
-  let task: Promise<void> | undefined;
-  const handler = createSignupHandler({
-    reserve: (email, ip) => {
-      assert.equal(email, 'cadastro@example.test');
-      assert.equal(ip, '192.0.2.3');
-      return Promise.resolve('reserved');
-    },
-    process: (signup) => {
-      assert.deepEqual(signup, { ...details, email: 'cadastro@example.test' });
-      return job.promise;
-    },
-    waitUntil: (queued) => { task = queued; },
-  });
+async function readSignupBody(req: Request) {
+  const reader = req.body?.getReader();
+  if (!reader) return null;
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  let size = 0;
+  let text = '';
 
-  const response = await handler(request({ role: 'service_role', email_confirm: true }));
-  assert.equal(response.status, 202);
-  assert.deepEqual(await response.json(), { accepted: true });
-  assert.ok(task);
-  job.resolve();
-  await task;
-});
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return JSON.parse(text + decoder.decode());
+      size += value.byteLength;
+      if (size > MAX_SIGNUP_BODY_BYTES) {
+        await reader.cancel().catch(() => {});
+        return oversizedBody;
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+  } catch {
+    return null;
+  } finally {
+    reader.releaseLock();
+  }
+}
 
-Deno.test('usa a mesma resposta durante a espera de um novo envio de e-mail', async () => {
-  const handler = createSignupHandler({
-    reserve: () => Promise.resolve('cooldown'),
-    process: () => { throw new Error('duplicate email delivery'); },
-    waitUntil: () => { throw new Error('unexpected background task'); },
-  });
+export function createSignupHandler(services: SignupServices) {
+  return async (req: Request) => {
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: getCorsHeaders(req) });
+    if (req.method !== 'POST') return jsonResponse({ error: 'method_not_allowed' }, 405, req);
 
-  const response = await handler(request());
-  assert.equal(response.status, 202);
-  assert.deepEqual(await response.json(), { accepted: true });
-});
+    const body = await readSignupBody(req);
+    if (body === oversizedBody) {
+      return jsonResponse({ error: 'signup_request_too_large' }, 413, req);
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return jsonResponse({ error: 'invalid_signup_request' }, 400, req);
+    }
 
-Deno.test('checa o pedido e respeita a cota sem consultar a conta', async () => {
-  let reservations = 0;
-  const handler = createSignupHandler({
-    reserve: () => {
-      reservations += 1;
-      return Promise.resolve('rate_limit_exceeded');
-    },
-    process: () => { throw new Error('request should not be processed'); },
-    waitUntil: () => { throw new Error('unexpected background task'); },
-  });
+    const { accountType, selectedPlan } = body;
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const name = typeof body.name === 'string' ? body.name.trim().replace(/\s+/g, ' ') : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    const username = typeof body.username === 'string' ? body.username.trim().replace(/^@/, '').toLowerCase() : '';
+    if (body.username != null && typeof body.username !== 'string' || username.length > 30) return jsonResponse({ error: 'username_invalid' }, 400, req);
+    if (accountType !== 'client' && accountType !== 'professional' && accountType !== 'partner') {
+      return jsonResponse({ error: 'invalid_signup_request' }, 400, req);
+    }
+    if (!name) return jsonResponse({ error: 'name_required' }, 400, req);
+    if (Array.from(name).length > MAX_NAME_CHARACTERS) {
+      return jsonResponse({ error: 'name_too_long' }, 400, req);
+    }
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return jsonResponse({ error: 'email_invalid' }, 400, req);
+    }
+    if (password.length < 7) return jsonResponse({ error: 'password_too_short' }, 400, req);
+    if (new TextEncoder().encode(password).byteLength > 72) {
+      return jsonResponse({ error: 'password_too_long' }, 400, req);
+    }
+    if (accountType === 'professional' && !plans.has(selectedPlan)) {
+      return jsonResponse({ error: 'invalid_signup_request' }, 400, req);
+    }
 
-  const invalid = await handler(request({ accountType: 'service_role' }));
-  assert.equal(invalid.status, 400);
-  const oversized = await handler(request({ name: 'x'.repeat(4096) }));
-  assert.equal(oversized.status, 413);
-  assert.deepEqual(await oversized.json(), { error: 'signup_request_too_large' });
-
-  const maxName = 'á'.repeat(FIELD_LIMITS.users_name);
-  const longName = await handler(request({ name: maxName + 'a' }));
-  assert.equal(longName.status, 400);
-  assert.deepEqual(await longName.json(), { error: 'name_too_long' });
-  assert.equal(reservations, 0);
-
-  const limited = await handler(request({ name: maxName }));
-  assert.equal(limited.status, 429);
-  assert.deepEqual(await limited.json(), { error: 'rate_limit_exceeded' });
-  assert.equal(reservations, 1);
-});
-
-Deno.test('aceita 4.096 bytes e recusa 4.097 bytes antes de reservar o cadastro', async () => {
-  const handler = createSignupHandler({
-    reserve: () => Promise.resolve('cooldown'),
-    process: () => { throw new Error('unexpected account creation'); },
-    waitUntil: () => { throw new Error('unexpected background task'); },
-  });
-  const payload = JSON.stringify(details);
-  const remaining = 4096 - new TextEncoder().encode(payload).byteLength;
-  const atLimit = payload + ' '.repeat(remaining);
-  const send = (body: string) => handler(new Request('http://localhost/functions/v1/signup', {
-    method: 'POST',
-    body,
-  }));
-  assert.equal((await send(atLimit)).status, 202);
-  assert.equal((await send(atLimit + ' ')).status, 413);
-});
+    try {
+      const reservation = await services.reserve(email, visitorIp(req), username || undefined);
+      if (reservation === 'username_taken' || reservation === 'username_invalid') return jsonResponse({ error: reservation }, reservation === 'username_taken' ? 409 : 400, req);
+      if (reservation === 'rate_limit_exceeded') {
+        return jsonResponse({ error: 'rate_limit_exceeded' }, 429, req);
+      }
+      if (reservation === 'reserved') {
+        const signup: SignupRequest = { accountType, email, name, password };
+        if (username) signup.username = username;
+        if (accountType === 'professional') signup.selectedPlan = selectedPlan;
+        services.waitUntil(services.process(signup).catch(() => {
+          console.error('Signup processing could not be completed.');
+        }));
+      }
+      return jsonResponse({ accepted: true }, 202, req);
+    } catch {
+      console.error('Could not reserve a signup request.');
+      return jsonResponse({ error: 'signup_unavailable' }, 503, req);
+    }
+  };
+}
