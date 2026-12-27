@@ -14,7 +14,6 @@ export default function ShowcaseAnnouncementBar({ announcement, preview = false 
     className: 'bg-primary',
     repeat: 20,
     distributed: true,
-    deferRepetition: true,
     accessibleText: text,
     renderItem: () => [
       h('span', { key: 'text', className: 'text-black font-normal text-sm uppercase mx-4' }, text),
