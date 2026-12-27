@@ -11,7 +11,7 @@ function literal(value){
 
 export function createPostgresClient(prefix='comvaga_notifications_test'){
   const url=process.env.TEST_DATABASE_URL;
-  if(!['comvaga_notifications_test','comvaga_signup_test'].includes(prefix)||!url||!new RegExp('^'+prefix+'(?:_[a-z0-9]+)?
+  if(!['comvaga_notifications_test','comvaga_signup_test'].includes(prefix)||!url||!new RegExp('^'+prefix+'(?:_[a-z0-9]+)?$').test(new URL(url).pathname.slice(1))){
     throw new Error('TEST_DATABASE_URL must name the required isolated '+prefix+' database');
   }
   const args=[url,'-X','-qAt','-v','ON_ERROR_STOP=1'];
