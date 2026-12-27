@@ -19,7 +19,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Check deployed email entrypoints
-        run: deno check --node-modules-dir=auto supabase/functions/auth-email/index.ts supabase/functions/signup/index.ts supabase/functions/monitor-protections/index.ts supabase/functions/process-signup-confirmations/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/auth-email/index.ts supabase/functions/signup/index.ts supabase/functions/monitor-protections/index.ts supabase/functions/process-signup-confirmations/index.ts supabase/functions/notifications/index.ts
 
 
   signup-postgres:
@@ -118,6 +118,8 @@ jobs:
         run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
       - name: Test isolated delivery lifecycle and concurrency
         run: node tests/postgres/notification-deliveries.mjs
+      - name: Test automatic recovery, transport failures and concurrent dispatch
+        run: node tests/postgres/notification-recovery.mjs
 
   build-lint:
     name: Build e ESLint

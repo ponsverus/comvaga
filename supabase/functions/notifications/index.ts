@@ -205,6 +205,7 @@ Deno.serve(async (req: Request) => {
   const record = (body.record ?? body) as Record<string, unknown>;
   if (!record || typeof record !== 'object' || Array.isArray(record)) return new Response('bad record', { status: 400 });
   const logId = typeof body.log_id === 'string' ? body.log_id : '';
+  const dispatchToken = typeof body.dispatch_token === 'string' ? body.dispatch_token : null;
   const bookingId = typeof record.id === 'string' ? record.id : '';
   const rawEvent = typeof body.event === 'string' ? body.event : record.status;
   const event = rawEvent === 'new_booking' ? 'scheduled' : rawEvent;
@@ -227,9 +228,18 @@ Deno.serve(async (req: Request) => {
   });
   let validLog = false;
   try {
+    if (dispatchToken) {
+      const { data: started, error } = await supabase.rpc('begin_notification_dispatch', {
+        p_log_id: logId, p_appointment_id: bookingId, p_event: event, p_dispatch_token: dispatchToken,
+      });
+      if (error) throw new Error('notification_dispatch_start_failed');
+      if (started !== true) return Response.json({ ok: true, provider_accepted: false, ignored: true });
+      validLog = true;
+    }
     const prepare = async (deliveries: unknown = null): Promise<Prepared> => {
       const { data, error } = await supabase.rpc('prepare_notification_deliveries', {
         p_log_id: logId, p_appointment_id: bookingId, p_event: event, p_deliveries: deliveries,
+        ...(dispatchToken ? { p_dispatch_token: dispatchToken } : {}),
       });
       if (error || !data || !Array.isArray(data.deliveries)
         || !['unprepared','ready','sent','skipped'].includes(data.state)) throw new Error('notification_prepare_failed');
@@ -250,7 +260,9 @@ Deno.serve(async (req: Request) => {
     for (const delivery of context.deliveries) {
       if (delivery.status === 'accepted') continue;
       remaining();
-      const { data: claim, error: claimError } = await supabase.rpc('claim_notification_delivery', { p_delivery_id: delivery.id });
+      const { data: claim, error: claimError } = await supabase.rpc('claim_notification_delivery', {
+        p_delivery_id: delivery.id, ...(dispatchToken ? { p_dispatch_token: dispatchToken } : {}),
+      });
       if (claimError) throw new Error('notification_claim_failed');
       if (!claim) continue;
       let providerId: string | null = null;
@@ -270,10 +282,14 @@ Deno.serve(async (req: Request) => {
       const { data: finished, error: finishError } = await supabase.rpc('finish_notification_delivery', {
         p_delivery_id: delivery.id, p_claim_token: claim.claim_token, p_provider_id: providerId,
         p_error: sendError, p_retry_after_seconds: retryAfter,
+        ...(dispatchToken ? { p_dispatch_token: dispatchToken } : {}),
       });
       if (finishError || finished !== true) throw new Error('notification_finish_failed');
     }
-    const { data: result, error } = await supabase.rpc('reconcile_notification_dispatch', { p_log_id: logId });
+    const { data: result, error } = await supabase.rpc(
+      dispatchToken ? 'complete_notification_dispatch' : 'reconcile_notification_dispatch',
+      { p_log_id: logId, ...(dispatchToken ? { p_dispatch_token: dispatchToken } : {}) },
+    );
     if (error || !result) throw new Error('notification_reconciliation_failed');
     return Response.json({ ok: result.provider_accepted === true, provider_accepted: result.provider_accepted === true,
       ...(result.state === 'skipped' ? { skipped: true } : {}), event, deliveries: result.deliveries });
@@ -282,9 +298,13 @@ Deno.serve(async (req: Request) => {
     console.error('notification dispatch failed:', code);
     if (validLog) {
       try {
-        const { error: updateError } = await supabase.from('notifications_logs')
-          .update({ status: 'error', error_msg: code }).eq('id', logId).eq('appointment_id', bookingId)
-          .neq('status', 'sent').neq('status', 'skipped');
+        const { error: updateError } = dispatchToken
+          ? await supabase.rpc('complete_notification_dispatch', {
+            p_log_id: logId, p_dispatch_token: dispatchToken, p_error: code,
+          })
+          : await supabase.from('notifications_logs')
+            .update({ status: 'error', error_msg: code }).eq('id', logId).eq('appointment_id', bookingId)
+            .neq('status', 'sent').neq('status', 'skipped');
         if (updateError) console.error('notification error state could not be saved');
       } catch { console.error('notification error state could not be saved'); }
     }

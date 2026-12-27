@@ -8,8 +8,10 @@ const source=await readFile(new URL('../../supabase/functions/notifications/inde
 const bookingId='00000000-0000-4000-8000-000000000001';
 const logId='00000000-0000-4000-8000-000000000002';
 
-function harness({fault=null,legacySent=false,skipped=false,authFailure=false,finishFailure=false}={}){
+function harness({fault=null,legacySent=false,skipped=false,authFailure=false,finishFailure=false,managed=false,denyStart=false}={}){
   let handler;let failed=false;let lost=false;let appointmentReads=0;let emailReads=0;
+  let dispatchToken=crypto.randomUUID();let started=false;let directUpdates=0;
+  const completions=[];
   let parent=legacySent?'sent':skipped?'skipped':'pending';
   const rows=[];const requests=[];const providerMessages=new Map();
   const booking={id:bookingId,date:'2027-01-01',start_time:'10:00:00',status:'scheduled',final_price:25,
@@ -18,6 +20,15 @@ function harness({fault=null,legacySent=false,skipped=false,authFailure=false,fi
   const aggregate=()=>{if(rows.length)parent=rows.every(x=>x.status==='accepted')?'sent':rows.some(x=>x.status==='error')?'error':'pending';
     return{state:parent,provider_accepted:parent==='sent',deliveries:rows.length};};
   const rpc=async(name,args)=>{
+    if(name==='begin_notification_dispatch'){
+      assert.equal(args.p_dispatch_token,dispatchToken);
+      if(denyStart||started)return{data:false,error:null};
+      started=true;return{data:true,error:null};
+    }
+    if(managed)assert.equal(args.p_dispatch_token,dispatchToken);
+    if(name==='complete_notification_dispatch'){
+      completions.push(args);return{data:aggregate(),error:null};
+    }
     if(name==='prepare_notification_deliveries'){
       assert.equal(args.p_log_id,logId);assert.equal(args.p_appointment_id,bookingId);
       if(parent==='sent'||parent==='skipped')return{data:{state:parent,deliveries:[]},error:null};
@@ -44,7 +55,7 @@ function harness({fault=null,legacySent=false,skipped=false,authFailure=false,fi
   };
   const client={rpc,auth:{admin:{getUserById:async id=>{emailReads++;return authFailure?{data:null,error:{code:'fixture'}}:{data:{user:{email:id+'@invalid.example'}},error:null};}}},
     from:table=>{
-      const chain={select(){return chain;},eq(){return chain;},neq(){return chain;},update(){return chain;},
+      const chain={select(){return chain;},eq(){return chain;},neq(){return chain;},update(){directUpdates++;return chain;},
         async single(){assert.equal(table,'appointments');appointmentReads++;return{data:booking,error:null};},
         then(resolve){if(parent!=='sent'&&parent!=='skipped')parent='error';resolve({error:null});}};
       return chain;
@@ -55,11 +66,12 @@ function harness({fault=null,legacySent=false,skipped=false,authFailure=false,fi
     timingSafeTokenMatch:async(a,b)=>a===b,createClient:()=>client,
     sendOneSignalEmail:(m,o)=>{assert(o.timeoutMs>0&&o.timeoutMs<=8000);return sendOneSignalEmail(m,o,fakeFetch);},
   });
-  const invoke=async({secret='fixture',body={log_id:logId,event:'new_booking',record:{id:bookingId}}}={})=>{
+  const invoke=async({secret='fixture',body={log_id:logId,event:'new_booking',record:{id:bookingId},...(managed?{dispatch_token:dispatchToken}:{})}}={})=>{
     const response=await handler(new Request('https://fixture.invalid',{method:'POST',headers:{'x-webhook-secret':secret,'content-type':'application/json'},body:JSON.stringify(body)}));
     return{status:response.status,body:response.headers.get('content-type')?.includes('json')?await response.json():await response.text()};
   };
-  return{invoke,rows,requests,providerMessages,booking,reads:()=>({appointmentReads,emailReads}),recoverLease:()=>{for(const r of rows)if(r.status==='sending')r.status='error';}};
+  return{invoke,rows,requests,providerMessages,booking,completions,reads:()=>({appointmentReads,emailReads}),directUpdates:()=>directUpdates,
+    nextAttempt:()=>{dispatchToken=crypto.randomUUID();started=false;},recoverLease:()=>{for(const r of rows)if(r.status==='sending')r.status='error';}};
 }
 
 test('appointment sends resolve and freeze both recipients before their first send',async()=>{
@@ -101,4 +113,27 @@ test('appointment authentication and event identity are required before any deli
   const h=harness();assert.equal((await h.invoke({secret:'wrong'})).status,401);
   assert.equal((await h.invoke({body:{event:'new_booking',record:{id:bookingId}}})).status,400);
   assert.equal((await h.invoke({body:null})).status,400);assert.equal(h.requests.length,0);
+});
+
+test('managed dispatch refuses a stale or duplicate start before reading recipients',async()=>{
+  const denied=harness({managed:true,denyStart:true});
+  assert.equal((await denied.invoke()).body.ignored,true);assert.equal(denied.requests.length,0);
+  assert.deepEqual(denied.reads(),{appointmentReads:0,emailReads:0});
+  const h=harness({managed:true});assert.equal((await h.invoke()).body.provider_accepted,true);
+  assert.equal((await h.invoke()).body.ignored,true);assert.equal(h.requests.length,2);
+});
+
+test('managed retry completes under its dispatch token and only repeats the unfinished message',async()=>{
+  const h=harness({managed:true,fault:'lost-response'});
+  assert.equal((await h.invoke()).body.provider_accepted,false);const requests=h.requests.map(x=>({...x}));
+  h.nextAttempt();assert.equal((await h.invoke()).body.provider_accepted,true);
+  assert.equal(h.requests.length,3);assert.deepEqual(h.requests[2],requests[1]);assert.equal(h.providerMessages.size,2);
+  assert.equal(h.completions.length,2);assert.notEqual(h.completions[0].p_dispatch_token,h.completions[1].p_dispatch_token);
+  assert.equal(h.directUpdates(),0);
+});
+
+test('managed preparation errors schedule recovery through fenced completion, without direct log writes',async()=>{
+  const h=harness({managed:true,authFailure:true});assert.equal((await h.invoke()).status,500);
+  assert.equal(h.completions.length,1);assert.equal(h.completions[0].p_error,'notification_recipient_unavailable');
+  assert.equal(h.directUpdates(),0);assert.equal(h.requests.length,0);
 });
