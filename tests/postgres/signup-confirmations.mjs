@@ -4,9 +4,16 @@ import { createPostgresClient } from './notification-test-client.mjs';
 
 const db=createPostgresClient('comvaga_signup_test');
 await db.exec(await readFile(new URL('./fixtures/signup-confirmations.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('./fixtures/signup-monitor-baseline.sql',import.meta.url),'utf8'));
+await db.exec("CREATE TRIGGER capture_monitor_auth_email_error AFTER INSERT ON public.auth_email_logs FOR EACH ROW EXECUTE FUNCTION private.capture_monitor_source_error()");
+await db.exec("INSERT INTO public.auth_email_logs(request_id,action_type,status) VALUES(gen_random_uuid(),'recovery','provider_error'),(gen_random_uuid(),'recovery','internal_error')");
+const beforeMonitor=(await db.query("SELECT rule_code FROM private.monitor_occurrences ORDER BY rule_code")).rows;
+await db.exec('TRUNCATE public.auth_email_logs,private.monitor_occurrences');
 await db.exec(await readFile(new URL('../../supabase/migrations/20261227185454_signup_confirmation_outbox.sql',import.meta.url),'utf8'));
-await db.exec(`CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.handle_new_auth_user();
- CREATE TRIGGER capture_monitor_auth_email_error AFTER INSERT ON public.auth_email_logs FOR EACH ROW EXECUTE FUNCTION private.capture_monitor_source_error();`);
+await db.exec("INSERT INTO public.auth_email_logs(request_id,action_type,status) VALUES(gen_random_uuid(),'recovery','provider_error'),(gen_random_uuid(),'recovery','internal_error')");
+assert.deepEqual((await db.query("SELECT rule_code FROM private.monitor_occurrences ORDER BY rule_code")).rows,beforeMonitor);
+
+await db.exec(`CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.handle_new_auth_user();`);
 let cases=0;
 const scalar=async(sql,args=[])=>((await db.query(sql,args)).rows)[0];
 const value=async(sql,args=[])=>Object.values(await scalar(sql,args))[0];
@@ -119,6 +126,31 @@ assert.equal(await value('SELECT count(*)::int FROM private.monitor_occurrences'
 assert.equal(await value("SELECT evidence->>'reason' FROM private.monitor_occurrences"),'worker_delayed');
 await db.query('SELECT private.refresh_signup_confirmation_jobs()');
 assert.equal(await value('SELECT count(*)::int FROM private.monitor_occurrences'),1);cases++;
+
+// Recovering a delayed job cancels an alert that was never attempted.
+j=await claim();await capture(id,await message(id));await native(id);await begin(j);await finish(j,'accepted-after-delay');
+await db.query('SELECT private.refresh_signup_confirmation_jobs()');
+assert.equal(await value('SELECT status FROM private.monitor_occurrences'),'resolved');cases++;
+
+// An in-flight central message keeps its ownership, key and frozen evidence.
+await reset();id=await account();await db.exec("UPDATE private.signup_confirmation_jobs SET next_attempt_at=now()-interval '16 minutes'");
+await db.query('SELECT private.refresh_signup_confirmation_jobs()');
+await db.exec("UPDATE private.monitor_occurrences SET email_status='sending',email_last_attempt_at=now(),email_claim_token=gen_random_uuid()");
+const centralBefore=await scalar('SELECT email_idempotency_key,email_claim_token,evidence FROM private.monitor_occurrences');
+await db.query("SELECT private.report_signup_confirmation_job((SELECT id FROM private.signup_confirmation_jobs),5,'worker_interrupted',now())");
+assert.deepEqual(await scalar('SELECT email_idempotency_key,email_claim_token,evidence FROM private.monitor_occurrences'),centralBefore);cases++;
+await db.query('UPDATE auth.users SET email_confirmed_at=now() WHERE id=$1',[id]);
+await db.query('SELECT private.refresh_signup_confirmation_jobs()');
+assert.equal(await value('SELECT status FROM private.monitor_occurrences'),'open');
+await db.exec("UPDATE private.monitor_occurrences SET email_status='accepted',email_provider_id='fixture-central-provider',email_accepted_at=now()");
+await db.query('SELECT private.refresh_signup_confirmation_jobs()');
+assert.equal(await value('SELECT status FROM private.monitor_occurrences'),'resolved');cases++;
+
+// Retention removes terminal private work, never the owning account.
+await db.exec("UPDATE private.signup_confirmation_jobs SET finished_at=now()-interval '31 days'");
+await db.query('SELECT private.cleanup_logs_and_rate_limits()');
+assert.equal(await value('SELECT count(*)::int FROM private.signup_confirmation_jobs'),0);
+assert.equal(await value('SELECT count(*)::int FROM auth.users'),1);cases++;
 
 for(const role of ['anon','authenticated','service_role']){
  assert.equal(await value("SELECT has_table_privilege($1,'private.signup_confirmation_jobs','SELECT')",[role]),false);cases++;
