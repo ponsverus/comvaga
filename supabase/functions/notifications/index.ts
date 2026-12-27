@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from "jsr:@supabase/supabase-js@2.118.0";
+import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2.118.0";
 import { timingSafeTokenMatch } from '../_shared/security.ts';
 import { sendOneSignalEmail, OneSignalEmailError, type OneSignalEmail } from '../_shared/onesignal-email.ts';
 
@@ -75,7 +75,7 @@ type BookingData = {
   amountStr: string;
 };
 
-async function getEmailByUserId(supabase: ReturnType<typeof createClient>, userId: string | null | undefined): Promise<string | null> {
+async function getEmailByUserId(supabase: SupabaseClient, userId: string | null | undefined): Promise<string | null> {
   if (!userId) return null;
   const { data, error } = await supabase.auth.admin.getUserById(userId);
   if (error || !data?.user?.email) throw new Error('notification_recipient_unavailable');
@@ -139,14 +139,19 @@ type Prepared = {
 };
 
 type RecipientMessage = { recipientKey: string; email: string; subject: string; html: string };
+type NotificationAppointment = {
+  id: string; date: string; start_time: string; status: string; final_price: number | null;
+  professionals: Record<string, unknown> | null; businesses: Record<string, unknown> | null;
+  client: Record<string, unknown> | null; services: Record<string, unknown> | null;
+};
 
 async function buildDeliveries(
-  supabase: ReturnType<typeof createClient>, bookingId: string, event: string, context: Prepared,
+  supabase: SupabaseClient, bookingId: string, event: string, context: Prepared,
 ): Promise<RecipientMessage[]> {
   const { data: ag, error } = await supabase
     .from('appointments')
     .select(`id, date, start_time, status, final_price, services (name, price, offer_price), professionals (id, name, user_id, business_id), client:clients!appointments_client_id_fkey (id, user_id, name), businesses (id, owner_id, name)`)
-    .eq('id', bookingId).single();
+    .eq('id', bookingId).single<NotificationAppointment>();
   if (error || !ag) throw new Error('notification_appointment_unavailable');
   const professional = ag.professionals as Record<string, unknown>;
   const business = ag.businesses as Record<string, unknown>;
@@ -223,7 +228,8 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { fetch: (input, init) => {
       const timeout = AbortSignal.timeout(remaining());
-      return fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout });
+      const signal = (init as { signal?: AbortSignal | null } | undefined)?.signal;
+      return fetch(input, { ...init, signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
     } },
   });
   let validLog = false;
