@@ -276,7 +276,7 @@ CREATE TRIGGER on_auth_user_signup_confirmation AFTER INSERT OR UPDATE OF raw_ap
  FOR EACH ROW EXECUTE FUNCTION private.enqueue_signup_confirmation();
 REVOKE ALL ON FUNCTION private.enqueue_signup_confirmation() FROM PUBLIC,anon,authenticated,service_role;
 COMMENT ON FUNCTION private.enqueue_signup_confirmation() IS 'Enqueues initial confirmation when trusted app metadata first opts the account in. Native admin creation updates that metadata inside its account creation transaction; no network call or historical backfill occurs.';
-COMMENT ON TRIGGER on_auth_user_signup_confirmation ON auth.users IS 'Records durable initial confirmation work without changing the existing profile and onboarding trigger.';
+-- Supabase owns auth.users; document this trigger on its function, since COMMENT ON TRIGGER requires that table owner.
 
 CREATE OR REPLACE FUNCTION private.capture_monitor_source_error()
  RETURNS trigger

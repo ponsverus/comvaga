@@ -9,7 +9,28 @@ await db.exec("CREATE TRIGGER capture_monitor_auth_email_error AFTER INSERT ON p
 await db.exec("INSERT INTO public.auth_email_logs(request_id,action_type,status) VALUES(gen_random_uuid(),'recovery','provider_error'),(gen_random_uuid(),'recovery','internal_error')");
 const beforeMonitor=(await db.query("SELECT rule_code FROM private.monitor_occurrences ORDER BY rule_code")).rows;
 await db.exec('TRUNCATE public.auth_email_logs,private.monitor_occurrences');
-await db.exec(await readFile(new URL('../../supabase/migrations/20261227185454_signup_confirmation_outbox.sql',import.meta.url),'utf8'));
+// Managed Auth grants TRIGGER/REFERENCES without transferring table ownership.
+await db.exec(`CREATE ROLE signup_test_auth_owner NOLOGIN; CREATE ROLE signup_test_migrator NOLOGIN;
+ ALTER TABLE auth.users OWNER TO signup_test_auth_owner;
+ GRANT USAGE ON SCHEMA auth TO signup_test_migrator;
+ GRANT SELECT,REFERENCES,TRIGGER ON auth.users TO signup_test_migrator;
+ ALTER SCHEMA public OWNER TO signup_test_migrator; ALTER SCHEMA private OWNER TO signup_test_migrator;
+ DO $ownership$
+ DECLARE obj record;
+ BEGIN
+  FOR obj IN SELECT n.nspname,c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+   WHERE n.nspname IN ('public','private') AND c.relkind IN ('r','p') LOOP
+   EXECUTE format('ALTER TABLE %I.%I OWNER TO signup_test_migrator',obj.nspname,obj.relname);
+  END LOOP;
+  FOR obj IN SELECT p.oid::regprocedure AS signature FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+   WHERE n.nspname IN ('public','private') AND p.prokind='f' LOOP
+   EXECUTE format('ALTER FUNCTION %s OWNER TO signup_test_migrator',obj.signature);
+  END LOOP;
+ END;
+ $ownership$;`);
+const migration=await readFile(new URL('../../supabase/migrations/20261227185454_signup_confirmation_outbox.sql',import.meta.url),'utf8');
+await db.exec('SET ROLE signup_test_migrator; '+migration);
+
 await db.exec("INSERT INTO public.auth_email_logs(request_id,action_type,status) VALUES(gen_random_uuid(),'recovery','provider_error'),(gen_random_uuid(),'recovery','internal_error')");
 assert.deepEqual((await db.query("SELECT rule_code FROM private.monitor_occurrences ORDER BY rule_code")).rows,beforeMonitor);
 

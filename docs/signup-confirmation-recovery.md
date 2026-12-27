@@ -43,3 +43,5 @@ Unit tests use the real worker, Auth renderer, logger and transport with fake se
 Existing notification SQL tests, frontend tests, lint, build and Edge type checks remain required. No artificial account or email is needed in production.
 
 Unused preparation can be renewed if native Auth rolled back its token update or if the link expired before any provider attempt. Once send_started_at is set, content/key replacement is prohibited; expiry or native token replacement stops that work instead of issuing an unsolicited replacement message.
+
+Supabase grants the project role TRIGGER and REFERENCES on auth.users but retains its ownership. The Auth trigger is documented on private.enqueue_signup_confirmation; COMMENT ON TRIGGER on that managed table requires the Auth owner. The SQL tests apply the expansion under a non-superuser role with equivalent Auth permissions.
