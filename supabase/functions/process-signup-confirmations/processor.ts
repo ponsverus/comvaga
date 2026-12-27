@@ -1,7 +1,7 @@
 import { authEmailLogRow, type AuthEmailLogInput } from '../_shared/auth-email-log.ts';
 import { sendOneSignalEmail, OneSignalEmailError, type OneSignalEmail } from '../_shared/onesignal-email.ts';
 
-type Reply = { data: unknown; error: { message?: string } | null };
+type Reply = { data: unknown; error: { message?: string; code?: string } | null };
 type Admin = {
  rpc: (name: string, args: Record<string, unknown>) => PromiseLike<Reply>;
  auth: { resend: (args: { type: 'signup'; email: string; options: { emailRedirectTo: string } }) => PromiseLike<{ error: unknown }> };
@@ -20,6 +20,7 @@ export async function processSignupConfirmations(admin: Admin, secret: string, o
   const result = await admin.rpc(name, { p_worker_secret: secret, ...args });
   if (result.error) {
    if (result.error.message?.includes('invalid_signup_worker_secret')) throw new Error('invalid_signup_worker_secret');
+   console.error('Signup worker database request failed.', { rpc: name, code: result.error.code || 'unknown' });
    throw new Error('signup_worker_database_failed');
   }
   return result.data;
@@ -46,7 +47,14 @@ export async function processSignupConfirmations(admin: Admin, secret: string, o
     // Its signed hook captures the message; no provider call happens in Auth.
     const result = await admin.auth.resend({ type: 'signup', email: job.email,
      options: { emailRedirectTo: 'https://comvaga.com.br/login' } });
-    if (result.error) throw new Error(failure);
+    if (result.error) {
+     const detail = result.error as { code?: unknown; status?: unknown };
+     console.error('Native signup confirmation preparation failed.', {
+      code: typeof detail.code === 'string' && /^[a-z0-9_]{1,80}$/i.test(detail.code) ? detail.code : 'unknown',
+      status: typeof detail.status === 'number' ? detail.status : null,
+     });
+     throw new Error(failure);
+    }
    }
    const send = await rpc('begin_signup_confirmation_send', identity) as {
     state: string; message: OneSignalEmail; idempotency_key: string;

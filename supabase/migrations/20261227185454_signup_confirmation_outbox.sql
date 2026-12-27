@@ -58,7 +58,7 @@ $function$;
 
 CREATE OR REPLACE FUNCTION private.refresh_signup_confirmation_jobs()
 RETURNS void LANGUAGE plpgsql SET search_path TO '' AS $function$
-DECLARE j record;
+DECLARE overdue_job record;
 BEGIN
  -- Never lock Auth rows while holding job locks.
  UPDATE private.signup_confirmation_jobs q SET status='canceled',last_error='account_no_longer_pending',
@@ -77,9 +77,9 @@ BEGIN
  UPDATE private.signup_confirmation_jobs SET status='dead_letter',last_error='confirmation_link_expired',
   message=NULL,native_token_hash=NULL,link_expires_at=NULL,finished_at=clock_timestamp(),updated_at=clock_timestamp()
  WHERE status='pending' AND link_expires_at<=clock_timestamp();
- FOR j IN SELECT * FROM private.signup_confirmation_jobs WHERE status='pending'
+ FOR overdue_job IN SELECT * FROM private.signup_confirmation_jobs WHERE status='pending'
   AND next_attempt_at<clock_timestamp()-interval '15 minutes' LOOP
-  PERFORM private.report_signup_confirmation_job(j.id,j.attempts,'worker_delayed',j.updated_at);
+  PERFORM private.report_signup_confirmation_job(overdue_job.id,overdue_job.attempts,'worker_delayed',overdue_job.updated_at);
  END LOOP;
  UPDATE private.monitor_occurrences m SET status='resolved',resolved_at=clock_timestamp(),
   resolution_source='automatic',resolution_outcome='signup_confirmation_closed',resolution_note=NULL
