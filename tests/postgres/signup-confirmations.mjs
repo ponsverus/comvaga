@@ -50,10 +50,10 @@ await assert.rejects(claim('bad-secret'),/invalid_signup_worker_secret/);cases++
 let j=await claim();assert.equal(j.attempt,1);assert.equal(await claim(),null);cases++;
 const msg=await message(id);assert.equal((await capture(id,msg)).handled,true);
 assert.equal((await capture(id,{...msg,subject:'Changed'})).handled,true);
-assert.equal((await capture(id,msg,'new-native')).handled,false);
 assert.equal(await value("SELECT message->>'subject' FROM private.signup_confirmation_jobs WHERE id=$1",[j.id]),'Fixture');cases++;
 assert(await value("SELECT link_expires_at BETWEEN now()+interval '550 seconds' AND now()+interval '580 seconds' FROM private.signup_confirmation_jobs"));cases++;
-await native(id);const ready=await begin(j);assert.equal(ready.state,'ready');assert.deepEqual(ready.message,msg);cases++;
+await native(id);const ready=await begin(j);assert.equal(ready.state,'ready');assert.deepEqual(ready.message,msg);
+assert.equal((await capture(id,msg,'new-native')).handled,false);cases++;
 assert.equal(await finish(j,null,'onesignal_timeout',120),true);
 assert.equal(await claim(),null);
 assert(await value("SELECT next_attempt_at>now()+interval '110 seconds' FROM private.signup_confirmation_jobs WHERE id=$1",[j.id]));
@@ -85,7 +85,7 @@ assert.equal(await value('SELECT count(*)::int FROM private.monitor_occurrences'
 await reset();id=await account();j=await claim();await db.query('DELETE FROM auth.users WHERE id=$1',[id]);
 assert.equal(await begin(j),null);assert.equal(await value('SELECT count(*)::int FROM private.signup_confirmation_jobs'),0);cases++;
 for(const [change,reason] of [["link_expires_at=now()-interval '1 second'",'confirmation_link_expired'],[null,'confirmation_link_replaced']]){
- await reset();id=await account();j=await claim();await capture(id,await message(id));await native(id);
+ await reset();id=await account();j=await claim();await capture(id,await message(id));await native(id);await begin(j);
  if(change)await db.exec('UPDATE private.signup_confirmation_jobs SET '+change);else await native(id,'replaced-native');
  assert.equal((await begin(j)).state,'stopped');
  assert.deepEqual(await scalar('SELECT status,last_error,message FROM private.signup_confirmation_jobs'),
@@ -94,7 +94,16 @@ for(const [change,reason] of [["link_expires_at=now()-interval '1 second'",'conf
 }
 await reset();id=await account();await capture(id,await message(id));await native(id);
 await db.exec("UPDATE private.signup_confirmation_jobs SET link_expires_at=now()-interval '1 second',next_attempt_at=now()+interval '1 day'");
-assert.equal(await claim(),null);assert.equal(await value('SELECT status FROM private.signup_confirmation_jobs'),'dead_letter');cases++;
+j=await claim();assert(j);assert.equal(j.has_message,false);
+assert.equal(await value('SELECT message FROM private.signup_confirmation_jobs'),null);cases++;
+
+// Native Auth may roll back after its signed hook persisted unused content.
+await reset();id=await account();j=await claim();await capture(id,await message(id));
+assert.equal((await begin(j)).state,'reprepare');
+await due(id);j=await claim();assert.equal(j.has_message,false);
+await capture(id,await message(id),'fresh-native','00000000-0000-4000-8000-000000000002');
+await native(id,'fresh-native');assert.equal((await begin(j)).state,'ready');
+assert.equal(await finish(j,'fresh-provider'),true);cases++;
 
 await reset();id=await account();j=await claim();await finish(j,null,'private address token secret');
 assert.equal(await value('SELECT last_error FROM private.signup_confirmation_jobs'),'signup_confirmation_failed');cases++;

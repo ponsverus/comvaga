@@ -74,6 +74,11 @@ BEGIN
   link_expires_at=CASE WHEN attempts>=5 THEN NULL ELSE link_expires_at END,
   finished_at=CASE WHEN attempts>=5 THEN clock_timestamp() ELSE NULL END,updated_at=clock_timestamp()
  WHERE status='processing' AND lease_until<=clock_timestamp();
+ -- An unused preparation may be renewed safely; no provider ever received it.
+ UPDATE private.signup_confirmation_jobs SET message=NULL,native_token_hash=NULL,link_expires_at=NULL,
+  idempotency_key=NULL,last_error='preparation_expired',next_attempt_at=least(next_attempt_at,clock_timestamp()),
+  updated_at=clock_timestamp()
+ WHERE status='pending' AND link_expires_at<=clock_timestamp() AND send_started_at IS NULL AND attempts<5;
  UPDATE private.signup_confirmation_jobs SET status='dead_letter',last_error='confirmation_link_expired',
   message=NULL,native_token_hash=NULL,link_expires_at=NULL,finished_at=clock_timestamp(),updated_at=clock_timestamp()
  WHERE status='pending' AND link_expires_at<=clock_timestamp();
@@ -118,7 +123,8 @@ BEGIN
  SELECT * INTO j FROM private.signup_confirmation_jobs WHERE auth_user_id=p_user_id
   AND status IN ('pending','processing') FOR UPDATE;
  IF NOT FOUND THEN RETURN jsonb_build_object('handled',false); END IF;
- IF j.message IS NOT NULL THEN
+ IF j.message IS NOT NULL AND
+  (j.native_token_hash=p_native_token_hash OR j.send_started_at IS NOT NULL) THEN
   RETURN jsonb_build_object('handled',j.native_token_hash=p_native_token_hash,'job_id',j.id);
  END IF;
  SELECT * INTO u FROM auth.users WHERE id=j.auth_user_id;
@@ -164,6 +170,16 @@ BEGIN
  ELSIF u.confirmation_token IS DISTINCT FROM j.native_token_hash THEN reason:='confirmation_link_replaced';
  ELSIF j.link_expires_at<=clock_timestamp() THEN reason:='confirmation_link_expired'; END IF;
  IF reason IS NOT NULL THEN
+  IF reason IN ('confirmation_link_expired','confirmation_link_replaced') AND j.send_started_at IS NULL THEN
+   IF reason='confirmation_link_replaced' THEN reason:='native_confirmation_not_committed'; END IF;
+   IF j.attempts<5 THEN
+    UPDATE private.signup_confirmation_jobs SET status='pending',claim_token=NULL,lease_until=NULL,
+     message=NULL,native_token_hash=NULL,link_expires_at=NULL,idempotency_key=NULL,last_error=reason,
+     next_attempt_at=clock_timestamp()+private.signup_confirmation_retry_delay(j.attempts),
+     updated_at=clock_timestamp() WHERE id=j.id;
+    RETURN jsonb_build_object('state','reprepare');
+   END IF;
+  END IF;
   UPDATE private.signup_confirmation_jobs SET
    status=CASE WHEN reason='account_no_longer_pending' THEN 'canceled' ELSE 'dead_letter' END,
    last_error=reason,claim_token=NULL,lease_until=NULL,message=NULL,native_token_hash=NULL,link_expires_at=NULL,

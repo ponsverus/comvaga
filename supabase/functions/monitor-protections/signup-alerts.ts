@@ -3,6 +3,7 @@ const REASONS: Record<string, string> = {
  worker_delayed: 'Rotina de envio com atraso',
  worker_interrupted: 'Processamento interrompido',
  link_preparation_failed: 'Erro ao preparar o link',
+ native_confirmation_not_committed: 'Link sem registro válido no Auth',
  confirmation_link_expired: 'Link vencido antes do aceite registrado',
  confirmation_link_replaced: 'Link substituído por outro fluxo de acesso',
  onesignal_timeout: 'Provedor sem retorno no prazo',
