@@ -1,3 +1,4 @@
+import { buildSignupConfirmationAlert } from './signup-alerts.ts';
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2.118.0";
 import { buildQuotaAlert } from "./quota-alerts.ts";
@@ -79,7 +80,7 @@ function errorMessage(error: unknown): string {
 }
 async function sendAlert(item: Occurrence): Promise<string> {
   if (!item.email_idempotency_key) throw new Error('monitor_idempotency_key_missing');
-  const quotaAlert = buildQuotaAlert(item);
+  const quotaAlert = buildQuotaAlert(item) || buildSignupConfirmationAlert(item);
   const result = await sendOneSignalEmail({
     to: SUPPORT_EMAIL,
     subject: quotaAlert?.subject || ("[Comvaga] Salvaguarda requer conferência: " +

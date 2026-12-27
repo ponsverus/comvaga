@@ -1,3 +1,5 @@
+import { buildMessages, uuidFromText } from '../../supabase/functions/_shared/auth-email-messages.ts';
+import { authEmailLogRow } from '../../supabase/functions/_shared/auth-email-log.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -7,22 +9,22 @@ import { sendOneSignalEmail, OneSignalEmailError } from '../../supabase/function
 const source=await readFile(new URL('../../supabase/functions/auth-email/index.ts',import.meta.url),'utf8');
 const userId='00000000-0000-4000-8000-000000000001';
 
-function harness({reply={id:'provider'},signature=true,missingConfig=false}={}){
-  let handler;const sends=[];const logs=[];
-  const c={
+function harness({reply={id:'provider'},signature=true,missingConfig=false,capture=false,captureError=false}={}){
+  let handler;const sends=[];const logs=[];const captures=[];
+  const c={buildMessages,uuidFromText,authEmailLogRow,
     Deno:{env:{get:name=>name==='ONESIGNAL_API_KEY'&&missingConfig?'':name==='SUPABASE_URL'?'https://fixture.invalid':'fixture-config'},serve:fn=>{handler=fn;}},
     Request,Response,URL,Headers,Date,Intl,TextEncoder,crypto,console:{info(){},warn(){},error(){}},
     Webhook:class{verify(text){if(!signature)throw new Error('bad signature');return JSON.parse(text);}},
-    createClient:()=>({from:()=>({insert:async row=>{logs.push(row);return{error:null};}})}),
+    createClient:()=>({rpc:async(name,args)=>{captures.push({name,args});return{data:{handled:capture,job_id:userId},error:captureError?{message:'fixture'}:null};},from:()=>({insert:async row=>{logs.push(row);return{error:null};}})}),
     getCorsHeaders:()=>({}),jsonResponse:(body,status)=>Response.json(body,{status}),OneSignalEmailError,
     sendOneSignalEmail:(message,options)=>{sends.push({message,options});return sendOneSignalEmail(message,options,async()=>Response.json(reply));},
   };
   vm.runInNewContext(stripTypeScriptTypes(source.replace(/^import\s[\s\S]*?;\s*/gm,'')),c);
   const invoke=(action,hook='hook-1',token='')=>handler(new Request('https://fixture.invalid',{method:'POST',
-    headers:{'content-type':'application/json','webhook-id':hook,'webhook-signature':'fixture'},
+    headers:{'content-type':'application/json','webhook-id':hook,'webhook-signature':'fixture','webhook-timestamp':String(Math.floor(Date.now()/1000))},
     body:JSON.stringify({user:{id:userId,email:'fixture@invalid.example'},email_data:{email_action_type:action,token_hash:token}}),
   }));
-  return{invoke,sends,logs};
+  return{invoke,sends,logs,captures};
 }
 
 test('Auth tokenless hook retries keep their identity and new events remain distinct',async()=>{
@@ -68,11 +70,22 @@ test('Auth email-change messages remain separate for their distinct recipients',
   const h=harness();
   // Execute the real message builder with both sides of the email-change flow.
   let handler;
-  const c={Deno:{env:{get:name=>name==='SUPABASE_URL'?'https://fixture.invalid':''},serve:fn=>{handler=fn;}},URL,crypto,TextEncoder};
+  const c={buildMessages:(p)=>buildMessages(p,'https://fixture.invalid'),uuidFromText,authEmailLogRow,Deno:{env:{get:name=>name==='SUPABASE_URL'?'https://fixture.invalid':''},serve:fn=>{handler=fn;}},URL,crypto,TextEncoder};
   vm.createContext(c);vm.runInContext(stripTypeScriptTypes(source.replace(/^import\s[\s\S]*?;\s*/gm,'')),c);
   assert.equal(typeof handler,'function');
   const messages=c.buildMessages({user:{id:userId,email:'old@invalid.example',new_email:'new@invalid.example'},
     email_data:{email_action_type:'email_change',token:'111',token_new:'222',token_hash:'new-hash',token_hash_new:'old-hash'}});
   assert.equal(messages.length,2);assert.deepEqual(Array.from(messages,m=>m.to),['old@invalid.example','new@invalid.example']);
   assert.notEqual(messages[0].dedupeKey,messages[1].dedupeKey);assert.equal(h.sends.length,0);
+});
+
+test('Auth signup hook persists queued content before acknowledging Auth; it never sends that content directly',async()=>{
+ const h=harness({capture:true});assert.equal((await h.invoke('signup','hook','native-token')).status,200);
+ assert.equal(h.sends.length,0);assert.equal(h.captures[0].name,'capture_signup_confirmation_message');
+ assert.equal(h.captures[0].args.p_native_token_hash,'native-token');assert.equal(h.logs[0].status,'received');
+ assert.equal(h.logs[0].metadata.signup_job_id,userId);assert.equal(h.logs.some(x=>x.status==='sent'),false);
+});
+test('Auth rejects a queued acknowledgement if durable persistence fails',async()=>{
+ const h=harness({captureError:true});assert.equal((await h.invoke('signup','hook','native-token')).status,500);
+ assert.equal(h.sends.length,0);
 });
