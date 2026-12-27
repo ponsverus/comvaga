@@ -23,7 +23,6 @@ export function mapPublicBusinessProfile(row) {
     street: row.street,
     number: row.number,
     complement: row.complement,
-    neighborhood: row.neighborhood,
     zip_code: row.zip_code,
     business_group: normalizeBusinessGroup(row.business_group),
     meta_title: row.meta_title,
@@ -62,7 +61,7 @@ export function mapPublicBusinessProfile(row) {
 const TEXT_FIELDS = [
   'id', 'name', 'slug', 'about', 'phone', 'business_type', 'instagram', 'facebook',
   'logo_path', 'theme', 'announcement', 'formatted_address', 'zip_code', 'street', 'number', 'complement',
-  'neighborhood', 'city', 'state', 'meta_title', 'meta_description',
+  'city', 'state', 'meta_title', 'meta_description',
 ];
 
 function previewAvatarUrl(prof, supabaseUrl) {
