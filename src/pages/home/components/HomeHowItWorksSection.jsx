@@ -91,7 +91,7 @@ function ReuseDemo() {
 const TEAM = [
   { name: 'Rafael', percent: '75,0%', width: 'w-[75%]' },
   { name: 'Bruno', percent: '50,0%', width: 'w-[50%]' },
-  { name: 'Diego', percent: '70,0%', width: 'w-[70%]' },
+  { name: 'Lorena', percent: '70,0%', width: 'w-[70%]' },
 ];
 
 function FutureDemo() {
@@ -160,7 +160,7 @@ const STEPS = [
     rows: [
       ['Rafael', 'Seg-sáb', '09:00 – 18:00', 'Pausa 12:00'],
       ['Bruno', 'Ter-dom', '12:00 – 20:00', 'Pausa 16:00'],
-      ['Diego', 'Seg, qua, sex, sáb', '08:00 – 14:00', 'Pausa 11:00'],
+      ['Lorena', 'Seg, qua, sex, sáb', '08:00 – 14:00', 'Pausa 11:00'],
     ],
   },
   {
