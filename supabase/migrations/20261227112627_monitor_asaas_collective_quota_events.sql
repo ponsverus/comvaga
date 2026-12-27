@@ -88,6 +88,7 @@ DECLARE
   v_used integer;
   v_changed integer := 0;
   v_count integer;
+  v_recovery_cost integer;
   v_recovered boolean;
   c record;
   m record;
@@ -126,10 +127,14 @@ BEGIN
       -- Hysteresis avoids a fresh email on every oscillation around 70%.
       v_recovered := v_used::bigint * 100 < c.pool_12h_limit::bigint * 60;
     ELSE
+      SELECT max(l.reservation_cost) INTO v_recovery_cost
+        FROM unnest(ARRAY['create_checkout','reactivate','recover','cancel_subscription','cancel_checkout','cancel_downgrade']) a(action)
+        CROSS JOIN LATERAL private.owner_asaas_action_limits(a.action) l
+        WHERE l.pool_action = c.pool_action;
       -- Wait for a quiet episode, not just the next minute boundary.
       -- One extra minute covers the bounded evidence-update interval.
       v_recovered := m.last_seen_at <= v_now - interval '31 minutes'
-        AND v_used + c.reservation_cost <= CASE WHEN m.evidence->>'window_kind' = 'minute'
+        AND v_used + v_recovery_cost <= CASE WHEN m.evidence->>'window_kind' = 'minute'
           THEN c.pool_minute_limit ELSE c.pool_12h_limit END;
     END IF;
     IF v_recovered THEN
@@ -149,7 +154,7 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION private.refresh_asaas_quota_monitoring() FROM PUBLIC, anon, authenticated, service_role;
 COMMENT ON FUNCTION private.refresh_asaas_quota_monitoring() IS
-  'Checks the four shared reservation pools and opens warnings at 70 percent. Resolves accepted warnings below 60 percent and accepted blocked episodes after capacity returns and 31 quiet minutes. Pending emails remain eligible even when the quota recovers before dispatch. Uses the existing monitoring cron.';
+  'Checks the four shared reservation pools and opens warnings at 70 percent. Resolves accepted warnings below 60 percent and accepted blocks after the largest pool action fits and 31 quiet minutes. Pending emails remain eligible after early recovery. Uses the existing monitoring cron.';
 
 CREATE OR REPLACE FUNCTION public.reserve_owner_asaas_action(p_actor uuid, p_action text)
  RETURNS jsonb

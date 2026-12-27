@@ -105,6 +105,18 @@ BEGIN
 
   TRUNCATE private.rate_limits,private.monitor_occurrences;
   INSERT INTO private.rate_limits(action,actor_key,window_start,attempts)
+    VALUES('billing:pool:maintenance','asaas',date_trunc('minute',clock_timestamp()),80);
+  result:=public.reserve_owner_asaas_action(actor,'cancel_checkout');
+  UPDATE private.monitor_occurrences SET email_status='accepted',last_seen_at=clock_timestamp()-interval '32 minutes';
+  UPDATE private.rate_limits SET attempts=75;
+  PERFORM private.refresh_asaas_quota_monitoring();
+  PERFORM pg_temp.check_case((SELECT status='open' FROM private.monitor_occurrences),'shared maintenance episode waits for all supported action costs');cases:=cases+1;
+  UPDATE private.rate_limits SET attempts=68;
+  PERFORM private.refresh_asaas_quota_monitoring();
+  PERFORM pg_temp.check_case((SELECT status='resolved' FROM private.monitor_occurrences),'shared maintenance episode ends when its largest action fits');cases:=cases+1;
+
+  TRUNCATE private.rate_limits,private.monitor_occurrences;
+  INSERT INTO private.rate_limits(action,actor_key,window_start,attempts)
     VALUES('billing:owner:create_checkout',actor::text,date_trunc('minute',clock_timestamp()),3),
       ('billing:pool:checkout','asaas',date_trunc('minute',clock_timestamp()),132);
   result:=public.reserve_owner_asaas_action(actor,'create_checkout');

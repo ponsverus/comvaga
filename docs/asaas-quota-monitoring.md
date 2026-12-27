@@ -22,7 +22,7 @@ After the first delivery attempt, the message evidence is frozen so provider ret
 A recovered episode remains open while its email is pending or sending, so a short-lived block is still reported. After provider acceptance:
 
 - warnings resolve below 60%, providing hysteresis around the 70% warning threshold;
-- blocks resolve when a full attempted action fits again and there have been at least 31 quiet minutes (thirty minutes plus the evidence-update interval).
+- blocks resolve when the largest supported action in that pool fits again and there have been at least 31 quiet minutes (thirty minutes plus the evidence-update interval). This also covers mixed-cost actions in the maintenance pool.
 
 Resolved episodes remain in the history. A later event can create a fresh episode and email identity. Existing monitoring cases, their resolution rules, and delivery-claim functions are unchanged.
 
