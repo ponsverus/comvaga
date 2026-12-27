@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { stripTypeScriptTypes } from 'node:module';
+import vm from 'node:vm';
+import { buildQuotaAlert } from '../../supabase/functions/monitor-protections/quota-alerts.ts';
+
+const source = await readFile(new URL('../../supabase/functions/monitor-protections/index.ts', import.meta.url), 'utf8');
+const fixture = (rule) => ({
+  occurrence_id: 'fixture-id', claim_token: 'fixture-token', email_idempotency_key: 'fixture-key',
+  rule_code: rule, opened_at: '2026-12-27T15:00:00Z', business_id: null,
+  evidence: { pool: 'billing:pool:maintenance', operation: 'cancel_subscription',
+    window_kind: rule === 'asaas_pool_quota_blocked' ? 'minute' : 'rolling_12h',
+    reserved_units: 72, limit_units: 80, cost_units: 12 },
+});
+
+async function dispatch(item, { rejected = false, finishLost = false, secret = true } = {}) {
+  let handler;
+  let claimed = false;
+  const sends = [];
+  const finishes = [];
+  vm.runInNewContext(stripTypeScriptTypes(source.replace(/^import\s[\s\S]*?;\s*/gm, '')), {
+    Deno: { env: { get: () => 'fixture-config' }, serve(fn) { handler = fn; } },
+    Request, Response, AbortSignal, buildQuotaAlert,
+    console: { error() {} },
+    createClient: () => ({ rpc(name, args) {
+      if (name === 'claim_monitor_email') {
+        const value = claimed ? null : item;
+        claimed = true;
+        return { maybeSingle: async () => ({ data: value, error: null }) };
+      }
+      assert.equal(name, 'finish_monitor_email');
+      finishes.push(args);
+      return Promise.resolve({ data: !finishLost, error: null });
+    } }),
+    fetch: async (url, options) => {
+      assert.equal(url, 'https://api.onesignal.com/notifications?c=email');
+      sends.push(JSON.parse(options.body));
+      return Response.json(rejected ? { errors: ['fixture provider failure'] } : { id: 'fixture-provider-id' }, { status: rejected ? 503 : 200 });
+    },
+  });
+  const response = await handler(new Request('https://fixture.invalid', {
+    method: 'POST', headers: secret ? { 'x-billing-worker-secret': 'fixture' } : {},
+  }));
+  return { response, sends, finishes };
+}
+
+for (const rule of ['asaas_pool_quota_warning', 'asaas_pool_quota_blocked']) {
+  test(`monitor worker sends the approved ${rule} email using the existing queue identity`, async () => {
+    const result = await dispatch(fixture(rule));
+    assert.equal(result.response.status, 200);
+    assert.equal(result.sends.length, 1);
+    assert.deepEqual(result.sends[0].email_to, ['suporte@comvaga.com.br']);
+    assert.equal(result.sends[0].idempotency_key, 'fixture-key');
+    assert.equal(result.sends[0].email_subject, buildQuotaAlert(fixture(rule)).subject);
+    assert.doesNotMatch(result.sends[0].email_subject + result.sends[0].email_body + result.sends[0].email_preheader, /[çÇãÃõÕ~]/);
+    assert.equal(result.finishes[0].p_claim_token, 'fixture-token');
+    assert.equal(result.finishes[0].p_provider_id, 'fixture-provider-id');
+  });
+}
+
+test('monitor worker keeps the existing messages for unrelated cases', async () => {
+  const result = await dispatch({ ...fixture('notification_error'), evidence: { event: '<fixture>' } });
+  assert.match(result.sends[0].email_subject, /Falha no envio de email de aviso/);
+  assert.match(result.sends[0].email_body, /&lt;fixture&gt;/);
+});
+
+test('monitor worker records a provider failure for the existing retry path', async () => {
+  const result = await dispatch(fixture('asaas_pool_quota_blocked'), { rejected: true });
+  assert.equal(result.response.status, 200);
+  assert.equal(result.finishes[0].p_provider_id, null);
+  assert.match(result.finishes[0].p_error, /onesignal_rejected_503/);
+});
+
+test('monitor worker does not report success after losing the delivery claim', async () => {
+  const result = await dispatch(fixture('asaas_pool_quota_blocked'), { finishLost: true });
+  assert.equal(result.response.status, 500);
+});
+
+test('monitor worker still rejects requests without the worker secret', async () => {
+  const result = await dispatch(fixture('asaas_pool_quota_warning'), { secret: false });
+  assert.equal(result.response.status, 401);
+  assert.equal(result.sends.length, 0);
+});

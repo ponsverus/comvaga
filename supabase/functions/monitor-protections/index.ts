@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2.118.0";
+import { buildQuotaAlert } from "./quota-alerts.ts";
 
 const SUPPORT_EMAIL = "suporte@comvaga.com.br";
 const RULE_LABELS: Record<string, string> = {
@@ -84,14 +85,15 @@ function hasErrors(errors: unknown): boolean {
 }
 async function sendAlert(item: Occurrence): Promise<string> {
   if (!item.email_idempotency_key) throw new Error('monitor_idempotency_key_missing');
+  const quotaAlert = buildQuotaAlert(item);
   const body = {
     app_id: requiredEnv("ONESIGNAL_APP_ID"),
     email_to: [SUPPORT_EMAIL],
-    email_subject: "[Comvaga] Salvaguarda requer conferência: " +
-      (RULE_LABELS[item.rule_code] || item.rule_code),
-    email_preheader: "Ocorrência " + item.occurrence_id,
+    email_subject: quotaAlert?.subject || ("[Comvaga] Salvaguarda requer conferência: " +
+      (RULE_LABELS[item.rule_code] || item.rule_code)),
+    email_preheader: (quotaAlert ? "Registro " : "Ocorrência ") + item.occurrence_id,
     email_body: "<pre style=\"font:14px/1.5 sans-serif;white-space:pre-wrap\">" +
-      escapeHtml(emailText(item)) + "</pre>",
+      escapeHtml(quotaAlert?.text || emailText(item)) + "</pre>",
     include_unsubscribed: true,
     disable_email_click_tracking: true,
     idempotency_key: item.email_idempotency_key,
