@@ -11,6 +11,7 @@ const beforeMonitor=(await db.query("SELECT rule_code FROM private.monitor_occur
 await db.exec('TRUNCATE public.auth_email_logs,private.monitor_occurrences');
 // Managed Auth grants TRIGGER/REFERENCES without transferring table ownership.
 await db.exec(`CREATE ROLE signup_test_auth_owner NOLOGIN; CREATE ROLE signup_test_migrator NOLOGIN;
+ ALTER SCHEMA auth OWNER TO signup_test_auth_owner;
  ALTER TABLE auth.users OWNER TO signup_test_auth_owner;
  GRANT USAGE ON SCHEMA auth,vault,net TO signup_test_migrator;
  GRANT SELECT ON vault.decrypted_secrets TO signup_test_migrator;
