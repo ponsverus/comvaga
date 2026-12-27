@@ -83,6 +83,7 @@ test('Vitrine pública: os dados iniciais e os dados da consulta usam as mesmas 
     name: 'Teste',
     business_group: 'classes',
     formatted_address: 'Rua A, 10 - Centro, Campinas, SP',
+    neighborhood: 'Centro',
     about: 'Atendimento personalizado.',
     street: 'Rua A',
     number: '10',
@@ -96,7 +97,7 @@ test('Vitrine pública: os dados iniciais e os dados da consulta usam as mesmas 
       availability: [{ day_of_week: 1, is_active: true, start_time: '09:00', end_time: '18:00' }],
     }],
   });
-  const snapshot = publicBusinessSnapshot(result);
+  const snapshot = publicBusinessSnapshot({ ...result, neighborhood: 'Legacy standalone field' });
   const document = {
     getElementById: () => ({
       getAttribute: () => 'application/json',
@@ -108,6 +109,9 @@ test('Vitrine pública: os dados iniciais e os dados da consulta usam as mesmas 
   assert.equal(snapshot.business_group, 'classes');
   assert.equal(snapshot.name, result.name);
   assert.equal(snapshot.formatted_address, result.formatted_address);
+  assert.ok(snapshot.formatted_address.includes('Centro'));
+  assert.equal(Object.hasOwn(result, 'neighborhood'), false);
+  assert.equal(Object.hasOwn(snapshot, 'neighborhood'), false);
   assert.equal(snapshot.preview_professionals[0].availability[0].start_time, '09:00');
   assert.deepEqual(snapshot.seo_services, [{ name: 'Corte', is_active: true }]);
 

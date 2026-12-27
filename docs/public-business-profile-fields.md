@@ -2,7 +2,8 @@
 
 Scope: `public.get_public_business_profile(text)`, its JavaScript mapper and
 snapshot, public server HTML, metadata/structured data, and client continuation.
-Inspected on 2026-12-26. No database contract was changed by this audit.
+Inspected on 2026-12-26. The redundant standalone neighborhood response field was
+subsequently removed as described below; the stored address is unchanged.
 
 ## Top-level fields
 
@@ -21,7 +22,6 @@ Inspected on 2026-12-26. No database contract was changed by this audit.
 | `announcement` | Visible announcement, once in initial server markup. |
 | `formatted_address` | Visible address, structured-data address eligibility and calendar export. |
 | `city`, `state`, `street`, `number`, `complement`, `zip_code` | Structured address; city is also used by automatic SEO metadata. |
-| `neighborhood` | Used inside SQL to produce `formatted_address`. The additional standalone JSON field is copied by the mapper/snapshot but has no separate downstream consumer in the current storefront/SEO code. It was retained rather than changing the database contract in this UI change. |
 | `meta_title`, `meta_description` | Explicit metadata overrides, not extra visible content sections. |
 | `preview_today_dow` | Correct weekday/highlighting in the preview professional cards. |
 | `preview_rating` | Visible business rating and subsequent client rating state. |
@@ -48,6 +48,11 @@ business, limited to active professionals with a user account. It sorts by
 effective price descending (valid offer or normal price), then name and ID.
 Snapshot/metadata normalization removes repeated names. This selection is
 separate from every professional's own service count.
+
+The business table's `neighborhood` remains part of the address calculation in
+SQL. The unused standalone JSON field was removed from the RPC, mapper and
+embedded snapshot; `formatted_address` still includes the neighborhood. The
+editable business address and its cache invalidation trigger are unchanged.
 
 No gallery or written review list is returned by this RPC. No new query,
 pagination, gallery/review section, cache trigger or database field was added.
