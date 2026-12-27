@@ -1,4 +1,4 @@
-import { buildMessages, uuidFromText } from '../../supabase/functions/_shared/auth-email-messages.ts';
+import { buildMessages, uuidFromText } from '../../supabase/functions/auth-email/messages.ts';
 import { authEmailLogRow } from '../../supabase/functions/_shared/auth-email-log.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';

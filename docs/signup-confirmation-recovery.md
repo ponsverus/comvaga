@@ -38,7 +38,7 @@ Existing JWT flags, crons and financial limits remain unchanged. The new worker 
 
 ## Validation
 
-Unit tests use the real worker, renderer, logger and transport with fake services. Guarded PostgreSQL tests cover atomicity, roles, stale claims, expiry, monitoring and two-session ownership. Native integration uses disposable Supabase Auth v2.200.0, PostgreSQL, the signed Edge hook and a local fake provider: passwords remain unchanged, native links confirm the original account, uncertain responses preserve identity, and deleted accounts stay deleted.
+Unit tests use the real worker, Auth renderer, logger and transport with fake services. Guarded PostgreSQL tests cover atomicity, roles, stale claims, expiry, monitoring and two-session ownership. Native integration uses disposable Supabase Auth v2.200.0, PostgreSQL, the signed Edge hook and a local fake provider: passwords remain unchanged, native links confirm the original account, uncertain responses preserve identity, and deleted accounts stay deleted.
 
 Existing notification SQL tests, frontend tests, lint, build and Edge type checks remain required. No artificial account or email is needed in production.
 

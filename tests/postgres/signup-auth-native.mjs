@@ -8,7 +8,7 @@ import { stripTypeScriptTypes } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { createPostgresClient } from './notification-test-client.mjs';
 import { processSignupConfirmations } from '../../supabase/functions/process-signup-confirmations/processor.ts';
-import { buildMessages, uuidFromText } from '../../supabase/functions/_shared/auth-email-messages.ts';
+import { buildMessages, uuidFromText } from '../../supabase/functions/auth-email/messages.ts';
 import { authEmailLogRow } from '../../supabase/functions/_shared/auth-email-log.ts';
 import { sendOneSignalEmail, OneSignalEmailError } from '../../supabase/functions/_shared/onesignal-email.ts';
 
@@ -92,6 +92,13 @@ try{
   user_metadata:{type:'client',name:'Fixture'},app_metadata:{comvaga_signup_confirmation:true}});
  assert.equal(r.status,200,JSON.stringify(r));const user=r.data.id;
  const hash=await scalar('SELECT encrypted_password FROM auth.users WHERE id=$1',[user]);
+ const duplicate=await native('/admin/users',{email,password:'Different-fixture-password-123',email_confirm:false,
+  user_metadata:{type:'client',name:'Different'},app_metadata:{comvaga_signup_confirmation:true}});
+ assert.notEqual(duplicate.status,200);
+ assert.equal(await scalar('SELECT count(*)::int FROM auth.users WHERE email=$1',[email]),1);
+ assert.equal(await scalar('SELECT encrypted_password FROM auth.users WHERE id=$1',[user]),hash);
+ console.log('PASS native pipeline: repeated signup preserves the existing account and password');
+
  const jobCount=await scalar('SELECT count(*)::int FROM private.signup_confirmation_jobs WHERE auth_user_id=$1',[user]);
  assert.equal(jobCount,1,JSON.stringify({jobCount,appMetadata:r.data.app_metadata,profile:await db.query('SELECT onboarding_status FROM public.users WHERE id=$1',[user])}));
  const result=await run();assert.equal(result.accepted,1);assert.equal(sends.length,1);
@@ -120,5 +127,15 @@ try{
  const before=sends.length;assert.deepEqual(await run(),{accepted:0,failed:0});assert.equal(sends.length,before);
  const resend=await native('/resend',{type:'signup',email:email3});assert.equal(resend.status,200);assert.equal(sends.length,before);
  console.log('PASS native pipeline: deletion removes pending work and native resend does not recreate the account');
+ for(const [partner,role,onboarding] of [[false,'owner','pending'],[true,'partner','completed']]){
+  const professional=await native('/admin/users',{email:'pipeline-prof-'+crypto.randomUUID()+'@invalid.example',password,email_confirm:false,
+   user_metadata:{type:'professional',name:'Fixture professional',partner_signup:partner},
+   app_metadata:{comvaga_signup_confirmation:true}});
+  assert.equal(professional.status,200);
+  const profile=(await db.query('SELECT professional_role,onboarding_status FROM public.users WHERE id=$1',[professional.data.id])).rows[0];
+  assert.deepEqual(profile,{professional_role:role,onboarding_status:onboarding});
+  assert.equal((await run()).accepted,1);
+ }
+ console.log('PASS native pipeline: owner and partner signups preserve their distinct onboarding and receive one confirmation');
  console.log('Native integration passed; provider requests stayed inside the local fake.');
 }finally{await new Promise(r=>server.close(r));await db.close();}

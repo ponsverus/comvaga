@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { processSignupConfirmations } from '../../supabase/functions/process-signup-confirmations/processor.ts';
-import { buildMessages } from '../../supabase/functions/_shared/auth-email-messages.ts';
+import { buildMessages } from '../../supabase/functions/auth-email/messages.ts';
 import { buildSignupConfirmationAlert } from '../../supabase/functions/monitor-protections/signup-alerts.ts';
 
 const user='00000000-0000-4000-8000-000000000001';

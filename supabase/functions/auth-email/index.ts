@@ -1,5 +1,5 @@
 import { authEmailLogRow, type AuthEmailLogInput, type AuthEmailLogInsert } from '../_shared/auth-email-log.ts';
-import { buildMessages, uuidFromText, type AuthHookPayload, type EmailMessage } from '../_shared/auth-email-messages.ts';
+import { buildMessages, uuidFromText, type AuthHookPayload, type EmailMessage } from './messages.ts';
 import { Webhook } from 'npm:standardwebhooks@1.0.0';
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { getCorsHeaders, jsonResponse } from '../_shared/cors.ts';
