@@ -39,7 +39,8 @@ type ProviderSendResult = {
 type ProviderSendError = Error & {
   httpStatus?: number;
   errorCode?: string;
-  providerFailure?: boolean;
+  sendFailure?: boolean;
+  internalFailure?: boolean;
 };
 
 type AuthEmailLogStatus = 'received' | 'sent' | 'provider_error' | 'internal_error';
@@ -480,14 +481,17 @@ async function sendWithOneSignal(message: EmailMessage, idempotencyKey: string):
     return { notificationId: result.id, httpStatus: result.httpStatus };
   } catch (error) {
     const providerError = error instanceof OneSignalEmailError ? error : null;
-    const code = providerError?.kind === 'timeout' ? 'onesignal_email_timeout'
+    const internalFailure = !providerError || providerError.kind === 'configuration';
+    const code = internalFailure ? providerErrorMessage(error, 'auth_email_failed')
+      : providerError?.kind === 'timeout' ? 'onesignal_email_timeout'
       : providerError?.kind === 'network' ? 'onesignal_fetch_failed'
         : providerError?.kind === 'invalid_response' ? 'onesignal_acceptance_missing'
           : providerError?.httpStatus ? `onesignal_email_failed_${providerError.httpStatus}` : 'onesignal_email_unavailable';
     const sendError = new Error(code) as ProviderSendError;
     sendError.errorCode = code;
     sendError.httpStatus = providerError?.httpStatus ?? undefined;
-    sendError.providerFailure = true;
+    sendError.sendFailure = true;
+    sendError.internalFailure = internalFailure;
     throw sendError;
   }
 }
@@ -553,7 +557,7 @@ Deno.serve(async (req) => {
           requestId,
           authUserId: userId,
           actionType: message.action,
-          status: 'provider_error',
+          status: sendError.internalFailure ? 'internal_error' : 'provider_error',
           email: message.to,
           httpStatus: sendError.httpStatus ?? null,
           errorCode: sendError.errorCode || providerErrorMessage(error, 'provider_error'),
@@ -569,7 +573,7 @@ Deno.serve(async (req) => {
     const message = providerErrorMessage(error, 'auth_email_failed');
     console.error('auth-email failed:', message);
 
-    if (!(error as ProviderSendError)?.providerFailure) {
+    if (!(error as ProviderSendError)?.sendFailure) {
       await writeAuthEmailLog({
         requestId,
         authUserId: userIdForLog,

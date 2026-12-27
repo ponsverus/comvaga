@@ -7,10 +7,10 @@ import { sendOneSignalEmail, OneSignalEmailError } from '../../supabase/function
 const source=await readFile(new URL('../../supabase/functions/auth-email/index.ts',import.meta.url),'utf8');
 const userId='00000000-0000-4000-8000-000000000001';
 
-function harness({reply={id:'provider'},signature=true}={}){
+function harness({reply={id:'provider'},signature=true,missingConfig=false}={}){
   let handler;const sends=[];const logs=[];
   const c={
-    Deno:{env:{get:name=>name==='SUPABASE_URL'?'https://fixture.invalid':'fixture-config'},serve:fn=>{handler=fn;}},
+    Deno:{env:{get:name=>name==='ONESIGNAL_API_KEY'&&missingConfig?'':name==='SUPABASE_URL'?'https://fixture.invalid':'fixture-config'},serve:fn=>{handler=fn;}},
     Request,Response,URL,Headers,Date,Intl,TextEncoder,crypto,console:{info(){},warn(){},error(){}},
     Webhook:class{verify(text){if(!signature)throw new Error('bad signature');return JSON.parse(text);}},
     createClient:()=>({from:()=>({insert:async row=>{logs.push(row);return{error:null};}})}),
@@ -55,6 +55,13 @@ test('Auth rejects a successful HTTP response without provider acceptance eviden
 test('Auth validates the signed hook before resolving or sending messages',async()=>{
   const h=harness({signature:false});assert.equal((await h.invoke('password_changed_notification')).status,401);
   assert.equal(h.sends.length,0);assert.equal(h.logs.length,0);
+});
+
+test('Auth retains internal-error classification for missing server credentials',async()=>{
+  const h=harness({missingConfig:true});assert.equal((await h.invoke('password_changed_notification')).status,500);
+  assert.equal(h.sends.length,0);assert.equal(h.logs.filter(x=>x.status==='provider_error').length,0);
+  assert.equal(h.logs.filter(x=>x.status==='internal_error').length,1);
+  assert.equal(h.logs.find(x=>x.status==='internal_error').error_code,'missing_onesignal_api_key');
 });
 
 test('Auth email-change messages remain separate for their distinct recipients',async()=>{
