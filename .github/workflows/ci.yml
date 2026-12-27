@@ -10,6 +10,35 @@ permissions:
   contents: read
 
 jobs:
+  notification-postgres:
+    name: PostgreSQL de notificações
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: comvaga_notifications_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/comvaga_notifications_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Ensure PostgreSQL client
+        run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+      - name: Test isolated delivery lifecycle and concurrency
+        run: node tests/postgres/notification-deliveries.mjs
+
   build-lint:
     name: Build e ESLint
     runs-on: ubuntu-latest

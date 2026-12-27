@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2.118.0";
 import { timingSafeTokenMatch } from '../_shared/security.ts';
+import { sendOneSignalEmail, OneSignalEmailError, type OneSignalEmail } from '../_shared/onesignal-email.ts';
 
 const ONESIGNAL_APP_ID = Deno.env.get('ONESIGNAL_APP_ID') ?? '';
 const ONESIGNAL_API_KEY = Deno.env.get('ONESIGNAL_API_KEY') ?? '';
@@ -74,58 +75,11 @@ type BookingData = {
   amountStr: string;
 };
 
-async function updateNotificationState(
-  supabase: ReturnType<typeof createClient>,
-  logId: string | null,
-  status: 'sent' | 'error',
-  options: { errorMsg?: string; event?: string; bookingId?: string } = {}
-) {
-  const { errorMsg, event, bookingId } = options;
-
-  if (logId) {
-    await supabase
-      .from('notifications_logs')
-      .update({
-        status,
-        ...(status === 'sent' ? { sent_at: new Date().toISOString() } : {}),
-        ...(errorMsg ? { error_msg: errorMsg } : {}),
-      })
-      .eq('id', logId);
-  }
-
-  if (status === 'sent' && event === 'reminder_30min' && bookingId) {
-    await supabase
-      .from('appointments')
-      .update({ reminder_sent: true })
-      .eq('id', bookingId)
-      .eq('reminder_sent', false);
-  }
-}
-
 async function getEmailByUserId(supabase: ReturnType<typeof createClient>, userId: string | null | undefined): Promise<string | null> {
   if (!userId) return null;
-  const { data } = await supabase.auth.admin.getUserById(userId);
-  return data?.user?.email ?? null;
-}
-
-async function sendEmail(to: string, subject: string, html: string): Promise<string | null> {
-  const res = await fetch('https://onesignal.com/api/v1/notifications', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': `Key ${ONESIGNAL_API_KEY}` },
-    body: JSON.stringify({ app_id: ONESIGNAL_APP_ID, email_subject: subject, email_body: html, include_email_tokens: [to] }),
-  });
-
-  if (!res.ok) return `onesignal_http_status:${res.status}`;
-
-  const result = await res.json().catch(() => null) as { id?: unknown; errors?: unknown } | null;
-  const errors = result?.errors;
-  if (errors != null && (typeof errors !== 'object' || Object.keys(errors).length > 0)) {
-    return 'onesignal_recipient_error';
-  }
-  if (typeof result?.id !== 'string' || !result.id.trim()) {
-    return 'onesignal_acceptance_missing';
-  }
-  return null;
+  const { data, error } = await supabase.auth.admin.getUserById(userId);
+  if (error || !data?.user?.email) throw new Error('notification_recipient_unavailable');
+  return data.user.email;
 }
 
 function tplNewBookingForProfessional(d: BookingData) {
@@ -177,117 +131,163 @@ function tplReminder(d: BookingData) {
   return { subject: `Lembrete: seu agendamento é em ${d.time} - ${d.dateBR}`, html: baseLayout('#3B82F6', 'Lembrete de agendamento', d.businessName, 'LEMBRETE', body) };
 }
 
-Deno.serve(async (req: Request) => {
-  const reqSecret = req.headers.get('x-webhook-secret') ?? '';
-  if (!WEBHOOK_SECRET || !(await timingSafeTokenMatch(reqSecret, WEBHOOK_SECRET))) return new Response('Unauthorized', { status: 401 });
+type Prepared = {
+  state: 'unprepared' | 'ready' | 'sent' | 'skipped';
+  deliveries: { id: string; status: string }[];
+  scheduled_date?: string;
+  scheduled_start_time?: string;
+};
 
-  let body: Record<string, unknown>;
-  try { body = await req.json(); }
-  catch { return new Response('bad json', { status: 400 }); }
+type RecipientMessage = { recipientKey: string; email: string; subject: string; html: string };
 
-  const record = (body.record ?? body) as Record<string, unknown>;
-  const logId = (body.log_id as string) ?? null;
-  const rawEvent = (body.event as string) ?? record.status as string;
-  const bookingId = record.id as string | undefined;
-
-  if (!bookingId) return new Response('missing id', { status: 400 });
-
-  const event = rawEvent === 'new_booking' ? 'scheduled' : rawEvent;
-  const validEvents = ['scheduled', 'canceled_by_client', 'canceled_by_professional', 'reminder_30min'];
-  const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
-
-  if (!event || !validEvents.includes(event)) {
-    await updateNotificationState(supabase, logId, 'error', { errorMsg: `invalid_event:${String(rawEvent ?? '')}`, event, bookingId });
-    return new Response('invalid event', { status: 200 });
-  }
-
+async function buildDeliveries(
+  supabase: ReturnType<typeof createClient>, bookingId: string, event: string, context: Prepared,
+): Promise<RecipientMessage[]> {
   const { data: ag, error } = await supabase
     .from('appointments')
     .select(`id, date, start_time, status, final_price, services (name, price, offer_price), professionals (id, name, user_id, business_id), client:clients!appointments_client_id_fkey (id, user_id, name), businesses (id, owner_id, name)`)
-    .eq('id', bookingId)
-    .single();
-
-  if (error || !ag) {
-    console.error('appointment not found:', error);
-    await updateNotificationState(supabase, logId, 'error', { errorMsg: `appointment not found: ${error?.message ?? 'null'}`, event, bookingId });
-    return new Response('not found', { status: 404 });
-  }
-
+    .eq('id', bookingId).single();
+  if (error || !ag) throw new Error('notification_appointment_unavailable');
   const professional = ag.professionals as Record<string, unknown>;
   const business = ag.businesses as Record<string, unknown>;
   const client = ag.client as Record<string, unknown>;
   const service = ag.services as Record<string, unknown>;
-
   const finalPrice = ag.final_price == null ? null : Number(ag.final_price);
   const effectivePrice = finalPrice != null && Number.isFinite(finalPrice)
-    ? finalPrice
-    : Number(service?.offer_price || service?.price || 0);
-
+    ? finalPrice : Number(service?.offer_price || service?.price || 0);
   const rawServiceName = (service?.name as string | null | undefined) ?? null;
-
   const d: BookingData = {
-    dateBR: formatDateBR(ag.date),
-    time: String(ag.start_time || '').slice(0, 5),
+    dateBR: formatDateBR(context.scheduled_date || ag.date),
+    time: String(context.scheduled_start_time || ag.start_time || '').slice(0, 5),
     clientName: (client?.name as string) || 'Cliente',
     professionalName: (professional?.name as string) || 'Profissional',
     serviceName: rawServiceName && rawServiceName.trim() ? rawServiceName.trim() : null,
-    businessName: (business?.name as string) || 'Negócio',
-    amountStr: formatBRL(effectivePrice),
+    businessName: (business?.name as string) || 'Negócio', amountStr: formatBRL(effectivePrice),
   };
-
   const profUserId = professional?.user_id as string | null;
   const ownerUserId = business?.owner_id as string;
   const clientUserId = client?.user_id as string | null;
   const isPartner = !!profUserId && profUserId !== ownerUserId;
-
-  const deliveries: { email: string; subject: string; html: string }[] = [];
-  const errors: string[] = [];
-
+  const deliveries: RecipientMessage[] = [];
   if (event === 'scheduled') {
     if (isPartner) {
       const partnerEmail = await getEmailByUserId(supabase, profUserId);
-      if (partnerEmail) deliveries.push({ email: partnerEmail, ...tplNewBookingForProfessional(d) });
+      if (partnerEmail) deliveries.push({ recipientKey: `professional:${profUserId}`, email: partnerEmail, ...tplNewBookingForProfessional(d) });
       const ownerEmail = await getEmailByUserId(supabase, ownerUserId);
-      if (ownerEmail) deliveries.push({ email: ownerEmail, ...tplNewBookingForOwner(d) });
+      if (ownerEmail) deliveries.push({ recipientKey: `owner:${ownerUserId}`, email: ownerEmail, ...tplNewBookingForOwner(d) });
     } else {
       const ownerEmail = await getEmailByUserId(supabase, ownerUserId);
-      if (ownerEmail) deliveries.push({ email: ownerEmail, ...tplNewBookingForProfessional(d) });
+      if (ownerEmail) deliveries.push({ recipientKey: `owner:${ownerUserId}`, email: ownerEmail, ...tplNewBookingForProfessional(d) });
     }
   } else if (event === 'canceled_by_client') {
     if (isPartner) {
       const partnerEmail = await getEmailByUserId(supabase, profUserId);
-      if (partnerEmail) deliveries.push({ email: partnerEmail, ...tplCanceledByClientForProfessional(d) });
+      if (partnerEmail) deliveries.push({ recipientKey: `professional:${profUserId}`, email: partnerEmail, ...tplCanceledByClientForProfessional(d) });
     } else {
       const ownerEmail = await getEmailByUserId(supabase, ownerUserId);
-      if (ownerEmail) deliveries.push({ email: ownerEmail, ...tplCanceledByClientForProfessional(d) });
+      if (ownerEmail) deliveries.push({ recipientKey: `owner:${ownerUserId}`, email: ownerEmail, ...tplCanceledByClientForProfessional(d) });
     }
-  } else if (event === 'canceled_by_professional') {
-    const tpl = tplCanceledByProfessional(d);
+  } else if (event === 'canceled_by_professional' || event === 'reminder_30min') {
     const clientEmail = await getEmailByUserId(supabase, clientUserId);
-    if (clientEmail) deliveries.push({ email: clientEmail, ...tpl });
-  } else if (event === 'reminder_30min') {
-    const tpl = tplReminder(d);
-    const clientEmail = await getEmailByUserId(supabase, clientUserId);
-    if (clientEmail) deliveries.push({ email: clientEmail, ...tpl });
+    if (clientEmail) deliveries.push({ recipientKey: `client:${clientUserId}`, email: clientEmail,
+      ...(event === 'reminder_30min' ? tplReminder(d) : tplCanceledByProfessional(d)) });
   }
+  return deliveries;
+}
 
-  if (deliveries.length === 0) {
-    console.warn('no recipient resolved', bookingId, event);
-    await updateNotificationState(supabase, logId, 'error', { errorMsg: 'no_recipient_email', event, bookingId });
-    return new Response('no recipient', { status: 200 });
+Deno.serve(async (req: Request) => {
+  const reqSecret = req.headers.get('x-webhook-secret') ?? '';
+  if (!WEBHOOK_SECRET || !(await timingSafeTokenMatch(reqSecret, WEBHOOK_SECRET))) return new Response('Unauthorized', { status: 401 });
+  if (req.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
+  let body: Record<string, unknown>;
+  try { body = await req.json(); } catch { return new Response('bad json', { status: 400 }); }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return new Response('bad json', { status: 400 });
+  const record = (body.record ?? body) as Record<string, unknown>;
+  if (!record || typeof record !== 'object' || Array.isArray(record)) return new Response('bad record', { status: 400 });
+  const logId = typeof body.log_id === 'string' ? body.log_id : '';
+  const bookingId = typeof record.id === 'string' ? record.id : '';
+  const rawEvent = typeof body.event === 'string' ? body.event : record.status;
+  const event = rawEvent === 'new_booking' ? 'scheduled' : rawEvent;
+  if (!logId || !bookingId || typeof event !== 'string'
+    || !['scheduled','canceled_by_client','canceled_by_professional','reminder_30min'].includes(event)) {
+    return new Response('invalid notification identity', { status: 400 });
   }
-
-  for (const delivery of deliveries) {
-    const error = await sendEmail(delivery.email, delivery.subject, delivery.html);
-    if (error) errors.push(error);
+  const deadline = Date.now() + 35000;
+  const remaining = () => {
+    const budget = deadline - Date.now();
+    if (budget <= 0) throw new Error('notification_dispatch_timeout');
+    return Math.min(8000, budget);
+  };
+  const supabase = createClient(SUPABASE_URL, SERVICE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: (input, init) => {
+      const timeout = AbortSignal.timeout(remaining());
+      return fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout });
+    } },
+  });
+  let validLog = false;
+  try {
+    const prepare = async (deliveries: unknown = null): Promise<Prepared> => {
+      const { data, error } = await supabase.rpc('prepare_notification_deliveries', {
+        p_log_id: logId, p_appointment_id: bookingId, p_event: event, p_deliveries: deliveries,
+      });
+      if (error || !data || !Array.isArray(data.deliveries)
+        || !['unprepared','ready','sent','skipped'].includes(data.state)) throw new Error('notification_prepare_failed');
+      return data as Prepared;
+    };
+    let context = await prepare();
+    validLog = true;
+    if (context.state === 'sent') return Response.json({ ok: true, provider_accepted: true, event, deliveries: 0 });
+    if (context.state === 'skipped') return Response.json({ ok: true, provider_accepted: false, skipped: true, event, deliveries: 0 });
+    if (context.state === 'unprepared') {
+      const recipients = await buildDeliveries(supabase, bookingId, event, context);
+      if (!recipients.length) throw new Error('no_recipient_email');
+      context = await prepare(recipients.map(d => ({ recipient_key: d.recipientKey, message: {
+        to: d.email, subject: d.subject, html: d.html,
+        includeUnsubscribed: false, disableClickTracking: false,
+      } })));
+    }
+    for (const delivery of context.deliveries) {
+      if (delivery.status === 'accepted') continue;
+      remaining();
+      const { data: claim, error: claimError } = await supabase.rpc('claim_notification_delivery', { p_delivery_id: delivery.id });
+      if (claimError) throw new Error('notification_claim_failed');
+      if (!claim) continue;
+      let providerId: string | null = null;
+      let sendError: string | null = null;
+      let retryAfter: number | null = null;
+      try {
+        const result = await sendOneSignalEmail(claim.message as OneSignalEmail, {
+          appId: ONESIGNAL_APP_ID, apiKey: ONESIGNAL_API_KEY,
+          idempotencyKey: claim.idempotency_key, timeoutMs: remaining(),
+        });
+        providerId = result.id;
+      } catch (error) {
+        sendError = error instanceof OneSignalEmailError ? error.message : 'notification_send_failed';
+        retryAfter = error instanceof OneSignalEmailError && error.retryAfterSeconds !== null
+          ? Math.min(2505600, error.retryAfterSeconds) : null;
+      }
+      const { data: finished, error: finishError } = await supabase.rpc('finish_notification_delivery', {
+        p_delivery_id: delivery.id, p_claim_token: claim.claim_token, p_provider_id: providerId,
+        p_error: sendError, p_retry_after_seconds: retryAfter,
+      });
+      if (finishError || finished !== true) throw new Error('notification_finish_failed');
+    }
+    const { data: result, error } = await supabase.rpc('reconcile_notification_dispatch', { p_log_id: logId });
+    if (error || !result) throw new Error('notification_reconciliation_failed');
+    return Response.json({ ok: result.provider_accepted === true, provider_accepted: result.provider_accepted === true,
+      ...(result.state === 'skipped' ? { skipped: true } : {}), event, deliveries: result.deliveries });
+  } catch (error) {
+    const code = error instanceof Error ? error.message : 'notification_dispatch_failed';
+    console.error('notification dispatch failed:', code);
+    if (validLog) {
+      try {
+        const { error: updateError } = await supabase.from('notifications_logs')
+          .update({ status: 'error', error_msg: code }).eq('id', logId).eq('appointment_id', bookingId)
+          .neq('status', 'sent').neq('status', 'skipped');
+        if (updateError) console.error('notification error state could not be saved');
+      } catch { console.error('notification error state could not be saved'); }
+    }
+    return Response.json({ ok: false, provider_accepted: false, error: 'notification_dispatch_failed' }, { status: 500 });
   }
-
-  const providerAccepted = errors.length === 0;
-  if (providerAccepted) {
-    await updateNotificationState(supabase, logId, 'sent', { event, bookingId });
-  } else {
-    await updateNotificationState(supabase, logId, 'error', { errorMsg: errors.join(' | '), event, bookingId });
-  }
-
-  return Response.json({ ok: providerAccepted, provider_accepted: providerAccepted, event, deliveries: deliveries.length });
 });

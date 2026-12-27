@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2.118.0";
 import { buildQuotaAlert } from "./quota-alerts.ts";
+import { sendOneSignalEmail } from "../_shared/onesignal-email.ts";
 
 const SUPPORT_EMAIL = "suporte@comvaga.com.br";
 const RULE_LABELS: Record<string, string> = {
@@ -76,43 +77,22 @@ function errorMessage(error: unknown): string {
   }
   return String(error);
 }
-function hasErrors(errors: unknown): boolean {
-  if (!errors) return false;
-  if (Array.isArray(errors)) return errors.length > 0;
-  if (typeof errors === "string") return errors.trim().length > 0;
-  if (typeof errors === "object") return Object.keys(errors).length > 0;
-  return Boolean(errors);
-}
 async function sendAlert(item: Occurrence): Promise<string> {
   if (!item.email_idempotency_key) throw new Error('monitor_idempotency_key_missing');
   const quotaAlert = buildQuotaAlert(item);
-  const body = {
-    app_id: requiredEnv("ONESIGNAL_APP_ID"),
-    email_to: [SUPPORT_EMAIL],
-    email_subject: quotaAlert?.subject || ("[Comvaga] Salvaguarda requer conferência: " +
+  const result = await sendOneSignalEmail({
+    to: SUPPORT_EMAIL,
+    subject: quotaAlert?.subject || ("[Comvaga] Salvaguarda requer conferência: " +
       (RULE_LABELS[item.rule_code] || item.rule_code)),
-    email_preheader: (quotaAlert ? "Registro " : "Ocorrência ") + item.occurrence_id,
-    email_body: "<pre style=\"font:14px/1.5 sans-serif;white-space:pre-wrap\">" +
+    preheader: (quotaAlert ? "Registro " : "Ocorrência ") + item.occurrence_id,
+    html: "<pre style=\"font:14px/1.5 sans-serif;white-space:pre-wrap\">" +
       escapeHtml(quotaAlert?.text || emailText(item)) + "</pre>",
-    include_unsubscribed: true,
-    disable_email_click_tracking: true,
-    idempotency_key: item.email_idempotency_key,
-  };
-  const response = await fetch("https://api.onesignal.com/notifications?c=email", {
-    method: "POST",
-    headers: {
-      accept: "application/json",
-      authorization: "Key " + requiredEnv("ONESIGNAL_API_KEY"),
-      "content-type": "application/json",
-    },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(10000),
+    includeUnsubscribed: true,
+    disableClickTracking: true,
+  }, {
+    appId: requiredEnv("ONESIGNAL_APP_ID"), apiKey: requiredEnv("ONESIGNAL_API_KEY"),
+    idempotencyKey: item.email_idempotency_key, timeoutMs: 10000,
   });
-  const result = await response.json().catch(() => ({})) as Record<string, unknown>;
-  if (!response.ok || hasErrors(result.errors) || typeof result.id !== "string" || !result.id) {
-    throw new Error("onesignal_rejected_" + response.status + ": " +
-      JSON.stringify(result.errors || result).slice(0, 300));
-  }
   return result.id;
 }
 Deno.serve(async (request) => {
