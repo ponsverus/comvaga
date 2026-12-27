@@ -45,3 +45,5 @@ Existing notification SQL tests, frontend tests, lint, build and Edge type check
 Unused preparation can be renewed if native Auth rolled back its token update or if the link expired before any provider attempt. Once send_started_at is set, content/key replacement is prohibited; expiry or native token replacement stops that work instead of issuing an unsolicited replacement message.
 
 Supabase grants the project role TRIGGER and REFERENCES on auth.users but retains its ownership. The Auth trigger is documented on private.enqueue_signup_confirmation; COMMENT ON TRIGGER on that managed table requires the Auth owner. The SQL tests apply the expansion under a non-superuser role with equivalent Auth permissions.
+
+Native integration also runs GoTrue with a non-superuser Auth schema owner, so cross-schema trigger execution is tested separately from the worker service connection.
