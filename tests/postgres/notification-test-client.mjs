@@ -9,10 +9,10 @@ function literal(value){
   return "'"+String(value).replace(/'/g,"''")+"'";
 }
 
-export function createPostgresClient(){
+export function createPostgresClient(prefix='comvaga_notifications_test'){
   const url=process.env.TEST_DATABASE_URL;
-  if(!url||!/^comvaga_notifications_test(?:_[a-z0-9]+)?$/.test(new URL(url).pathname.slice(1))){
-    throw new Error('TEST_DATABASE_URL must name an isolated comvaga_notifications_test database');
+  if(!['comvaga_notifications_test','comvaga_signup_test'].includes(prefix)||!url||!new RegExp('^'+prefix+'(?:_[a-z0-9]+)?$').test(new URL(url).pathname.slice(1))){
+    throw new Error('TEST_DATABASE_URL must name the required isolated '+prefix+' database');
   }
   const args=[url,'-X','-qAt','-v','ON_ERROR_STOP=1'];
   const sql=(statement,values=[])=>statement.replace(/\$(\d+)/g,(_m,n)=>literal(values[Number(n)-1]));

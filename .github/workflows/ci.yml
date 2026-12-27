@@ -10,6 +10,86 @@ permissions:
   contents: read
 
 jobs:
+  email-types:
+    name: Tipos das Edges de email
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check deployed email entrypoints
+        run: deno check --node-modules-dir=auto supabase/functions/auth-email/index.ts supabase/functions/signup/index.ts supabase/functions/monitor-protections/index.ts supabase/functions/process-signup-confirmations/index.ts
+
+
+  signup-postgres:
+    name: Cadastro e Auth isolados
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture-local
+          POSTGRES_DB: comvaga_signup_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:fixture-local@127.0.0.1:5432/comvaga_signup_test
+      PGPASSWORD: fixture-local
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Ensure PostgreSQL client
+        run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+      - name: Test signup SQL and concurrent ownership
+        run: node tests/postgres/signup-confirmations.mjs
+      - name: Start disposable native Auth with a local email hook
+        run: |
+          psql "$TEST_DATABASE_URL" -c "CREATE ROLE signup_auth_test_owner LOGIN PASSWORD 'fixture-local' NOSUPERUSER"
+          psql "$TEST_DATABASE_URL" -c 'CREATE DATABASE comvaga_signup_test_native'
+          psql "$TEST_DATABASE_URL" -c 'GRANT CREATE ON DATABASE comvaga_signup_test_native TO signup_auth_test_owner'
+          psql postgres://postgres:fixture-local@127.0.0.1:5432/comvaga_signup_test_native -c 'CREATE SCHEMA auth AUTHORIZATION signup_auth_test_owner; GRANT USAGE ON SCHEMA public TO signup_auth_test_owner'
+          docker run -d --name signup-auth --network host \
+            -e GOTRUE_SITE_URL=http://localhost:3000 \
+            -e API_EXTERNAL_URL=http://127.0.0.1:19999 \
+            -e GOTRUE_API_HOST=127.0.0.1 -e PORT=19999 \
+            -e GOTRUE_DB_DRIVER=postgres \
+            -e DATABASE_URL='postgres://signup_auth_test_owner:fixture-local@127.0.0.1:5432/comvaga_signup_test_native?search_path=auth' \
+            -e GOTRUE_JWT_SECRET=fixture-only-local-jwt-secret-at-least-32-bytes \
+            -e GOTRUE_JWT_ADMIN_ROLES=service_role \
+            -e GOTRUE_EXTERNAL_EMAIL_ENABLED=true -e GOTRUE_MAILER_AUTOCONFIRM=false \
+            -e GOTRUE_HOOK_SEND_EMAIL_ENABLED=true \
+            -e GOTRUE_HOOK_SEND_EMAIL_URI=http://127.0.0.1:11026 \
+            -e GOTRUE_HOOK_SEND_EMAIL_SECRETS='v1,whsec_Zml4dHVyZS1zaWduaW5nLXNlY3JldA==' \
+            -e GOTRUE_SMTP_MAX_FREQUENCY=1s -e GOTRUE_MAILER_OTP_EXP=600 \
+            supabase/gotrue:v2.200.0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:19999/health; then exit 0; fi
+            sleep 1
+          done
+          docker logs signup-auth
+          exit 1
+      - name: Test native Auth, the real hook and uncertain provider responses
+        env:
+          TEST_DATABASE_URL: postgres://postgres:fixture-local@127.0.0.1:5432/comvaga_signup_test_native
+          TEST_AUTH_URL: http://127.0.0.1:19999
+        run: node tests/postgres/signup-auth-native.mjs
+      - name: Native Auth logs on failure
+        if: failure()
+        run: docker logs --tail 80 signup-auth || true
+      - name: Stop native Auth
+        if: always()
+        run: docker rm -f signup-auth || true
+
   notification-postgres:
     name: PostgreSQL de notificações
     runs-on: ubuntu-latest

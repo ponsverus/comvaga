@@ -1,3 +1,4 @@
+import { buildSignupConfirmationAlert } from '../../supabase/functions/monitor-protections/signup-alerts.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -29,7 +30,7 @@ async function dispatch(item, { rejected = false, finishLost = false, secret = t
   };
   vm.runInNewContext(stripTypeScriptTypes(source.replace(/^import\s[\s\S]*?;\s*/gm, '')), {
     Deno: { env: { get: () => 'fixture-config' }, serve(fn) { handler = fn; } },
-    Request, Response, AbortSignal, buildQuotaAlert,
+    Request, Response, AbortSignal, buildQuotaAlert,buildSignupConfirmationAlert,
     sendOneSignalEmail: (message, options) => sendOneSignalEmail(message, options, fetcher),
     console: { error() {} },
     createClient: () => ({ rpc(name, args) {
