@@ -303,3 +303,54 @@ ALTER TABLE public.users ADD CONSTRAINT users_professional_onboarding_flow_check
 ALTER TABLE public.users ADD CONSTRAINT users_professional_role_type_check CHECK ((((type = 'professional'::app_user_type) AND (professional_role IS NOT NULL) AND (professional_role = ANY (ARRAY['owner'::text, 'partner'::text]))) OR ((type <> 'professional'::app_user_type) AND (professional_role IS NULL))));
 ALTER TABLE public.users ADD CONSTRAINT users_professional_role_value_check CHECK (((professional_role IS NULL) OR (professional_role = ANY (ARRAY['owner'::text, 'partner'::text]))));
 ALTER TABLE public.users ADD CONSTRAINT users_username_format_check CHECK (((username IS NULL) OR private.is_valid_username(username)));
+
+CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  v_type public.app_user_type;
+  v_onboarding_status text;
+  v_onboarding_flow text;
+  v_professional_role text;
+  v_partner_signup boolean;
+  v_name text;
+  v_username text;
+begin
+  v_type := coalesce((new.raw_user_meta_data->>'type')::public.app_user_type, 'client');
+  v_partner_signup := lower(trim(coalesce(new.raw_user_meta_data->>'partner_signup', ''))) in ('true', '1', 'yes', 'sim');
+  v_onboarding_status := case
+    when v_type = 'professional' and v_partner_signup then 'completed'
+    when v_type = 'professional' then 'pending'
+    else 'completed'
+  end;
+  v_onboarding_flow := case
+    when v_type = 'professional' and v_partner_signup then null
+    when v_type = 'professional' then 'owner'
+    else null
+  end;
+  v_professional_role := case
+    when v_type = 'professional' and v_partner_signup then 'partner'
+    when v_type = 'professional' then 'owner'
+    else null
+  end;
+  v_name := coalesce(nullif(trim(new.raw_user_meta_data->>'name'), ''), 'Sem nome');
+
+  v_username := private.claim_signup_username(new.raw_user_meta_data->>'signup_username',new.email);
+
+  insert into public.users (id, name, type, onboarding_status, professional_onboarding_flow, professional_role, username)
+  values (new.id, v_name, v_type, v_onboarding_status, v_onboarding_flow, v_professional_role, v_username)
+  on conflict (id) do update
+    set name = excluded.name,
+        type = public.users.type,
+        onboarding_status = public.users.onboarding_status,
+        professional_onboarding_flow = public.users.professional_onboarding_flow,
+        professional_role = public.users.professional_role,
+        updated_at = now();
+
+  return new;
+end;
+$function$
+;

@@ -1,6 +1,6 @@
 # Initial signup confirmation recovery
 
-The existing Auth insert trigger creates one private signup_confirmation_jobs row in the same transaction as a NEW trusted signup account. Account/profile creation rolls back if registration fails. Only the signup Edge sets the app_metadata enrollment marker; historical accounts are never enrolled. Onboarding rules and passwords are unchanged.
+A dedicated Auth metadata trigger creates one private signup_confirmation_jobs row in the same transaction as a NEW trusted signup account. Native admin creation writes app_metadata after its insert, within that transaction; the existing profile/onboarding trigger is unchanged. Account/profile creation rolls back if registration fails. Only the signup Edge sets the app_metadata enrollment marker; historical accounts are never enrolled. Onboarding rules and passwords are unchanged.
 
 ## Processing
 

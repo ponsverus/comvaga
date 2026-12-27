@@ -170,7 +170,8 @@ Deno.serve(async (req) => {
     actionForLog = action;
     // Persist initial signup work before acknowledging the native Auth transaction.
     // All other Auth actions retain their existing direct delivery behavior.
-    if (action === 'signup' && messages.length === 1 && messages[0].dedupeKey) {
+    const nativeTokenHash = messages[0]?.dedupeKey;
+    if (action === 'signup' && messages.length === 1 && nativeTokenHash) {
       const admin = getSupabaseAdmin();
       if (!admin) throw new Error('signup_confirmation_storage_unavailable');
       const message = messages[0];
@@ -180,8 +181,8 @@ Deno.serve(async (req) => {
         p_user_id: userId,
         p_message: { to: message.to, subject: message.subject, html: message.html, preheader: message.preheader,
           includeUnsubscribed: true, disableClickTracking: true },
-        p_native_token_hash: message.dedupeKey,
-        p_idempotency_key: await uuidFromText(`${userId}:${action}:0:${message.dedupeKey}`),
+        p_native_token_hash: nativeTokenHash,
+        p_idempotency_key: await uuidFromText(`${userId}:${action}:0:${nativeTokenHash}`),
         p_generated_at: generatedAt.toISOString(),
       });
       if (error) throw new Error('signup_confirmation_storage_unavailable');

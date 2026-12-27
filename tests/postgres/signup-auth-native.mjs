@@ -92,6 +92,8 @@ try{
   user_metadata:{type:'client',name:'Fixture'},app_metadata:{comvaga_signup_confirmation:true}});
  assert.equal(r.status,200,JSON.stringify(r));const user=r.data.id;
  const hash=await scalar('SELECT encrypted_password FROM auth.users WHERE id=$1',[user]);
+ const jobCount=await scalar('SELECT count(*)::int FROM private.signup_confirmation_jobs WHERE auth_user_id=$1',[user]);
+ assert.equal(jobCount,1,JSON.stringify({jobCount,appMetadata:r.data.app_metadata,profile:await db.query('SELECT onboarding_status FROM public.users WHERE id=$1',[user])}));
  const result=await run();assert.equal(result.accepted,1);assert.equal(sends.length,1);
  assert.equal(await scalar('SELECT encrypted_password FROM auth.users WHERE id=$1',[user]),hash);
  assert.equal(await scalar('SELECT status FROM private.signup_confirmation_jobs WHERE auth_user_id=$1',[user]),'accepted');

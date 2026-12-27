@@ -244,62 +244,23 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-declare
-  v_type public.app_user_type;
-  v_onboarding_status text;
-  v_onboarding_flow text;
-  v_professional_role text;
-  v_partner_signup boolean;
-  v_name text;
-  v_username text;
-begin
-  v_type := coalesce((new.raw_user_meta_data->>'type')::public.app_user_type, 'client');
-  v_partner_signup := lower(trim(coalesce(new.raw_user_meta_data->>'partner_signup', ''))) in ('true', '1', 'yes', 'sim');
-  v_onboarding_status := case
-    when v_type = 'professional' and v_partner_signup then 'completed'
-    when v_type = 'professional' then 'pending'
-    else 'completed'
-  end;
-  v_onboarding_flow := case
-    when v_type = 'professional' and v_partner_signup then null
-    when v_type = 'professional' then 'owner'
-    else null
-  end;
-  v_professional_role := case
-    when v_type = 'professional' and v_partner_signup then 'partner'
-    when v_type = 'professional' then 'owner'
-    else null
-  end;
-  v_name := coalesce(nullif(trim(new.raw_user_meta_data->>'name'), ''), 'Sem nome');
-
-  v_username := private.claim_signup_username(new.raw_user_meta_data->>'signup_username',new.email);
-
-  insert into public.users (id, name, type, onboarding_status, professional_onboarding_flow, professional_role, username)
-  values (new.id, v_name, v_type, v_onboarding_status, v_onboarding_flow, v_professional_role, v_username)
-  on conflict (id) do update
-    set name = excluded.name,
-        type = public.users.type,
-        onboarding_status = public.users.onboarding_status,
-        professional_onboarding_flow = public.users.professional_onboarding_flow,
-        professional_role = public.users.professional_role,
-        updated_at = now();
-
-  -- Only the server's trusted app metadata enrolls new accounts.
-  if new.email_confirmed_at is null and nullif(new.email,'') is not null
-    and new.raw_app_meta_data->>'comvaga_signup_confirmation' = 'true' then
-    insert into private.signup_confirmation_jobs(auth_user_id,email_key)
-    values(new.id,md5(lower(btrim(new.email)))) on conflict(auth_user_id) do nothing;
-  end if;
-  return new;
-end;
-$function$
-;
+CREATE OR REPLACE FUNCTION private.enqueue_signup_confirmation()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $function$
+BEGIN
+ IF TG_OP='UPDATE' AND OLD.raw_app_meta_data->>'comvaga_signup_confirmation'='true' THEN RETURN NEW; END IF;
+ IF NEW.email_confirmed_at IS NULL AND NEW.deleted_at IS NULL AND nullif(NEW.email,'') IS NOT NULL
+  AND NEW.raw_app_meta_data->>'comvaga_signup_confirmation'='true' THEN
+  INSERT INTO private.signup_confirmation_jobs(auth_user_id,email_key)
+  VALUES(NEW.id,md5(lower(btrim(NEW.email)))) ON CONFLICT(auth_user_id) DO NOTHING;
+ END IF;
+ RETURN NEW;
+END;
+$function$;
+CREATE TRIGGER on_auth_user_signup_confirmation AFTER INSERT OR UPDATE OF raw_app_meta_data ON auth.users
+ FOR EACH ROW EXECUTE FUNCTION private.enqueue_signup_confirmation();
+REVOKE ALL ON FUNCTION private.enqueue_signup_confirmation() FROM PUBLIC,anon,authenticated,service_role;
+COMMENT ON FUNCTION private.enqueue_signup_confirmation() IS 'Enqueues initial confirmation when trusted app metadata first opts the account in. Native admin creation updates that metadata inside its account creation transaction; no network call or historical backfill occurs.';
+COMMENT ON TRIGGER on_auth_user_signup_confirmation ON auth.users IS 'Records durable initial confirmation work without changing the existing profile and onboarding trigger.';
 
 CREATE OR REPLACE FUNCTION private.capture_monitor_source_error()
  RETURNS trigger
@@ -605,7 +566,6 @@ COMMENT ON INDEX private.signup_confirmation_jobs_due_idx IS 'Finds due pending 
 COMMENT ON INDEX private.signup_confirmation_jobs_lease_idx IS 'Finds expired processing leases.';
 COMMENT ON POLICY signup_confirmation_jobs_admin ON private.signup_confirmation_jobs IS 'Direct maintenance is limited to postgres; application workers use service-only functions.';
 COMMENT ON TRIGGER capture_signup_confirmation_failure ON private.signup_confirmation_jobs IS 'Registers terminal delivery failures with the existing administrative central.';
-COMMENT ON FUNCTION public.handle_new_auth_user() IS 'Preserves existing profile, username and onboarding rules; trusted new signup accounts receive an initial confirmation outbox job in the same transaction.';
 COMMENT ON FUNCTION private.capture_monitor_source_error() IS 'Captures existing failures; queued signup email attempts use their own job case instead of one central case per provider retry.';
 COMMENT ON FUNCTION private.monitor_active_signals() IS 'Reads existing monitoring signals plus failed or overdue initial confirmation jobs, without treating unconfirmed accounts themselves as failed email sends.';
 COMMENT ON FUNCTION private.cleanup_logs_and_rate_limits() IS 'Preserves established retention policies and also removes terminal signup confirmation jobs after thirty days.';

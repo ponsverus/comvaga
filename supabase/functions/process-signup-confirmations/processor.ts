@@ -1,11 +1,11 @@
-import { authEmailLogRow, type AuthEmailLogInput } from '../_shared/auth-email-log.ts';
+import { authEmailLogRow, type AuthEmailLogInput, type AuthEmailLogInsert } from '../_shared/auth-email-log.ts';
 import { sendOneSignalEmail, OneSignalEmailError, type OneSignalEmail } from '../_shared/onesignal-email.ts';
 
 type Reply = { data: unknown; error: { message?: string; code?: string } | null };
 type Admin = {
  rpc: (name: string, args: Record<string, unknown>) => PromiseLike<Reply>;
  auth: { resend: (args: { type: 'signup'; email: string; options: { emailRedirectTo: string } }) => PromiseLike<{ error: unknown }> };
- from: (table: string) => { insert: (row: unknown) => PromiseLike<{ error: unknown }> };
+ from: (table: string) => { insert: (row: AuthEmailLogInsert) => PromiseLike<{ error: unknown }> };
 };
 type Job = { id: string; user_id: string; email: string; claim_token: string; has_message: boolean };
 type Options = { appId: string; apiKey: string; fetcher?: typeof fetch };
