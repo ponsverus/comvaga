@@ -1,6 +1,7 @@
 import { Webhook } from 'npm:standardwebhooks@1.0.0';
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { getCorsHeaders, jsonResponse } from '../_shared/cors.ts';
+import { sendOneSignalEmail, OneSignalEmailError } from '../_shared/onesignal-email.ts';
 
 type AuthHookPayload = {
   user?: {
@@ -31,13 +32,14 @@ type EmailMessage = {
   dedupeKey?: string;
 };
 type ProviderSendResult = {
-  notificationId: string | null;
+  notificationId: string;
   httpStatus: number;
 };
 
 type ProviderSendError = Error & {
   httpStatus?: number;
   errorCode?: string;
+  providerFailure?: boolean;
 };
 
 type AuthEmailLogStatus = 'received' | 'sent' | 'provider_error' | 'internal_error';
@@ -86,7 +88,6 @@ type AuthEmailLogInput = {
   metadata?: Record<string, JsonValue>;
 };
 
-const ONESIGNAL_EMAIL_ENDPOINT = 'https://api.onesignal.com/notifications?c=email';
 const ONESIGNAL_REQUEST_TIMEOUT_MS = 4000;
 const DEFAULT_FROM_NAME = 'Comvaga';
 
@@ -112,13 +113,6 @@ function isEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-function hasProviderErrors(errors: unknown) {
-  if (!errors) return false;
-  if (Array.isArray(errors)) return errors.length > 0;
-  if (typeof errors === 'string') return errors.trim().length > 0;
-  if (typeof errors === 'object') return Object.keys(errors).length > 0;
-  return Boolean(errors);
-}
 function normalizeEmail(value: string) {
   return value.trim().toLowerCase();
 }
@@ -283,7 +277,7 @@ function notificationHtml(title: string, body: string) {
 }
 
 function withDedupe(message: EmailMessage, value: string) {
-  return { ...message, dedupeKey: value || crypto.randomUUID() };
+  return { ...message, dedupeKey: value || undefined };
 }
 
 async function uuidFromText(value: string) {
@@ -474,84 +468,28 @@ function buildMessages(payload: AuthHookPayload) {
 }
 
 async function sendWithOneSignal(message: EmailMessage, idempotencyKey: string): Promise<ProviderSendResult> {
-  const appId = requiredEnv('ONESIGNAL_APP_ID');
-  const apiKey = requiredEnv('ONESIGNAL_API_KEY');
-
-  if (!isEmail(message.to)) throw new Error('invalid_recipient_email');
-
-  const body = {
-    app_id: appId,
-    email_to: [message.to],
-    email_subject: message.subject,
-    email_preheader: message.preheader,
-    email_body: message.html,
-    include_unsubscribed: true,
-    disable_email_click_tracking: true,
-    idempotency_key: idempotencyKey,
-  };
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), ONESIGNAL_REQUEST_TIMEOUT_MS);
-  let response: Response;
-
   try {
-    response = await fetch(ONESIGNAL_EMAIL_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        accept: 'application/json',
-        authorization: `Key ${apiKey}`,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify(body),
-      signal: controller.signal,
+    if (!isEmail(message.to)) throw new OneSignalEmailError('configuration');
+    const result = await sendOneSignalEmail({
+      to: message.to, subject: message.subject, html: message.html, preheader: message.preheader,
+      includeUnsubscribed: true, disableClickTracking: true,
+    }, {
+      appId: requiredEnv('ONESIGNAL_APP_ID'), apiKey: requiredEnv('ONESIGNAL_API_KEY'),
+      idempotencyKey, timeoutMs: ONESIGNAL_REQUEST_TIMEOUT_MS,
     });
+    return { notificationId: result.id, httpStatus: result.httpStatus };
   } catch (error) {
-    const messageText = error instanceof DOMException && error.name === 'AbortError'
-      ? 'onesignal_email_timeout'
-      : providerErrorMessage(error, 'onesignal_fetch_failed');
-    const sendError = new Error(messageText) as ProviderSendError;
-    sendError.errorCode = messageText;
-    throw sendError;
-  } finally {
-    clearTimeout(timeoutId);
-  }
-
-  const responseText = await response.text().catch(() => '');
-  let notificationId: unknown = null;
-  let oneSignalErrors: unknown = null;
-  let hasOneSignalErrors = false;
-  try {
-    const responseBody = responseText ? JSON.parse(responseText) as Record<string, unknown> : {};
-    notificationId = responseBody.id || null;
-    oneSignalErrors = responseBody.errors || null;
-    hasOneSignalErrors = hasProviderErrors(oneSignalErrors);
-  } catch {
-    notificationId = null;
-    oneSignalErrors = null;
-    hasOneSignalErrors = false;
-  }
-
-  if (!response.ok || hasOneSignalErrors) {
-    console.error('onesignal auth email failed:', {
-      action: message.action,
-      status: response.status,
-      hasErrors: hasOneSignalErrors,
-    });
-    const sendError = new Error(`onesignal_email_failed_${response.status}`) as ProviderSendError;
-    sendError.httpStatus = response.status;
-    sendError.errorCode = `onesignal_email_failed_${response.status}`;
+    const providerError = error instanceof OneSignalEmailError ? error : null;
+    const code = providerError?.kind === 'timeout' ? 'onesignal_email_timeout'
+      : providerError?.kind === 'network' ? 'onesignal_fetch_failed'
+        : providerError?.kind === 'invalid_response' ? 'onesignal_acceptance_missing'
+          : providerError?.httpStatus ? `onesignal_email_failed_${providerError.httpStatus}` : 'onesignal_email_unavailable';
+    const sendError = new Error(code) as ProviderSendError;
+    sendError.errorCode = code;
+    sendError.httpStatus = providerError?.httpStatus ?? undefined;
+    sendError.providerFailure = true;
     throw sendError;
   }
-
-  console.info('onesignal auth email sent:', {
-    action: message.action,
-    notificationId,
-  });
-
-  return {
-    notificationId: typeof notificationId === 'string' ? notificationId : null,
-    httpStatus: response.status,
-  };
 }
 Deno.serve(async (req) => {
   const requestId = crypto.randomUUID();
@@ -578,7 +516,9 @@ Deno.serve(async (req) => {
     }
 
     const messages = buildMessages(payload);
-    const userId = text(payload.user?.id) || crypto.randomUUID();
+    const userId = text(payload.user?.id);
+    const hookEventId = text(req.headers.get('webhook-id'));
+    if (!userId || !hookEventId) throw new Error('missing_auth_email_identity');
     const action = text(payload.email_data?.email_action_type) || 'auth';
     userIdForLog = userId;
     actionForLog = action;
@@ -593,7 +533,8 @@ Deno.serve(async (req) => {
     })));
 
     await Promise.all(messages.map(async (message, index) => {
-      const idempotencyKey = await uuidFromText(`${userId}:${action}:${index}:${message.dedupeKey || crypto.randomUUID()}`);
+      // Keep token-based keys compatible; signed webhook identity covers tokenless events.
+      const idempotencyKey = await uuidFromText(`${userId}:${action}:${index}:${message.dedupeKey || 'hook:' + hookEventId}`);
       try {
         const result = await sendWithOneSignal(message, idempotencyKey);
         await writeAuthEmailLog({
@@ -628,7 +569,7 @@ Deno.serve(async (req) => {
     const message = providerErrorMessage(error, 'auth_email_failed');
     console.error('auth-email failed:', message);
 
-    if (!message.startsWith('onesignal_email_failed_') && message !== 'onesignal_email_timeout' && message !== 'onesignal_fetch_failed') {
+    if (!(error as ProviderSendError)?.providerFailure) {
       await writeAuthEmailLog({
         requestId,
         authUserId: userIdForLog,
