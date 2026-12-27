@@ -7,11 +7,13 @@ import { renderToString } from 'react-dom/server';
 import DashboardAnnouncementBar from '../../src/pages/dashboard/components/DashboardAnnouncementBar';
 import ShowcaseAnnouncementBar from '../../src/pages/showcase/components/ShowcaseAnnouncementBar.js';
 
-it('renders one showcase announcement on the server and hydrates the original animation without errors', async () => {
+it('keeps the preview announcement centered without separators until the storefront takes over', async () => {
   const announcement = 'Oferta do dia';
-  const serverHtml = renderToString(<ShowcaseAnnouncementBar announcement={announcement} />);
+  const serverHtml = renderToString(<ShowcaseAnnouncementBar announcement={announcement} preview />);
   expect(serverHtml.split(announcement)).toHaveLength(2);
   expect(serverHtml).not.toContain('marquee-announcement-motion');
+  expect(serverHtml).not.toContain('•');
+  expect(serverHtml).toContain('justify-center');
 
   const host = document.createElement('div');
   host.innerHTML = serverHtml;
@@ -21,15 +23,19 @@ it('renders one showcase announcement on the server and hydrates the original an
   let root;
   try {
     await act(async () => {
-      root = hydrateRoot(host, <ShowcaseAnnouncementBar announcement={announcement} />, {
+      root = hydrateRoot(host, <ShowcaseAnnouncementBar announcement={announcement} preview />, {
         onRecoverableError: (error) => hydrationErrors.push(error),
       });
     });
     expect(hydrationErrors).toEqual([]);
     expect(host.firstElementChild.className).toBe(initialClass);
+    expect(host.querySelectorAll('.marquee-announcement-track')).toHaveLength(0);
+    expect(host.textContent).toBe(announcement);
+    await act(async () => root.render(<ShowcaseAnnouncementBar announcement={announcement} />));
     expect(host.querySelectorAll('.marquee-announcement-track')).toHaveLength(2);
     expect(host.querySelectorAll('.marquee-announcement-track > div')).toHaveLength(40);
     expect(host.querySelector('.sr-only')).toHaveTextContent(announcement);
+    expect(host.textContent).toContain('•');
   } finally {
     if (root) await act(async () => root.unmount());
     host.remove();

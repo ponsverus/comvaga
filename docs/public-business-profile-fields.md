@@ -27,7 +27,7 @@ subsequently removed as described below; the stored address is unchanged.
 | `preview_rating` | Visible business rating and subsequent client rating state. |
 | `professional_ratings` | Client professional rating map and rating-refresh protection; IDs associate averages with cards, and positive counts validate the snapshot summaries. Counts are not separately displayed in the current cards. |
 | `preview_professionals` | Up to three server-rendered professional cards. |
-| `seo_services` | Automatic SEO description when no explicit description/about overrides it and the result fits its limit. Now also displays the already-selected service names after professionals in the preview. |
+| `seo_services` | Automatic SEO description when no explicit description/about overrides it and the result fits its limit. The service-name list is not rendered in the compact visual preview. |
 
 ## Nested fields
 
@@ -39,7 +39,7 @@ subsequently removed as described below; the stored address is unchanged.
   `break_start_time`, `break_end_time` feed the weekday summary and break display.
 - `professional_ratings`: `id`, `rating`, `count` associate and validate the
   professional rating summaries; the count is not a separate visible metric.
-- `seo_services`: `name` is the visible label; `is_active` filters usable entries.
+- `seo_services`: `name` is used by SEO metadata; `is_active` filters usable entries.
   These rows contain no professional association, price, duration or booking ID.
   Therefore the preview does not invent professional grouping or booking actions.
 
@@ -57,3 +57,16 @@ editable business address and its cache invalidation trigger are unchanged.
 No gallery or written review list is returned by this RPC. No new query,
 pagination, gallery/review section, cache trigger or database field was added.
 Existing service cache invalidation already covers names, ranking and visibility.
+
+## Cache filter inspection
+
+The live database triggers were checked against this compact response. They
+cover business details/address/SEO, public professional cards, weekly hours,
+service counts and SEO selection, and rating aggregates. There are no gallery,
+written-comment, booking, favorite, or billing triggers for this preview cache.
+Service changes still matter without a visual service list because they change
+the professional counts and can change SEO metadata. Neighborhood edits still
+matter because they change the formatted address. No database change was needed.
+
+The announcement is a single centered phrase without separators throughout the
+preview. The full storefront continues to use its existing animated marquee.

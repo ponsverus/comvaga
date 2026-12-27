@@ -69,7 +69,7 @@ function StarChar({ size = 18, className = "" }) {
 	}, "★");
 }
 export default function ShowcaseTopSection({ header, business, actions }) {
-	return /* @__PURE__ */ React.createElement(React.Fragment, null, React.createElement(ShowcaseAnnouncementBar, { announcement: business.business.announcement }), /* @__PURE__ */ React.createElement("header", { className: "bg-vcard border-b border-vborder sticky top-0 z-40" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between" }, /* @__PURE__ */ React.createElement("button", {
+	return /* @__PURE__ */ React.createElement(React.Fragment, null, React.createElement(ShowcaseAnnouncementBar, { announcement: business.business.announcement, preview: header.preview === true }), /* @__PURE__ */ React.createElement("header", { className: "bg-vcard border-b border-vborder sticky top-0 z-40" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between" }, /* @__PURE__ */ React.createElement("button", {
 		type: "button",
 		onClick: actions.onBack,
 		className: `flex items-center gap-2 transition-colors uppercase ${header.backClass}`

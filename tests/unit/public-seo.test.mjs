@@ -110,7 +110,8 @@ test('showcase SEO recovery: success keeps the public preview, metadata, and cac
   const markup = res.body.match(/<body[^>]*>([\s\S]*?)<\/body>/)[1]
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
   assert.equal(markup.split('Oferta do dia').length - 1, 1);
-  assert.ok(markup.includes('Atendimento exemplo'));
+  assert.ok(!markup.includes('Atendimento exemplo'));
+  assert.ok(res.body.includes('Oferece: Atendimento exemplo.'));
 });
 
 test('showcase SEO recovery: unsupported methods do not trigger another lookup', async () => {
