@@ -186,7 +186,8 @@ export const signupRequest = {
   received: {
     title: 'Confira seu e-mail',
     body:
-      'Confira sua caixa de entrada e o spam. Se receber um link de cadastro, abra-o para confirmar seu e-mail. ' +
+      'Confira sua caixa de entrada e o spam. O envio pode levar alguns minutos; em caso de erro temporário, o sistema tenta de novo. ' +
+      'Se receber um link de cadastro, abra-o para confirmar seu e-mail. ' +
       'Se o link estiver vencido ou faltar na sua caixa, vá à página de login e clique em TROCAR SENHA — esse link fica somente na página de login. ' +
       'O novo link permite confirmar seu e-mail e definir uma nova senha. Se já tem conta com e-mail confirmado, entre normalmente.',
     variant: 'info',
