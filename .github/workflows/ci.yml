@@ -10,6 +10,17 @@ permissions:
   contents: read
 
 jobs:
+  email-types:
+    name: Tipos das Edges de email
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check deployed email entrypoints
+        run: deno check supabase/functions/auth-email/index.ts supabase/functions/signup/index.ts supabase/functions/monitor-protections/index.ts supabase/functions/process-signup-confirmations/index.ts
+
 
   signup-postgres:
     name: Cadastro e Auth isolados

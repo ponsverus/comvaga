@@ -23,6 +23,8 @@ CREATE POLICY signup_confirmation_jobs_admin ON private.signup_confirmation_jobs
 REVOKE ALL ON private.signup_confirmation_jobs FROM PUBLIC,anon,authenticated,service_role;
 CREATE INDEX signup_confirmation_jobs_due_idx ON private.signup_confirmation_jobs(next_attempt_at,created_at) WHERE status='pending';
 CREATE INDEX signup_confirmation_jobs_lease_idx ON private.signup_confirmation_jobs(lease_until) WHERE status='processing';
+CREATE INDEX signup_confirmation_jobs_active_idx ON private.signup_confirmation_jobs(auth_user_id) WHERE status IN ('pending','processing','dead_letter');
+CREATE INDEX signup_confirmation_jobs_retention_idx ON private.signup_confirmation_jobs(finished_at) WHERE status IN ('accepted','canceled','dead_letter');
 
 CREATE OR REPLACE FUNCTION private.signup_confirmation_retry_delay(p_attempt integer)
 RETURNS interval LANGUAGE sql IMMUTABLE SET search_path TO '' AS $function$
@@ -485,6 +487,7 @@ AS $function$
         case when j.status='dead_letter' then j.last_error else 'worker_delayed' end,'attempts',j.attempts), 10
     from private.signup_confirmation_jobs j where j.status='dead_letter'
       or (j.status='pending' and j.next_attempt_at<now()-interval '15 minutes')
+      or (j.status='processing' and j.lease_until<now()-interval '15 minutes')
   ) s
   order by s.case_key, s.priority desc;
 $function$
@@ -606,3 +609,6 @@ COMMENT ON FUNCTION public.handle_new_auth_user() IS 'Preserves existing profile
 COMMENT ON FUNCTION private.capture_monitor_source_error() IS 'Captures existing failures; queued signup email attempts use their own job case instead of one central case per provider retry.';
 COMMENT ON FUNCTION private.monitor_active_signals() IS 'Reads existing monitoring signals plus failed or overdue initial confirmation jobs, without treating unconfirmed accounts themselves as failed email sends.';
 COMMENT ON FUNCTION private.cleanup_logs_and_rate_limits() IS 'Preserves established retention policies and also removes terminal signup confirmation jobs after thirty days.';
+
+COMMENT ON INDEX private.signup_confirmation_jobs_active_idx IS 'Restricts account reconciliation to active or failed work instead of scanning completed history.';
+COMMENT ON INDEX private.signup_confirmation_jobs_retention_idx IS 'Supports bounded daily deletion of terminal jobs by finished_at.';
