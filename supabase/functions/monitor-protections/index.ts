@@ -1,3 +1,4 @@
+import { buildRoutineAlert } from './routine-alerts.ts';
 import { buildStorageDeleteAlert } from './storage-alerts.ts';
 import { requiredEnv } from '../_shared/env.ts';
 import { escapeHtml } from '../_shared/html.ts';
@@ -74,7 +75,7 @@ function errorMessage(error: unknown): string {
 }
 async function sendAlert(item: Occurrence): Promise<string> {
   if (!item.email_idempotency_key) throw new Error('monitor_idempotency_key_missing');
-  const formattedAlert = buildQuotaAlert(item) || buildSignupConfirmationAlert(item) || buildStorageDeleteAlert(item);
+  const formattedAlert = buildQuotaAlert(item) || buildSignupConfirmationAlert(item) || buildStorageDeleteAlert(item) || buildRoutineAlert(item);
   const result = await sendOneSignalEmail({
     to: SUPPORT_EMAIL,
     subject: formattedAlert?.subject || ("[Comvaga] Salvaguarda requer conferência: " +
