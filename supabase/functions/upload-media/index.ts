@@ -67,15 +67,14 @@ Deno.serve(createMediaHandler({
         const bucket = kind === 'avatar' ? 'avatars' : 'logos';
         const name = kind === 'avatar'
           ? `avatar-${Date.now()}${crypto.getRandomValues(new Uint32Array(1))[0]}.webp`
-          : 'logo.webp';
+          : `logo-${crypto.randomUUID()}.webp`;
         const path = `${id}/${name}`;
-        const upload = await admin.storage.from(bucket).upload(path, bytes, {
-          contentType: 'image/webp',
-          upsert: kind === 'logo',
-        });
-        if (upload.error) throw upload.error;
-
         try {
+          const upload = await admin.storage.from(bucket).upload(path, bytes, {
+            contentType: 'image/webp',
+            upsert: false,
+          });
+          if (upload.error) throw upload.error;
           const result = kind === 'avatar'
             ? await admin.from('clients').update({ avatar_path: path })
               .eq('user_id', id).eq('status', 'active').select('id').maybeSingle()
