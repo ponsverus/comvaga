@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import vm from 'node:vm';
+import { escapeHtml } from '../../supabase/functions/_shared/html.ts';
 import { sendOneSignalEmail,OneSignalEmailError } from '../../supabase/functions/_shared/onesignal-email.ts';
 const source=await readFile(new URL('../../supabase/functions/notifications/index.ts',import.meta.url),'utf8');
 const bookingId='00000000-0000-4000-8000-000000000001';
@@ -62,7 +63,7 @@ function harness({fault=null,legacySent=false,skipped=false,authFailure=false,fi
     }};
   vm.runInNewContext(stripTypeScriptTypes(source.replace(/^import\s[\s\S]*?;\s*/gm,'')),{
     Deno:{env:{get:name=>name==='WEBHOOK_SECRET'?'fixture':'fixture-config'},serve:fn=>{handler=fn;}},
-    Request,Response,AbortSignal,Date,Intl,OneSignalEmailError,console:{error(){}},
+    Request,Response,AbortSignal,Date,Intl,OneSignalEmailError,escapeHtml,console:{error(){}},
     timingSafeTokenMatch:async(a,b)=>a===b,createClient:()=>client,
     sendOneSignalEmail:(m,o)=>{assert(o.timeoutMs>0&&o.timeoutMs<=8000);return sendOneSignalEmail(m,o,fakeFetch);},
   });

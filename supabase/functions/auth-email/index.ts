@@ -1,3 +1,5 @@
+import { requiredEnv } from '../_shared/env.ts';
+import { trimmedString } from '../_shared/text.ts';
 import { authEmailLogRow, type AuthEmailLogInput, type AuthEmailLogInsert } from '../_shared/auth-email-log.ts';
 import { buildMessages, uuidFromText, type AuthHookPayload, type EmailMessage } from './messages.ts';
 import { Webhook } from 'npm:standardwebhooks@1.0.0';
@@ -39,22 +41,12 @@ type AuthEmailLogDatabase = {
 
 const ONESIGNAL_REQUEST_TIMEOUT_MS = 4000;
 
-function requiredEnv(name: string) {
-  const value = Deno.env.get(name)?.trim();
-  if (!value) throw new Error(`missing_${name.toLowerCase()}`);
-  return value;
-}
-
 function optionalEnv(name: string) {
   return Deno.env.get(name)?.trim() || null;
 }
 
 function hookSecret() {
   return requiredEnv('SEND_EMAIL_HOOK_SECRET').replace(/^v1,whsec_/, '');
-}
-
-function text(value: unknown) {
-  return typeof value === 'string' ? value.trim() : '';
 }
 
 function isEmail(value: string) {
@@ -162,10 +154,10 @@ Deno.serve(async (req) => {
     }
 
     const messages = buildMessages(payload, optionalEnv('SUPABASE_URL') || '');
-    const userId = text(payload.user?.id);
-    const hookEventId = text(req.headers.get('webhook-id'));
+    const userId = trimmedString(payload.user?.id);
+    const hookEventId = trimmedString(req.headers.get('webhook-id'));
     if (!userId || !hookEventId) throw new Error('missing_auth_email_identity');
-    const action = text(payload.email_data?.email_action_type) || 'auth';
+    const action = trimmedString(payload.email_data?.email_action_type) || 'auth';
     userIdForLog = userId;
     actionForLog = action;
     // Persist initial signup work before acknowledging the native Auth transaction.

@@ -1,5 +1,7 @@
 import { buildMessages, uuidFromText } from '../../supabase/functions/auth-email/messages.ts';
 import { authEmailLogRow } from '../../supabase/functions/_shared/auth-email-log.ts';
+import { requiredEnv } from '../../supabase/functions/_shared/env.ts';
+import { trimmedString } from '../../supabase/functions/_shared/text.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -11,8 +13,9 @@ const userId='00000000-0000-4000-8000-000000000001';
 
 function harness({reply={id:'provider'},signature=true,missingConfig=false,capture=false,captureError=false}={}){
   let handler;const sends=[];const logs=[];const captures=[];
-  const c={buildMessages,uuidFromText,authEmailLogRow,
-    Deno:{env:{get:name=>name==='ONESIGNAL_API_KEY'&&missingConfig?'':name==='SUPABASE_URL'?'https://fixture.invalid':'fixture-config'},serve:fn=>{handler=fn;}},
+  const readEnvironment=name=>name==='ONESIGNAL_API_KEY'&&missingConfig?'':name==='SUPABASE_URL'?'https://fixture.invalid':'fixture-config';
+  const c={buildMessages,uuidFromText,authEmailLogRow,trimmedString,requiredEnv:name=>requiredEnv(name,readEnvironment),
+    Deno:{env:{get:readEnvironment},serve:fn=>{handler=fn;}},
     Request,Response,URL,Headers,Date,Intl,TextEncoder,crypto,console:{info(){},warn(){},error(){}},
     Webhook:class{verify(text){if(!signature)throw new Error('bad signature');return JSON.parse(text);}},
     createClient:()=>({rpc:async(name,args)=>{captures.push({name,args});return{data:{handled:capture,job_id:userId},error:captureError?{message:'fixture'}:null};},from:()=>({insert:async row=>{logs.push(row);return{error:null};}})}),
@@ -70,7 +73,8 @@ test('Auth email-change messages remain separate for their distinct recipients',
   const h=harness();
   // Execute the real message builder with both sides of the email-change flow.
   let handler;
-  const c={buildMessages:(p)=>buildMessages(p,'https://fixture.invalid'),uuidFromText,authEmailLogRow,Deno:{env:{get:name=>name==='SUPABASE_URL'?'https://fixture.invalid':''},serve:fn=>{handler=fn;}},URL,crypto,TextEncoder};
+  const readEnvironment=name=>name==='SUPABASE_URL'?'https://fixture.invalid':'';
+  const c={buildMessages:(p)=>buildMessages(p,'https://fixture.invalid'),uuidFromText,authEmailLogRow,trimmedString,requiredEnv:name=>requiredEnv(name,readEnvironment),Deno:{env:{get:readEnvironment},serve:fn=>{handler=fn;}},URL,crypto,TextEncoder};
   vm.createContext(c);vm.runInContext(stripTypeScriptTypes(source.replace(/^import\s[\s\S]*?;\s*/gm,'')),c);
   assert.equal(typeof handler,'function');
   const messages=c.buildMessages({user:{id:userId,email:'old@invalid.example',new_email:'new@invalid.example'},
