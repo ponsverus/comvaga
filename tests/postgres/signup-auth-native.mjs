@@ -11,6 +11,8 @@ import { processSignupConfirmations } from '../../supabase/functions/process-sig
 import { buildMessages, uuidFromText } from '../../supabase/functions/auth-email/messages.ts';
 import { authEmailLogRow } from '../../supabase/functions/_shared/auth-email-log.ts';
 import { sendOneSignalEmail, OneSignalEmailError } from '../../supabase/functions/_shared/onesignal-email.ts';
+import { requiredEnv } from '../../supabase/functions/_shared/env.ts';
+import { trimmedString } from '../../supabase/functions/_shared/text.ts';
 
 const base=process.env.TEST_AUTH_URL;
 if(!base||!['127.0.0.1','localhost'].includes(new URL(base).hostname))throw Error('Local TEST_AUTH_URL required');
@@ -69,9 +71,10 @@ class Webhook{
 }
 let handler;
 const source=await readFile(new URL('../../supabase/functions/auth-email/index.ts',import.meta.url),'utf8');
+const readEnvironment=n=>n==='SUPABASE_URL'?base:'fixture';
 vm.runInNewContext(stripTypeScriptTypes(source.replace(/^import\s[\s\S]*?;\s*/gm,'')),{
- buildMessages,uuidFromText,authEmailLogRow,Webhook,OneSignalEmailError,createClient:()=>admin,
- Deno:{env:{get:n=>n==='SUPABASE_URL'?base:'fixture'},serve:fn=>{handler=fn;}},
+ buildMessages,uuidFromText,authEmailLogRow,Webhook,OneSignalEmailError,trimmedString,requiredEnv:name=>requiredEnv(name,readEnvironment),createClient:()=>admin,
+ Deno:{env:{get:readEnvironment},serve:fn=>{handler=fn;}},
  Request,Response,URL,Headers,Date,Intl,TextEncoder,crypto,console,
  getCorsHeaders:()=>({}),jsonResponse:(body,status)=>Response.json(body,{status}),
  sendOneSignalEmail:(message,options)=>sendOneSignalEmail(message,options,provider),

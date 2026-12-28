@@ -1,3 +1,4 @@
+import { escapeHtml } from '../_shared/html.ts';
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2.118.0";
 import { timingSafeTokenMatch } from '../_shared/security.ts';
@@ -25,15 +26,6 @@ const DARK_200 = '#0d0d0d';
 const BORDER = '#1f2937';
 const PRIMARY = '#FFD700';
 const FONT_STACK = "'Roboto Condensed', -apple-system, 'Segoe UI', Roboto, sans-serif";
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
 function baseLayout(accentColor: string, headerTitle: string, headerSub: string, badgeText: string, body: string): string {
   const safeHeaderTitle = escapeHtml(headerTitle);

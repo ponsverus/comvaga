@@ -1,3 +1,5 @@
+import { requiredEnv } from '../_shared/env.ts';
+import { escapeHtml } from '../_shared/html.ts';
 import { buildSignupConfirmationAlert } from './signup-alerts.ts';
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2.118.0";
@@ -44,15 +46,6 @@ type Occurrence = {
   evidence: Record<string, unknown>;
   opened_at: string;
 };
-function requiredEnv(name: string): string {
-  const value = Deno.env.get(name)?.trim();
-  if (!value) throw new Error("missing_" + name.toLowerCase());
-  return value;
-}
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
 function emailText(item: Occurrence): string {
   const lines = [
     "Comvaga - salvaguarda para conferência humana",

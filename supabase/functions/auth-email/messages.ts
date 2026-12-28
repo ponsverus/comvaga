@@ -1,3 +1,5 @@
+import { trimmedString } from '../_shared/text.ts';
+import { escapeHtml } from '../_shared/html.ts';
 export type AuthHookPayload = {
   user?: {
     id?: string;
@@ -28,15 +30,6 @@ export type EmailMessage = {
 };
 
 const DEFAULT_FROM_NAME = 'Comvaga';
-function text(value: unknown) { return typeof value === 'string' ? value.trim() : ''; }
-function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
 function verifyTypeFor(action: string) {
   if (action === 'signup' || action === 'email') return 'email';
@@ -46,9 +39,9 @@ function verifyTypeFor(action: string) {
 }
 
 function buildVerifyUrl(emailData: NonNullable<AuthHookPayload['email_data']>, action: string, tokenHash: string, baseUrl: string) {
-  const supabaseUrl = baseUrl || text(emailData.site_url);
+  const supabaseUrl = baseUrl || trimmedString(emailData.site_url);
   if (!supabaseUrl) throw new Error('missing_supabase_url');
-  const redirectTo = text(emailData.redirect_to);
+  const redirectTo = trimmedString(emailData.redirect_to);
   const url = new URL('/auth/v1/verify', supabaseUrl);
   url.searchParams.set('token', tokenHash);
   url.searchParams.set('type', verifyTypeFor(action));
@@ -260,13 +253,13 @@ function messageForAction(
 export function buildMessages(payload: AuthHookPayload, baseUrl: string) {
   const user = payload.user || {};
   const emailData = payload.email_data || {};
-  const action = text(emailData.email_action_type);
-  const currentEmail = text(user.email);
-  const newEmail = text(user.new_email);
-  const token = text(emailData.token);
-  const tokenHash = text(emailData.token_hash);
-  const tokenNew = text(emailData.token_new);
-  const tokenHashNew = text(emailData.token_hash_new);
+  const action = trimmedString(emailData.email_action_type);
+  const currentEmail = trimmedString(user.email);
+  const newEmail = trimmedString(user.new_email);
+  const token = trimmedString(emailData.token);
+  const tokenHash = trimmedString(emailData.token_hash);
+  const tokenNew = trimmedString(emailData.token_new);
+  const tokenHashNew = trimmedString(emailData.token_hash_new);
 
   if (!action) throw new Error('missing_email_action_type');
 

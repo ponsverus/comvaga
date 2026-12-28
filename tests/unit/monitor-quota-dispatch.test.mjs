@@ -6,6 +6,8 @@ import { stripTypeScriptTypes } from 'node:module';
 import vm from 'node:vm';
 import { buildQuotaAlert } from '../../supabase/functions/monitor-protections/quota-alerts.ts';
 import { sendOneSignalEmail } from '../../supabase/functions/_shared/onesignal-email.ts';
+import { escapeHtml } from '../../supabase/functions/_shared/html.ts';
+import { requiredEnv } from '../../supabase/functions/_shared/env.ts';
 
 const providerKey = '00000000-0000-4000-8000-000000000001';
 
@@ -30,7 +32,7 @@ async function dispatch(item, { rejected = false, finishLost = false, secret = t
   };
   vm.runInNewContext(stripTypeScriptTypes(source.replace(/^import\s[\s\S]*?;\s*/gm, '')), {
     Deno: { env: { get: () => 'fixture-config' }, serve(fn) { handler = fn; } },
-    Request, Response, AbortSignal, buildQuotaAlert,buildSignupConfirmationAlert,
+    Request, Response, AbortSignal, buildQuotaAlert,buildSignupConfirmationAlert,escapeHtml,requiredEnv:name=>requiredEnv(name,()=> 'fixture-config'),
     sendOneSignalEmail: (message, options) => sendOneSignalEmail(message, options, fetcher),
     console: { error() {} },
     createClient: () => ({ rpc(name, args) {

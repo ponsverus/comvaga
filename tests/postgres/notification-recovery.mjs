@@ -4,6 +4,7 @@ import { stripTypeScriptTypes } from 'node:module';
 import vm from 'node:vm';
 import { createPostgresClient } from './notification-test-client.mjs';
 import { sendOneSignalEmail, OneSignalEmailError } from '../../supabase/functions/_shared/onesignal-email.ts';
+import { escapeHtml } from '../../supabase/functions/_shared/html.ts';
 
 const db=createPostgresClient();
 const read=path=>readFile(new URL(path,import.meta.url),'utf8');
@@ -173,7 +174,7 @@ const fakeFetch=async(_url,init)=>{
 const source=await read('../../supabase/functions/notifications/index.ts');
 vm.runInNewContext(stripTypeScriptTypes(source.replace(/^import\s[\s\S]*?;\s*/gm,'')),{
  Deno:{env:{get:name=>name==='WEBHOOK_SECRET'?'fixture':'fixture-config'},serve:fn=>{handler=fn;}},
- Request,Response,AbortSignal,Date,Intl,OneSignalEmailError,console:{error(){}},
+ Request,Response,AbortSignal,Date,Intl,OneSignalEmailError,escapeHtml,console:{error(){}},
  timingSafeTokenMatch:async(a,b)=>a===b,createClient:()=>client,
  sendOneSignalEmail:(m,o)=>sendOneSignalEmail(m,o,fakeFetch),
 });
