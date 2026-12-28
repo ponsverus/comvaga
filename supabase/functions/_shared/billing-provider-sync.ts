@@ -151,6 +151,7 @@ async function reconcileProviderSyncAfterUpdateError(
 
   const { data, error } = await admin.rpc('finish_subscription_provider_sync', {
     p_subscription_id: asText(status?.id || status?.subscription_id),
+    p_worker_id: asText(status?.provider_sync_locked_by),
     p_expected_operation: asText(status?.provider_sync_operation),
     p_provider_payload: {
       source: `${source}_reconciled_after_update_error`,
@@ -195,6 +196,7 @@ export async function runImmediateSubscriptionProviderSync(
     const providerResponse = await updateAsaasSubscriptionValueFromSync(started);
     const { data: finished, error: finishError } = await admin.rpc('finish_subscription_provider_sync', {
       p_subscription_id: subscriptionId,
+      p_worker_id: workerId,
       p_expected_operation: operation,
       p_provider_payload: {
         source,
@@ -220,6 +222,7 @@ export async function runImmediateSubscriptionProviderSync(
     }
     const { data: retryStatus, error: retryError } = await admin.rpc('retry_subscription_provider_sync', {
       p_subscription_id: subscriptionId,
+      p_worker_id: workerId,
       p_error: retryMessage,
       p_expected_operation: operation,
       p_retry_after_seconds: retryAfterSeconds,
@@ -252,10 +255,19 @@ export async function processPendingSubscriptionProviderSyncs(
   for (const sync of syncs || []) {
     const subscriptionId = asText(sync.id);
     const operation = asText(sync.provider_sync_operation);
+    // Reserving a batch does not start its later items or consume their attempts.
+    const { data: started, error: beginError } = await admin.rpc('begin_subscription_provider_sync', {
+      p_subscription_id: subscriptionId,
+      p_expected_operation: operation,
+      p_worker_id: workerId,
+    });
+    if (beginError) throw beginError;
+    if (!started?.started) continue;
     try {
-      const providerResponse = await updateAsaasSubscriptionValueFromSync(sync);
-      const { error: finishError } = await admin.rpc('finish_subscription_provider_sync', {
+      const providerResponse = await updateAsaasSubscriptionValueFromSync(started);
+      const { data: finished, error: finishError } = await admin.rpc('finish_subscription_provider_sync', {
         p_subscription_id: subscriptionId,
+        p_worker_id: workerId,
         p_expected_operation: operation,
         p_provider_payload: {
           source: 'billing_worker_retry',
@@ -263,7 +275,7 @@ export async function processPendingSubscriptionProviderSyncs(
         },
       });
       if (finishError) throw finishError;
-      summary.synced += 1;
+      if (finished?.provider_sync_finished !== false) summary.synced += 1;
     } catch (error) {
       const message = providerSyncErrorMessage(error);
       console.error(`subscription provider sync ${subscriptionId} failed:`, error);
@@ -271,7 +283,7 @@ export async function processPendingSubscriptionProviderSyncs(
       let retryAfterSeconds = retryDelayFor(error);
       if (retryAfterSeconds === null) {
         try {
-          const reconciledStatus = await reconcileProviderSyncAfterUpdateError(admin, sync, 'billing_worker_retry', message);
+          const reconciledStatus = await reconcileProviderSyncAfterUpdateError(admin, started, 'billing_worker_retry', message);
           if (reconciledStatus) {
             summary.synced += 1;
             continue;
@@ -285,6 +297,7 @@ export async function processPendingSubscriptionProviderSyncs(
       }
       const { data: retryStatus, error: retryError } = await admin.rpc('retry_subscription_provider_sync', {
         p_subscription_id: subscriptionId,
+        p_worker_id: workerId,
         p_error: retryMessage,
         p_expected_operation: operation,
         p_retry_after_seconds: retryAfterSeconds,
@@ -293,6 +306,7 @@ export async function processPendingSubscriptionProviderSyncs(
         console.error(`subscription provider sync ${subscriptionId} retry scheduling failed:`, retryError);
         continue;
       }
+      if (retryStatus?.provider_sync_stale) continue;
       if (retryStatus?.provider_sync_status === 'failed' || retryStatus?.provider_sync_dead_letter) {
         summary.failed += 1;
       } else {

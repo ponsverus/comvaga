@@ -14,10 +14,14 @@ const RULE_LABELS: Record<string, string> = {
   billing_worker_http_error: "Worker de faturamento respondeu com erro HTTP",
   billing_worker_no_http_result: "Chamada do worker de faturamento sem resposta HTTP",
   billing_worker_unconfirmed: "Worker de faturamento respondeu, mas deixou de registrar o término",
+  billing_worker_partial_failure: "Rotina financeira terminou com falha em uma etapa",
   billing_event_dead_letter: "Evento de faturamento esgotou 8 tentativas",
   provider_sync_failed: "Sincronia da assinatura esgotou 8 tentativas",
+  provider_sync_unconfirmed: "Sincronia da assinatura teve dois resultados sem retorno confirmado",
   notification_error: "Falha no envio de email de aviso",
+  notification_delayed: "Email de agendamento com envio atrasado ou sem retorno confirmado",
   auth_email_error: "Falha no envio de email de login",
+  auth_email_unconfirmed: "Email de acesso com envio sem retorno confirmado",
   reactivation_pending_twice: "Retomada pendente após 2 conferências",
   cancel_pending_twice: "Cancelamento pendente após 2 conferências",
   cancel_db_sync_failed: "Asaas confirmou cancelamento; sincronia local falhou",
@@ -28,6 +32,10 @@ const RULE_LABELS: Record<string, string> = {
   cancel_reconciliation_failed: "Cancelamento: falha local de acerto em 2 tentativas",
 };
 const SAFE_ACTIONS: Record<string, string> = {
+  billing_worker_partial_failure: "Confira o resumo da rodada e os registros de origem. Evite repetir etapas financeiras sem verificar o estado no Asaas.",
+  provider_sync_unconfirmed: "Confira os registros da rotina e o estado da assinatura no Asaas. As retomadas seguem ativas; evite forcar valores no banco.",
+  notification_delayed: "Confira a fila e os registros do envio. A espera por si so jamais comprova recusa do provedor.",
+  auth_email_unconfirmed: "Confira o envio pelo identificador da mensagem. Resultado incerto jamais comprova recusa ou entrega.",
   billing_worker_transport_timeout: "Verifique o estado final da rodada e dos eventos; nunca repita o faturamento automaticamente.",
   billing_worker_http_error: "Confira o código HTTP, os logs da rotina e os eventos pendentes antes de uma nova tentativa.",
   billing_worker_no_http_result: "Confira se a rotina rodou e o estado dos eventos; nunca repita o faturamento automaticamente.",
@@ -60,7 +68,8 @@ function emailText(item: Occurrence): string {
   ];
   for (const [key, value] of Object.entries(item.evidence || {})) {
     if (value !== null && value !== undefined && value !== "") {
-      lines.push(key + ": " + String(value).slice(0, 200));
+      const detail = typeof value === 'object' ? JSON.stringify(value) : String(value);
+      lines.push(key + ": " + detail.slice(0, 500));
     }
   }
   lines.push("", "Conferir a ocorrência e os registros de origem antes de qualquer medida.");

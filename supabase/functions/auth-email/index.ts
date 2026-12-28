@@ -185,18 +185,21 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Log the same opaque identity used by the provider, never the native token.
+    const messageIds = await Promise.all(messages.map((message, index) =>
+      uuidFromText(`${userId}:${action}:${index}:${message.dedupeKey || 'hook:' + hookEventId}`)));
     await Promise.all(messages.map((message, index) => writeAuthEmailLog({
       requestId,
       authUserId: userId,
       actionType: message.action,
       status: 'received',
       email: message.to,
-      metadata: { message_index: index },
+      metadata: { message_index: index, message_id: messageIds[index] },
     })));
 
     await Promise.all(messages.map(async (message, index) => {
       // Keep token-based keys compatible; signed webhook identity covers tokenless events.
-      const idempotencyKey = await uuidFromText(`${userId}:${action}:${index}:${message.dedupeKey || 'hook:' + hookEventId}`);
+      const idempotencyKey = messageIds[index];
       try {
         const result = await sendWithOneSignal(message, idempotencyKey);
         await writeAuthEmailLog({
@@ -207,7 +210,7 @@ Deno.serve(async (req) => {
           email: message.to,
           providerMessageId: result.notificationId,
           httpStatus: result.httpStatus,
-          metadata: { message_index: index },
+          metadata: { message_index: index, message_id: idempotencyKey },
         });
       } catch (error) {
         const sendError = error as ProviderSendError;
@@ -220,7 +223,7 @@ Deno.serve(async (req) => {
           httpStatus: sendError.httpStatus ?? null,
           errorCode: sendError.errorCode || providerErrorMessage(error, 'provider_error'),
           errorMessage: providerErrorMessage(error, 'provider_error'),
-          metadata: { message_index: index },
+          metadata: { message_index: index, message_id: idempotencyKey },
         });
         throw error;
       }

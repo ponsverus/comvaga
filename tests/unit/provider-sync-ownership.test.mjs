@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {stripTypeScriptTypes} from 'node:module';
+import vm from 'node:vm';
+
+const source=await readFile(new URL('../../supabase/functions/_shared/billing-provider-sync.ts',import.meta.url),'utf8');
+function harness({start=true,reject=false,reconcile=false}={}){
+ const calls=[],requests=[];
+ const item={id:'fixture-id',subscription_id:'fixture-id',provider_sync_status:'pending',provider_sync_operation:'apply_downgrade',
+  provider_sync_provider_subscription_id:'fixture-provider',provider_sync_target_price_cents:600,
+  provider_sync_target_plan_code:'professional'};
+ const context={crypto,AbortSignal,Number,Response,console:{error(){}},Deno:{env:{get:()=> 'https://fixture.invalid'}},
+  fetch:async(url,options)=>{
+   requests.push({url,options});
+   if(reject&&options.method==='PUT')return Response.json({errors:[{message:'fixture error'}]},{status:500});
+   return Response.json(reconcile?{id:'fixture-provider',status:'ACTIVE',value:6,externalReference:'comvaga-subscription:professional'}:{id:'fixture-provider'});
+  }};
+ vm.createContext(context);
+ vm.runInContext(stripTypeScriptTypes(source.replace(/^import\s[\s\S]*?;\s*/gm,'').replace(/^export /gm,''))+
+  '\nthis.runImmediate=runImmediateSubscriptionProviderSync;this.runBatch=processPendingSubscriptionProviderSyncs;',context);
+ const admin={rpc:async(name,args)=>{
+  calls.push({name,args});
+  if(name==='claim_subscription_provider_syncs')return{data:[item],error:null};
+  if(name==='begin_subscription_provider_sync')return{data:{...item,started:start,provider_sync_locked_by:args.p_worker_id},error:null};
+  if(name==='finish_subscription_provider_sync')return{data:{provider_sync_finished:true},error:null};
+  if(name==='retry_subscription_provider_sync')return{data:{provider_sync_status:'retryable'},error:null};
+  throw new Error(name);
+ }};
+ return{calls,requests,batch:()=>context.runBatch(admin,'fixture-worker-secret'),immediate:()=>context.runImmediate(admin,item,'fixture')};
+}
+for(const mode of ['batch','immediate']){
+ test(`${mode} skips external requests if the actual start was refused`,async()=>{
+  const h=harness({start:false});await h[mode]();assert.equal(h.requests.length,0);
+ });
+ test(`${mode} carries the same owner through start and completion`,async()=>{
+  const h=harness();await h[mode]();
+  const started=h.calls.find(x=>x.name==='begin_subscription_provider_sync');
+  const finished=h.calls.find(x=>x.name==='finish_subscription_provider_sync');
+  assert.equal(finished.args.p_worker_id,started.args.p_worker_id);
+  assert.equal(h.requests[0].options.method,'PUT');
+ });
+ test(`${mode} fences reconciliation of an uncertain provider update`,async()=>{
+  const h=harness({reject:true,reconcile:true});await h[mode]();
+  assert.equal(h.requests.length,2);
+  assert.equal(h.calls.find(x=>x.name==='finish_subscription_provider_sync').args.p_worker_id,
+   h.calls.find(x=>x.name==='begin_subscription_provider_sync').args.p_worker_id);
+  assert.equal(h.calls.some(x=>x.name==='retry_subscription_provider_sync'),false);
+ });
+ test(`${mode} fences scheduling after a confirmed provider error`,async()=>{
+  const h=harness({reject:true});await h[mode]();
+  assert.equal(h.calls.find(x=>x.name==='retry_subscription_provider_sync').args.p_worker_id,
+   h.calls.find(x=>x.name==='begin_subscription_provider_sync').args.p_worker_id);
+ });
+}

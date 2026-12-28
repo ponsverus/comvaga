@@ -36,6 +36,8 @@ test('Auth tokenless hook retries keep their identity and new events remain dist
   assert.equal((await h.invoke('password_changed_notification','hook-2')).status,200);
   assert.equal(h.sends[0].options.idempotencyKey,h.sends[1].options.idempotencyKey);
   assert.notEqual(h.sends[1].options.idempotencyKey,h.sends[2].options.idempotencyKey);
+  assert.deepEqual(h.logs.filter(x=>x.status==='sent').map(x=>x.metadata.message_id),h.sends.map(x=>x.options.idempotencyKey));
+  assert.equal(new Set(h.logs.slice(0,4).map(x=>x.metadata.message_id)).size,1);
   assert.equal(h.sends[0].options.timeoutMs,4000);assert.equal(h.sends[0].message.includeUnsubscribed,true);
   assert.equal(h.sends[0].message.disableClickTracking,true);
 });
