@@ -1,125 +1,30 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { timingSafeTokenMatch } from '../_shared/security.ts';
-
-const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-const CRON_SECRET = Deno.env.get('CRON_SECRET');
-const UUID_PATTERN = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
-const PATH_RULES: Record<string, RegExp> = {
-  avatars: new RegExp(`^${UUID_PATTERN}/avatar-[0-9]+[.]webp$`),
-  logos: new RegExp(`^${UUID_PATTERN}/logo[.]webp$`),
-  galleries: new RegExp(`^${UUID_PATTERN}/${UUID_PATTERN}[.]webp$`),
-};
-const PATH_REFERENCES: Record<string, Array<{ table: string; column: string }>> = {
-  avatars: [
-    { table: 'clients', column: 'avatar_path' },
-  ],
-  logos: [{ table: 'businesses', column: 'logo_path' }],
-  galleries: [{ table: 'galleries', column: 'path' }],
-};
+import { processStorageDeletes } from './processor.ts';
 
 Deno.serve(async (req: Request) => {
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-    console.error('Missing Supabase environment configuration');
-    return new Response('Server misconfigured', { status: 500 });
-  }
-
-  if (!CRON_SECRET) {
-    console.error('Missing CRON_SECRET environment configuration');
-    return new Response('Server misconfigured', { status: 500 });
-  }
-
-  const authHeader = req.headers.get('Authorization') || '';
-  if (!(await timingSafeTokenMatch(authHeader, `Bearer ${CRON_SECRET}`))) {
+  const url = Deno.env.get('SUPABASE_URL');
+  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const secret = Deno.env.get('CRON_SECRET');
+  if (!url || !key || !secret) return new Response('Server misconfigured', { status: 500 });
+  if (!(await timingSafeTokenMatch(req.headers.get('Authorization') || '', `Bearer ${secret}`))) {
     return new Response('Unauthorized', { status: 401 });
   }
-
-  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-  const removeQueueItem = async (id: string) => {
-    const { error } = await supabase.from('storage_delete_queue').delete().eq('id', id);
-    if (error) throw error;
-  };
-
-  const { data: items, error: fetchErr } = await supabase
-    .from('storage_delete_queue')
-    .select('id, bucket, path')
-    .order('created_at', { ascending: true })
-    .limit(100);
-
-  if (fetchErr) {
-    console.error('Failed to fetch queue:', fetchErr);
-    return new Response(JSON.stringify({ error: fetchErr.message }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-
-  if (!items || items.length === 0) {
-    return new Response(JSON.stringify({ processed: 0 }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-
-  const results = { success: 0, skipped: 0, failed: 0, errors: [] as string[] };
-
-  for (const item of items) {
-    try {
-      if (!PATH_RULES[item.bucket]?.test(item.path)) {
-        await removeQueueItem(item.id);
-        results.skipped++;
-        console.warn('Invalid entry removed from delete queue:', item.bucket, item.path);
-        continue;
-      }
-
-      let inUse = false;
-      for (const reference of PATH_REFERENCES[item.bucket]) {
-        const { data, error } = await supabase
-          .from(reference.table)
-          .select('id')
-          .in(reference.column, [item.path, `${item.bucket}/${item.path}`])
-          .limit(1);
-        if (error) throw error;
-        if (data?.length) {
-          inUse = true;
-          break;
-        }
-      }
-      if (inUse) {
-        await removeQueueItem(item.id);
-        results.skipped++;
-        console.warn('Referenced file removed from delete queue:', item.bucket, item.path);
-        continue;
-      }
-
-      const { error: storageErr } = await supabase
-        .storage
-        .from(item.bucket)
-        .remove([item.path]);
-
-      const notFound = storageErr?.message?.includes('Not Found') ||
-        storageErr?.message?.includes('404') ||
-        storageErr?.message?.includes('does not exist');
-
-      if (storageErr && !notFound) {
-        results.failed++;
-        results.errors.push(`[${item.bucket}/${item.path}]: ${storageErr.message}`);
-        continue;
-      }
-
-      await removeQueueItem(item.id);
-
-      results.success++;
-    } catch (e) {
-      results.failed++;
-      results.errors.push(`[${item.bucket}/${item.path}]: ${String(e)}`);
-    }
-  }
-
-  console.log('process-storage-delete-queue result:', results);
-
-  return new Response(JSON.stringify({ processed: items.length, ...results }), {
-    status: 200,
-    headers: { 'Content-Type': 'application/json' },
+  if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+  const supabase = createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(8000) }) },
   });
+  try {
+    const result = await processStorageDeletes({ url, key, secret, rpc: async (name, args) => {
+      const { data, error } = await supabase.rpc(name, args);
+      if (error) throw error;
+      return data;
+    } });
+    console.log('Storage deletion run:', result);
+    return Response.json(result);
+  } catch (error) {
+    console.error('Storage deletion run interrupted:', error);
+    return Response.json({ error: 'storage_worker_failed' }, { status: 500 });
+  }
 });

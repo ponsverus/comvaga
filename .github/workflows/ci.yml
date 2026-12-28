@@ -19,7 +19,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Check deployed email entrypoints
-        run: deno check --node-modules-dir=auto supabase/functions/auth-email/index.ts supabase/functions/signup/index.ts supabase/functions/monitor-protections/index.ts supabase/functions/process-signup-confirmations/index.ts supabase/functions/notifications/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/auth-email/index.ts supabase/functions/signup/index.ts supabase/functions/monitor-protections/index.ts supabase/functions/process-signup-confirmations/index.ts supabase/functions/notifications/index.ts supabase/functions/process-storage-delete-queue/index.ts
 
 
   signup-postgres:
@@ -120,6 +120,35 @@ jobs:
         run: node tests/postgres/notification-deliveries.mjs
       - name: Test automatic recovery, transport failures and concurrent dispatch
         run: node tests/postgres/notification-recovery.mjs
+
+  storage-postgres:
+    name: PostgreSQL da fila de Storage
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: comvaga_storage_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/comvaga_storage_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Ensure PostgreSQL client
+        run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+      - name: Test deletion results, history, monitoring and concurrent ownership
+        run: node tests/postgres/storage-delete-recovery.mjs
 
   build-lint:
     name: Build e ESLint
