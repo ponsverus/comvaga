@@ -161,5 +161,36 @@ const observation=db.queryAsync("SELECT private.observe_monitor_signal('fixture:
 await hold.run('COMMIT;');await hold.close();await observation;
 check(await value('SELECT count(*)::int FROM private.monitor_occurrences'),1);
 await reset();
+// A new monitor must not turn retained old runs into fresh operational alerts.
+const historical=crypto.randomUUID(),recent=crypto.randomUUID(),transport=crypto.randomUUID();
+await db.query(`INSERT INTO private.billing_worker_runs(id,source,net_request_id,request_timeout_ms,dispatched_at,
+ http_status_code,http_checked_at,worker_completed_at,worker_summary)
+ VALUES($1,'hourly_cron',801,120000,now()-interval '30 days',200,now(),now(),'{"plan_downgrades":{"failed":1}}'),
+ ($2,'hourly_cron',802,120000,now()-interval '20 minutes',200,now(),now(),'{"plan_downgrades":{"failed":1}}')`,[historical,recent]);
+await db.query(`INSERT INTO private.billing_worker_runs(id,source,net_request_id,request_timeout_ms,dispatched_at,http_timed_out)
+ VALUES($1,'hourly_cron',803,120000,now()-interval '20 minutes',true)`,[transport]);
+await scan();
+check(await value("SELECT count(*)::int FROM private.monitor_occurrences WHERE rule_code='billing_worker_partial_failure'"),2);
+const retained=await scalar('SELECT email_idempotency_key AS key,evidence FROM private.monitor_occurrences WHERE case_key=$1',['billing_worker:'+historical]);
+await db.exec(await read('../../supabase/migrations/20261228212537_start_billing_monitor_with_new_runs.sql'));
+check(await value('SELECT count(*)::int FROM private.billing_worker_monitor_signals()'),0);
+check(await value('SELECT resolution_outcome FROM private.monitor_occurrences WHERE case_key=$1',['billing_worker:'+historical]),'historical_run_excluded');
+check(await scalar('SELECT email_idempotency_key AS key,evidence FROM private.monitor_occurrences WHERE case_key=$1',['billing_worker:'+historical]),retained);
+check(await value('SELECT count(*)::int FROM private.billing_worker_runs'),3);
+// Explicit diagnostic starts exercise both sides of the fixed activation boundary.
+check(await value("SELECT count(*)::int FROM private.billing_worker_monitor_signals(now()-interval '1 day')"),2);
+check(await value("SELECT count(*)::int FROM private.billing_worker_monitor_signals(now()-interval '40 days')"),3);
+await scan();await scan();
+check(await value('SELECT count(*)::int FROM private.monitor_occurrences'),3);
+check(await value('SELECT status FROM private.monitor_occurrences WHERE case_key=$1',['billing_worker:'+historical]),'resolved');
+// Excluding an old run is not proof that its underlying failure recovered.
+await db.query("UPDATE private.billing_worker_runs SET worker_completed_at=now(),worker_summary='{\"plan_downgrades\":{\"failed\":1}}' WHERE id=$1",[transport]);
+await scan();check(await value('SELECT status FROM private.monitor_occurrences WHERE case_key=$1',['billing_worker:'+transport]),'open');
+await db.query("UPDATE private.billing_worker_runs SET worker_summary='{}' WHERE id=$1",[transport]);
+await scan();check(await value('SELECT status FROM private.monitor_occurrences WHERE case_key=$1',['billing_worker:'+transport]),'resolved');
+const fixedDefault=await value("SELECT pg_get_expr(proargdefaults,0) FROM pg_proc WHERE oid='private.billing_worker_monitor_signals(timestamptz)'::regprocedure");
+check(/now\(|clock_timestamp\(/.test(fixedDefault),false);
+check(await value("SELECT to_regprocedure('private.billing_worker_monitor_signals()') IS NULL"));
+await reset();
 console.log(`PASS: ${cases} isolated domain monitoring checks; no real emails or gateway requests.`);
 await db.close();
