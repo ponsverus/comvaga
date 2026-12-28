@@ -1,4 +1,11 @@
 -- Keep domain evidence at its source. No new cron, table, or external action.
+SET LOCAL lock_timeout='5s';
+LOCK TABLE public.business_subscriptions IN SHARE ROW EXCLUSIVE MODE;
+DO $$ BEGIN
+ IF EXISTS(SELECT 1 FROM public.business_subscriptions WHERE provider_sync_status='processing') THEN
+  RAISE EXCEPTION 'provider_sync_inflight_retry_migration';
+ END IF;
+END $$;
 ALTER TABLE public.business_subscriptions
  ADD COLUMN provider_sync_started_at timestamptz,
  ADD COLUMN provider_sync_uncertain_count integer NOT NULL DEFAULT 0 CHECK(provider_sync_uncertain_count>=0);
