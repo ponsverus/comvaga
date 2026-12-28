@@ -88,3 +88,52 @@ checks and Deno typechecks the deployed entrypoints.
 
 The generic daily cleanup job's all-or-nothing transaction and monitoring of cron
 failures are outside this change.
+
+## Worker dispatch and repeated uncertainty supervision
+
+A missing or rejected Edge invocation previously left no per-file attempt, and
+repeated uncertain attempts were deliberately separate from proven failures. The
+existing fiscal now also reads `private.storage_worker_runs`:
+
+- SQL atomically persists a run UUID and pg_net request ID when dispatching. The
+  Edge acquires that run before processing; duplicate and expired requests cannot
+  start another cycle. Authenticated direct calls also create a private run.
+- The Edge finalizes only its live run token. A completed run contains four bounded
+  counters, not file paths or raw error messages. It does not assert that every file
+  was deleted: per-file results remain authoritative in the existing queue.
+- The fiscal copies ephemeral HTTP status into the private ledger. Actual recorded
+  worker completion takes precedence over transport timeout/HTTP uncertainty.
+- Two unsuccessful runs older than five minutes since the latest verified success
+  open one operational case. This covers rejection before file acquisition and
+  missing completion. Mere file age, a batch backlog or one in-flight run does not.
+- Two actually started per-file attempts with uncertain outcomes open a separate
+  uncertainty notice only while the same object version still exists and is unused.
+  `failure_count` is not incremented. Automatic attempts continue. Referenced objects
+  and replacement versions are excluded.
+
+The same file case key is used if uncertainty later becomes two confirmed HTTP
+failures, preventing duplicate emails for the same file episode. Existing confirmed
+failure behavior (pause after two) is preserved. Operational worker incidents also
+continue automatic scheduling; a later verified successful dispatch proves recovery.
+
+Initial alert evidence is frozen. Later observations and recovery do not change the
+provider payload under its existing idempotency key. Active or uncertain email claims
+remain valid until reconciled. Manual acknowledgement suppresses the same worker
+outage until a successful checkpoint establishes a new episode.
+
+The existing daily cleanup removes worker run rows after thirty days; the central's
+bounded initial evidence and recovery checkpoint survive that retention. There is no
+new worker, cron, frontend flow or duplicate copy of cron execution history. The new
+ledger records the asynchronous Edge result that a successful SQL dispatch cannot
+prove. Existing routine-monitor policies continue supervising the SQL scheduler.
+
+Deployment: apply `track_storage_worker_runs`, publish the Storage worker and central
+formatter, then apply `activate_storage_worker_monitoring`. P2 receives the same code
+and schema without enabling any of its crons or copying production secrets.
+
+`tests/postgres/storage-worker-monitoring.mjs` uses real SQL migrations against an
+isolated PostgreSQL database with a fake HTTP recorder. It covers pre-start rejection,
+HTTP 200 without completion, actual completion after timeout, duplicate/stale run
+ownership, a 300-file backlog, genuine per-file uncertain attempts, exact-version
+recovery, recurrence, source retention, sender claims and role restrictions. No user
+files, real provider requests or production emails are used by those tests.

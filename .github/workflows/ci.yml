@@ -155,6 +155,8 @@ jobs:
         run: node tests/postgres/routine-supervision.mjs
       - name: Test deletion results, history, monitoring and concurrent ownership
         run: node tests/postgres/storage-delete-recovery.mjs
+      - name: Test Storage worker dispatch and repeated uncertainty
+        run: node tests/postgres/storage-worker-monitoring.mjs
 
   build-lint:
     name: Build e ESLint

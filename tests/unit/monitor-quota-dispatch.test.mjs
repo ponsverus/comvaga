@@ -116,3 +116,12 @@ test('routine episodes reuse the existing central sender and freeze the email ac
  const recovered=await dispatch({...item,evidence:{...item.evidence,recovery_success_at:'2026-12-28T10:15:00Z',latest:{issue:'job_disabled'}}});
  assert.deepEqual(recovered.sends,result.sends);
 });
+
+for(const rule of ['storage_worker_unhealthy','storage_delete_unconfirmed'])test(`central sends ${rule} with the existing provider identity`,async()=>{
+ const evidence=rule==='storage_delete_unconfirmed'?{initial:{queue_id:providerKey,bucket:'logos',uncertain_count:2}}:
+  {initial:{bad_count:2,samples:[{run_id:providerKey,at:'2026-12-28T10:00:00Z',reason:'http_rejected'},
+   {run_id:providerKey,at:'2026-12-28T10:15:00Z',reason:'worker_unconfirmed'}]}};
+ const item={...fixture(rule),evidence};const result=await dispatch(item);
+ assert.equal(result.response.status,200);assert.equal(result.sends.length,1);
+ assert.equal(result.sends[0].idempotency_key,providerKey);assert.equal(result.sends[0].email_subject,buildStorageDeleteAlert(item).subject);
+});
