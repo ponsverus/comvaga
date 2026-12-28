@@ -19,7 +19,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Check deployed email entrypoints
-        run: deno check --node-modules-dir=auto supabase/functions/auth-email/index.ts supabase/functions/signup/index.ts supabase/functions/monitor-protections/index.ts supabase/functions/process-signup-confirmations/index.ts supabase/functions/notifications/index.ts supabase/functions/process-storage-delete-queue/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/auth-email/index.ts supabase/functions/signup/index.ts supabase/functions/monitor-protections/index.ts supabase/functions/process-signup-confirmations/index.ts supabase/functions/notifications/index.ts supabase/functions/process-storage-delete-queue/index.ts supabase/functions/_shared/billing-provider-sync.ts
 
 
   signup-postgres:
@@ -157,6 +157,8 @@ jobs:
         run: node tests/postgres/storage-delete-recovery.mjs
       - name: Test Storage worker dispatch and repeated uncertainty
         run: node tests/postgres/storage-worker-monitoring.mjs
+      - name: Test domain monitoring, message identity and recovery
+        run: node tests/postgres/domain-monitor-refinements.mjs
 
   build-lint:
     name: Build e ESLint
