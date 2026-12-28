@@ -1,0 +1,90 @@
+# Storage deletion recovery
+
+`public.storage_delete_queue` is the existing queue, not a new scheduler. The existing
+`process-storage-delete-queue` Edge and fifteen-minute cron process due items; the
+existing insert trigger still performs throttled immediate dispatch. P2 keeps its
+cron inactive. Each run processes at most 100 items and stops accepting work after
+65 seconds, leaving time for the final RPC and Storage request deadlines.
+
+## State and ownership
+
+- `pending`: waiting or one confirmed failed request, due at `next_attempt_at`.
+- `processing`: one two-minute lease with a unique token. Claiming alone does not
+  count an attempt. `begin_storage_delete` validates the frozen object identity,
+  allowed path and current database references before incrementing `attempt_count`.
+- `uncertain`: a timeout, interrupted worker or successful HTTP response without
+  corresponding metadata removal. This is not a proven HTTP failure. Retry after
+  fifteen minutes; the exact object version makes repeating deletion safe.
+- `succeeded` / `skipped`: resolved intent or no permitted deletion. History stays
+  thirty days. Reusing the path can create a fresh queue entry.
+- `failed`: two confirmed HTTP failures while the target still exists. Automatic
+  attempts stop. The existing monitor scan opens one `storage_delete:<queue UUID>`
+  case and uses the existing claimed/idempotent admin email sender. There is no
+  alert based only on queue age, waiting time or an unconfirmed response.
+
+`failure_events` preserves both confirmed errors (attempt number, time and HTTP
+status), even if an administrator later resolves the item. Unknown outcomes have a
+separate aggregate count and current reason. No raw provider response is persisted.
+All result updates require the current, unexpired claim token. An expired worker
+cannot finalize a successor's attempt. An unstarted expired claim consumes no attempt.
+
+## Replacement uploads and references
+
+The intended `storage.objects.id` and `version` are frozen on enqueue. The worker
+uses the Storage DELETE objects API with `{path, versionId}` entries in `prefixes`.
+It never falls back to a path-only delete. This avoids deleting a replacement logo
+uploaded at the same path while an older request is in flight. The upstream Storage
+API accepts explicit version entries even for non-versioned buckets:
+https://github.com/supabase/storage/blob/master/src/http/routes/object/deleteObjects.ts
+https://github.com/supabase/storage/blob/master/src/storage/object.ts
+
+The database checks logo, avatar and gallery references before each actual attempt.
+A missing or replaced target is reconciled, not counted as another failed request.
+Missing object identity fails closed: no deletion is issued. Application uploads
+create a new Storage version; SQL must never fabricate or reuse a version value.
+There are no application triggers added to the managed `storage` schema.
+
+A partial unique index prevents duplicate active work for the same bucket/path.
+Enqueuing a new object generation supersedes an old active/failed entry while
+preserving its evidence. All existing producers use the same partial conflict key.
+
+## Administration
+
+Inspect a case with its `queue_id`, then examine the actual object and current
+application references. Never delete a referenced replacement object to clear an alert.
+If an administrator deletes the intended file through Storage, the existing monitor
+scan reconciles an exhausted item when its frozen target is absent or replaced.
+For an explicit reconciliation with an explanation, as `postgres`:
+
+```sql
+select private.resolve_storage_delete(
+  '<queue UUID>'::uuid,
+  'Verified the intended object is absent after manual Storage cleanup'
+);
+```
+
+This refuses an active lease or a still-present target, preserves previous failure
+evidence and does not send a second email. A central email claim in flight remains
+valid; the case resolves on a later scan after provider acceptance. Successful or
+skipped history is removed by the existing daily transactional retention function.
+Failed items remain until manual investigation. No second cleanup worker is added.
+
+## Deployment and validation
+
+1. Apply the expansion migration, whose claim RPC initially returns no work.
+2. Publish the Storage worker and updated monitor formatter with their own existing
+   secrets and JWT settings. No secret is copied between projects.
+3. Apply activation atomically (RPC, uniqueness, all producers, due-only cron,
+   monitoring and thirty-day terminal-history retention). Existing cron
+   active/inactive settings remain unchanged.
+
+`tests/postgres/storage-delete-recovery.mjs` runs only against a named disposable
+PostgreSQL database. It applies the actual migrations and exercises the real SQL,
+including two sessions, all producers, stale finalization, manual recovery and a
+300-item backlog. The provider is a local fake: no real user files or admin emails
+are generated by tests. Unit tests verify the exact-version request, timeout/error
+classification and the central sender's existing idempotency key. CI runs these
+checks and Deno typechecks the deployed entrypoints.
+
+The generic daily cleanup job's all-or-nothing transaction and monitoring of cron
+failures are outside this change.

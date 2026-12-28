@@ -1,3 +1,4 @@
+import { buildStorageDeleteAlert } from './storage-alerts.ts';
 import { requiredEnv } from '../_shared/env.ts';
 import { escapeHtml } from '../_shared/html.ts';
 import { buildSignupConfirmationAlert } from './signup-alerts.ts';
@@ -73,14 +74,14 @@ function errorMessage(error: unknown): string {
 }
 async function sendAlert(item: Occurrence): Promise<string> {
   if (!item.email_idempotency_key) throw new Error('monitor_idempotency_key_missing');
-  const quotaAlert = buildQuotaAlert(item) || buildSignupConfirmationAlert(item);
+  const formattedAlert = buildQuotaAlert(item) || buildSignupConfirmationAlert(item) || buildStorageDeleteAlert(item);
   const result = await sendOneSignalEmail({
     to: SUPPORT_EMAIL,
-    subject: quotaAlert?.subject || ("[Comvaga] Salvaguarda requer conferência: " +
+    subject: formattedAlert?.subject || ("[Comvaga] Salvaguarda requer conferência: " +
       (RULE_LABELS[item.rule_code] || item.rule_code)),
-    preheader: (quotaAlert ? "Registro " : "Ocorrência ") + item.occurrence_id,
+    preheader: (formattedAlert ? "Registro " : "Ocorrência ") + item.occurrence_id,
     html: "<pre style=\"font:14px/1.5 sans-serif;white-space:pre-wrap\">" +
-      escapeHtml(quotaAlert?.text || emailText(item)) + "</pre>",
+      escapeHtml(formattedAlert?.text || emailText(item)) + "</pre>",
     includeUnsubscribed: true,
     disableClickTracking: true,
   }, {

@@ -1,3 +1,4 @@
+import { buildStorageDeleteAlert } from '../../supabase/functions/monitor-protections/storage-alerts.ts';
 import { buildSignupConfirmationAlert } from '../../supabase/functions/monitor-protections/signup-alerts.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,7 +33,7 @@ async function dispatch(item, { rejected = false, finishLost = false, secret = t
   };
   vm.runInNewContext(stripTypeScriptTypes(source.replace(/^import\s[\s\S]*?;\s*/gm, '')), {
     Deno: { env: { get: () => 'fixture-config' }, serve(fn) { handler = fn; } },
-    Request, Response, AbortSignal, buildQuotaAlert,buildSignupConfirmationAlert,escapeHtml,requiredEnv:name=>requiredEnv(name,()=> 'fixture-config'),
+    Request, Response, AbortSignal, buildStorageDeleteAlert, buildQuotaAlert,buildSignupConfirmationAlert,escapeHtml,requiredEnv:name=>requiredEnv(name,()=> 'fixture-config'),
     sendOneSignalEmail: (message, options) => sendOneSignalEmail(message, options, fetcher),
     console: { error() {} },
     createClient: () => ({ rpc(name, args) {
@@ -88,4 +89,15 @@ test('monitor worker still rejects requests without the worker secret', async ()
   const result = await dispatch(fixture('asaas_pool_quota_warning'), { secret: false });
   assert.equal(result.response.status, 401);
   assert.equal(result.sends.length, 0);
+});
+
+test('Storage uses the existing central sender identity after two confirmed failures', async () => {
+ const item={...fixture('storage_delete_failed'),evidence:{queue_id:providerKey,bucket:'avatars',failures:[
+  {at:'2026-12-28T10:00:00Z',http_status:403},{at:'2026-12-28T10:15:00Z',http_status:500},
+ ]}};
+ const result=await dispatch(item);
+ assert.equal(result.response.status,200);assert.equal(result.sends.length,1);
+ assert.equal(result.sends[0].idempotency_key,providerKey);
+ assert.equal(result.sends[0].email_subject,buildStorageDeleteAlert(item).subject);
+ assert.doesNotMatch(result.sends[0].email_body,/[çÇãÃõÕ~]/);
 });
