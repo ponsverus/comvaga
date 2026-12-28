@@ -1,4 +1,33 @@
 -- Immutable object names identify image versions; existing fixed-path logos remain valid.
+CREATE OR REPLACE FUNCTION public.queue_business_logo_update()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_old_path text;
+  v_new_path text;
+begin
+  if old.logo_path is not null then
+    v_old_path := pg_catalog.regexp_replace(old.logo_path, '^logos/', '');
+    v_new_path := pg_catalog.regexp_replace(coalesce(new.logo_path, ''), '^logos/', '');
+    if v_old_path is distinct from v_new_path
+       and old.id is not null
+       and pg_catalog.starts_with(v_old_path, old.id::text || '/')
+       and pg_catalog.strpos(v_old_path, '..') = 0 then
+      insert into public.storage_delete_queue (bucket, path, next_attempt_at)
+      values ('logos', v_old_path, now() + interval '10 minutes')
+      ON CONFLICT (bucket,path) WHERE status IN ('pending','processing','uncertain','failed') DO NOTHING;
+    end if;
+  end if;
+  return new;
+end;
+$function$
+
+;
+COMMENT ON FUNCTION public.queue_business_logo_update() IS
+ 'Queue the previous owned logo when its normalized path changes. Delay deletion by ten minutes to cover the five-minute public-preview cache and requests in flight; the existing worker still checks references and exact object identity.';
 CREATE OR REPLACE FUNCTION private.is_business_logo_path(p_path text)
 RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path='' AS $$
  SELECT p_path IS NOT NULL AND p_path ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/logo(-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?[.]webp$';

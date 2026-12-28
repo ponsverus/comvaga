@@ -48,6 +48,9 @@ check(await value('SELECT logo_path FROM public.businesses WHERE id=$1',[busines
 check(await value('SELECT count(*)::int FROM net.requests'),1);
 check(await value("SELECT body->'slugs' ? 'fixture-studio' FROM net.requests"));
 check(await value('SELECT path FROM public.storage_delete_queue'),legacy);
+check(await value("SELECT next_attempt_at>=created_at+interval '10 minutes' FROM public.storage_delete_queue"));
+check(await claim(),null);
+await db.exec("UPDATE public.storage_delete_queue SET next_attempt_at=now()-interval '1 second'");
 let job=await claim();check((await begin(job)).ready);
 await db.query("DELETE FROM storage.objects WHERE bucket_id='logos' AND name=$1",[legacy]);
 check(await value("SELECT public.finish_storage_delete($1,$2,'fixture-storage','accepted',200)",[job.id,job.claim_token]));
@@ -57,6 +60,7 @@ check(await value("SELECT EXISTS(SELECT 1 FROM storage.objects WHERE name=$1)",[
 const second=version();await add(second);
 await db.query('UPDATE public.businesses SET logo_path=$2 WHERE id=$1',[business,second]);
 check(await value('SELECT count(*)::int FROM net.requests'),2);
+await db.exec("UPDATE public.storage_delete_queue SET next_attempt_at=now()-interval '1 second' WHERE status='pending'");
 job=await claim();let decision=await begin(job);check(decision.path,first);check(decision.ready);
 check(await value('SELECT object_version IS NOT NULL FROM public.storage_delete_queue WHERE id=$1',[job.id]));
 await db.query("DELETE FROM storage.objects WHERE name=$1",[first]);
@@ -100,6 +104,7 @@ await db.query('UPDATE public.businesses SET logo_path=$2 WHERE id=$1',[business
 await db.query('DELETE FROM public.businesses WHERE id=$1',[business]);
 check(await value("SELECT count(*)::int FROM public.storage_delete_queue WHERE path=$1 AND status IN ('pending','processing','uncertain','failed')",[second]),1);
 // Referenced entries were skipped earlier; the later business deletion gets a fresh claim.
+await db.exec("UPDATE public.storage_delete_queue SET next_attempt_at=now()-interval '1 second' WHERE status='pending'");
 job=await claim();decision=await begin(job);check(decision.path,second);check(decision.ready);
 
 // Match the hosted service role: no USAGE on private, but bound CHECK execution is allowed.
