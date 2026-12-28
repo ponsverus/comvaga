@@ -1,0 +1,110 @@
+# Scheduled routine supervision
+
+The existing central fiscal (`monitor-protections`, every thirty minutes) reads
+`private.routine_monitor_policies` and the existing pg_cron job/history tables.
+There is no new scheduler, execution-history table, provider ledger or worker.
+Policies do not change domain retry limits, restart jobs or stop them after an alert.
+
+## Sources and scope
+
+- `private.routine_monitor_policies`: one administrator-only row per named routine.
+  Contains alert thresholds and elapsed-time tolerances, not copies of cron schedules,
+  commands, active flags, individual runs or provider results.
+- `cron.job`: current job configuration. An enabled supervision policy expects one
+  matching, active job. A missing, duplicated or disabled job is a distinct issue.
+- `cron.job_run_details`: SQL execution evidence. Successful empty work is success;
+  failed runs count toward the failure threshold; unfinished work beyond its allowed
+  age is unconfirmed, not counted as another confirmed failure.
+- `private.monitor_occurrences`: existing incident and email ledger. Initial evidence
+  is frozen, later observations replace a bounded `latest` object, and successful
+  recovery keeps a durable checkpoint even after cron's thirty-one-day retention.
+
+For a cron that dispatches an Edge, this supervision proves only SQL dispatcher
+health. Existing domain evidence still determines external completion: billing
+worker runs/events, signup jobs/Auth delivery logs, notification deliveries and the
+Storage queue. No HTTP dispatch success is relabeled as payment, email or file
+completion. No domain limit is copied into the new policy table.
+
+## Initial policies
+
+| Routine | Failed executions for an alert | Maximum time without SQL success |
+| --- | ---: | ---: |
+| appointments | 2 | 45 minutes |
+| delete (daily log retention) | 1 | 26 hours |
+| cleanup-cron-run-history | 1 | 26 hours |
+| expire-stale-billing-checkout-sessions | 2 | 45 minutes |
+| monitor-protections | 2 | 90 minutes |
+| notification-deliveries | 3 | 10 minutes |
+| process-billing-events | 2 | 150 minutes |
+| process-storage-delete-queue | 2 | 45 minutes |
+| signup-confirmations | 3 | 10 minutes |
+| suspend-subscriptions-after-two-overdue-charges | 1 | 26 hours |
+
+All use a two-minute unfinished SQL run tolerance. These are alert thresholds, not
+retries. Actual notification latency also includes the fiscal's existing thirty-
+minute cadence and the central sender. Daily jobs report the first failed run,
+rather than waiting another day for a second failure. Current SQL jobs have short
+statement deadlines; the longer tolerance avoids treating normal execution as stuck.
+
+A failure streak consists of confirmed failures after the latest success or the
+current supervision epoch. Unfinished runs are not added to that count. A separate
+maximum-success-age rule detects missing execution even when there is no failed row.
+The age is elapsed time, independent of session timezone or daylight-saving changes;
+actual schedules remain controlled by pg_cron (currently GMT in Comvaga).
+
+Activation starts an observation epoch, avoiding retrospective alarms for historical
+failures. Each project seeds `monitoring_enabled` from its observed job activation:
+Comvaga's ten active jobs are supervised; P2's paused jobs remain unsupervised and
+paused. Later disabling a production cron alone is detectable because its supervision
+policy remains enabled. To deliberately pause both, as postgres:
+
+```sql
+update private.routine_monitor_policies
+set monitoring_enabled = false
+where routine_name = 'delete';
+-- Separately perform the intended administrative cron change.
+```
+
+Re-enabling supervision automatically starts a fresh epoch. It never enables the
+cron job. Policies are in the private schema with RLS and no client/service grants.
+New routines require an explicit policy; there is no automatic enrollment by name.
+
+## Episodes, recovery and email ownership
+
+One case represents an uninterrupted unhealthy episode. Changing from consecutive
+failures to overdue execution, or deleting old cron history, does not create another
+email. Original failed-run IDs, baseline time and thresholds remain in initial
+evidence. Raw SQL commands and return messages are not copied into emails.
+
+A subsequent successful SQL execution while the job configuration is healthy proves
+recovery. Merely reactivating a job, time passing or deleting history does not.
+A new failure episode after a successful interval gets a fresh case/provider key.
+Manual resolution suppresses that same episode until a new successful baseline or
+an explicitly re-enabled supervision epoch.
+
+The existing sender's claim token and provider idempotency key remain valid during
+recovery. An in-flight or uncertain send is allowed to reconcile; the incident closes
+once accepted. A pending, never-attempted email can be closed before delivery after
+proven recovery. Only immutable initial evidence enters the email payload, preserving
+identical retries under the existing provider key.
+
+The fiscal is a shared infrastructure dependency. It cannot alert in real time while
+it or PostgreSQL is stopped. Its own cron history can be evaluated when it resumes;
+continuous detection of total database/fiscal outages requires an independent monitor.
+This change does not claim that external coverage.
+
+## Rollout and tests
+
+1. Apply `add_routine_monitor_policies`; the table is initially empty and emits no cases.
+2. Publish `monitor-protections` with `routine-alerts.ts`, preserving its existing
+   authentication, shared email transport and all other alert formatters.
+3. Apply `activate_routine_supervision`; seeds project-appropriate policies and hooks
+   their refresh into the existing fiscal without altering cron schedules or activity.
+
+`tests/postgres/routine-supervision.mjs` applies the real migrations to a disposable
+PostgreSQL database and uses a local HTTP recorder. It tests failure streaks, missing
+runs, unfinished work, empty success, disabled/missing jobs, P2 activation, retention,
+manual acknowledgement, recovery, recurrence, sender claims, timezone and concurrency.
+Unit tests verify email formats, validation, no cedilla/tilde letters in new texts,
+and unchanged provider payload after later observations/recovery. CI also continues
+all existing native Auth, email delivery, Storage and frontend checks.

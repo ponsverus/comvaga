@@ -1,3 +1,4 @@
+import { buildRoutineAlert } from '../../supabase/functions/monitor-protections/routine-alerts.ts';
 import { buildStorageDeleteAlert } from '../../supabase/functions/monitor-protections/storage-alerts.ts';
 import { buildSignupConfirmationAlert } from '../../supabase/functions/monitor-protections/signup-alerts.ts';
 import test from 'node:test';
@@ -33,7 +34,7 @@ async function dispatch(item, { rejected = false, finishLost = false, secret = t
   };
   vm.runInNewContext(stripTypeScriptTypes(source.replace(/^import\s[\s\S]*?;\s*/gm, '')), {
     Deno: { env: { get: () => 'fixture-config' }, serve(fn) { handler = fn; } },
-    Request, Response, AbortSignal, buildStorageDeleteAlert, buildQuotaAlert,buildSignupConfirmationAlert,escapeHtml,requiredEnv:name=>requiredEnv(name,()=> 'fixture-config'),
+    Request, Response, AbortSignal, buildRoutineAlert, buildStorageDeleteAlert, buildQuotaAlert,buildSignupConfirmationAlert,escapeHtml,requiredEnv:name=>requiredEnv(name,()=> 'fixture-config'),
     sendOneSignalEmail: (message, options) => sendOneSignalEmail(message, options, fetcher),
     console: { error() {} },
     createClient: () => ({ rpc(name, args) {
@@ -100,4 +101,18 @@ test('Storage uses the existing central sender identity after two confirmed fail
  assert.equal(result.sends[0].idempotency_key,providerKey);
  assert.equal(result.sends[0].email_subject,buildStorageDeleteAlert(item).subject);
  assert.doesNotMatch(result.sends[0].email_body,/[çÇãÃõÕ~]/);
+});
+
+
+test('routine episodes reuse the existing central sender and freeze the email across recovery',async()=>{
+ const item={...fixture('scheduled_routine_issue'),evidence:{routine_name:'delete',initial:{
+  display_name:'Limpeza de registros antigos',issue:'consecutive_failures',failure_threshold:1,
+  observed_failures:1,max_success_seconds:93600,max_run_seconds:120,
+ }}};
+ const result=await dispatch(item);assert.equal(result.response.status,200);
+ assert.equal(result.sends[0].idempotency_key,providerKey);
+ assert.equal(result.sends[0].email_subject,buildRoutineAlert(item).subject);
+ assert.doesNotMatch(result.sends[0].email_body,/[çÇãÃõÕ~]/);
+ const recovered=await dispatch({...item,evidence:{...item.evidence,recovery_success_at:'2026-12-28T10:15:00Z',latest:{issue:'job_disabled'}}});
+ assert.deepEqual(recovered.sends,result.sends);
 });

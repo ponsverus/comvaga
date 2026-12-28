@@ -1,0 +1,42 @@
+type Occurrence = { rule_code: string; occurrence_id: string; evidence: Record<string, unknown> };
+const REASONS: Record<string, string> = {
+  consecutive_failures: 'A rotina atingiu o limite de falhas consecutivas previsto para aviso.',
+  run_unconfirmed: 'Uma rodada segue sem término registrado além do prazo permitido. O resultado permanece incerto.',
+  success_overdue: 'A rotina passou do prazo permitido sem registrar sucesso.',
+  job_missing: 'A rotina esperada deixou de constar no agendador.',
+  job_disabled: 'A rotina está desligada, mas segue prevista como ativa no acompanhamento.',
+  job_ambiguous: 'Há mais de uma rotina com o mesmo nome. Confira qual deve ser supervisionada.',
+  history_disabled: 'O histórico de rodadas do cron está desligado. O acompanhamento perdeu essa fonte de evidências.',
+};
+
+export function buildRoutineAlert(item: Occurrence): { subject: string; text: string } | null {
+  if (item.rule_code !== 'scheduled_routine_issue') return null;
+  const initial = item.evidence.initial as Record<string, unknown> | undefined;
+  const name = item.evidence.routine_name;
+  if (!initial || typeof name !== 'string' || !/^[a-z][a-z0-9_-]{0,99}$/.test(name)
+    || typeof initial.display_name !== 'string' || initial.display_name.length > 120
+    || !REASONS[String(initial.issue)]
+    || !Number.isInteger(initial.failure_threshold) || Number(initial.failure_threshold) < 1
+    || !Number.isInteger(initial.observed_failures) || Number(initial.observed_failures) < 0
+    || !Number.isFinite(initial.max_success_seconds) || Number(initial.max_success_seconds) <= 0
+    || !Number.isFinite(initial.max_run_seconds) || Number(initial.max_run_seconds) <= 0) {
+    throw new Error('invalid_routine_alert_context');
+  }
+  // Only immutable initial evidence enters the provider payload. Updating the case with
+  // later observations or recovery must not change a retry under the same provider key.
+  return {
+    subject: '[Comvaga] Rotina precisa de conferência',
+    text: [
+      REASONS[String(initial.issue)], '',
+      `Rotina: ${initial.display_name}`, `Nome no agendador: ${name}`,
+      `Código do caso: ${item.occurrence_id}`,
+      `Falhas registradas neste recorte: ${initial.observed_failures}`,
+      `Limite de falhas para aviso: ${initial.failure_threshold}`,
+      `Prazo máximo sem sucesso: ${Number(initial.max_success_seconds) / 60} minutos`,
+      `Prazo para uma rodada sem término: ${Number(initial.max_run_seconds) / 60} minutos`, '',
+      'Confira os registros do caso e da rotina antes de intervir.',
+      'A rotina continua com seu agendamento normal. Este aviso trata da rodada SQL do agendador.',
+      'O resultado de tarefas externas continua sob os controles próprios de cada fluxo.',
+    ].join('\n'),
+  };
+}
