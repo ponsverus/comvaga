@@ -220,6 +220,10 @@ export async function runImmediateSubscriptionProviderSync(
         retryAfterSeconds = retryDelayFor(reconciliationError);
       }
     }
+    if (retryAfterSeconds !== null) {
+      const { error: pauseError } = await admin.rpc('defer_subscription_provider_syncs', { p_worker_id: workerId, p_retry_after_seconds: retryAfterSeconds });
+      if (pauseError) throw pauseError;
+    }
     const { data: retryStatus, error: retryError } = await admin.rpc('retry_subscription_provider_sync', {
       p_subscription_id: subscriptionId,
       p_worker_id: workerId,
@@ -250,6 +254,7 @@ export async function processPendingSubscriptionProviderSyncs(
     synced: 0,
     retryable: 0,
     failed: 0,
+    paused: false,
   };
 
   for (const sync of syncs || []) {
@@ -295,6 +300,10 @@ export async function processPendingSubscriptionProviderSyncs(
           retryAfterSeconds = retryDelayFor(reconciliationError);
         }
       }
+      if (retryAfterSeconds !== null) {
+        const { error: pauseError } = await admin.rpc('defer_subscription_provider_syncs', { p_worker_id: workerId, p_retry_after_seconds: retryAfterSeconds });
+        if (pauseError) throw pauseError;
+      }
       const { data: retryStatus, error: retryError } = await admin.rpc('retry_subscription_provider_sync', {
         p_subscription_id: subscriptionId,
         p_worker_id: workerId,
@@ -304,8 +313,10 @@ export async function processPendingSubscriptionProviderSyncs(
       });
       if (retryError) {
         console.error(`subscription provider sync ${subscriptionId} retry scheduling failed:`, retryError);
+        if (retryAfterSeconds !== null) { summary.paused = true; break; }
         continue;
       }
+      if (retryAfterSeconds !== null) { summary.retryable += 1; summary.paused = true; break; }
       if (retryStatus?.provider_sync_stale) continue;
       if (retryStatus?.provider_sync_status === 'failed' || retryStatus?.provider_sync_dead_letter) {
         summary.failed += 1;

@@ -4,6 +4,7 @@ import { ptBR } from '../../../feedback/messages/ptBR.js';
 import { withAuthRetry } from '../../../shared/lib/auth/authSession';
 import { invokeProtectedAction } from '../../../shared/api/protectedAction';
 import { isRateLimitError } from '../../../shared/lib/errors/errorUtils';
+import { getBookingItemCountError } from '../../../features/booking/bookingSelection';
 import { getDurationError } from '../../../entities/service/serviceDuration';
 
 function isConnectionError(error) {
@@ -39,7 +40,7 @@ export function useBookingConfirmation({
     const bookingClientId = assistedBooking ? assistedClientId : null;
     if (!selectedSlot || !selectedDay || !actorUserId || !businessId) return;
     if (assistedBooking && !bookingClientId) return;
-    const durationError = getDurationError(service?.duration_minutes);
+    const durationError = getBookingItemCountError(serviceIds.length, assistedBooking) || getDurationError(service?.duration_minutes);
     if (durationError) {
       onAlert?.({
         title: ptBR.showcase.schedule_alert_titles.booking,
@@ -113,7 +114,7 @@ export function useBookingConfirmation({
         body = messages.professional_inactive;
       } else if (reason === 'invalid_client') {
         body = assistedBooking ? messages.invalid_assisted_client : messages.invalid_client;
-      } else if (['invalid_booking_duration', 'booking_duration_limit_exceeded'].includes(reason)) {
+      } else if (['invalid_booking_duration', 'booking_duration_limit_exceeded', 'booking_item_limit_exceeded'].includes(reason)) {
         body = messages[reason];
         variant = 'warning';
       } else if (reason === 'access_denied') {

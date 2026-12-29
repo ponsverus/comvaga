@@ -1,3 +1,5 @@
+import { parseRetryAfter } from './retry-after.ts';
+
 export type OneSignalEmail = {
   to: string;
   subject: string;
@@ -37,12 +39,6 @@ function hasErrors(value: unknown): boolean {
   if (typeof value === 'object') return Object.keys(value).length > 0;
   if (typeof value === 'string') return value.trim().length > 0;
   return Boolean(value);
-}
-
-function retryAfter(value: string | null): number | null {
-  if (!value) return null;
-  const seconds = /^\d+$/.test(value.trim()) ? Number(value) : (Date.parse(value) - Date.now()) / 1000;
-  return Number.isFinite(seconds) && seconds >= 0 ? Math.ceil(seconds) : null;
 }
 
 // The caller owns message identity, consent policy, retry scheduling and persistence.
@@ -86,7 +82,7 @@ export async function sendOneSignalEmail(
       signal: controller.signal,
     });
     status = response.status;
-    wait = retryAfter(response.headers.get('retry-after'));
+    wait = parseRetryAfter(response.headers.get('retry-after'));
     const text = await response.text();
     if (!response.ok) throw new OneSignalEmailError('http', status, wait);
     let result: Record<string, unknown>;

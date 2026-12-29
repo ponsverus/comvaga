@@ -281,3 +281,33 @@ it('does not save a login choice after leaving its original context', async () =
   expect(getBookingIntent()).toBeNull();
   expect(props.navigate).not.toHaveBeenCalled();
 });
+
+describe('Client batch capacity', () => {
+  const items = Array.from({ length: 11 }, (_, i) => ({ ...corte, id: `batch-${i}`, duration_minutes: 5 }));
+  it('keeps ten selected items and rejects the eleventh before the calendar', async () => {
+    const props = config();
+    const { result } = renderHook(() => useShowcaseBooking(props));
+    for (const item of items) await act(async () => result.current.handleToggleSelectedService(ana, item));
+    expect(result.current.selectedServices).toHaveLength(10);
+    expect(props.alertKey).toHaveBeenCalledWith('booking_item_limit_exceeded');
+    await act(async () => result.current.handleToggleSelectedService(ana, items[0]));
+    expect(result.current.selectedServices).toHaveLength(9);
+    await act(async () => result.current.handleToggleSelectedService(ana, items[10]));
+    expect(result.current.selectedServices).toHaveLength(10);
+  });
+  it('keeps the cap when additions arrive together before a render', async () => {
+    const { result } = renderHook(() => useShowcaseBooking(config()));
+    await act(async () => Promise.all(items.map(item => result.current.handleToggleSelectedService(ana, item))));
+    expect(result.current.selectedServices).toHaveLength(10);
+  });
+  it('rejects direct opening with eleven items while preserving the assisted policy', async () => {
+    const props = config();
+    const client = renderHook(() => useShowcaseBooking(props));
+    await act(async () => client.result.current.handleBookNow(ana, items));
+    expect(client.result.current.flow.step).toBe('idle');
+    expect(props.alertKey).toHaveBeenCalledWith('booking_item_limit_exceeded');
+    const assisted = renderHook(() => useShowcaseBooking(config({ userType: 'professional', location: { state: { assistedBooking: { clientId: 'client' } } } })));
+    await act(async () => assisted.result.current.handleBookNow(ana, items));
+    expect(assisted.result.current.flow.step).toBe('booking');
+  });
+});

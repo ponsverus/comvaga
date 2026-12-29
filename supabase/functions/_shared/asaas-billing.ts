@@ -337,7 +337,7 @@ export async function processAsaasBillingEvent(
       }
     }
     newSubscriptionPayment = !currentSubscription?.business_id && !historicalBusinessId;
-    suspendedExistingSubscriptionPayment = Boolean(currentSubscription?.business_id)
+    suspendedExistingSubscriptionPayment = !!currentSubscription?.business_id
       && (['INACTIVE', 'EXPIRED'].includes(String(currentSubscription.provider_status || '').toUpperCase())
         || Boolean(currentSubscription.reactivation_request_id));
     if (newSubscriptionPayment && (!checkoutSessionId || !businessId || action !== 'subscription')) {
@@ -392,7 +392,7 @@ export async function processAsaasBillingEvent(
 
   if (newSubscriptionPayment && !processed?.ignored) {
     const linkedBusinessId = String(processed?.business_id || '');
-    if (!linkedBusinessId || linkedBusinessId !== businessId) {
+    if (!linkedBusinessId || linkedBusinessId !== businessId || !subscriptionId) {
       throw new Error('confirmed_subscription_business_mismatch');
     }
     await reconcileAsaasSubscriptionCharges(admin, linkedBusinessId, subscriptionId, undefined, 'worker');

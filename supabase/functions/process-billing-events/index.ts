@@ -1,3 +1,4 @@
+import { processOverdueScan } from './overdue-scan.ts';
 import { jsonResponse } from '../_shared/cors.ts';
 import { processAsaasBillingEvent } from '../_shared/asaas-billing.ts';
 import { AsaasObservationUnavailable, readAsaasSubscriptionDetails, readCurrentSubscription, reconcileAsaasSubscriptionState } from '../_shared/asaas-subscription-state.ts';
@@ -36,206 +37,8 @@ async function recordVerificationFailure(
   if (monitorError) console.error(kind + ' verification failure count failed:', monitorError);
 }
 
-function isPastDueOpenCharge(charge: { status: string; dueDate: string }, today: string) {
-  return (charge.status === 'PENDING' || charge.status === 'OVERDUE')
-    && validCalendarDate(charge.dueDate)
-    && charge.dueDate < today;
-}
-
 function asaasBaseUrl() {
-  const value = Deno.env.get('ASAAS_BASE_URL')?.trim() || '';
-  return value.endsWith('/') ? value.slice(0, -1) : value;
-}
-
-async function setAsaasSubscriptionInactive(subscriptionId: string) {
-  const baseUrl = asaasBaseUrl();
-  const apiKey = Deno.env.get('ASAAS_API_KEY');
-  if (!baseUrl || !apiKey) throw new Error('missing_asaas_credentials');
-  const response = await fetch(`${baseUrl}/subscriptions/${encodeURIComponent(subscriptionId)}`, {
-    method: 'PUT',
-    headers: {
-      access_token: apiKey,
-      accept: 'application/json',
-      'content-type': 'application/json',
-      'User-Agent': 'Comvaga/1.0',
-    },
-    body: JSON.stringify({ status: 'INACTIVE' }),
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!response.ok) throw new Error(`asaas_subscription_suspend_failed_${response.status}`);
-}
-
-async function deleteFutureAsaasCharge(
-  admin: ReturnType<typeof createAdminClient>,
-  businessId: string,
-  subscriptionId: string,
-  charge: { id: string; status: string; dueDate: string; subscription: string },
-  today: string,
-) {
-  if (charge.subscription !== subscriptionId || charge.status !== 'PENDING'
-    || !validCalendarDate(charge.dueDate) || charge.dueDate <= today) {
-    throw new Error('future_charge_delete_precondition_failed');
-  }
-
-  const baseUrl = asaasBaseUrl();
-  const apiKey = Deno.env.get('ASAAS_API_KEY');
-  if (!baseUrl || !apiKey) throw new Error('missing_asaas_credentials');
-
-  let confirmedByResponse = false;
-  let requestError: string | null = null;
-  try {
-    const response = await fetch(`${baseUrl}/payments/${encodeURIComponent(charge.id)}`, {
-      method: 'DELETE',
-      headers: {
-        access_token: apiKey,
-        accept: 'application/json',
-        'User-Agent': 'Comvaga/1.0',
-      },
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (response.ok) confirmedByResponse = true;
-    else requestError = `asaas_future_charge_delete_failed_${response.status}`;
-  } catch {
-    requestError = 'asaas_future_charge_delete_result_unknown';
-  }
-
-  if (!confirmedByResponse) {
-    const currentCharges = await listAsaasSubscriptionCharges(subscriptionId, 'worker');
-    await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, currentCharges);
-    const current = currentCharges.find((item) => item.id === charge.id);
-    if (current && ['CONFIRMED', 'RECEIVED'].includes(current.status)) return 'settled';
-    if (current && current.status !== 'DELETED') throw new Error(requestError || 'asaas_future_charge_delete_unconfirmed');
-  }
-
-  const { data, error } = await admin.rpc('record_asaas_deleted_future_charge', {
-    p_business_id: businessId,
-    p_provider_subscription_id: subscriptionId,
-    p_provider_payment_id: charge.id,
-    p_due_date: charge.dueDate,
-  });
-  if (error) throw error;
-  if (data?.result === 'settled') return 'settled';
-  if (data?.result !== 'recorded') throw new Error('future_charge_delete_local_record_failed');
-  return 'deleted';
-}
-
-async function runOverdueSubscriptionSuspension(admin: ReturnType<typeof createAdminClient>) {
-  const summary = {
-    local_date: todayInSaoPaulo(),
-    inspected: 0,
-    eligible: 0,
-    suspended: 0,
-    already_inactive: 0,
-    future_charges_deleted: 0,
-    future_charges_settled_during_cleanup: 0,
-    skipped: 0,
-    failed: 0,
-  };
-  const pageSize = 250;
-  let offset = 0;
-  const today = summary.local_date;
-
-  while (true) {
-    const { data: subscriptions, error } = await admin
-      .from('business_subscriptions')
-      .select('business_id, provider_subscription_id, provider_status, provider_sync_status, reactivation_request_id, cancel_at, canceled_at')
-      .eq('provider', 'asaas')
-      .not('provider_subscription_id', 'is', null)
-      .in('provider_status', ['ACTIVE', 'INACTIVE'])
-      .order('business_id', { ascending: true })
-      .range(offset, offset + pageSize - 1);
-    if (error) throw error;
-    if (!subscriptions?.length) break;
-
-    for (const subscription of subscriptions) {
-      summary.inspected += 1;
-      const businessId = String(subscription.business_id || '');
-      const subscriptionId = String(subscription.provider_subscription_id || '');
-      const localProviderStatus = String(subscription.provider_status || '').toUpperCase();
-      if (!businessId || !subscriptionId || subscription.provider_sync_status !== 'synced'
-        || subscription.reactivation_request_id) {
-        summary.skipped += 1;
-        continue;
-      }
-      if (localProviderStatus === 'ACTIVE' && (subscription.cancel_at || subscription.canceled_at)) {
-        summary.skipped += 1;
-        continue;
-      }
-
-      try {
-        const charges = await listAsaasSubscriptionCharges(subscriptionId, 'worker');
-        await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, charges);
-        const overdue = charges.filter((charge) => isPastDueOpenCharge(charge, today));
-        if (overdue.length < 2) {
-          summary.skipped += 1;
-          continue;
-        }
-        summary.eligible += 1;
-
-        const observed = await reconcileAsaasSubscriptionState(admin, businessId, subscriptionId);
-        if (!['ACTIVE', 'INACTIVE'].includes(observed)) {
-          summary.skipped += 1;
-          continue;
-        }
-
-        // Re-read the complete provider list immediately before changing the recurrence.
-        const currentCharges = await listAsaasSubscriptionCharges(subscriptionId, 'worker');
-        await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, currentCharges);
-        const stillOverdue = currentCharges.filter((charge) => isPastDueOpenCharge(charge, today));
-        if (stillOverdue.length < 2) {
-          summary.skipped += 1;
-          continue;
-        }
-
-        if (observed === 'ACTIVE') {
-          let suspendError: string | null = null;
-          try {
-            await setAsaasSubscriptionInactive(subscriptionId);
-          } catch (error) {
-            suspendError = error instanceof Error ? error.message : 'asaas_subscription_suspend_failed';
-          }
-          const confirmed = await reconcileAsaasSubscriptionState(admin, businessId, subscriptionId);
-          if (confirmed !== 'INACTIVE') {
-            throw new Error(suspendError || 'asaas_subscription_inactive_not_confirmed');
-          }
-          summary.suspended += 1;
-        } else {
-          summary.already_inactive += 1;
-        }
-
-        // Only remove future, still-unpaid PENDING charges. Past due charges remain payable.
-        const afterSuspension = await listAsaasSubscriptionCharges(subscriptionId, 'worker');
-        await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, afterSuspension);
-        const futureOpen = afterSuspension
-          .filter((charge) => charge.subscription === subscriptionId
-            && charge.status === 'PENDING'
-            && validCalendarDate(charge.dueDate)
-            && charge.dueDate > today)
-          .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.id.localeCompare(b.id));
-
-        for (const charge of futureOpen) {
-          const result = await deleteFutureAsaasCharge(admin, businessId, subscriptionId, charge, today);
-          if (result === 'deleted') summary.future_charges_deleted += 1;
-          else summary.future_charges_settled_during_cleanup += 1;
-        }
-
-        const finalCharges = await listAsaasSubscriptionCharges(subscriptionId, 'worker');
-        await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, finalCharges);
-      } catch (error) {
-        summary.failed += 1;
-        console.error('Overdue Asaas subscription suspension failed:', {
-          business_id: businessId,
-          subscription_id: subscriptionId,
-          error: error instanceof Error ? error.message : String(error),
-        });
-      }
-    }
-
-    if (subscriptions.length < pageSize) break;
-    offset += pageSize;
-  }
-
-  return summary;
+  return (Deno.env.get('ASAAS_BASE_URL')?.trim() || '').replace(/\/+$/, '');
 }
 
 async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof createAdminClient>) {
@@ -324,7 +127,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
         console.error('second Asaas cancellation lookup failed:', businessId, lookupError);
         continue;
       }
-      if (secondState !== observed || secondState === 'DELETED') {
+      if (secondState !== observed) {
         if (action.billing_action_kind === 'cancel') {
           await recordVerificationFailure(admin, 'cancel', businessId, requestId, 'provider_unavailable', 'asaas_subscription_state_inconclusive');
         }
@@ -528,6 +331,24 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}));
   const billingWorkerRunId = typeof body?.billing_worker_run_id === 'string'
     ? body.billing_worker_run_id : null;
+  // Daily slices never repeat event processing, provider sync or other hourly stages.
+  if (body?.run_overdue_subscription_suspension === true || typeof body?.overdue_cycle_id === 'string') {
+    try {
+      const result = await processOverdueScan(createAdminClient(8000),
+        body?.run_overdue_subscription_suspension === true ? billingWorkerRunId : null,
+        typeof body?.overdue_cycle_id === 'string' ? body.overdue_cycle_id : null);
+      if (billingWorkerRunId) {
+        const { error } = await admin.rpc('complete_billing_worker_run', {
+          p_run_id: billingWorkerRunId, p_summary: { overdue_subscription_suspension: result },
+        });
+        if (error) throw error;
+      }
+      return jsonResponse(result, 200, req);
+    } catch (error) {
+      console.error('Daily overdue slice failed:', errorMessage(error));
+      return jsonResponse({ error: 'overdue_scan_slice_failed' }, 500, req);
+    }
+  }
   const requestedLimit = Number(body?.limit || 20);
   const limit = Math.min(50, Math.max(1, Number.isFinite(requestedLimit) ? Math.trunc(requestedLimit) : 20));
   const syncLimit = Math.min(25, Math.max(1, Number(body?.sync_limit || 10)));
@@ -563,12 +384,20 @@ Deno.serve(async (req) => {
       synced: 0,
       retryable: 0,
       failed: 0,
+      paused: false,
     },
     subscription_reconciliation: { checked: 0, confirmed: 0, pending: 0 },
     plan_downgrades: { checked: 0, applied: 0, deferred: 0, pending: 0, failed: 0 },
     owner_billing_actions: { checked: 0, finalized: 0, released: 0, pending: 0 },
     paid_upgrade_checkouts: paidUpgradeScan,
-    overdue_subscription_suspension: null as Record<string, unknown> | null,
+  };
+
+  const finish = async () => {
+    if (billingWorkerRunId) {
+      const { error } = await admin.rpc('complete_billing_worker_run', { p_run_id: billingWorkerRunId, p_summary: summary });
+      if (error) return jsonResponse({ error: 'billing_worker_completion_failed' }, 500, req);
+    }
+    return jsonResponse(summary, 200, req);
   };
 
   for (const event of events || []) {
@@ -633,6 +462,7 @@ Deno.serve(async (req) => {
 
   try {
     summary.provider_sync = await processPendingSubscriptionProviderSyncs(admin, workerSecret, syncLimit);
+    if (summary.provider_sync.paused) return finish();
   } catch (error) {
     const status = String(errorMessage(error)).includes('invalid_worker_secret') ? 401 : 500;
     console.error('subscription provider sync claim failed:', error);
@@ -729,26 +559,6 @@ Deno.serve(async (req) => {
     }
   }
 
-  // This scan runs only from its dedicated daily Cron invocation at 04:05 in Sao Paulo.
-  if (body?.run_overdue_subscription_suspension === true) {
-    try {
-      summary.overdue_subscription_suspension = await runOverdueSubscriptionSuspension(admin);
-    } catch (error) {
-      console.error('Daily overdue subscription suspension scan failed:', error);
-      summary.overdue_subscription_suspension = { error: errorMessage(error) };
-    }
-  }
 
-  if (billingWorkerRunId) {
-    const { error: completionError } = await admin.rpc('complete_billing_worker_run', {
-      p_run_id: billingWorkerRunId,
-      p_summary: summary,
-    });
-    if (completionError) {
-      console.error('billing worker run completion failed:', completionError);
-      return jsonResponse({ error: 'billing_worker_completion_failed' }, 500, req);
-    }
-  }
-
-  return jsonResponse(summary, 200, req);
+  return finish();
 });

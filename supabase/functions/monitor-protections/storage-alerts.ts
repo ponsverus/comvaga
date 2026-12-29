@@ -48,6 +48,18 @@ function unhealthyWorker(item: Occurrence): { subject: string; text: string } {
 }
 
 export function buildStorageDeleteAlert(item: Occurrence): { subject: string; text: string } | null {
+  if (item.rule_code === 'storage_provider_throttled') {
+    const { queue_id, bucket, pauses } = item.evidence;
+    if (typeof queue_id !== 'string' || !ID.test(queue_id) || !['logos', 'avatars', 'galleries'].includes(String(bucket))
+      || !Array.isArray(pauses) || pauses.length !== 2) throw new Error('invalid_storage_pause_context');
+    return { subject: '[Comvaga] Storage adiou a limpeza por limite do servico', text: [
+      'O Storage recusou pelo menos duas tentativas por limite temporario do servico.',
+      'O prazo de espera informado pelo provedor foi preservado. O item segue na fila para nova tentativa.',
+      'Essas respostas diferem de falhas comprovadas ao apagar o arquivo.',
+      'Confira os registros e os limites do Storage antes de intervir.', '',
+      `Codigo do caso: ${item.occurrence_id}`, `Item da fila: ${queue_id}`, `Bucket: ${bucket}`,
+    ].join('\n') };
+  }
   if (item.rule_code === 'storage_delete_unconfirmed') return unconfirmedFile(item);
   if (item.rule_code === 'storage_worker_unhealthy') return unhealthyWorker(item);
   if (item.rule_code !== 'storage_delete_failed') return null;

@@ -134,7 +134,7 @@ Deno.serve(async (req) => {
     }, 200, req);
   } catch (error) {
     console.error('asaas-cancel-checkout failed:', error);
-    const message = error?.message || 'checkout_cancel_failed';
+    const message = (error as { message?: string } | null)?.message || 'checkout_cancel_failed';
     return jsonResponse({ error: /asaas_checkout_cancel_failed \(429\)/.test(message) ? 'rate_limit_exceeded' : message }, /asaas_checkout_cancel_failed \(429\)/.test(message) ? 429 : 400, req);
   }
 });

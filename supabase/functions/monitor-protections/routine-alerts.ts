@@ -10,6 +10,22 @@ const REASONS: Record<string, string> = {
 };
 
 export function buildRoutineAlert(item: Occurrence): { subject: string; text: string } | null {
+  if (item.evidence.source === 'daily_overdue_cycle') {
+    const { cycle_id, local_date, summary } = item.evidence;
+    const failed = Number((summary as Record<string, unknown> | undefined)?.failed || 0);
+    if (typeof cycle_id !== 'string' || !/^[0-9a-f-]{36}$/i.test(cycle_id)
+      || typeof local_date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(local_date)
+      || !Number.isSafeInteger(failed) || failed < 0) throw new Error('invalid_overdue_cycle_context');
+    return { subject: '[Comvaga] Revisao financeira diaria requer conferencia', text: [
+      failed > 0 ? 'A revisao diaria registrou negocios com etapas sem sucesso.'
+        : 'A revisao diaria ainda precisa concluir suas etapas dentro do prazo esperado.',
+      'Uma parte concluida difere da rodada inteira concluida.',
+      'Confira os registros antes de repetir qualquer medida financeira.',
+      'As retomadas seguem os controles de prazo e de espera do provedor.', '',
+      `Codigo do caso: ${item.occurrence_id}`, `Rodada: ${cycle_id}`, `Data da rodada: ${local_date}`,
+      `Negocios com falha registrada: ${failed}`,
+    ].join('\n') };
+  }
   if (item.rule_code !== 'scheduled_routine_issue') return null;
   const initial = item.evidence.initial as Record<string, unknown> | undefined;
   const name = item.evidence.routine_name;

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getEffectiveServicePrice } from '../../../shared/lib/money';
 import { fetchShowcaseServiceById } from '../api/showcaseApi';
-import { getServiceSelectionDurationError } from '../../../entities/service/serviceDuration';
+import { getBookingItemCountError, getBookingSelectionError } from '../../../features/booking/bookingSelection';
 import { clearBookingIntent, getBookingIntent, saveBookingIntent } from '../../../features/booking/bookingIntent';
 
 export function useShowcaseBooking({
@@ -41,11 +41,11 @@ export function useShowcaseBooking({
     rebookRunRef.current += 1;
   }, [business?.id, location.key, location.pathname, user?.id]);
   const canBookSelection = useCallback((selection) => {
-    const error = getServiceSelectionDurationError(selection);
+    const error = getBookingSelectionError(selection, isAssistedBooking);
     if (!error) return true;
     alertKey(error);
     return false;
-  }, [alertKey]);
+  }, [alertKey, isAssistedBooking]);
 
   const revokeCurrentIcs = useCallback(() => {
     setCalendarExport((prev) => {
@@ -172,17 +172,21 @@ export function useShowcaseBooking({
 
   const handleToggleSelectedService = useCallback(async (professional, service) => {
     if (!(await requireLogin(professional, service))) return;
+    const alreadySelected = selectedServices.some((item) => item.id === service.id);
+    const countError = !alreadySelected && getBookingItemCountError(selectedServices.length + 1, isAssistedBooking);
+    if (countError) { alertKey(countError); return; }
     cancelPendingResume();
     setSelectedServices((prev) => {
       const hasAnotherProfessional = selectedProfessionalId && selectedProfessionalId !== professional.id;
       if (hasAnotherProfessional) return prev;
       const alreadySelected = prev.some((item) => item.id === service.id);
       const next = alreadySelected ? prev.filter((item) => item.id !== service.id) : [...prev, service];
+      if (getBookingItemCountError(next.length, isAssistedBooking)) return prev;
       if (next.length === 0) setSelectedProfessionalId(null);
       else setSelectedProfessionalId(professional.id);
       return next;
     });
-  }, [cancelPendingResume, requireLogin, selectedProfessionalId]);
+  }, [alertKey, cancelPendingResume, isAssistedBooking, requireLogin, selectedProfessionalId, selectedServices]);
 
   const handleConfirmSelectedServices = useCallback(() => {
     if (!selectedServices.length) return;

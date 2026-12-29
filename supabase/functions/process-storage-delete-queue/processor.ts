@@ -1,3 +1,5 @@
+import { parseRetryAfter } from '../_shared/retry-after.ts';
+
 type Claim = { id: string; claim_token: string };
 type Target = { ready: boolean; bucket: string; path: string; version: string };
 type Rpc = (name: string, args: Record<string, unknown>) => Promise<unknown>;
@@ -17,6 +19,7 @@ export async function processStorageDeletes({ rpc, url, key, secret, fetcher = f
     if (!target?.ready) { result.skipped++; continue; }
     let outcome = 'uncertain';
     let status: number | null = null;
+    let retryAfterSeconds: number | null = null;
     try {
       // Never fall back to a path-only delete: a replacement logo may reuse the same path.
       const response = await fetcher(`${url.replace(/\/$/, '')}/storage/v1/object/${encodeURIComponent(target.bucket)}`, {
@@ -26,19 +29,21 @@ export async function processStorageDeletes({ rpc, url, key, secret, fetcher = f
         signal: AbortSignal.timeout(8000),
       });
       status = response.status;
-      outcome = response.ok ? 'accepted' : status >= 400 && status <= 599 ? 'http_error' : 'uncertain';
+      if (status === 429) retryAfterSeconds = Math.max(60, parseRetryAfter(response.headers.get('Retry-After')) ?? 900);
+      outcome = status === 429 ? 'deferred' : response.ok ? 'accepted' : status >= 400 && status <= 599 ? 'http_error' : 'uncertain';
       await response.body?.cancel();
     } catch {
       // A timeout does not prove that the provider rejected or completed the operation.
     }
     try {
-      const recorded = await rpc('finish_storage_delete', { ...args, p_outcome: outcome, p_http_status: status });
+      const recorded = await rpc('finish_storage_delete', { ...args, p_outcome: outcome, p_http_status: status, p_retry_after_seconds: retryAfterSeconds });
       if (recorded) result.recorded++;
       else result.unconfirmed++;
     } catch {
       // The lease reconciler will recover an unknown commit, without inventing a failure.
       result.unconfirmed++;
     }
+    if (outcome === 'deferred') break;
   }
   return result;
 }

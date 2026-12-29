@@ -600,7 +600,7 @@ Deno.serve(async (req) => {
           if (!checkout?.id) throw new Error('asaas_checkout_without_id');
 
           providerCheckoutId = String(checkout.id);
-          const checkoutUrl = String(checkout.url || checkout.link || checkoutUrlFor(checkout.id));
+          const checkoutUrl = String(checkout.url || checkout.link || checkoutUrlFor(String(checkout.id)));
           providerCheckoutUrl = checkoutUrl;
           const { error: completeError } = await admin.rpc('complete_billing_checkout_session', {
             p_session_id: sessionId,
@@ -796,7 +796,7 @@ Deno.serve(async (req) => {
       if (!checkout?.id) throw new Error('asaas_checkout_without_id');
 
       providerCheckoutIdSub = String(checkout.id);
-      const checkoutUrlSub = String(checkout.url || checkout.link || checkoutUrlFor(checkout.id));
+      const checkoutUrlSub = String(checkout.url || checkout.link || checkoutUrlFor(String(checkout.id)));
       providerCheckoutUrlSub = checkoutUrlSub;
       const { error: completeErrorSub } = await admin.rpc('complete_billing_checkout_session', {
         p_session_id: sessionIdSub,
