@@ -9,6 +9,8 @@ ALTER TABLE private.signup_confirmation_jobs
   AND (NOT origin_pending OR request_ip IS NULL));
 CREATE INDEX signup_confirmation_origin_expiry_idx ON private.signup_confirmation_jobs(request_ip_expires_at)
  WHERE request_ip_expires_at IS NOT NULL;
+CREATE INDEX signup_confirmation_origin_pending_idx ON private.signup_confirmation_jobs(created_at)
+ WHERE origin_pending;
 COMMENT ON COLUMN private.signup_confirmation_jobs.request_ip IS
  'Ingress-validated visitor address used only for native Auth rate-limit forwarding. Private; never included in email, monitoring evidence, user metadata or browser responses. Cleared on terminal outcome or expiry.';
 COMMENT ON COLUMN private.signup_confirmation_jobs.request_ip_expires_at IS
