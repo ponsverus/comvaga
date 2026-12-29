@@ -18,7 +18,7 @@ const run=async(fetcher,{finishLost=false,replaced=false}={})=>{
  return{result,calls,currentVersion};
 };
 test('confirmed HTTP error is recorded separately from network uncertainty',async()=>{
- for(const status of [400,401,403,429,500,503]){
+ for(const status of [400,401,403,500,503]){
   const {calls}=await run(async()=>new Response('provider body must not be persisted',{status}));
   const finish=calls.find(x=>x.name==='finish_storage_delete');assert.equal(finish.args.p_outcome,'http_error');assert.equal(finish.args.p_http_status,status);
   assert.doesNotMatch(JSON.stringify(finish),/provider body/);
@@ -44,4 +44,15 @@ test('central Storage email describes two proven failures without cedilla or til
  const email=buildStorageDeleteAlert(item);assert.doesNotMatch(email.subject+email.text,/[çÇãÃõÕ~]/);
  assert.match(email.text,/duas tentativas/);assert.equal(buildStorageDeleteAlert({...item,rule_code:'other'}),null);
  assert.throws(()=>buildStorageDeleteAlert({...item,evidence:{...item.evidence,failures:[]}}));
+});
+
+test('Storage 429 defers the item for Retry-After and ends the batch',async()=>{
+ const {calls}=await run(async()=>new Response(null,{status:429,headers:{'Retry-After':'1800'}}));
+ const finish=calls.find(x=>x.name==='finish_storage_delete');
+ assert.equal(finish.args.p_outcome,'deferred');assert.equal(finish.args.p_retry_after_seconds,1800);
+ assert.equal(calls.filter(x=>x.name==='claim_storage_delete').length,1);
+});
+test('provider-pause notice preserves the distinction from proven deletion failures',()=>{
+ const email=buildStorageDeleteAlert({rule_code:'storage_provider_throttled',occurrence_id:'case',evidence:{queue_id:'00000000-0000-4000-8000-000000000001',bucket:'logos',pauses:[{http_status:429},{http_status:429}]}});
+ assert.match(email.text,/limite temporario/);assert.doesNotMatch(email.subject+email.text,/[çÇãÃõÕ~]/);
 });

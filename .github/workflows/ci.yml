@@ -19,7 +19,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Check deployed email entrypoints
-        run: deno check --node-modules-dir=auto supabase/functions/auth-email/index.ts supabase/functions/signup/index.ts supabase/functions/monitor-protections/index.ts supabase/functions/process-signup-confirmations/index.ts supabase/functions/notifications/index.ts supabase/functions/process-storage-delete-queue/index.ts supabase/functions/_shared/billing-provider-sync.ts supabase/functions/upload-media/index.ts supabase/functions/sign-in/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/auth-email/index.ts supabase/functions/signup/index.ts supabase/functions/monitor-protections/index.ts supabase/functions/process-signup-confirmations/index.ts supabase/functions/notifications/index.ts supabase/functions/process-storage-delete-queue/index.ts supabase/functions/_shared/billing-provider-sync.ts supabase/functions/upload-media/index.ts supabase/functions/sign-in/index.ts supabase/functions/process-billing-events/index.ts
 
 
   signup-postgres:
@@ -166,6 +166,8 @@ jobs:
         run: node tests/postgres/storage-worker-monitoring.mjs
       - name: Test domain monitoring, message identity and recovery
         run: node tests/postgres/domain-monitor-refinements.mjs
+      - name: Test provider pauses and resumable financial reviews
+        run: node tests/postgres/rate-flow-alignment.mjs
       - name: Test versioned logos, cache invalidation and safe cleanup
         run: node tests/postgres/business-logo-paths.mjs
       - name: Test Auth quota accounting and concurrent admission

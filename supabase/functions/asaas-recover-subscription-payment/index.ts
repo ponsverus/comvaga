@@ -110,8 +110,8 @@ Deno.serve(async (req) => {
       due_charge_count: duePayments.length,
     }, 200, req);
   } catch (error) {
-    console.error('asaas-recover-subscription-payment failed:', text(error?.message) || 'recovery_failed');
-    if (/asaas_.*_429/.test(text(error?.message))) return jsonResponse({ error: 'rate_limit_exceeded' }, 429, req);
+    console.error('asaas-recover-subscription-payment failed:', text((error as { message?: unknown } | null)?.message) || 'recovery_failed');
+    if (/asaas_.*_429/.test(text((error as { message?: unknown } | null)?.message))) return jsonResponse({ error: 'rate_limit_exceeded' }, 429, req);
     return jsonResponse({ error: 'subscription_recovery_unavailable' }, 502, req);
   }
 });

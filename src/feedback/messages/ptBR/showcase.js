@@ -11,6 +11,13 @@ const bookingDurationLimitExceeded = {
   buttonText: 'Entendi',
 };
 
+const bookingItemLimitExceeded = {
+  title: 'Limite da reserva em lote',
+  body: 'Selecione até 10 atendimentos por vez. Agendamentos feitos neste minuto também contam para o limite; se necessário, aguarde um minuto antes de confirmar.',
+  variant: 'warning',
+  buttonText: 'Entendi',
+};
+
 export const showcase = {
   generic_title: 'Aviso',
   booking_resume_unavailable: {
@@ -31,6 +38,7 @@ export const showcase = {
     variant: 'warning',
     buttonText: 'Entendi',
   },
+  booking_item_limit_exceeded: bookingItemLimitExceeded,
   invalid_booking_duration: invalidBookingDuration,
   booking_duration_limit_exceeded: bookingDurationLimitExceeded,
 
@@ -126,6 +134,7 @@ export const showcase = {
     slots: 'Horários',
   },
   schedule_errors: {
+    booking_item_limit_exceeded: bookingItemLimitExceeded.body,
     invalid_booking_duration: invalidBookingDuration.body,
     booking_duration_limit_exceeded: bookingDurationLimitExceeded.body,
     no_slots: 'Sem vagas para a data escolhida. Selecione outro dia no calendário para continuar o agendamento.',

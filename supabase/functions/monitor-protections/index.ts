@@ -126,10 +126,13 @@ Deno.serve(async (request) => {
       const occurrence = item as Occurrence;
       let providerId: string | null = null;
       let sendError: string | null = null;
+      let retryAfterSeconds: number | null = null;
       try {
         providerId = await sendAlert(occurrence);
         accepted++;
       } catch (error) {
+        retryAfterSeconds = error && typeof error === 'object' && 'retryAfterSeconds' in error
+          ? Number.isSafeInteger(error.retryAfterSeconds) ? Number(error.retryAfterSeconds) : null : null;
         sendError = errorMessage(error).slice(0, 500);
         failed++;
       }
@@ -138,10 +141,12 @@ Deno.serve(async (request) => {
         p_claim_token: occurrence.claim_token,
         p_provider_id: providerId,
         p_error: sendError,
+        p_retry_after_seconds: retryAfterSeconds,
       });
       if (finishError || !finished) {
         throw new Error("monitor_email_finish_failed: " + errorMessage(finishError || "claim_expired"));
       }
+      if (retryAfterSeconds !== null) break;
     }
     return Response.json({ accepted, failed });
   } catch (error) {

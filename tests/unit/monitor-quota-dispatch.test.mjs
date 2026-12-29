@@ -22,7 +22,7 @@ const fixture = (rule) => ({
     reserved_units: 72, limit_units: 80, cost_units: 12 },
 });
 
-async function dispatch(item, { rejected = false, finishLost = false, secret = true } = {}) {
+async function dispatch(item, { rejected = false, finishLost = false, secret = true, retryAfter = null } = {}) {
   let handler;
   let claimed = false;
   const sends = [];
@@ -30,7 +30,7 @@ async function dispatch(item, { rejected = false, finishLost = false, secret = t
   const fetcher = async (url, options) => {
     assert.equal(url, 'https://api.onesignal.com/notifications?c=email');
     sends.push(JSON.parse(options.body));
-    return Response.json(rejected ? { errors: ['fixture provider failure'] } : { id: 'fixture-provider-id' }, { status: rejected ? 503 : 200 });
+    return Response.json(rejected ? { errors: ['fixture provider failure'] } : { id: 'fixture-provider-id' }, { status: rejected ? 503 : 200, headers: retryAfter ? {'Retry-After': retryAfter} : {} });
   };
   vm.runInNewContext(stripTypeScriptTypes(source.replace(/^import\s[\s\S]*?;\s*/gm, '')), {
     Deno: { env: { get: () => 'fixture-config' }, serve(fn) { handler = fn; } },
@@ -124,4 +124,10 @@ for(const rule of ['storage_worker_unhealthy','storage_delete_unconfirmed'])test
  const item={...fixture(rule),evidence};const result=await dispatch(item);
  assert.equal(result.response.status,200);assert.equal(result.sends.length,1);
  assert.equal(result.sends[0].idempotency_key,providerKey);assert.equal(result.sends[0].email_subject,buildStorageDeleteAlert(item).subject);
+});
+
+test('monitor carries provider retry delay into its existing delivery result',async()=>{
+ const r=await dispatch(fixture('asaas_pool_quota_warning'),{rejected:true,retryAfter:'3600'});
+ assert.equal(r.finishes[0].p_retry_after_seconds,3600);assert.equal(r.sends.length,1);
+ assert.equal(r.sends[0].idempotency_key,providerKey);
 });

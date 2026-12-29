@@ -5,7 +5,7 @@ import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
 
 const source=await readFile(new URL('../../supabase/functions/_shared/billing-provider-sync.ts',import.meta.url),'utf8');
-function harness({start=true,reject=false,reconcile=false}={}){
+function harness({start=true,reject=false,reconcile=false,throttled=false}={}){
  const calls=[],requests=[];
  const item={id:'fixture-id',subscription_id:'fixture-id',provider_sync_status:'pending',provider_sync_operation:'apply_downgrade',
   provider_sync_provider_subscription_id:'fixture-provider',provider_sync_target_price_cents:600,
@@ -13,6 +13,7 @@ function harness({start=true,reject=false,reconcile=false}={}){
  const context={crypto,AbortSignal,Number,Response,console:{error(){}},Deno:{env:{get:()=> 'https://fixture.invalid'}},
   fetch:async(url,options)=>{
    requests.push({url,options});
+   if(throttled)return Response.json({}, {status:429,headers:{'RateLimit-Reset':'3600'}});
    if(reject&&options.method==='PUT')return Response.json({errors:[{message:'fixture error'}]},{status:500});
    return Response.json(reconcile?{id:'fixture-provider',status:'ACTIVE',value:6,externalReference:'comvaga-subscription:professional'}:{id:'fixture-provider'});
   }};
@@ -21,7 +22,8 @@ function harness({start=true,reject=false,reconcile=false}={}){
   '\nthis.runImmediate=runImmediateSubscriptionProviderSync;this.runBatch=processPendingSubscriptionProviderSyncs;',context);
  const admin={rpc:async(name,args)=>{
   calls.push({name,args});
-  if(name==='claim_subscription_provider_syncs')return{data:[item],error:null};
+  if(name==='defer_subscription_provider_syncs')return{data:null,error:null};
+  if(name==='claim_subscription_provider_syncs')return{data:throttled?[item,{...item,id:'later'}]:[item],error:null};
   if(name==='begin_subscription_provider_sync')return{data:{...item,started:start,provider_sync_locked_by:args.p_worker_id},error:null};
   if(name==='finish_subscription_provider_sync')return{data:{provider_sync_finished:true},error:null};
   if(name==='retry_subscription_provider_sync')return{data:{provider_sync_status:'retryable'},error:null};
@@ -53,3 +55,10 @@ for(const mode of ['batch','immediate']){
    h.calls.find(x=>x.name==='begin_subscription_provider_sync').args.p_worker_id);
  });
 }
+
+for(const mode of ['batch','immediate'])test(`${mode} honors provider pause and never starts later batch items`,async()=>{
+ const h=harness({throttled:true});const result=await h[mode]();if(mode==='batch')assert.equal(result.paused,true);assert.equal(h.requests.length,1);
+ const deferred=h.calls.find(x=>x.name==='defer_subscription_provider_syncs');assert.equal(deferred.args.p_retry_after_seconds,3610);
+ assert.equal(h.calls.filter(x=>x.name==='begin_subscription_provider_sync').length,1);
+ assert.equal(h.calls.find(x=>x.name==='retry_subscription_provider_sync').args.p_retry_after_seconds,3610);
+});

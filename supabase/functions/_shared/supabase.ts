@@ -39,11 +39,14 @@ export function createUserClient(authorization: string) {
   });
 }
 
-export function createAdminClient() {
+export function createAdminClient(requestTimeoutMs?: number) {
   const key = getSecretKey();
   if (!key) throw new Error('missing_supabase_secret_key');
 
   return createClient(getSupabaseUrl(), key, {
+    ...(requestTimeoutMs ? { global: { fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, {
+      ...init, signal: init?.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(requestTimeoutMs)]) : AbortSignal.timeout(requestTimeoutMs),
+    }) } } : {}),
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
