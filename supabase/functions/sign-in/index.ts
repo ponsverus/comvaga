@@ -13,7 +13,13 @@ Deno.serve(createSignInHandler({
   reserve: async (identifier, ip) => {
     const { data, error } = await admin.rpc('reserve_identifier_login', { p_identifier: identifier, p_ip: ip });
     if (error) throw error;
-    if (!data || !(data.email === null || typeof data.email === 'string')) throw new Error('invalid_login_contract');
+    // This denial happens after the RPC committed its counters.
+    if (data?.allowed === false) {
+      throw Object.assign(new Error('rate_limit_exceeded'), { code: 'RATE_LIMIT_EXCEEDED' });
+    }
+    // Accept the previous successful contract while database and Edge versions roll forward.
+    if (!data || (data.allowed !== undefined && data.allowed !== true)
+      || !(data.email === null || typeof data.email === 'string')) throw new Error('invalid_login_contract');
     return data;
   },
   authenticate: (email, password, ip) => createClient(getSupabaseUrl(), authenticationSecret(), {

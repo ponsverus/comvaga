@@ -36,7 +36,7 @@ Deno.serve(createSignupHandler({
   reserve: async (email, ip, username) => {
     const { data, error } = await admin.rpc('reserve_username_signup', { p_email: email, p_ip: ip, p_username: username || null });
     if (error?.code === 'RATE_LIMIT_EXCEEDED') return 'rate_limit_exceeded';
-    if (error || !['reserved', 'cooldown', 'username_taken', 'username_invalid'].includes(data)) throw new Error('signup_request_reservation_failed');
+    if (error || !['reserved', 'cooldown', 'rate_limit_exceeded', 'username_taken', 'username_invalid'].includes(data)) throw new Error('signup_request_reservation_failed');
     return data;
   },
   process: processSignup,
