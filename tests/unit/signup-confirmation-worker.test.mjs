@@ -5,9 +5,9 @@ import { buildMessages } from '../../supabase/functions/auth-email/messages.ts';
 import { buildSignupConfirmationAlert } from '../../supabase/functions/monitor-protections/signup-alerts.ts';
 
 const user='00000000-0000-4000-8000-000000000001';
-function fixture({failProvider=false,loseFinish=false,nativeError=false,stopped=false,invalidSecret=false}={}){
- const job={id:user,user_id:user,email:'fixture@invalid.example',claim_token:'fixture-claim',has_message:false};
- const state={claimed:false,message:null,sends:[],nativeCalls:0,logs:[],finishes:[],key:user,failProvider,loseFinish};
+function fixture({failProvider=false,loseFinish=false,nativeError=false,stopped=false,invalidSecret=false,requestIp=null,forward=false}={}){
+ const job={id:user,user_id:user,email:'fixture@invalid.example',claim_token:'fixture-claim',has_message:false,request_ip:requestIp};
+ const state={claimed:false,message:null,sends:[],nativeCalls:0,forwarded:[],logs:[],finishes:[],key:user,failProvider,loseFinish};
  const admin={
   async rpc(name,args){
    if(invalidSecret)return{data:null,error:{message:'invalid_signup_worker_secret'}};
@@ -37,6 +37,7 @@ function fixture({failProvider=false,loseFinish=false,nativeError=false,stopped=
   if(state.failProvider){state.failProvider=false;throw Error('fixture lost response');}
   return Response.json({id:'provider-accepted'});
  }};
+ if(forward)options.prepareConfirmation=async(email,ip)=>{state.forwarded.push({email,ip});return admin.auth.resend({type:'signup',email,options:{emailRedirectTo:'https://comvaga.com.br/login'}});};
  return {state,run:()=>{state.claimed=false;return processSignupConfirmations(admin,'fixture-worker',options);}};
 }
 test('signup uses native resend once, the shared template and explicit acceptance',async()=>{
@@ -74,4 +75,14 @@ test('signup central text preserves safe reasons and avoids cedilla and tilde le
  assert.doesNotMatch(buildSignupConfirmationAlert({...item,evidence:{...item.evidence,attempts:2,reason:'confirmation_link_expired'}}).text,/esgotou/);
  assert.match(buildSignupConfirmationAlert({...item,evidence:{...item.evidence,attempts:0,reason:'worker_delayed'}}).text,/atraso/);
  assert.equal(buildSignupConfirmationAlert({...item,rule_code:'unrelated'}),null);
+});
+
+test('signup forwards the claimed origin only for native preparation, not provider delivery or logs',async()=>{
+ for(const ip of ['192.0.2.5','2001:db8::5',null]){
+  const f=fixture({requestIp:ip,forward:true,failProvider:true});
+  assert.equal((await f.run()).failed,1);assert.equal((await f.run()).accepted,1);
+  assert.deepEqual(f.state.forwarded,[{email:'fixture@invalid.example',ip}]);
+  assert.equal(f.state.nativeCalls,1);
+  if(ip)assert(!JSON.stringify({sends:f.state.sends,logs:f.state.logs,finishes:f.state.finishes}).includes(ip));
+ }
 });

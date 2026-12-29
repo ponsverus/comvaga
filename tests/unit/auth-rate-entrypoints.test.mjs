@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
+import {trustedVisitorIp,authIpForwarding} from '../../supabase/functions/_shared/auth-ip-forwarding.ts';
 
 const sources={};
 for(const slug of ['sign-in','signup']){
@@ -12,14 +13,17 @@ for(const slug of ['sign-in','signup']){
   sources[slug].push(stripTypeScriptTypes(raw.replace(/^import\s[\s\S]*?;\s*/gm,'')).replace(/^export /gm,''));
  }
 }
-function harness(slug,reservation,error=null){
+function harness(slug,reservation,error=null,{created=false,originError=null}={}){
  let handler;const authCalls=[];const tasks=[];const reservations=[];
- const context={Request,Response,Headers,TextDecoder,TextEncoder,Uint8Array,crypto,
+ const context={Request,Response,Headers,TextDecoder,TextEncoder,Uint8Array,crypto,trustedVisitorIp,authIpForwarding,
   console:{error(){},warn(){}},getCorsHeaders:()=>({}),jsonResponse:(body,status)=>Response.json(body,{status}),
   Deno:{env:{get:()=>JSON.stringify({default:'sb_secret_fixture_only'})},serve:fn=>{handler=fn;}},
   EdgeRuntime:{waitUntil:task=>tasks.push(task)},getSupabaseUrl:()=> 'https://fixture.invalid',
-  createAdminClient:()=>({rpc:async(name,args)=>{reservations.push({name,args});return{data:reservation,error};},
-   auth:{admin:{createUser:async details=>{authCalls.push(details);return{error:{code:'email_exists'}};}}}}),
+  createAdminClient:()=>({rpc:async(name,args)=>{reservations.push({name,args});
+   if(name==='record_signup_confirmation_origin')return{data:!originError,error:originError};
+   if(name==='dispatch_signup_confirmations')return{data:1,error:null};
+   return{data:reservation,error};},
+   auth:{admin:{createUser:async details=>{authCalls.push(details);return created?{data:{user:{id:'fixture-user'}},error:null}:{error:{code:'email_exists'}};}}}}),
   createClient:()=>({auth:{signInWithPassword:async details=>{authCalls.push(details);return{data:{session:null},error:{code:'invalid_credentials',status:400}};}}}),
  };
  vm.createContext(context);vm.runInContext(sources[slug].join('\n'),context);
@@ -29,6 +33,23 @@ function harness(slug,reservation,error=null){
   return handler(new Request('https://fixture.invalid',{method:'POST',headers:{'content-type':'application/json','cf-connecting-ip':'203.0.113.10'},body:JSON.stringify(body)}));
  }};
 }
+for(const type of ['client','professional','partner']){
+ test(`${type}: new signup records origin before dispatch without exposing it in account metadata`,async()=>{
+  const h=harness('signup','reserved',null,{created:true});assert.equal((await h.request(type)).status,202);
+  await Promise.all(h.tasks);
+  assert.deepEqual(h.reservations.map(x=>x.name),['reserve_username_signup','record_signup_confirmation_origin','dispatch_signup_confirmations']);
+  assert.equal(h.reservations[1].args.p_ip,'203.0.113.10');
+  assert.equal(h.reservations[1].args.p_user_id,'fixture-user');
+  assert(!JSON.stringify(h.authCalls).includes('203.0.113.10'));
+ });
+}
+test('interrupted origin recording leaves durable recovery in charge and duplicate signup never changes origin',async()=>{
+ const interrupted=harness('signup','reserved',null,{created:true,originError:{code:'fixture-network'}});
+ assert.equal((await interrupted.request()).status,202);await Promise.all(interrupted.tasks);
+ assert.deepEqual(interrupted.reservations.map(x=>x.name),['reserve_username_signup','record_signup_confirmation_origin']);
+ const duplicate=harness('signup','reserved');await duplicate.request();await Promise.all(duplicate.tasks);
+ assert.deepEqual(duplicate.reservations.map(x=>x.name),['reserve_username_signup']);
+});
 
 test('sign-in blocks a denied database decision before calling native Auth',async()=>{
  const h=harness('sign-in',{allowed:false});const response=await h.request();

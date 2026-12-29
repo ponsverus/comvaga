@@ -27,8 +27,9 @@ Deno.test('responde antes de processar a conta e envia ao servidor apenas os cam
       assert.equal(ip, '192.0.2.3');
       return Promise.resolve('reserved');
     },
-    process: (signup) => {
+    process: (signup, ip) => {
       assert.deepEqual(signup, { ...details, email: 'cadastro@example.test' });
+      assert.equal(ip, '192.0.2.3');
       return job.promise;
     },
     waitUntil: (queued) => { task = queued; },

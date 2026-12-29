@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import vm from 'node:vm';
 import { isValidUsername, normalizeUsername } from '../../src/shared/lib/username.js';
+import { trustedVisitorIp } from '../../supabase/functions/_shared/auth-ip-forwarding.ts';
 
 test('username contract accepts canonical names and rejects ambiguous or reserved input', () => {
   assert.equal(normalizeUsername(' @Manu.Alves '), 'manu.alves');
@@ -48,7 +49,7 @@ const signupSource = stripTypeScriptTypes((await readFile(new URL('../../supabas
 test('signup passes a normalized username to reservation and processing, and never processes an occupied name',async()=>{
   for(const outcome of ['reserved','username_taken','username_invalid']) {
     const processed=[];
-    const run=vm.runInNewContext(`${signupSource}\ncreateSignupHandler(services)`,{Response,TextDecoder,TextEncoder,Uint8Array,console, getCorsHeaders:()=>({}),jsonResponse:(body,status)=>Response.json(body,{status}),services:{reserve:async(_email,_ip,username)=>{assert.equal(username,'ana.silva');return outcome;},process:async details=>processed.push(details),waitUntil:()=>{}}});
+    const run=vm.runInNewContext(`${signupSource}\ncreateSignupHandler(services)`,{Response,TextDecoder,TextEncoder,Uint8Array,console,trustedVisitorIp, getCorsHeaders:()=>({}),jsonResponse:(body,status)=>Response.json(body,{status}),services:{reserve:async(_email,_ip,username)=>{assert.equal(username,'ana.silva');return outcome;},process:async details=>processed.push(details),waitUntil:()=>{}}});
     const response=await run(request({accountType:'client',email:'ana@example.test',name:'Ana Silva',password:'password',username:'@ANA.SILVA'}));
     assert.equal(response.status,outcome==='reserved'?202:outcome==='username_taken'?409:400);
     assert.equal(processed.length,outcome==='reserved'?1:0);

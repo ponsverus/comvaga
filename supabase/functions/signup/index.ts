@@ -8,7 +8,7 @@ function isRegistered(error: { code?: string } | null) {
   return error?.code === 'email_exists' || error?.code === 'user_already_exists';
 }
 
-async function processSignup({ accountType, email, name, password, selectedPlan, username }: SignupRequest) {
+async function processSignup({ accountType, email, name, password, selectedPlan, username }: SignupRequest, visitorIp: string | null) {
   const metadata = accountType === 'client'
     ? { type: 'client', name }
     : accountType === 'partner'
@@ -28,6 +28,11 @@ async function processSignup({ accountType, email, name, password, selectedPlan,
     return;
   }
 
+  const origin = await admin.rpc('record_signup_confirmation_origin', { p_user_id: created.data.user.id, p_ip: visitorIp });
+  if (origin.error) {
+    console.error('Signup origin registration unavailable; durable recovery remains pending.');
+    return;
+  }
   const { error } = await admin.rpc('dispatch_signup_confirmations', { p_user_id: created.data.user.id });
   if (error) console.error('Immediate signup dispatch unavailable; durable recovery remains pending.');
 }
