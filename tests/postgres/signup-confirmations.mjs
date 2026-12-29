@@ -34,6 +34,7 @@ await db.exec(`CREATE ROLE signup_test_auth_owner NOLOGIN; CREATE ROLE signup_te
  $ownership$;`);
 const migration=await readFile(new URL('../../supabase/migrations/20261227185454_signup_confirmation_outbox.sql',import.meta.url),'utf8');
 await db.exec('SET ROLE signup_test_migrator; '+migration);
+await db.exec('SET ROLE signup_test_migrator; '+await readFile(new URL('../../supabase/migrations/20261229171858_preserve_signup_auth_origin.sql',import.meta.url),'utf8'));
 
 await db.exec("INSERT INTO public.auth_email_logs(request_id,action_type,status) VALUES(gen_random_uuid(),'recovery','provider_error'),(gen_random_uuid(),'recovery','internal_error')");
 assert.deepEqual((await db.query("SELECT rule_code FROM private.monitor_occurrences ORDER BY rule_code")).rows,beforeMonitor);
@@ -43,11 +44,12 @@ let cases=0;
 const scalar=async(sql,args=[])=>((await db.query(sql,args)).rows)[0];
 const value=async(sql,args=[])=>Object.values(await scalar(sql,args))[0];
 const reset=()=>db.exec('TRUNCATE auth.users,public.users,private.signup_confirmation_jobs,private.monitor_occurrences,public.auth_email_logs,net.requests CASCADE');
-const account=async({marker=true,confirmed=false,type='client',partner=false}={})=>{
+const account=async({marker=true,confirmed=false,type='client',partner=false,recordOrigin=true,ip='192.0.2.3'}={})=>{
  const id=crypto.randomUUID();
  await db.query(`INSERT INTO auth.users(id,email,raw_user_meta_data,raw_app_meta_data,email_confirmed_at)
  VALUES($1,$2,$3::jsonb,$4::jsonb,CASE WHEN $5::boolean THEN now() ELSE NULL END)`,
  [id,'fixture-'+id+'@invalid.example',JSON.stringify({type,name:'Fixture',partner_signup:partner}),JSON.stringify(marker?{comvaga_signup_confirmation:true}:{}),confirmed]);
+ if(marker&&!confirmed&&recordOrigin)await db.query('SELECT public.record_signup_confirmation_origin($1,$2)',[id,ip]);
  return id;
 };
 const claim=(secret='fixture-worker')=>value('SELECT public.claim_signup_confirmation_job($1)',[secret]);
@@ -194,5 +196,41 @@ await reset();await account();
 const claims=await Promise.all([db.queryAsync("SELECT public.claim_signup_confirmation_job('fixture-worker') AS job"),
  db.queryAsync("SELECT public.claim_signup_confirmation_job('fixture-worker') AS job")]);
 assert.equal(claims.filter(r=>r.rows[0].job!==null).length,1);cases++;
+// Trusted origin handoff: claims wait without spending an attempt.
+await reset();id=await account({recordOrigin:false});
+assert.equal(await claim(),null);assert.equal(await value('SELECT attempts FROM private.signup_confirmation_jobs'),0);cases++;
+assert.equal(await value('SELECT public.record_signup_confirmation_origin($1,$2)',[id,'2001:db8::12']),true);
+j=await claim();assert.equal(j.request_ip,'2001:db8::12');cases++;
+assert.equal(await value('SELECT public.record_signup_confirmation_origin($1,$2)',[id,'198.51.100.99']),false);
+assert.equal(await value('SELECT host(request_ip) FROM private.signup_confirmation_jobs'),'2001:db8::12');cases++;
+await capture(id,await message(id));await native(id);await begin(j);await finish(j,'origin-provider');
+assert.deepEqual(await scalar('SELECT request_ip,request_ip_expires_at,origin_pending FROM private.signup_confirmation_jobs'),
+ {request_ip:null,request_ip_expires_at:null,origin_pending:false});cases++;
+
+// An interrupted signup resumes without inventing an origin or losing the account.
+await reset();id=await account({recordOrigin:false});
+await db.exec("UPDATE private.signup_confirmation_jobs SET created_at=now()-interval '3 minutes'");
+j=await claim();assert(j);assert.equal(j.request_ip,null);assert.equal(j.attempt,1);
+assert.equal(await value('SELECT public.record_signup_confirmation_origin($1,$2)',[id,'192.0.2.77']),false);cases++;
+await reset();id=await account({ip:null});j=await claim();assert(j);assert.equal(j.request_ip,null);cases++;
+await reset();id=await account();
+await db.exec("UPDATE private.signup_confirmation_jobs SET request_ip_expires_at=now()-interval '1 second'");
+j=await claim();assert.equal(j.request_ip,null);
+assert.equal(await value('SELECT request_ip FROM private.signup_confirmation_jobs'),null);cases++;
+for(const invalid of ['unknown','192.0.2.1/24','192.0.2.1, 192.0.2.2','a'.repeat(46)]) {
+ await assert.rejects(value('SELECT public.record_signup_confirmation_origin($1,$2)',[id,invalid]),/invalid_signup_origin/);cases++;
+}
+for(const outcome of ['canceled','dead_letter']) {
+ await reset();id=await account();await db.query('UPDATE private.signup_confirmation_jobs SET status=$1',[outcome]);
+ assert.equal(await value('SELECT request_ip FROM private.signup_confirmation_jobs'),null);cases++;
+}
+for(const role of ['anon','authenticated']){
+ assert.equal(await value("SELECT has_function_privilege($1,'public.record_signup_confirmation_origin(uuid,text)','EXECUTE')",[role]),false);cases++;
+}
+// A competing claim cannot race ahead of an origin transaction.
+await reset();id=await account({recordOrigin:false});const originSession=db.session();
+await originSession.run(`BEGIN;SET request.jwt.claim.role='service_role';SELECT public.record_signup_confirmation_origin('${id}','192.0.2.88');`);
+assert.equal(await claim(),null);await originSession.run('COMMIT;');await originSession.close();
+j=await claim();assert.equal(j.request_ip,'192.0.2.88');cases++;
 console.log(`PASS: ${cases} isolated signup SQL and concurrent ownership scenarios; no external requests.`);
 await db.close();

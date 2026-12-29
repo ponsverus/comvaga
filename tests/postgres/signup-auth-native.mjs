@@ -21,6 +21,7 @@ let fixture=await readFile(new URL('./fixtures/signup-confirmations.sql',import.
 fixture=fixture.replace('CREATE SCHEMA auth;','').replace(/CREATE TABLE auth\.users\([\s\S]*?confirmation_sent_at timestamptz\);/,'');
 await db.exec(fixture);
 await db.exec(await readFile(new URL('../../supabase/migrations/20261227185454_signup_confirmation_outbox.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../../supabase/migrations/20261229171858_preserve_signup_auth_origin.sql',import.meta.url),'utf8'));
 await db.exec('CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.handle_new_auth_user()');
 const secret='fixture-only-local-jwt-secret-at-least-32-bytes';
 const part=v=>Buffer.from(JSON.stringify(v)).toString('base64url');
@@ -29,7 +30,11 @@ const jwt=signing+'.'+createHmac('sha256',secret).update(signing).digest('base64
 async function native(path,body){
  const r=await fetch(base+path,{method:'POST',headers:{authorization:'Bearer '+jwt,'content-type':'application/json'},
  body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
- return{status:r.status,data:await r.json()};
+ const data=await r.json();
+ if(path==='/admin/users'&&r.status===200&&body.app_metadata?.comvaga_signup_confirmation) {
+  await db.query('SELECT public.record_signup_confirmation_origin($1,$2)',[data.id,'192.0.2.15']);
+ }
+ return{status:r.status,data};
 }
 const sends=[];let loseResponse=false;const providerIds=new Map();
 const provider=async(_url,init)=>{

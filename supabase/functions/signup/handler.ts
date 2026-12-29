@@ -1,4 +1,5 @@
 import { getCorsHeaders, jsonResponse } from '../_shared/cors.ts';
+import { trustedVisitorIp } from '../_shared/auth-ip-forwarding.ts';
 
 const MAX_SIGNUP_BODY_BYTES = 4096;
 const MAX_NAME_CHARACTERS = 80;
@@ -17,19 +18,9 @@ export type SignupRequest = {
 
 type SignupServices = {
   reserve: (email: string, ip: string | null, username?: string) => Promise<'reserved' | 'cooldown' | 'rate_limit_exceeded' | 'username_taken' | 'username_invalid'>;
-  process: (signup: SignupRequest) => Promise<void>;
+  process: (signup: SignupRequest, visitorIp: string | null) => Promise<void>;
   waitUntil: (task: Promise<void>) => void;
 };
-
-function visitorIp(req: Request) {
-  const ip = req.headers.get('cf-connecting-ip')?.trim() || 'unknown';
-
-  if (ip === 'unknown') {
-    console.warn('Signup: visitor IP unavailable.');
-  }
-
-  return ip;
-}
 
 async function readSignupBody(req: Request) {
   const reader = req.body?.getReader();
@@ -94,7 +85,9 @@ export function createSignupHandler(services: SignupServices) {
     }
 
     try {
-      const reservation = await services.reserve(email, visitorIp(req), username || undefined);
+      const visitorIp = trustedVisitorIp(req);
+      if (!visitorIp) console.warn('Signup: visitor IP unavailable.');
+      const reservation = await services.reserve(email, visitorIp, username || undefined);
       if (reservation === 'username_taken' || reservation === 'username_invalid') return jsonResponse({ error: reservation }, reservation === 'username_taken' ? 409 : 400, req);
       if (reservation === 'rate_limit_exceeded') {
         return jsonResponse({ error: 'rate_limit_exceeded' }, 429, req);
@@ -103,7 +96,7 @@ export function createSignupHandler(services: SignupServices) {
         const signup: SignupRequest = { accountType, email, name, password };
         if (username) signup.username = username;
         if (accountType === 'professional') signup.selectedPlan = selectedPlan;
-        services.waitUntil(services.process(signup).catch(() => {
+        services.waitUntil(services.process(signup, visitorIp).catch(() => {
           console.error('Signup processing could not be completed.');
         }));
       }

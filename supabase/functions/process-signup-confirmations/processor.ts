@@ -7,8 +7,9 @@ type Admin = {
  auth: { resend: (args: { type: 'signup'; email: string; options: { emailRedirectTo: string } }) => PromiseLike<{ error: unknown }> };
  from: (table: string) => { insert: (row: AuthEmailLogInsert) => PromiseLike<{ error: unknown }> };
 };
-type Job = { id: string; user_id: string; email: string; claim_token: string; has_message: boolean };
-type Options = { appId: string; apiKey: string; fetcher?: typeof fetch };
+type Job = { id: string; user_id: string; email: string; claim_token: string; has_message: boolean; request_ip?: string | null };
+type Options = { appId: string; apiKey: string; fetcher?: typeof fetch;
+ prepareConfirmation?: (email: string, ip: string | null) => PromiseLike<{ error: unknown }> };
 
 // Database claims own concurrency, retries and the frozen message.
 // No passwords, links or provider response bodies enter error strings.
@@ -45,8 +46,10 @@ export async function processSignupConfirmations(admin: Admin, secret: string, o
    if (!job.has_message) {
     // Native resend never creates a missing account or changes its password.
     // Its signed hook captures the message; no provider call happens in Auth.
-    const result = await admin.auth.resend({ type: 'signup', email: job.email,
-     options: { emailRedirectTo: 'https://comvaga.com.br/login' } });
+    const result = options.prepareConfirmation
+     ? await options.prepareConfirmation(job.email, job.request_ip || null)
+     : await admin.auth.resend({ type: 'signup', email: job.email,
+       options: { emailRedirectTo: 'https://comvaga.com.br/login' } });
     if (result.error) {
      const detail = result.error as { code?: unknown; status?: unknown };
      console.error('Native signup confirmation preparation failed.', {
