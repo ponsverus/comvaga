@@ -1,3 +1,4 @@
+import { buildRoutineAlert } from '../../supabase/functions/monitor-protections/routine-alerts.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -87,4 +88,11 @@ test('an empty eligible set is a completed cycle, not a failure',async()=>{
 });
 test('a business that becomes ineligible is skipped without touching its provider subscription',async()=>{
  const h=harness({businesses:1,overdue:1});h.rows[0].reactivation_request_id='new-request';await h.complete();assert.deepEqual(h.writes,[]);
+});
+
+test('daily-cycle notices distinguish the complete review from one successful slice',()=>{
+ const item={rule_code:'billing_worker_unconfirmed',occurrence_id:'case',evidence:{source:'daily_overdue_cycle',cycle_id:'00000000-0000-4000-8000-000000000001',local_date:'2026-12-29',summary:{failed:0}}};
+ const text=buildRoutineAlert(item);assert.match(text.text,/rodada inteira/);assert.doesNotMatch(text.subject+text.text,/[çÇãÃõÕ~]/);
+ const failure=buildRoutineAlert({...item,evidence:{...item.evidence,summary:{failed:2}}});assert.match(failure.text,/Negocios com falha registrada: 2/);
+ assert.deepEqual(buildRoutineAlert({...item,evidence:{...item.evidence,latest:{summary:{failed:99}}}}),text);
 });
