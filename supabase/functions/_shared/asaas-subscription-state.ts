@@ -1,5 +1,6 @@
 import { createAdminClient } from './supabase.ts';
 import { requiresSecondObservation, subscriptionState, type SubscriptionState } from './asaas-subscription-state-core.ts';
+import { parseRetryAfter } from './retry-after.ts';
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 const READ_TIMEOUT_MS = 8000;
@@ -21,7 +22,17 @@ async function asaasGet(path: string, signal?: AbortSignal) {
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(READ_TIMEOUT_MS)]) : AbortSignal.timeout(READ_TIMEOUT_MS),
   });
   if (response.status === 404) return { status: 404, body: {} as Record<string, unknown> };
-  if (!response.ok) throw new Error(`asaas_subscription_read_failed_${response.status}`);
+  if (!response.ok) {
+    const retryAfter = parseRetryAfter(response.headers.get('Retry-After'));
+    const reset = Number(response.headers.get('RateLimit-Reset'));
+    await response.body?.cancel();
+    throw new AsaasObservationUnavailable(`asaas_subscription_read_failed_${response.status}`, {
+      status: response.status,
+      retryAfterSeconds: response.status === 429
+        ? Math.max(60, retryAfter ?? (Number.isFinite(reset) && reset > 0 ? reset : 60))
+        : response.status === 503 ? retryAfter : null,
+    });
+  }
   const body = await response.json().catch(() => null);
   if (!body || typeof body !== 'object') throw new Error('asaas_subscription_response_invalid');
   return { status: response.status, body: body as Record<string, unknown> };
@@ -36,9 +47,13 @@ export async function readAsaasSubscriptionDetails(subscriptionId: string) {
 }
 
 export class AsaasObservationUnavailable extends Error {
-  constructor(message: string) {
+  readonly status?: number;
+  readonly retryAfterSeconds: number | null;
+  constructor(message: string, details: { status?: number; retryAfterSeconds?: number | null } = {}) {
     super(message);
     this.name = 'AsaasObservationUnavailable';
+    this.status = details.status;
+    this.retryAfterSeconds = details.retryAfterSeconds ?? null;
   }
 }
 
@@ -102,6 +117,7 @@ export async function reconcileAsaasSubscriptionState(
         if (secondState !== nextState) throw new Error('asaas_subscription_state_inconclusive');
       }
     } catch (error) {
+      if (error instanceof AsaasObservationUnavailable) throw error;
       throw new AsaasObservationUnavailable(error instanceof Error ? error.message : String(error));
     }
     if (options.eventType?.startsWith('SUBSCRIPTION_') && options.attemptCount === 1
