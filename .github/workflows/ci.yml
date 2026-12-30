@@ -187,6 +187,8 @@ jobs:
         run: node tests/postgres/monitor-email-continuation.mjs
       - name: Test automatic provider budgets and preserve existing user quotas
         run: node tests/postgres/background-provider-budget.mjs
+      - name: Test cron activation through the supported API without catalog write privileges
+        run: node tests/postgres/cron-activation-permissions.mjs
       - name: Test relevant aggregate changes only
         run: node tests/postgres/summary-relevance.mjs
 
