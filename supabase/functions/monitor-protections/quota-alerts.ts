@@ -8,9 +8,11 @@ const GROUPS: Record<string, string> = {
   'billing:pool:checkout': 'criar pagamento',
   'billing:pool:reactivate': 'reativar assinatura',
   'billing:pool:recover': 'consultar débitos',
+  'billing:pool:background': 'rotinas financeiras',
   'billing:pool:maintenance': 'cancelamentos e ajustes',
 };
 const PROCEDURES: Record<string, string> = {
+  background: 'revisar dados financeiros',
   create_checkout: 'criar pagamento',
   reactivate: 'reativar assinatura',
   recover: 'consultar débitos',

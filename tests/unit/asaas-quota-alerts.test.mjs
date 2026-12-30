@@ -37,8 +37,8 @@ test('quota messages use the captured evidence time when a queued signal was ref
 });
 
 test('quota messages: all approved groups and procedures avoid cedilla and tilde letters', () => {
-  for (const pool of ['checkout', 'reactivate', 'recover', 'maintenance']) {
-    for (const operation of ['create_checkout', 'reactivate', 'recover', 'cancel_subscription', 'cancel_checkout', 'cancel_downgrade']) {
+  for (const pool of ['checkout', 'reactivate', 'recover', 'maintenance', 'background']) {
+    for (const operation of ['create_checkout', 'reactivate', 'recover', 'cancel_subscription', 'cancel_checkout', 'cancel_downgrade', 'background']) {
       for (const rule of ['asaas_pool_quota_warning', 'asaas_pool_quota_blocked']) {
         const result = buildQuotaAlert(item(rule, { pool: 'billing:pool:' + pool, operation }));
         assert.doesNotMatch(result.subject + result.text, /[çÇãÃõÕ~]/);

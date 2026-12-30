@@ -225,6 +225,15 @@ Deno.serve(async (req: Request) => {
     } },
   });
   let validLog = false;
+  const continueBacklog = async () => {
+    // A fresh short-lived client can checkpoint/continue after this invocation's send budget ends.
+    const control = createClient(SUPABASE_URL, SERVICE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(8000) }) },
+    });
+    const { error } = await control.rpc('continue_notification_recovery');
+    if (error) console.error('notification backlog continuation deferred to scheduler');
+  };
   try {
     if (dispatchToken) {
       const { data: started, error } = await supabase.rpc('begin_notification_dispatch', {
@@ -307,5 +316,10 @@ Deno.serve(async (req: Request) => {
       } catch { console.error('notification error state could not be saved'); }
     }
     return Response.json({ ok: false, provider_accepted: false, error: 'notification_dispatch_failed' }, { status: 500 });
+  } finally {
+    if (validLog && dispatchToken) {
+      try { await continueBacklog(); }
+      catch { console.error('notification backlog continuation deferred to scheduler'); }
+    }
   }
 });

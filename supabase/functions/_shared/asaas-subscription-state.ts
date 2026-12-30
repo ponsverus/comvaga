@@ -1,5 +1,6 @@
 import { createAdminClient } from './supabase.ts';
 import { requiresSecondObservation, subscriptionState, type SubscriptionState } from './asaas-subscription-state-core.ts';
+import { parseRetryAfter } from './retry-after.ts';
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 const READ_TIMEOUT_MS = 8000;
@@ -11,8 +12,8 @@ function requiredEnv(name: string) {
   return value;
 }
 
-async function asaasGet(path: string, signal?: AbortSignal) {
-  const response = await fetch(`${requiredEnv('ASAAS_BASE_URL').replace(/\/+$/, '')}${path}`, {
+async function asaasGet(path: string, signal?: AbortSignal, request: typeof fetch = fetch) {
+  const response = await request(`${requiredEnv('ASAAS_BASE_URL').replace(/\/+$/, '')}${path}`, {
     headers: {
       access_token: requiredEnv('ASAAS_API_KEY'),
       accept: 'application/json',
@@ -21,14 +22,24 @@ async function asaasGet(path: string, signal?: AbortSignal) {
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(READ_TIMEOUT_MS)]) : AbortSignal.timeout(READ_TIMEOUT_MS),
   });
   if (response.status === 404) return { status: 404, body: {} as Record<string, unknown> };
-  if (!response.ok) throw new Error(`asaas_subscription_read_failed_${response.status}`);
+  if (!response.ok) {
+    const retryAfter = parseRetryAfter(response.headers.get('Retry-After'));
+    const reset = Number(response.headers.get('RateLimit-Reset'));
+    await response.body?.cancel();
+    throw new AsaasObservationUnavailable(`asaas_subscription_read_failed_${response.status}`, {
+      status: response.status,
+      retryAfterSeconds: response.status === 429
+        ? Math.max(60, retryAfter ?? (Number.isFinite(reset) && reset > 0 ? reset : 60))
+        : response.status === 503 ? retryAfter : null,
+    });
+  }
   const body = await response.json().catch(() => null);
   if (!body || typeof body !== 'object') throw new Error('asaas_subscription_response_invalid');
   return { status: response.status, body: body as Record<string, unknown> };
 }
 
-export async function readAsaasSubscriptionDetails(subscriptionId: string) {
-  const result = await asaasGet(`/subscriptions/${encodeURIComponent(subscriptionId)}`);
+export async function readAsaasSubscriptionDetails(subscriptionId: string, signal?: AbortSignal, request: typeof fetch = fetch) {
+  const result = await asaasGet(`/subscriptions/${encodeURIComponent(subscriptionId)}`, signal, request);
   if (result.status !== 200 || String(result.body.id || '') !== subscriptionId) {
     throw new Error('asaas_subscription_details_unavailable');
   }
@@ -36,20 +47,24 @@ export async function readAsaasSubscriptionDetails(subscriptionId: string) {
 }
 
 export class AsaasObservationUnavailable extends Error {
-  constructor(message: string) {
+  readonly status?: number;
+  readonly retryAfterSeconds: number | null;
+  constructor(message: string, details: { status?: number; retryAfterSeconds?: number | null } = {}) {
     super(message);
     this.name = 'AsaasObservationUnavailable';
+    this.status = details.status;
+    this.retryAfterSeconds = details.retryAfterSeconds ?? null;
   }
 }
 
-export async function readCurrentSubscription(subscriptionId: string, customerId: string | null, deletedLookupPages = 10, signal?: AbortSignal) {
-  const result = await asaasGet(`/subscriptions/${encodeURIComponent(subscriptionId)}`, signal);
+export async function readCurrentSubscription(subscriptionId: string, customerId: string | null, deletedLookupPages = 10, signal?: AbortSignal, request: typeof fetch = fetch) {
+  const result = await asaasGet(`/subscriptions/${encodeURIComponent(subscriptionId)}`, signal, request);
   if (result.status !== 404) return subscriptionState(result.body, subscriptionId);
 
   if (!customerId) throw new Error('asaas_subscription_not_found_unconfirmed');
   for (let offset = 0; offset < Math.min(10, Math.max(0, deletedLookupPages)) * 100; offset += 100) {
     const page = await asaasGet(
-      `/subscriptions?customer=${encodeURIComponent(customerId)}&includeDeleted=true&limit=100&offset=${offset}`, signal,
+      `/subscriptions?customer=${encodeURIComponent(customerId)}&includeDeleted=true&limit=100&offset=${offset}`, signal, request,
     );
     if (page.status !== 200 || !Array.isArray(page.body.data)) {
       throw new Error('asaas_deleted_subscription_lookup_failed');
@@ -67,7 +82,7 @@ export async function reconcileAsaasSubscriptionState(
   admin: AdminClient,
   businessId: string,
   subscriptionId: string,
-  options: { eventId?: string; eventType?: string; eventPayload?: Record<string, unknown>; attemptCount?: number; deletedLookupPages?: number; signal?: AbortSignal } = {},
+  options: { eventId?: string; eventType?: string; eventPayload?: Record<string, unknown>; attemptCount?: number; deletedLookupPages?: number; signal?: AbortSignal; request?: typeof fetch } = {},
 ) {
   if (!businessId || !subscriptionId) throw new Error('subscription_reconciliation_identity_required');
   const eventSubscription = (options.eventPayload?.subscription || {}) as Record<string, unknown>;
@@ -95,14 +110,16 @@ export async function reconcileAsaasSubscriptionState(
     source = 'asaas_webhook_deleted';
   } else {
     try {
-      nextState = await readCurrentSubscription(subscriptionId, current.provider_customer_id || null, options.deletedLookupPages, options.signal);
+      nextState = await readCurrentSubscription(subscriptionId, current.provider_customer_id || null, options.deletedLookupPages, options.signal, options.request);
       if (requiresSecondObservation(current.provider_status, nextState)) {
         await new Promise((resolve) => setTimeout(resolve, CONFIRMATION_PAUSE_MS));
-        const secondState = await readCurrentSubscription(subscriptionId, current.provider_customer_id || null, options.deletedLookupPages, options.signal);
+        const secondState = await readCurrentSubscription(subscriptionId, current.provider_customer_id || null, options.deletedLookupPages, options.signal, options.request);
         if (secondState !== nextState) throw new Error('asaas_subscription_state_inconclusive');
       }
     } catch (error) {
-      throw new AsaasObservationUnavailable(error instanceof Error ? error.message : String(error));
+      if (error instanceof AsaasObservationUnavailable) throw error;
+      const delay = error && typeof error === 'object' && 'retryAfterSeconds' in error ? Number(error.retryAfterSeconds) : null;
+      throw new AsaasObservationUnavailable(error instanceof Error ? error.message : String(error), { retryAfterSeconds: delay });
     }
     if (options.eventType?.startsWith('SUBSCRIPTION_') && options.attemptCount === 1
       && eventSubscription.status

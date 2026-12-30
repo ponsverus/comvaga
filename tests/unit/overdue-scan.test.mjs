@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const root = new URL('../../supabase/functions/', import.meta.url);
 const paths = ['_shared/retry-after.ts','_shared/asaas-charges.ts','_shared/asaas-subscription-state-core.ts','_shared/asaas-subscription-state.ts','process-billing-events/overdue-scan.ts'];
 const source = (await Promise.all(paths.map(async p => stripTypeScriptTypes((await readFile(new URL(p,root),'utf8')).replace(/^import\s[\s\S]*?;\s*/gm,'')).replace(/^export /gm,'')))).join('\n');
-function harness({ businesses=3, overdue=0, history=0, latency=2000, paidBeforeSuspend=false, lostPut=false, lostDelete=false, rejectedDelete=false, paused=false }={}) {
+function harness({ businesses=3, overdue=0, history=0, latency=2000, paidBeforeSuspend=false, lostPut=false, lostDelete=false, rejectedDelete=false, paused=false, pausedConfirm=false }={}) {
  let elapsed=0, cycle=null, claim=0, writes=[], checkpoints=[], releases=[];
  const rows=Array.from({length:businesses},(_,i)=>({business_id:'business-'+i,provider:'asaas',provider_subscription_id:'sub-'+i,provider_status:'ACTIVE',provider_sync_status:'synced',provider_status_revision:0}));
  const charges=new Map(rows.map((r,i)=>[r.provider_subscription_id,[
@@ -19,7 +19,7 @@ function harness({ businesses=3, overdue=0, history=0, latency=2000, paidBeforeS
   Deno:{env:{get:()=> 'https://fixture.invalid'}},
   fetch:async(url,options={})=>{
    elapsed+=latency;const u=new URL(url);const method=options.method||'GET';
-   if(paused)return new Response(null,{status:429,headers:{'Retry-After':'3600'}});
+   if(paused || (pausedConfirm && cycle?.work.phase==='confirm'))return new Response(null,{status:429,headers:{'Retry-After':'3600'}});
    if(u.pathname==='/payments') { const list=charges.get(u.searchParams.get('subscription')).filter(x=>x.status!=='DELETED');const off=Number(u.searchParams.get('offset'));return Response.json({data:list.slice(off,off+100),hasMore:list.length>off+100}); }
    if(u.pathname.startsWith('/payments/')) {
     const payment=[...charges.values()].flat().find(x=>x.id===decodeURIComponent(u.pathname.slice(10)));
@@ -81,6 +81,20 @@ test('a future charge paid during cleanup is preserved',async()=>{
 test('provider Retry-After pauses the cycle without consuming a business failure',async()=>{
  const h=harness({businesses:1,paused:true});const result=await h.slice();assert.equal(result.status,'provider_paused');
  assert.equal(h.releases[0].p_retry_after,3600);assert.equal(h.releases[0].p_error,null);assert.equal(h.cycle.step_failures,0);
+});
+
+test('provider pause survives the subscription confirmation helper and repeated slices',async()=>{
+ const h=harness({businesses:1,overdue:1,pausedConfirm:true});
+ for(let i=0;i<4;i++) {
+  let result;
+  do {result=await h.slice();} while(result.status==='continued');
+  assert.equal(result.status,'provider_paused');
+  assert.equal(h.releases.at(-1).p_retry_after,3600);
+  assert.equal(h.releases.at(-1).p_error,null);
+  assert.equal(h.cycle.step_failures,0);
+ }
+ assert.equal(h.writes.filter(x=>x.startsWith('PUT')).length,1);
+ assert.equal(h.writes.filter(x=>x.startsWith('DELETE')).length,0);
 });
 
 test('an empty eligible set is a completed cycle, not a failure',async()=>{

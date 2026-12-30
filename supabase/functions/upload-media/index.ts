@@ -64,28 +64,30 @@ Deno.serve(createMediaHandler({
       store: async ({ kind, id, actorId }, bytes) => {
         if (kind === 'gallery') return storeGalleryImage(id, actorId, bytes);
 
+        const publication = createAdminClient(8000);
         const bucket = kind === 'avatar' ? 'avatars' : 'logos';
         const name = kind === 'avatar'
           ? `avatar-${Date.now()}${crypto.getRandomValues(new Uint32Array(1))[0]}.webp`
           : `logo-${crypto.randomUUID()}.webp`;
         const path = `${id}/${name}`;
+        const { data: intent, error: reserveError } = await publication.rpc('reserve_media_publication', {
+          p_actor: actorId, p_bucket: bucket, p_target: id, p_path: path,
+        });
+        if (reserveError || !intent) throw reserveError || new Error('media_reservation_failed');
         try {
-          const upload = await admin.storage.from(bucket).upload(path, bytes, {
-            contentType: 'image/webp',
-            upsert: false,
+          const upload = await publication.storage.from(bucket).upload(path, bytes, {
+            contentType: 'image/webp', upsert: false,
           });
           if (upload.error) throw upload.error;
-          const result = kind === 'avatar'
-            ? await admin.from('clients').update({ avatar_path: path })
-              .eq('user_id', id).eq('status', 'active').select('id').maybeSingle()
-            : await admin.from('businesses').update({ logo_path: path })
-              .eq('id', id).eq('owner_id', actorId).select('id').maybeSingle();
-          if (result.error) throw result.error;
-          if (!result.data) throw new Error('media_target_missing');
+          const { data: published, error } = await publication.rpc('publish_media_publication', {
+            p_id: intent, p_actor: actorId,
+          });
+          if (error) throw error;
+          if (published !== true) throw new Error('media_publication_not_confirmed');
           return path;
         } catch (error) {
-          const cleanup = await client.rpc('enqueue_owned_orphan_storage_delete', { p_bucket: bucket, p_path: path });
-          if (cleanup.error) console.error('Could not queue unlinked media for deletion.', cleanup.error);
+          const cleanup = await publication.rpc('abandon_media_publication', { p_id: intent, p_actor: actorId });
+          if (cleanup.error) console.error('Could not mark unpublished media for cleanup.', cleanup.error);
           throw error;
         }
       },

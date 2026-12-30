@@ -173,6 +173,23 @@ jobs:
       - name: Test Auth quota accounting and concurrent admission
         run: node tests/postgres/auth-rate-accounting.mjs
 
+      - name: Test business reconciliation ownership and continuation
+        run: node tests/postgres/billing-reconciliation.mjs
+      - name: Test SQL slice progress and rollback
+        run: node tests/postgres/database-task-batches.mjs
+      - name: Test checkout lifecycle batches and unique events
+        run: node tests/postgres/checkout-lifecycle-batches.mjs
+      - name: Test notification capacity and approved validity windows
+        run: node tests/postgres/notification-capacity.mjs
+      - name: Test abandoned media publication cleanup
+        run: node tests/postgres/media-publication.mjs
+      - name: Test central sender continuation and stale ownership
+        run: node tests/postgres/monitor-email-continuation.mjs
+      - name: Test automatic provider budgets and preserve existing user quotas
+        run: node tests/postgres/background-provider-budget.mjs
+      - name: Test relevant aggregate changes only
+        run: node tests/postgres/summary-relevance.mjs
+
   build-lint:
     name: Build e ESLint
     runs-on: ubuntu-latest
