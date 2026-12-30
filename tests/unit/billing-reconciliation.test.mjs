@@ -19,7 +19,7 @@ function harness({count=1000,pause=false}={}){
   else {j.phase++;j.next=token;}
   return{data:true};
  }};
- const ctx={Date,console,processBillingReconciliation:null,errorMessage:e=>e.message,
+ const ctx={Date,console,fetch:()=>{},AsaasObservationUnavailable:class extends Error{},processBillingReconciliation:null,errorMessage:e=>e.message,
   reconcilePaidUpgradeCheckouts:perform,reconcileDuePlanDowngrades:perform,reconcilePendingOwnerBillingActions:perform,
   reconcileAsaasSubscriptionState:async()=>{elapsed+=1500;calls++;return'ACTIVE';}};
  vm.createContext(ctx);vm.runInContext(source+'\nthis.processBillingReconciliation=processBillingReconciliation;',ctx);

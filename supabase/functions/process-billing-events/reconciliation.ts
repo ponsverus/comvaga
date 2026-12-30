@@ -1,6 +1,7 @@
 import { createAdminClient } from '../_shared/supabase.ts';
 import { AsaasObservationUnavailable, readAsaasSubscriptionDetails, readCurrentSubscription, reconcileAsaasSubscriptionState } from '../_shared/asaas-subscription-state.ts';
 import { listAsaasSubscriptionCharges, reconcileAsaasSubscriptionCharges, validCalendarDate } from '../_shared/asaas-charges.ts';
+import { parseRetryAfter } from '../_shared/retry-after.ts';
 
 type Admin = ReturnType<typeof createAdminClient>;
 function errorMessage(error: unknown) { return error instanceof Error ? error.message : String(error); }
@@ -31,7 +32,7 @@ function asaasBaseUrl() {
   return (Deno.env.get('ASAAS_BASE_URL')?.trim() || '').replace(/\/+$/, '');
 }
 
-async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof createAdminClient>, businessId: string, signal: AbortSignal) {
+async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof createAdminClient>, businessId: string, signal: AbortSignal, request: typeof fetch) {
   const summary = { checked: 0, finalized: 0, released: 0, pending: 0 };
   const cutoff = new Date(Date.now() - 2 * 60_000).toISOString();
   const { data: actions, error } = await admin.from('business_subscriptions')
@@ -67,7 +68,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
         else summary.pending += 1;
         continue;
       }
-      const observed = await reconcileAsaasSubscriptionState(admin, businessId, subscriptionId, { signal });
+      const observed = await reconcileAsaasSubscriptionState(admin, businessId, subscriptionId, { signal, request });
       if (observed === 'DELETED') {
         summary.finalized += 1;
         continue;
@@ -78,7 +79,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
           .select('code, price_cents').eq('code', planCode).maybeSingle();
         if (planError) throw planError;
         if (!plan) throw new Error('pending_upgrade_target_missing');
-        const details = await readAsaasSubscriptionDetails(subscriptionId, signal);
+        const details = await readAsaasSubscriptionDetails(subscriptionId, signal, request);
         const matches = String(details.externalReference || '') === `comvaga-subscription:${planCode}`
           && Math.round(Number(details.value) * 100) === Number(plan.price_cents)
           && details.deleted !== true;
@@ -109,7 +110,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
       await new Promise((resolve) => setTimeout(resolve, 1000));
       let secondState: string;
       try {
-        secondState = await readCurrentSubscription(subscriptionId, action.provider_customer_id || null, 10, signal);
+        secondState = await readCurrentSubscription(subscriptionId, action.provider_customer_id || null, 10, signal, request);
       } catch (lookupError) {
         if (action.billing_action_kind === 'cancel') {
           await recordVerificationFailure(admin, 'cancel', businessId, requestId, 'provider_unavailable', lookupError);
@@ -126,7 +127,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
         continue;
       }
       if (action.billing_action_kind === 'zero_upgrade') {
-        const secondDetails = await readAsaasSubscriptionDetails(subscriptionId, signal);
+        const secondDetails = await readAsaasSubscriptionDetails(subscriptionId, signal, request);
         const targetReference = `comvaga-subscription:${String(action.billing_action_target_plan_code || '')}`;
         if (String(secondDetails.externalReference || '') === targetReference) {
           summary.pending += 1;
@@ -154,7 +155,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
   return summary;
 }
 
-async function reconcilePaidUpgradeCheckouts(admin: ReturnType<typeof createAdminClient>, businessId: string, signal: AbortSignal) {
+async function reconcilePaidUpgradeCheckouts(admin: ReturnType<typeof createAdminClient>, businessId: string, signal: AbortSignal, request: typeof fetch) {
   const summary = { checked: 0, queued: 0, pending: 0 };
   const { data: sessions, error } = await admin.from('billing_checkout_sessions')
     .select('id, business_id, subscription_id, provider_checkout_id, external_reference, status, upgrade_reconcile_checked_at')
@@ -176,11 +177,18 @@ async function reconcilePaidUpgradeCheckouts(admin: ReturnType<typeof createAdmi
       const url = new URL(`${baseUrl}/payments`);
       url.searchParams.set('checkoutSession', String(session.provider_checkout_id));
       url.searchParams.set('limit', '100');
-      const response = await fetch(url, {
+      const response = await request(url, {
         headers: { access_token: apiKey, accept: 'application/json', 'User-Agent': 'Comvaga/1.0' },
         signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
       });
-      if (!response.ok) throw new Error(`asaas_checkout_payment_lookup_failed_${response.status}`);
+      if (!response.ok) {
+        const delay = response.status === 429 ? Math.max(60, parseRetryAfter(response.headers.get('Retry-After'))
+          ?? (Number(response.headers.get('RateLimit-Reset')) || 60)) : null;
+        await response.body?.cancel();
+        throw new AsaasObservationUnavailable(`asaas_checkout_payment_lookup_failed_${response.status}`, {
+          status: response.status, retryAfterSeconds: delay,
+        });
+      }
       const page = await response.json();
       if (!Array.isArray(page?.data)) throw new Error('asaas_checkout_payment_lookup_invalid');
       const payment = page.data.find((item: Record<string, unknown>) =>
@@ -240,7 +248,7 @@ function dateInSaoPaulo(value: string): string {
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
-async function reconcileDuePlanDowngrades(admin: ReturnType<typeof createAdminClient>, businessId: string, signal: AbortSignal) {
+async function reconcileDuePlanDowngrades(admin: ReturnType<typeof createAdminClient>, businessId: string, signal: AbortSignal, request: typeof fetch) {
   const summary = { checked: 0, applied: 0, deferred: 0, pending: 0, failed: 0 };
   const { data: subscriptions, error } = await admin.from('business_subscriptions')
     .select('id, business_id, provider_subscription_id, pending_plan_effective_at')
@@ -262,8 +270,8 @@ async function reconcileDuePlanDowngrades(admin: ReturnType<typeof createAdminCl
         continue;
       }
       const dueDate = dateInSaoPaulo(String(subscription.pending_plan_effective_at));
-      const provider = await readAsaasSubscriptionDetails(subscriptionId, signal);
-      const charges = await listAsaasSubscriptionCharges(subscriptionId, 'worker', signal);
+      const provider = await readAsaasSubscriptionDetails(subscriptionId, signal, request);
+      const charges = await listAsaasSubscriptionCharges(subscriptionId, 'worker', signal, request);
       await reconcileAsaasSubscriptionCharges(admin, subscription.business_id, subscriptionId, charges);
       const matching = charges.filter((charge) => charge.dueDate === dueDate && charge.status !== 'DELETED');
       if (matching.length !== 1) {
@@ -310,7 +318,7 @@ async function reconcileDuePlanDowngrades(admin: ReturnType<typeof createAdminCl
 
 
 /** Durable, business-scoped phases. Claim identity fences late checkpoints after a lease takeover. */
-export async function processBillingReconciliation(admin: Admin, control: Admin, signal: AbortSignal, now = Date.now) {
+export async function processBillingReconciliation(admin: Admin, control: Admin, signal: AbortSignal, now = Date.now, request: typeof fetch = fetch) {
   const started = now();
   const summary = { phases: 0, businesses: 0, deferred: 0, failed: 0 };
   while (!signal.aborted && now() - started < 45_000 && summary.phases < 100) {
@@ -319,16 +327,26 @@ export async function processBillingReconciliation(admin: Admin, control: Admin,
     if (!job) break;
     try {
       // A phase gets the remaining invocation budget, not a new independent timeout.
-      if (job.phase === 0) await reconcilePaidUpgradeCheckouts(admin, job.business_id, signal);
-      else if (job.phase === 1) await reconcileDuePlanDowngrades(admin, job.business_id, signal);
-      else if (job.phase === 2) await reconcilePendingOwnerBillingActions(admin, job.business_id, signal);
+      if (job.phase === 0) await reconcilePaidUpgradeCheckouts(admin, job.business_id, signal, request);
+      else if (job.phase === 1) await reconcileDuePlanDowngrades(admin, job.business_id, signal, request);
+      else if (job.phase === 2) await reconcilePendingOwnerBillingActions(admin, job.business_id, signal, request);
       else {
         const { data: current, error: readError } = await admin.from('business_subscriptions')
           .select('provider,provider_subscription_id,provider_status,reactivation_request_id,reactivation_requested_at')
           .eq('business_id', job.business_id).maybeSingle();
         if (readError) throw readError;
         if (current?.provider === 'asaas' && current.provider_subscription_id && current.provider_status !== 'DELETED') {
-          const observed = await reconcileAsaasSubscriptionState(admin, job.business_id, current.provider_subscription_id, { signal });
+          let observed: string;
+          try {
+            observed = await reconcileAsaasSubscriptionState(admin, job.business_id, current.provider_subscription_id, { signal, request });
+          } catch (error) {
+            const providerWait = error instanceof AsaasObservationUnavailable && error.retryAfterSeconds !== null;
+            if (!signal.aborted && !providerWait && current.reactivation_request_id) {
+              await recordVerificationFailure(control, 'reactivation', job.business_id, current.reactivation_request_id,
+                error instanceof AsaasObservationUnavailable ? 'provider_unavailable' : 'local_reconciliation_failed', error);
+            }
+            throw error;
+          }
           if (observed === 'INACTIVE' && current.reactivation_request_id
             && Date.now() - Date.parse(current.reactivation_requested_at || '') > 10 * 60_000) {
             const { error: abortError } = await admin.rpc('abort_asaas_subscription_reactivation', {

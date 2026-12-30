@@ -188,7 +188,7 @@ async function referenceFromCheckoutSession(admin: AdminClient, providerCheckout
   };
 }
 
-async function syncPaidUpgrade(admin: AdminClient, eventId: string, workerId: string, signal?: AbortSignal): Promise<BillingEventOutcome> {
+async function syncPaidUpgrade(admin: AdminClient, eventId: string, workerId: string, signal?: AbortSignal, request: typeof fetch = fetch): Promise<BillingEventOutcome> {
   const args = { p_event_id: eventId, p_worker_id: workerId };
   const { data: authorization, error: prepareError } = await admin.rpc('prepare_paid_billing_event_upgrade', args);
   if (prepareError) throw prepareError;
@@ -204,11 +204,11 @@ async function syncPaidUpgrade(admin: AdminClient, eventId: string, workerId: st
   const reference = `comvaga-subscription:${authorization.plan_code}`;
   let providerResponse: Record<string, unknown> | null = null;
   if (authorization.recovery) {
-    const observed = await getAsaasSubscription(subscriptionId, signal);
+    const observed = await getAsaasSubscription(subscriptionId, signal, request);
     if (observed.id === subscriptionId && observed.status === 'ACTIVE'
         && typeof observed.value === 'number' && Math.round(observed.value * 100) === priceCents
         && observed.externalReference === reference) {
-      const charges = await listAsaasSubscriptionCharges(subscriptionId, 'worker', signal);
+      const charges = await listAsaasSubscriptionCharges(subscriptionId, 'worker', signal, request);
       if (charges.every((charge) => charge.status !== 'PENDING' || charge.valueCents === priceCents)) {
         providerResponse = observed;
       }
@@ -226,7 +226,7 @@ async function syncPaidUpgrade(admin: AdminClient, eventId: string, workerId: st
       provider_sync_target_plan_code: authorization.plan_code,
       provider_sync_target_plan_name: authorization.plan_name,
       provider_sync_target_price_cents: priceCents,
-    }, signal);
+    }, signal, request);
   }
 
   const { data: confirmed, error: confirmError } = await admin.rpc('confirm_paid_billing_event_upgrade', {
@@ -242,6 +242,7 @@ export async function processAsaasBillingEvent(
   event: Record<string, unknown>,
   workerId: string,
   signal?: AbortSignal,
+  request: typeof fetch = fetch,
 ): Promise<BillingEventOutcome> {
   const eventId = String(event.id || '');
   const providerEventId = String(event.provider_event_id || '');
@@ -299,7 +300,7 @@ export async function processAsaasBillingEvent(
   if (action === 'upgrade' || action === 'upgrade_proration') {
     if (normalizedEventType !== 'PAYMENT_CONFIRMED') return { outcome: 'processed' };
     if (!checkoutSessionId) throw new Error('upgrade_checkout_session_missing');
-    return syncPaidUpgrade(admin, eventId, workerId, signal);
+    return syncPaidUpgrade(admin, eventId, workerId, signal, request);
   }
 
   if (action === 'subscription' && checkoutLifecycleEvents.has(normalizedEventType)) {
@@ -334,7 +335,7 @@ export async function processAsaasBillingEvent(
       if (historicalBusinessId) {
         if (businessId && businessId !== historicalBusinessId) throw new Error('historical_subscription_business_mismatch');
         businessId = historicalBusinessId;
-        await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, undefined, 'worker', signal);
+        await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, undefined, 'worker', signal, request);
       }
     }
     newSubscriptionPayment = !currentSubscription?.business_id && !historicalBusinessId;
@@ -357,11 +358,11 @@ export async function processAsaasBillingEvent(
         throw new Error('confirmed_subscription_checkout_mismatch');
       }
       if (checkoutSession.origin_provider_status === 'EXPIRED' && checkoutSession.origin_provider_subscription_id) {
-        await reconcileAsaasSubscriptionCharges(admin, businessId, checkoutSession.origin_provider_subscription_id, undefined, 'worker', signal);
+        await reconcileAsaasSubscriptionCharges(admin, businessId, checkoutSession.origin_provider_subscription_id, undefined, 'worker', signal, request);
       }
     }
     if (currentSubscription?.business_id && currentSubscription.provider_status !== 'DELETED') {
-      await reconcileAsaasSubscriptionCharges(admin, currentSubscription.business_id, subscriptionId, undefined, 'worker', signal);
+      await reconcileAsaasSubscriptionCharges(admin, currentSubscription.business_id, subscriptionId, undefined, 'worker', signal, request);
     }
   }
 
@@ -396,7 +397,7 @@ export async function processAsaasBillingEvent(
     if (!linkedBusinessId || linkedBusinessId !== businessId || !subscriptionId) {
       throw new Error('confirmed_subscription_business_mismatch');
     }
-    await reconcileAsaasSubscriptionCharges(admin, linkedBusinessId, subscriptionId, undefined, 'worker', signal);
+    await reconcileAsaasSubscriptionCharges(admin, linkedBusinessId, subscriptionId, undefined, 'worker', signal, request);
   }
 
   const subscriptionToReconcile = (normalizedEventType.startsWith('SUBSCRIPTION_')

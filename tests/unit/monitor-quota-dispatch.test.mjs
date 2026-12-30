@@ -24,9 +24,10 @@ const fixture = (rule) => ({
 
 async function dispatch(item, { rejected = false, finishLost = false, secret = true, retryAfter = null } = {}) {
   let handler;
-  let claimed = false;
+  let claimed = 0;
   const sends = [];
   const finishes = [];
+  const continuations = [];
   const fetcher = async (url, options) => {
     assert.equal(url, 'https://api.onesignal.com/notifications?c=email');
     sends.push(JSON.parse(options.body));
@@ -39,9 +40,12 @@ async function dispatch(item, { rejected = false, finishLost = false, secret = t
     console: { error() {} },
     createClient: () => ({ rpc(name, args) {
       if (name === 'claim_monitor_email') {
-        const value = claimed ? null : item;
-        claimed = true;
+        const value = Array.isArray(item) ? item[claimed++] ?? null : claimed++ ? null : item;
         return { maybeSingle: async () => ({ data: value, error: null }) };
+      }
+      if (name === 'continue_monitor_delivery') {
+        continuations.push(args);
+        return Promise.resolve({ data: null, error: null });
       }
       assert.equal(name, 'finish_monitor_email');
       finishes.push(args);
@@ -51,8 +55,20 @@ async function dispatch(item, { rejected = false, finishLost = false, secret = t
   const response = await handler(new Request('https://fixture.invalid', {
     method: 'POST', headers: secret ? { 'x-billing-worker-secret': 'fixture' } : {},
   }));
-  return { response, sends, finishes };
+  return { response, sends, finishes, continuations };
 }
+
+test('central drains more than ten distinct cases and requests a bounded continuation', async () => {
+  const items = Array.from({length: 120}, (_, index) => ({
+    ...fixture('notification_error'), occurrence_id: 'case-'+index,
+    email_idempotency_key: crypto.randomUUID(),
+  }));
+  const result = await dispatch(items);
+  assert.equal(result.response.status, 200);
+  assert.equal(result.sends.length, 100);
+  assert.equal(new Set(result.sends.map(s => s.idempotency_key)).size, 100);
+  assert.equal(result.continuations.length, 1);
+});
 
 for (const rule of ['asaas_pool_quota_warning', 'asaas_pool_quota_blocked']) {
   test(`monitor worker sends the approved ${rule} email using the existing queue identity`, async () => {

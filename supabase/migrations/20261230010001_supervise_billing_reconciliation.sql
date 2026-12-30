@@ -47,7 +47,7 @@ DECLARE b uuid;
 BEGIN
  IF NOT EXISTS(SELECT 1 FROM cron.job WHERE jobname='process-billing-events' AND active) THEN RETURN; END IF;
  IF NOT pg_try_advisory_xact_lock(hashtextextended('billing-maintenance-dispatch',0)) THEN RETURN; END IF;
- IF EXISTS(SELECT 1 FROM private.external_service_cooldowns WHERE scope='asaas_reconciliation' AND blocked_until>clock_timestamp()) THEN RETURN; END IF;
+ IF EXISTS(SELECT 1 FROM private.external_service_cooldowns WHERE scope='asaas_background' AND blocked_until>clock_timestamp()) THEN RETURN; END IF;
  SELECT business_id INTO b FROM private.billing_reconciliation_jobs WHERE next_attempt_at<=clock_timestamp()
  AND (lease_until IS NULL OR lease_until<=clock_timestamp())
  AND (last_dispatched_at IS NULL OR last_dispatched_at<clock_timestamp()-interval '2 minutes')
@@ -128,6 +128,9 @@ AS $function$
  'last_success_at',j.last_success_at,'next_attempt_at',j.next_attempt_at,'error',j.last_error)
  FROM private.billing_reconciliation_jobs j
  WHERE EXISTS(SELECT 1 FROM cron.job WHERE jobname='process-billing-events' AND active)
+ AND NOT EXISTS(SELECT 1 FROM public.business_subscriptions bs WHERE bs.business_id=j.business_id AND
+   ((j.phase=2 AND bs.billing_action_kind='cancel' AND bs.cancel_verification_failures>=2)
+    OR (j.phase=3 AND bs.reactivation_request_id IS NOT NULL AND bs.reactivation_verification_failures>=2)))
  AND (j.consecutive_failures>=3 OR (j.next_attempt_at<now()-interval '6 hours' AND coalesce(j.lease_until,j.next_attempt_at)<now()-interval '6 hours'))
 ;
 $function$

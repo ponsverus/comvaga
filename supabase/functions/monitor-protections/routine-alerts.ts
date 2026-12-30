@@ -3,6 +3,7 @@ const REASONS: Record<string, string> = {
   consecutive_failures: 'A rotina atingiu o limite de falhas consecutivas previsto para aviso.',
   run_unconfirmed: 'Uma rodada segue sem término registrado além do prazo permitido. O resultado permanece incerto.',
   success_overdue: 'A rotina passou do prazo permitido sem registrar sucesso.',
+  work_overdue: 'A rotina iniciou o trabalho, mas ainda precisa concluir seus lotes dentro do prazo previsto. Confira o progresso registrado.',
   job_missing: 'A rotina esperada deixou de constar no agendador.',
   job_disabled: 'A rotina está desligada, mas segue prevista como ativa no acompanhamento.',
   job_ambiguous: 'Há mais de uma rotina com o mesmo nome. Confira qual deve ser supervisionada.',
@@ -10,6 +11,16 @@ const REASONS: Record<string, string> = {
 };
 
 export function buildRoutineAlert(item: Occurrence): { subject: string; text: string } | null {
+  if (item.evidence.source === 'business_reconciliation') {
+    return { subject: '[Comvaga] Revisao de assinatura requer conferencia', text: [
+      'A revisao de uma assinatura precisa concluir suas etapas.',
+      'As retomadas seguem ativas, com limites por rodada e espera do provedor.',
+      'Confira o registro antes de repetir qualquer medida financeira.', '',
+      `Codigo do caso: ${item.occurrence_id}`,
+      `Etapa pendente: ${String(item.evidence.phase)}`,
+      `Falhas confirmadas na etapa: ${String(item.evidence.failed_checks)}`,
+    ].join('\n') };
+  }
   if (item.evidence.source === 'daily_overdue_cycle') {
     const { cycle_id, local_date, summary } = item.evidence;
     const failed = Number((summary as Record<string, unknown> | undefined)?.failed || 0);
@@ -51,7 +62,9 @@ export function buildRoutineAlert(item: Occurrence): { subject: string; text: st
       `Prazo máximo sem sucesso: ${Number(initial.max_success_seconds) / 60} minutos`,
       `Prazo para uma rodada sem término: ${Number(initial.max_run_seconds) / 60} minutos`, '',
       'Confira os registros do caso e da rotina antes de intervir.',
-      'A rotina continua com seu agendamento normal. Este aviso trata da rodada SQL do agendador.',
+      initial.issue === 'work_overdue'
+        ? 'A rotina continua ativa. Este aviso acompanha o progresso dos lotes, e nao apenas o retorno SQL.'
+        : 'A rotina continua com seu agendamento normal. Este aviso trata da rodada SQL do agendador.',
       'O resultado de tarefas externas continua sob os controles próprios de cada fluxo.',
     ].join('\n'),
   };

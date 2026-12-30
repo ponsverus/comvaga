@@ -106,13 +106,17 @@ Deno.serve(async (request) => {
   }
   const workerSecret = request.headers.get("x-billing-worker-secret")?.trim() || "";
   if (!workerSecret) return new Response("Unauthorized", { status: 401 });
+  const body = await request.json().catch(() => ({}));
+  const dispatchToken = typeof body?.dispatch_token === 'string' && /^[0-9a-f-]{36}$/i.test(body.dispatch_token) ? body.dispatch_token : null;
   try {
     const admin = createClient(requiredEnv("SUPABASE_URL"), requiredEnv("SUPABASE_SERVICE_ROLE_KEY"), {
       auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(8000) }) },
     });
     let accepted = 0;
     let failed = 0;
-    for (let index = 0; index < 10; index++) {
+    const startedAt = Date.now();
+    for (let index = 0; index < 100 && Date.now() - startedAt < 60_000; index++) {
       const { data: item, error: claimError } = await admin.rpc("claim_monitor_email", {
         p_worker_secret: workerSecret,
       }).maybeSingle();
@@ -147,6 +151,12 @@ Deno.serve(async (request) => {
         throw new Error("monitor_email_finish_failed: " + errorMessage(finishError || "claim_expired"));
       }
       if (retryAfterSeconds !== null) break;
+    }
+    try {
+      const { error: continuationError } = await admin.rpc('continue_monitor_delivery', { p_dispatch_token: dispatchToken });
+      if (continuationError) console.error('monitor continuation deferred to scheduler');
+    } catch {
+      console.error('monitor continuation deferred to scheduler');
     }
     return Response.json({ accepted, failed });
   } catch (error) {

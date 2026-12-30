@@ -59,9 +59,9 @@ check(await value('SELECT phase FROM private.billing_reconciliation_jobs WHERE b
 a=await value('SELECT public.claim_billing_reconciliation()');
 check(await value('SELECT public.finish_billing_reconciliation_phase($1,$2,NULL,3600)',[id,a.claim_token]));
 check(await value('SELECT consecutive_failures FROM private.billing_reconciliation_jobs WHERE business_id=$1',[id]),0);
-check(await value("SELECT blocked_until>now()+interval '59 minutes' FROM private.external_service_cooldowns WHERE scope='asaas_reconciliation'"));
+check(await value("SELECT blocked_until>now()+interval '59 minutes' FROM private.external_service_cooldowns WHERE scope='asaas_background'"));
 check(await value('SELECT public.claim_billing_reconciliation()'),null);
-await db.exec("DELETE FROM private.external_service_cooldowns WHERE scope='asaas_reconciliation';UPDATE private.billing_reconciliation_jobs SET next_attempt_at=now()-interval '1 second'");
+await db.exec("DELETE FROM private.external_service_cooldowns WHERE scope='asaas_background';UPDATE private.billing_reconciliation_jobs SET next_attempt_at=now()-interval '1 second'");
 a=await value('SELECT public.claim_billing_reconciliation()');
 await value('SELECT public.finish_billing_reconciliation_phase($1,$2,$3,60)',[id,a.claim_token,'fixture failure']);
 check(await value('SELECT consecutive_failures FROM private.billing_reconciliation_jobs WHERE business_id=$1',[id]),1);

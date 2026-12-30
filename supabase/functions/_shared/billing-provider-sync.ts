@@ -26,7 +26,8 @@ function rateLimitDelaySeconds(response: Response, detail: string) {
 }
 
 function retryDelayFor(error: unknown): number | null {
-  return error instanceof AsaasRateLimitError ? error.retryAfterSeconds : null;
+  const value = error && typeof error === 'object' && 'retryAfterSeconds' in error ? Number(error.retryAfterSeconds) : 0;
+  return Number.isFinite(value) && value > 0 ? Math.ceil(value) : null;
 }
 
 function requiredEnv(name: string) {
@@ -51,11 +52,11 @@ function centsToReais(cents: number) {
   return Number((Number(cents || 0) / 100).toFixed(2));
 }
 
-async function callAsaas(path: string, body: Record<string, unknown> | null, method = 'POST', signal?: AbortSignal) {
+async function callAsaas(path: string, body: Record<string, unknown> | null, method = 'POST', signal?: AbortSignal, request: typeof fetch = fetch) {
   const apiKey = requiredEnv('ASAAS_API_KEY');
   const baseUrl = (requiredEnv('ASAAS_BASE_URL')).replace(/\/+$/, '');
 
-  const response = await fetch(`${baseUrl}${path}`, {
+  const response = await request(`${baseUrl}${path}`, {
     method,
     headers: {
       access_token: apiKey,
@@ -101,7 +102,7 @@ export function hasRunnableProviderSync(status: ProviderSyncStatus) {
     && ['pending', 'retryable'].includes(syncStatus);
 }
 
-export async function updateAsaasSubscriptionValueFromSync(status: ProviderSyncStatus, signal?: AbortSignal) {
+export async function updateAsaasSubscriptionValueFromSync(status: ProviderSyncStatus, signal?: AbortSignal, request: typeof fetch = fetch) {
   const subscriptionId = asText(
     status?.provider_sync_provider_subscription_id || status?.provider_subscription_id,
   );
@@ -120,11 +121,11 @@ export async function updateAsaasSubscriptionValueFromSync(status: ProviderSyncS
     updatePendingPayments: true,
     externalReference: `comvaga-subscription:${planCode}`,
     description: `Plano ${planName}`,
-  }, 'PUT', signal);
+  }, 'PUT', signal, request);
 }
 
-export async function getAsaasSubscription(subscriptionId: string, signal?: AbortSignal) {
-  return callAsaas(`/subscriptions/${encodeURIComponent(subscriptionId)}`, null, 'GET', signal);
+export async function getAsaasSubscription(subscriptionId: string, signal?: AbortSignal, request: typeof fetch = fetch) {
+  return callAsaas(`/subscriptions/${encodeURIComponent(subscriptionId)}`, null, 'GET', signal, request);
 }
 
 async function reconcileProviderSyncAfterUpdateError(
@@ -133,6 +134,7 @@ async function reconcileProviderSyncAfterUpdateError(
   source: string,
   updateError: string,
   signal?: AbortSignal,
+  request: typeof fetch = fetch,
 ) {
   const subscriptionId = asText(
     status?.provider_sync_provider_subscription_id || status?.provider_subscription_id,
@@ -142,7 +144,7 @@ async function reconcileProviderSyncAfterUpdateError(
   const targetPriceCents = rawTargetPriceCents == null ? NaN : Number(rawTargetPriceCents);
   if (!subscriptionId || !targetPlanCode || !Number.isFinite(targetPriceCents)) return null;
 
-  const providerSubscription = await getAsaasSubscription(subscriptionId, signal);
+  const providerSubscription = await getAsaasSubscription(subscriptionId, signal, request);
   const providerPriceCents = Math.round(Number(providerSubscription?.value) * 100);
   if (asText(providerSubscription?.id) !== subscriptionId
     || String(providerSubscription?.status || '').toUpperCase() !== 'ACTIVE'
@@ -240,7 +242,7 @@ export async function processPendingSubscriptionProviderSyncs(
   admin: AdminClient,
   workerSecret: string,
   requestedLimit = 10,
-  budget?: { signal: AbortSignal; now: () => number; deadlineAt: number },
+  budget?: { signal: AbortSignal; now: () => number; deadlineAt: number; request?: typeof fetch },
 ) {
   const control = budget ? createAdminClient(8000) : admin;
   const limit = Math.min(25, Math.max(1, Number.isFinite(requestedLimit) ? Math.trunc(requestedLimit) : 10));
@@ -273,7 +275,7 @@ export async function processPendingSubscriptionProviderSyncs(
     if (beginError) throw beginError;
     if (!started?.started) continue;
     try {
-      const providerResponse = await updateAsaasSubscriptionValueFromSync(started, budget?.signal);
+      const providerResponse = await updateAsaasSubscriptionValueFromSync(started, budget?.signal, budget?.request);
       const { data: finished, error: finishError } = await control.rpc('finish_subscription_provider_sync', {
         p_subscription_id: subscriptionId,
         p_worker_id: workerId,
@@ -292,7 +294,7 @@ export async function processPendingSubscriptionProviderSyncs(
       let retryAfterSeconds = retryDelayFor(error);
       if (retryAfterSeconds === null) {
         try {
-          const reconciledStatus = await reconcileProviderSyncAfterUpdateError(admin, started, 'billing_worker_retry', message, budget?.signal);
+          const reconciledStatus = await reconcileProviderSyncAfterUpdateError(admin, started, 'billing_worker_retry', message, budget?.signal, budget?.request);
           if (reconciledStatus) {
             summary.synced += 1;
             continue;

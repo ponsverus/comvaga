@@ -1,3 +1,4 @@
+import { createBackgroundAsaasFetch } from '../_shared/asaas-background.ts';
 import { processBillingReconciliation } from './reconciliation.ts';
 import { processOverdueScan } from './overdue-scan.ts';
 import { jsonResponse } from '../_shared/cors.ts';
@@ -21,6 +22,7 @@ Deno.serve(async (req) => {
   if (!workerSecret) return jsonResponse({ error: 'unauthorized' }, 401, req);
 
   const control = createAdminClient(8000);
+  const providerRequest = createBackgroundAsaasFetch(control);
   const deadline = AbortSignal.timeout(80_000);
   const admin = createAdminClient(8000, deadline);
   const startedAt = Date.now();
@@ -41,7 +43,7 @@ Deno.serve(async (req) => {
     try {
       const result = await processOverdueScan(createAdminClient(8000),
         body?.run_overdue_subscription_suspension === true ? billingWorkerRunId : null,
-        typeof body?.overdue_cycle_id === 'string' ? body.overdue_cycle_id : null);
+        typeof body?.overdue_cycle_id === 'string' ? body.overdue_cycle_id : null, Date.now, providerRequest);
       if (billingWorkerRunId) {
         const { error } = await control.rpc('complete_billing_worker_run', {
           p_run_id: billingWorkerRunId, p_summary: { overdue_subscription_suspension: result },
@@ -111,7 +113,7 @@ Deno.serve(async (req) => {
         throw new Error(`unsupported_billing_provider:${String(event.provider || '')}`);
       }
 
-      const outcome = await processAsaasBillingEvent(admin, event, workerId, deadline);
+      const outcome = await processAsaasBillingEvent(admin, event, workerId, deadline, providerRequest);
       if (outcome.subscriptionToReconcile) {
         await reconcileAsaasSubscriptionState(
           admin,
@@ -123,6 +125,7 @@ Deno.serve(async (req) => {
             eventPayload: (event.payload || {}) as Record<string, unknown>,
             attemptCount: Number(event.attempt_count || 0),
             signal: deadline,
+            request: providerRequest,
           },
         );
       }
@@ -141,6 +144,15 @@ Deno.serve(async (req) => {
         continue;
       }
       const message = errorMessage(error);
+      const providerDelay = error && typeof error === 'object' && 'retryAfterSeconds' in error ? Number(error.retryAfterSeconds) : 0;
+      if (providerDelay > 0) {
+        const { error: deferError } = await control.rpc('defer_billing_event', {
+          p_event: event.id, p_worker: workerId, p_seconds: Math.ceil(providerDelay),
+        });
+        if (deferError) console.error('billing event provider wait could not be saved');
+        summary.continued = true;
+        break;
+      }
       const { data: retryResult, error: retryError } = await control.rpc('retry_billing_event', {
         p_event_id: event.id,
         p_error: message,
@@ -160,12 +172,13 @@ Deno.serve(async (req) => {
   const { error: releaseError } = await control.rpc('release_unstarted_billing_events', { p_worker: workerId });
   if (releaseError) return jsonResponse({ error: 'billing_event_release_failed' }, 500, req);
   if (!deadline.aborted && Date.now() - startedAt < 35_000 && body?.maintenance_only !== true) {
-    try { summary.provider_sync = await processPendingSubscriptionProviderSyncs(admin, workerSecret, syncLimit, { signal: deadline, now: Date.now, deadlineAt: startedAt + 70_000 }); }
+    try { summary.provider_sync = await processPendingSubscriptionProviderSyncs(admin, workerSecret, syncLimit, { signal: deadline,
+            request: providerRequest, now: Date.now, deadlineAt: startedAt + 70_000 }); }
     catch (error) { console.error('subscription provider sync interrupted:', errorMessage(error)); summary.continued = true; }
   }
   // Webhook fan-out handles its events only. Periodic and continuation runs own reconciliation.
   if (!deadline.aborted && (body?.maintenance_only === true || body?.run_reconciliation === true)) {
-    summary.reconciliation = await processBillingReconciliation(admin, control, deadline);
+    summary.reconciliation = await processBillingReconciliation(admin, control, deadline, Date.now, providerRequest);
   }
 
   return finish();

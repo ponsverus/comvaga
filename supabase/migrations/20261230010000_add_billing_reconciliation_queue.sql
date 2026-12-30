@@ -1,5 +1,5 @@
 ALTER TABLE private.external_service_cooldowns DROP CONSTRAINT external_service_cooldowns_scope_check;
-ALTER TABLE private.external_service_cooldowns ADD CONSTRAINT external_service_cooldowns_scope_check CHECK(scope IN ('asaas_subscription_sync','monitor_email','storage_delete','asaas_reconciliation'));
+ALTER TABLE private.external_service_cooldowns ADD CONSTRAINT external_service_cooldowns_scope_check CHECK(scope IN ('asaas_subscription_sync','monitor_email','storage_delete','asaas_background'));
 -- Durable progress belongs to the maintenance task; events retain their existing queue.
 CREATE TABLE private.billing_reconciliation_jobs (
  business_id uuid PRIMARY KEY REFERENCES public.businesses(id) ON DELETE CASCADE,
@@ -18,7 +18,7 @@ CREATE TABLE private.billing_reconciliation_jobs (
 ALTER TABLE private.billing_reconciliation_jobs ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON private.billing_reconciliation_jobs FROM PUBLIC,anon,authenticated,service_role;
 COMMENT ON TABLE private.billing_reconciliation_jobs IS 'One fenced, resumable maintenance job per business. Progress is separate from the authoritative subscription and existing billing-event queue. Four phases reconcile checkouts, due downgrades, owner actions and provider state. Successful idle jobs become due after six hours; pending actions are revisited sooner.';
-COMMENT ON COLUMN private.billing_reconciliation_jobs.phase IS 'Next phase: 0 paid upgrade checkouts, 1 due downgrade, 2 pending owner action, 3 provider subscription observation. Each successful checkpoint is a separate transaction.';
+COMMENT ON COLUMN private.billing_reconciliation_jobs.phase IS 'Next phase: 0 paid upgrade checkouts, 1 due downgrade, 2 pending owner action, 3 provider subscription observation. Each successful checkpoint is a separate transaction; the same eligible pass keeps its FIFO position through its four phases.';
 COMMENT ON COLUMN private.billing_reconciliation_jobs.generation IS 'Monotonic request version. A request received during a claim forces a fresh pass rather than being hidden by an older completion.';
 COMMENT ON COLUMN private.billing_reconciliation_jobs.claimed_generation IS 'Request version observed by the current claim, compared during completion.';
 COMMENT ON COLUMN private.billing_reconciliation_jobs.claim_token IS 'Random ownership token. Late releases or checkpoints cannot change a replacement claim.';
@@ -33,12 +33,12 @@ COMMENT ON INDEX private.billing_reconciliation_due_idx IS 'Selects due maintena
 
 CREATE FUNCTION private.request_billing_reconciliation(p_business uuid) RETURNS void
  LANGUAGE sql SECURITY DEFINER SET search_path='' AS $$
- INSERT INTO private.billing_reconciliation_jobs AS j(business_id) VALUES(p_business)
+ INSERT INTO private.billing_reconciliation_jobs AS j(business_id,next_attempt_at) VALUES(p_business,clock_timestamp()-interval '20 minutes')
  ON CONFLICT(business_id) DO UPDATE SET generation=j.generation+1,
- next_attempt_at=least(j.next_attempt_at,clock_timestamp());
+ next_attempt_at=least(j.next_attempt_at,clock_timestamp()-interval '20 minutes');
 $$;
 REVOKE ALL ON FUNCTION private.request_billing_reconciliation(uuid) FROM PUBLIC,anon,authenticated,service_role;
-COMMENT ON FUNCTION private.request_billing_reconciliation(uuid) IS 'Coalesces a billing state change into one business maintenance job without overriding a live claim or its progress.';
+COMMENT ON FUNCTION private.request_billing_reconciliation(uuid) IS 'Coalesces a substantive billing change into one maintenance job with a bounded twenty-minute scheduling advantage. Older overdue work still wins by age. A live claim and provider cooldowns remain authoritative.';
 CREATE FUNCTION private.capture_billing_reconciliation_request() RETURNS trigger
  LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 BEGIN
@@ -72,7 +72,7 @@ DECLARE j private.billing_reconciliation_jobs;
 BEGIN
  IF auth.role() IS DISTINCT FROM 'service_role' THEN RAISE EXCEPTION 'service_role_required'; END IF;
  IF NOT EXISTS(SELECT 1 FROM cron.job WHERE jobname='process-billing-events' AND active) THEN RETURN NULL; END IF;
- IF EXISTS(SELECT 1 FROM private.external_service_cooldowns WHERE scope='asaas_reconciliation' AND blocked_until>clock_timestamp()) THEN RETURN NULL; END IF;
+ IF EXISTS(SELECT 1 FROM private.external_service_cooldowns WHERE scope='asaas_background' AND blocked_until>clock_timestamp()) THEN RETURN NULL; END IF;
  SELECT * INTO j FROM private.billing_reconciliation_jobs WHERE next_attempt_at<=clock_timestamp()
   AND (claim_token IS NULL OR lease_until<=clock_timestamp())
   ORDER BY next_attempt_at,business_id LIMIT 1 FOR UPDATE SKIP LOCKED;
@@ -98,7 +98,7 @@ BEGIN
    next_attempt_at=clock_timestamp()+make_interval(secs=>p_retry_after),
    consecutive_failures=consecutive_failures+CASE WHEN p_error IS NULL THEN 0 ELSE 1 END,
    last_error=CASE WHEN p_error IS NULL THEN last_error ELSE left(p_error,500) END WHERE business_id=p_business;
-  IF p_error IS NULL AND p_retry_after>0 THEN PERFORM private.defer_external_service('asaas_reconciliation',p_retry_after); END IF;
+  IF p_error IS NULL AND p_retry_after>0 THEN PERFORM private.defer_external_service('asaas_background',p_retry_after); END IF;
   RETURN true;
  END IF;
  IF p_error IS NOT NULL THEN RAISE EXCEPTION 'phase_failure_requires_retry'; END IF;
@@ -106,12 +106,12 @@ BEGIN
    (bs.billing_action_request_id IS NOT NULL OR bs.reactivation_request_id IS NOT NULL OR (bs.pending_plan_change_type='downgrade' AND bs.pending_plan_effective_at<=clock_timestamp())
     OR bs.provider_sync_status IN ('pending','processing','retryable')))
   OR EXISTS(SELECT 1 FROM public.billing_checkout_sessions c WHERE c.business_id=p_business AND c.action='upgrade_proration'
-   AND c.upgrade_applied_at IS NULL AND c.provider_checkout_id IS NOT NULL AND c.status IN ('active','unknown','paid','expired')) INTO pending;
+   AND c.upgrade_applied_at IS NULL AND c.provider_checkout_id IS NOT NULL AND c.status IN ('active','unknown','paid')) INTO pending;
  SELECT least(clock_timestamp()+interval '6 hours',coalesce(min(bs.pending_plan_effective_at),'infinity'::timestamptz)) INTO due_at
  FROM public.business_subscriptions bs WHERE bs.business_id=p_business AND bs.pending_plan_change_type='downgrade' AND bs.pending_plan_effective_at>clock_timestamp();
  UPDATE private.billing_reconciliation_jobs SET claim_token=NULL,lease_until=NULL,claimed_generation=NULL,
   phase=CASE WHEN generation<>j.claimed_generation OR j.phase=3 THEN 0 ELSE j.phase+1 END,
-  next_attempt_at=CASE WHEN generation<>j.claimed_generation OR j.phase<3 THEN clock_timestamp()
+  next_attempt_at=CASE WHEN generation<>j.claimed_generation OR j.phase<3 THEN j.next_attempt_at
     ELSE CASE WHEN pending THEN clock_timestamp()+interval '5 minutes' ELSE due_at END END,
   last_success_at=CASE WHEN j.phase=3 THEN clock_timestamp() ELSE last_success_at END,
   consecutive_failures=0,last_error=NULL WHERE business_id=p_business;

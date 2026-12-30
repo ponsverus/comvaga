@@ -16,8 +16,8 @@ function providerWait(response: Response) {
   return Math.max(60, parseRetryAfter(response.headers.get('Retry-After'))
     ?? (Number(response.headers.get('RateLimit-Reset')) || 60));
 }
-async function providerWrite(path: string, method: string, body?: object, signal?: AbortSignal) {
-  const response = await fetch(`${Deno.env.get('ASAAS_BASE_URL')?.replace(/\/+$/, '')}${path}`, {
+async function providerWrite(path: string, method: string, body?: object, signal?: AbortSignal, request: typeof fetch = fetch) {
+  const response = await request(`${Deno.env.get('ASAAS_BASE_URL')?.replace(/\/+$/, '')}${path}`, {
     method, headers: { access_token: Deno.env.get('ASAAS_API_KEY') || '', accept: 'application/json',
       'content-type': 'application/json', 'User-Agent': 'Comvaga/1.0' },
     ...(body ? { body: JSON.stringify(body) } : {}), signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
@@ -35,7 +35,7 @@ async function rpc(admin: Admin, name: string, args: Record<string, unknown>) {
 const add = (summary: Record<string, number>, key: string, value = 1) => { summary[key] = (summary[key] || 0) + value; };
 
 /** Explicit resumable phases. Payment IDs are candidates, never authority to mutate. */
-export async function processOverdueScan(admin: Admin, runId: string | null, cycleId: string | null, now = Date.now) {
+export async function processOverdueScan(admin: Admin, runId: string | null, cycleId: string | null, now = Date.now, request: typeof fetch = fetch) {
   const started = now();
   const deadline = AbortSignal.timeout(80_000);
   let c: Cycle | null = await rpc(admin, 'claim_overdue_scan', { p_run_id: runId, p_cycle_id: cycleId });
@@ -70,7 +70,7 @@ export async function processOverdueScan(admin: Admin, runId: string | null, cyc
       if (work.date && work.date !== today) { await save({ phase: 'scan', offset: 0, overdue: [], date: today }, summary); continue; }
       if (work.phase === 'scan' || work.phase === 'cleanup_scan') {
         const offset = work.offset || 0;
-        const page = await listAsaasChargePage(subscriptionId, offset, deadline);
+        const page = await listAsaasChargePage(subscriptionId, offset, deadline, request);
         await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, page.charges);
         const overdue = [...new Set([...(work.overdue || []), ...page.charges.filter(charge => isOverdue(charge, today)).map(charge => charge.id)])];
         const future = [...new Map([...(work.future || []), ...page.charges.filter(charge => isFuture(charge, today))]
@@ -84,7 +84,7 @@ export async function processOverdueScan(admin: Admin, runId: string | null, cyc
         } else await save({ phase: 'delete', future, date: today }, summary);
       } else if (work.phase === 'verify') {
         const pending = [...(work.overdue || [])], verified = [...(work.verified || [])];
-        const payment = await readAsaasCharge(pending.shift()!, subscriptionId, deadline);
+        const payment = await readAsaasCharge(pending.shift()!, subscriptionId, deadline, request);
         if (payment) {
           await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, [payment]);
           if (isOverdue(payment, today)) verified.push(payment.id);
@@ -96,20 +96,20 @@ export async function processOverdueScan(admin: Admin, runId: string | null, cyc
         // Freshly re-read both payments immediately before changing the recurrence.
         let eligible = true;
         for (const paymentId of work.verified || []) {
-          const payment = await readAsaasCharge(paymentId, subscriptionId, deadline);
+          const payment = await readAsaasCharge(paymentId, subscriptionId, deadline, request);
           if (!payment || !isOverdue(payment, today)) eligible = false;
           if (payment) await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, [payment]);
         }
         if (!eligible || work.verified?.length !== 2) { await save({ phase: 'scan', offset: 0, overdue: [], date: today }, summary); continue; }
         // Read provider state without mutating local state in this phase (its confirmation is separate).
-        const state = await readSubscription(subscriptionId, deadline);
+        const state = await readSubscription(subscriptionId, deadline, request);
         if (!['ACTIVE', 'INACTIVE'].includes(state)) { add(summary, 'skipped'); await save({ phase: 'scan' }, summary, true); continue; }
         // Renew and fence the lease immediately before the external mutation.
         if (!await rpc(admin, 'authorize_overdue_mutation', { p_id: id, p_claim: token })) throw new Error('overdue_scan_lease_lost');
-        if (state === 'ACTIVE') await providerWrite(`/subscriptions/${encodeURIComponent(subscriptionId)}`, 'PUT', { status: 'INACTIVE' }, deadline);
+        if (state === 'ACTIVE') await providerWrite(`/subscriptions/${encodeURIComponent(subscriptionId)}`, 'PUT', { status: 'INACTIVE' }, deadline, request);
         await save({ phase: 'confirm', date: today }, summary);
       } else if (work.phase === 'confirm') {
-        const state = await reconcileAsaasSubscriptionState(admin, businessId, subscriptionId, { deletedLookupPages: 0, signal: deadline });
+        const state = await reconcileAsaasSubscriptionState(admin, businessId, subscriptionId, { deletedLookupPages: 0, signal: deadline, request });
         if (state !== 'INACTIVE') throw new Error('asaas_subscription_inactive_not_confirmed');
         add(summary, 'eligible');
         await save({ phase: 'cleanup_scan', offset: 0, future: [], date: today }, summary);
@@ -118,16 +118,16 @@ export async function processOverdueScan(admin: Admin, runId: string | null, cyc
         if (!pending.length) { add(summary, 'inspected'); await save({ phase: 'scan' }, summary, true); continue; }
         const candidate = pending.shift()!;
         const paymentId = candidate.id;
-        const payment = await readAsaasCharge(paymentId, subscriptionId, deadline);
+        const payment = await readAsaasCharge(paymentId, subscriptionId, deadline, request);
         if (payment) await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, [payment]);
         if (payment && isFuture(payment, today)) {
           // Recheck current provider state as well: a reactivated recurrence must not be cleaned up.
-          if (await readSubscription(subscriptionId, deadline) !== 'INACTIVE') { add(summary, 'skipped'); await save({ phase: 'scan' }, summary, true); continue; }
+          if (await readSubscription(subscriptionId, deadline, request) !== 'INACTIVE') { add(summary, 'skipped'); await save({ phase: 'scan' }, summary, true); continue; }
           if (!await rpc(admin, 'authorize_overdue_mutation', { p_id: id, p_claim: token })) throw new Error('overdue_scan_lease_lost');
-          try { await providerWrite(`/payments/${encodeURIComponent(paymentId)}`, 'DELETE', undefined, deadline); }
+          try { await providerWrite(`/payments/${encodeURIComponent(paymentId)}`, 'DELETE', undefined, deadline, request); }
           catch (error) {
-            if (error instanceof ProviderPause) throw error;
-            const observed = await readAsaasCharge(paymentId, subscriptionId, deadline);
+            if (error instanceof ProviderPause || (error && typeof error === 'object' && 'retryAfterSeconds' in error && Number(error.retryAfterSeconds)>0)) throw error;
+            const observed = await readAsaasCharge(paymentId, subscriptionId, deadline, request);
             if (observed && ['CONFIRMED', 'RECEIVED'].includes(observed.status)) {
               await reconcileAsaasSubscriptionCharges(admin, businessId, subscriptionId, [observed]);
               add(summary, 'future_charges_settled_during_cleanup');
@@ -178,8 +178,8 @@ export async function processOverdueScan(admin: Admin, runId: string | null, cyc
     return { status: delay === null ? 'retryable' : 'provider_paused', cycle_id: id };
   }
 }
-async function readSubscription(id: string, signal?: AbortSignal): Promise<string> {
-  const response = await fetch(`${Deno.env.get('ASAAS_BASE_URL')?.replace(/\/+$/, '')}/subscriptions/${encodeURIComponent(id)}`, {
+async function readSubscription(id: string, signal?: AbortSignal, request: typeof fetch = fetch): Promise<string> {
+  const response = await request(`${Deno.env.get('ASAAS_BASE_URL')?.replace(/\/+$/, '')}/subscriptions/${encodeURIComponent(id)}`, {
     headers: { access_token: Deno.env.get('ASAAS_API_KEY') || '', accept: 'application/json', 'User-Agent': 'Comvaga/1.0' },
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
   });
