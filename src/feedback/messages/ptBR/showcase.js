@@ -156,6 +156,7 @@ export const showcase = {
     invalid_assisted_client: 'O cadastro do cliente selecionado precisa ser validado. Selecione outro cliente para continuar.',
     not_allowed: 'Você só pode criar agendamentos para a sua própria agenda.',
     connection: 'Houve um erro ao confirmar o resultado do agendamento. Acesse Minha Área, na aba Agendamentos, aguarde alguns instantes, atualize a página e verifique se ele aparece antes de escolher outro horário.',
+    assisted_connection: 'Houve um erro ao confirmar o resultado do agendamento. Acesse o Dashboard, na seção Agendamentos, aguarde alguns instantes, atualize a página e verifique se ele aparece antes de agendar novamente.',
     unexpected: 'Houve um erro ao concluir o agendamento. Tente novamente em alguns instantes.',
   },
 

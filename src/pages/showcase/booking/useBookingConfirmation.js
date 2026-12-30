@@ -120,7 +120,7 @@ export function useBookingConfirmation({
       } else if (reason === 'access_denied') {
         body = messages.not_allowed;
       } else if (isConnectionError(error)) {
-        body = messages.connection;
+        body = assistedBooking ? messages.assisted_connection : messages.connection;
       }
       onAlert?.({
         title: ptBR.showcase.schedule_alert_titles.booking,
