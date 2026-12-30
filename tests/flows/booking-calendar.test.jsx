@@ -400,6 +400,13 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     ['perfil do próprio cliente', 'invalid_client', 'P0001', {}, 'invalid_client'],
     ['perfil do cliente no fluxo assistido', 'invalid_client', 'P0001',
       { assistedBooking: true, assistedClientId: 'cliente-assistido' }, 'invalid_assisted_client'],
+    ['tempo de espera do cliente', 'Timeout (booking-confirm) em 8000ms', 'REQUEST_TIMEOUT', {}, 'connection'],
+    ['falha de conexão do cliente', 'Failed to fetch', 'FETCH_ERROR', {}, 'connection'],
+    ['tempo de espera do agendamento assistido', 'Timeout (booking-confirm) em 8000ms', 'REQUEST_TIMEOUT',
+      { assistedBooking: true, assistedClientId: 'cliente-assistido' }, 'assisted_connection'],
+    ['falha de conexão do agendamento assistido em lote', 'Failed to fetch', 'FETCH_ERROR',
+      { assistedBooking: true, assistedClientId: 'cliente-assistido',
+        service: { ...base.service, service_ids: ['e1', 'e2'], duration_minutes: 60 } }, 'assisted_connection'],
     ['horário reservado por outra pessoa', 'conflicting key value violates exclusion constraint', '23P01', {}, 'slot_conflict'],
     ['agenda bloqueada pelo plano', 'blocked: active subscription or payment method required for new bookings',
       'P0001', {}, 'plan_blocked'],
@@ -419,6 +426,16 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     expect(base.onConfirm).not.toHaveBeenCalled();
     if (expectedKey === 'invalid_service') {
       expect(onAlert).toHaveBeenCalledWith(expect.objectContaining({ variant: 'warning' }));
+    }
+    if (expectedKey === 'assisted_connection') {
+      const notice = onAlert.mock.lastCall[0];
+      expect(notice.body).toMatch(/Dashboard.*Agendamentos/);
+      expect(notice.body).not.toContain('Minha Área');
+      expect(invokeProtectedAction).toHaveBeenCalledTimes(1);
+    }
+    if (expectedKey === 'connection') {
+      expect(onAlert.mock.lastCall[0].body).toContain('Minha Área');
+      expect(invokeProtectedAction).toHaveBeenCalledTimes(1);
     }
   });
 
