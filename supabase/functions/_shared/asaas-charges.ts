@@ -82,10 +82,10 @@ export async function readAsaasCharge(paymentId: string, subscriptionId: string,
   if (charge.id !== paymentId) throw new Error('asaas_charge_identity_mismatch');
   return charge;
 }
-export async function listAsaasSubscriptionCharges(subscriptionId: string, mode: ChargeLookupMode = 'interactive'): Promise<AsaasCharge[]> {
+export async function listAsaasSubscriptionCharges(subscriptionId: string, mode: ChargeLookupMode = 'interactive', signal?: AbortSignal): Promise<AsaasCharge[]> {
   const charges: AsaasCharge[] = [];
   for (let page = 0; page < MAX_PAGES_BY_MODE[mode]; page++) {
-    const result = await listAsaasChargePage(subscriptionId, page * PAGE_SIZE);
+    const result = await listAsaasChargePage(subscriptionId, page * PAGE_SIZE, signal);
     charges.push(...result.charges);
     if (!result.hasMore) return charges;
   }
@@ -100,8 +100,9 @@ export async function reconcileAsaasSubscriptionCharges(
   subscriptionId: string,
   listedCharges?: AsaasCharge[],
   mode: ChargeLookupMode = 'interactive',
+  signal?: AbortSignal,
 ): Promise<AsaasCharge[]> {
-  const charges = listedCharges ?? await listAsaasSubscriptionCharges(subscriptionId, mode);
+  const charges = listedCharges ?? await listAsaasSubscriptionCharges(subscriptionId, mode, signal);
   const { error } = await admin.rpc('reconcile_billing_charges', {
     p_business_id: businessId,
     p_provider_subscription_id: subscriptionId,

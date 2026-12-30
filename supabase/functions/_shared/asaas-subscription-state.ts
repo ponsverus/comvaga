@@ -38,8 +38,8 @@ async function asaasGet(path: string, signal?: AbortSignal) {
   return { status: response.status, body: body as Record<string, unknown> };
 }
 
-export async function readAsaasSubscriptionDetails(subscriptionId: string) {
-  const result = await asaasGet(`/subscriptions/${encodeURIComponent(subscriptionId)}`);
+export async function readAsaasSubscriptionDetails(subscriptionId: string, signal?: AbortSignal) {
+  const result = await asaasGet(`/subscriptions/${encodeURIComponent(subscriptionId)}`, signal);
   if (result.status !== 200 || String(result.body.id || '') !== subscriptionId) {
     throw new Error('asaas_subscription_details_unavailable');
   }

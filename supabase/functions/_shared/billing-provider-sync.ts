@@ -51,7 +51,7 @@ function centsToReais(cents: number) {
   return Number((Number(cents || 0) / 100).toFixed(2));
 }
 
-async function callAsaas(path: string, body: Record<string, unknown> | null, method = 'POST') {
+async function callAsaas(path: string, body: Record<string, unknown> | null, method = 'POST', signal?: AbortSignal) {
   const apiKey = requiredEnv('ASAAS_API_KEY');
   const baseUrl = (requiredEnv('ASAAS_BASE_URL')).replace(/\/+$/, '');
 
@@ -64,7 +64,7 @@ async function callAsaas(path: string, body: Record<string, unknown> | null, met
       'User-Agent': 'Comvaga/1.0',
     },
     ...(body ? { body: JSON.stringify(body) } : {}),
-    signal: AbortSignal.timeout(20_000),
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20_000)]) : AbortSignal.timeout(20_000),
   });
 
   const responseText = await response.text().catch(() => '');
@@ -101,7 +101,7 @@ export function hasRunnableProviderSync(status: ProviderSyncStatus) {
     && ['pending', 'retryable'].includes(syncStatus);
 }
 
-export async function updateAsaasSubscriptionValueFromSync(status: ProviderSyncStatus) {
+export async function updateAsaasSubscriptionValueFromSync(status: ProviderSyncStatus, signal?: AbortSignal) {
   const subscriptionId = asText(
     status?.provider_sync_provider_subscription_id || status?.provider_subscription_id,
   );
@@ -120,11 +120,11 @@ export async function updateAsaasSubscriptionValueFromSync(status: ProviderSyncS
     updatePendingPayments: true,
     externalReference: `comvaga-subscription:${planCode}`,
     description: `Plano ${planName}`,
-  }, 'PUT');
+  }, 'PUT', signal);
 }
 
-export async function getAsaasSubscription(subscriptionId: string) {
-  return callAsaas(`/subscriptions/${encodeURIComponent(subscriptionId)}`, null, 'GET');
+export async function getAsaasSubscription(subscriptionId: string, signal?: AbortSignal) {
+  return callAsaas(`/subscriptions/${encodeURIComponent(subscriptionId)}`, null, 'GET', signal);
 }
 
 async function reconcileProviderSyncAfterUpdateError(
@@ -132,6 +132,7 @@ async function reconcileProviderSyncAfterUpdateError(
   status: ProviderSyncStatus,
   source: string,
   updateError: string,
+  signal?: AbortSignal,
 ) {
   const subscriptionId = asText(
     status?.provider_sync_provider_subscription_id || status?.provider_subscription_id,
@@ -141,7 +142,7 @@ async function reconcileProviderSyncAfterUpdateError(
   const targetPriceCents = rawTargetPriceCents == null ? NaN : Number(rawTargetPriceCents);
   if (!subscriptionId || !targetPlanCode || !Number.isFinite(targetPriceCents)) return null;
 
-  const providerSubscription = await getAsaasSubscription(subscriptionId);
+  const providerSubscription = await getAsaasSubscription(subscriptionId, signal);
   const providerPriceCents = Math.round(Number(providerSubscription?.value) * 100);
   if (asText(providerSubscription?.id) !== subscriptionId
     || String(providerSubscription?.status || '').toUpperCase() !== 'ACTIVE'
@@ -239,10 +240,12 @@ export async function processPendingSubscriptionProviderSyncs(
   admin: AdminClient,
   workerSecret: string,
   requestedLimit = 10,
+  budget?: { signal: AbortSignal; now: () => number; deadlineAt: number },
 ) {
+  const control = budget ? createAdminClient(8000) : admin;
   const limit = Math.min(25, Math.max(1, Number.isFinite(requestedLimit) ? Math.trunc(requestedLimit) : 10));
   const workerId = `edge:provider-sync:${crypto.randomUUID()}`;
-  const { data: syncs, error: claimError } = await admin.rpc('claim_subscription_provider_syncs', {
+  const { data: syncs, error: claimError } = await control.rpc('claim_subscription_provider_syncs', {
     p_worker_secret: workerSecret,
     p_worker_id: workerId,
     p_limit: limit,
@@ -258,10 +261,11 @@ export async function processPendingSubscriptionProviderSyncs(
   };
 
   for (const sync of syncs || []) {
+    if (budget && (budget.signal.aborted || budget.now() + 30_000 > budget.deadlineAt)) break;
     const subscriptionId = asText(sync.id);
     const operation = asText(sync.provider_sync_operation);
     // Reserving a batch does not start its later items or consume their attempts.
-    const { data: started, error: beginError } = await admin.rpc('begin_subscription_provider_sync', {
+    const { data: started, error: beginError } = await control.rpc('begin_subscription_provider_sync', {
       p_subscription_id: subscriptionId,
       p_expected_operation: operation,
       p_worker_id: workerId,
@@ -269,8 +273,8 @@ export async function processPendingSubscriptionProviderSyncs(
     if (beginError) throw beginError;
     if (!started?.started) continue;
     try {
-      const providerResponse = await updateAsaasSubscriptionValueFromSync(started);
-      const { data: finished, error: finishError } = await admin.rpc('finish_subscription_provider_sync', {
+      const providerResponse = await updateAsaasSubscriptionValueFromSync(started, budget?.signal);
+      const { data: finished, error: finishError } = await control.rpc('finish_subscription_provider_sync', {
         p_subscription_id: subscriptionId,
         p_worker_id: workerId,
         p_expected_operation: operation,
@@ -288,7 +292,7 @@ export async function processPendingSubscriptionProviderSyncs(
       let retryAfterSeconds = retryDelayFor(error);
       if (retryAfterSeconds === null) {
         try {
-          const reconciledStatus = await reconcileProviderSyncAfterUpdateError(admin, started, 'billing_worker_retry', message);
+          const reconciledStatus = await reconcileProviderSyncAfterUpdateError(admin, started, 'billing_worker_retry', message, budget?.signal);
           if (reconciledStatus) {
             summary.synced += 1;
             continue;
@@ -301,10 +305,10 @@ export async function processPendingSubscriptionProviderSyncs(
         }
       }
       if (retryAfterSeconds !== null) {
-        const { error: pauseError } = await admin.rpc('defer_subscription_provider_syncs', { p_worker_id: workerId, p_retry_after_seconds: retryAfterSeconds });
+        const { error: pauseError } = await control.rpc('defer_subscription_provider_syncs', { p_worker_id: workerId, p_retry_after_seconds: retryAfterSeconds });
         if (pauseError) throw pauseError;
       }
-      const { data: retryStatus, error: retryError } = await admin.rpc('retry_subscription_provider_sync', {
+      const { data: retryStatus, error: retryError } = await control.rpc('retry_subscription_provider_sync', {
         p_subscription_id: subscriptionId,
         p_worker_id: workerId,
         p_error: retryMessage,
@@ -326,5 +330,9 @@ export async function processPendingSubscriptionProviderSyncs(
     }
   }
 
+  if (budget) {
+    const { error } = await control.rpc('release_unstarted_provider_syncs', { p_worker: workerId });
+    if (error) throw error;
+  }
   return summary;
 }
