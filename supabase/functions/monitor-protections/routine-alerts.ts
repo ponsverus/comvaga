@@ -12,8 +12,8 @@ const REASONS: Record<string, string> = {
 
 export function buildRoutineAlert(item: Occurrence): { subject: string; text: string } | null {
   if (item.evidence.source === 'business_reconciliation') {
-    return { subject: '[Comvaga] Revisao de assinatura requer conferencia', text: [
-      'A revisao de uma assinatura precisa concluir suas etapas.',
+    return { subject: '[Comvaga] Checagem de assinatura requer conferencia', text: [
+      'A checagem de uma assinatura precisa concluir suas etapas.',
       'As retomadas seguem ativas, com limites por rodada e espera do provedor.',
       'Confira o registro antes de repetir qualquer medida financeira.', '',
       `Codigo do caso: ${item.occurrence_id}`,
@@ -27,9 +27,9 @@ export function buildRoutineAlert(item: Occurrence): { subject: string; text: st
     if (typeof cycle_id !== 'string' || !/^[0-9a-f-]{36}$/i.test(cycle_id)
       || typeof local_date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(local_date)
       || !Number.isSafeInteger(failed) || failed < 0) throw new Error('invalid_overdue_cycle_context');
-    return { subject: '[Comvaga] Revisao financeira diaria requer conferencia', text: [
-      failed > 0 ? 'A revisao diaria registrou negocios com etapas sem sucesso.'
-        : 'A revisao diaria ainda precisa concluir suas etapas dentro do prazo esperado.',
+    return { subject: '[Comvaga] Checagem financeira diaria requer conferencia', text: [
+      failed > 0 ? 'A checagem diaria registrou negocios com etapas sem sucesso.'
+        : 'A checagem diaria ainda precisa concluir suas etapas dentro do prazo esperado.',
       'Uma parte concluida difere da rodada inteira concluida.',
       'Confira os registros antes de repetir qualquer medida financeira.',
       'As retomadas seguem os controles de prazo e de espera do provedor.', '',
@@ -48,9 +48,7 @@ export function buildRoutineAlert(item: Occurrence): { subject: string; text: st
     || !Number.isFinite(initial.max_success_seconds) || Number(initial.max_success_seconds) <= 0
     || !Number.isFinite(initial.max_run_seconds) || Number(initial.max_run_seconds) <= 0) {
     throw new Error('invalid_routine_alert_context');
-  }
-  // Only immutable initial evidence enters the provider payload. Updating the case with
-  // later observations or recovery must not change a retry under the same provider key.
+  }  
   return {
     subject: '[Comvaga] Rotina precisa de conferência',
     text: [
@@ -63,7 +61,7 @@ export function buildRoutineAlert(item: Occurrence): { subject: string; text: st
       `Prazo para uma rodada sem término: ${Number(initial.max_run_seconds) / 60} minutos`, '',
       'Confira os registros do caso e da rotina antes de intervir.',
       initial.issue === 'work_overdue'
-        ? 'A rotina continua ativa. Este aviso acompanha o progresso dos lotes, em vez de apenas o retorno SQL'
+        ? 'A rotina continua ativa. Este aviso acompanha o progresso dos lotes, em vez de apenas o retorno SQL.'
         : 'A rotina continua com seu agendamento normal. Este aviso trata da rodada SQL do agendador.',
       'O resultado de tarefas externas continua sob os controles próprios de cada fluxo.',
     ].join('\n'),
