@@ -63,7 +63,7 @@ export function buildRoutineAlert(item: Occurrence): { subject: string; text: st
       `Prazo para uma rodada sem término: ${Number(initial.max_run_seconds) / 60} minutos`, '',
       'Confira os registros do caso e da rotina antes de intervir.',
       initial.issue === 'work_overdue'
-        ? 'A rotina continua ativa. Este aviso acompanha o progresso dos lotes, e nao apenas o retorno SQL.'
+        ? 'A rotina continua ativa. Este aviso acompanha o progresso dos lotes, em vez de apenas o retorno SQL'
         : 'A rotina continua com seu agendamento normal. Este aviso trata da rodada SQL do agendador.',
       'O resultado de tarefas externas continua sob os controles próprios de cada fluxo.',
     ].join('\n'),
