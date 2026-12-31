@@ -122,6 +122,30 @@ disabled. No frontend flow or shared Edge utility changes are needed.
 
 ## Rollout and tests
 
+### Periodic schedule offsets
+
+Periodic SQL jobs keep their frequencies but start at distinct minute offsets:
+
+| Job | Minutes within each hour |
+| --- | --- |
+| `appointments` | 00, 15, 30, 45 (unchanged) |
+| `reconcile-notification-logs` | 01, 16, 31, 46 |
+| `expire-stale-billing-checkout-sessions` | 02, 17, 32, 47 |
+| `process-storage-delete-queue` | 03, 18, 33, 48 |
+| `monitor-protections` | 04, 34 |
+| `process-billing-events` | 06 |
+
+The seven minute-level checks and all daily schedules retain their existing timing.
+Across the current 16 jobs this reduces the maximum scheduled starts in one minute
+from 13 to 8, with the same 10,539 daily invocations when all jobs are active.
+This spreads starts; it does not guarantee at most eight running jobs if executions
+overlap for longer. External Edge concurrency also retains its own controls.
+
+The migration uses `cron.alter_job` with only `schedule`, preserving job IDs,
+commands, active flags, monitoring policies and timezone. Missing or ambiguous
+job names abort the change atomically. P2 stays disabled. The longest transition
+gap remains below each existing supervision tolerance; no policy reset is needed.
+
 1. Apply `add_routine_monitor_policies`; the table is initially empty and emits no cases.
 2. Publish `monitor-protections` with `routine-alerts.ts`, preserving its existing
    authentication, shared email transport and all other alert formatters.

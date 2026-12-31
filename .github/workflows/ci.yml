@@ -162,6 +162,10 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/comvaga_routines_test
         run: node tests/postgres/routine-supervision.mjs
+      - name: Test staggered schedules and preserve disabled jobs
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/comvaga_routines_test
+        run: node tests/postgres/cron-staggering.mjs
       - name: Test deletion results, history, monitoring and concurrent ownership
         run: node tests/postgres/storage-delete-recovery.mjs
       - name: Test Storage worker dispatch and repeated uncertainty
