@@ -1,3 +1,4 @@
+import { requiredEnv } from './env.ts';
 import { createAdminClient } from './supabase.ts';
 
 
@@ -28,12 +29,6 @@ function rateLimitDelaySeconds(response: Response, detail: string) {
 function retryDelayFor(error: unknown): number | null {
   const value = error && typeof error === 'object' && 'retryAfterSeconds' in error ? Number(error.retryAfterSeconds) : 0;
   return Number.isFinite(value) && value > 0 ? Math.ceil(value) : null;
-}
-
-function requiredEnv(name: string) {
-  const value = Deno.env.get(name);
-  if (!value) throw new Error(`missing_${name.toLowerCase()}`);
-  return value;
 }
 
 function asText(value: unknown) {
@@ -169,7 +164,6 @@ async function reconcileProviderSyncAfterUpdateError(
   if (error) throw error;
   return data?.provider_sync_finished === false ? null : data || null;
 }
-
 
 export async function runImmediateSubscriptionProviderSync(
   admin: AdminClient,

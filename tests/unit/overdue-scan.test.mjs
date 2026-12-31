@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import vm from 'node:vm';
+import { requiredEnv } from '../../supabase/functions/_shared/env.ts';
 const root = new URL('../../supabase/functions/', import.meta.url);
 const paths = ['_shared/retry-after.ts','_shared/asaas-charges.ts','_shared/asaas-subscription-state-core.ts','_shared/asaas-subscription-state.ts','process-billing-events/overdue-scan.ts'];
 const source = (await Promise.all(paths.map(async p => stripTypeScriptTypes((await readFile(new URL(p,root),'utf8')).replace(/^import\s[\s\S]*?;\s*/gm,'')).replace(/^export /gm,'')))).join('\n');
@@ -16,7 +17,7 @@ function harness({ businesses=3, overdue=0, history=0, latency=2000, paidBeforeS
  ].map(c=>({...c,subscription:r.provider_subscription_id,value:6}))]));
  const states=new Map(rows.map(r=>[r.provider_subscription_id,'ACTIVE']));
  const context={URL,URLSearchParams,Response,AbortSignal,Date,Map,Set,Number,console:{error(){}},setTimeout:f=>{f();return 0;},
-  Deno:{env:{get:()=> 'https://fixture.invalid'}},
+  Deno:{env:{get:()=> 'https://fixture.invalid'}},requiredEnv:name=>requiredEnv(name,()=> 'https://fixture.invalid'),
   fetch:async(url,options={})=>{
    elapsed+=latency;const u=new URL(url);const method=options.method||'GET';
    if(paused || (pausedConfirm && cycle?.work.phase==='confirm'))return new Response(null,{status:429,headers:{'Retry-After':'3600'}});
