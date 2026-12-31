@@ -1,4 +1,5 @@
 import { buildRoutineAlert } from '../../supabase/functions/monitor-protections/routine-alerts.ts';
+import { buildSourceAlert } from '../../supabase/functions/monitor-protections/source-alerts.ts';
 import { buildStorageDeleteAlert } from '../../supabase/functions/monitor-protections/storage-alerts.ts';
 import { buildSignupConfirmationAlert } from '../../supabase/functions/monitor-protections/signup-alerts.ts';
 import test from 'node:test';
@@ -35,7 +36,7 @@ async function dispatch(item, { rejected = false, finishLost = false, secret = t
   };
   vm.runInNewContext(stripTypeScriptTypes(source.replace(/^import\s[\s\S]*?;\s*/gm, '')), {
     Deno: { env: { get: () => 'fixture-config' }, serve(fn) { handler = fn; } },
-    Request, Response, AbortSignal, buildRoutineAlert, buildStorageDeleteAlert, buildQuotaAlert,buildSignupConfirmationAlert,escapeHtml,requiredEnv:name=>requiredEnv(name,()=> 'fixture-config'),
+    Request, Response, AbortSignal, buildSourceAlert, buildRoutineAlert, buildStorageDeleteAlert, buildQuotaAlert,buildSignupConfirmationAlert,escapeHtml,requiredEnv:name=>requiredEnv(name,()=> 'fixture-config'),
     sendOneSignalEmail: (message, options) => sendOneSignalEmail(message, options, fetcher),
     console: { error() {} },
     createClient: () => ({ rpc(name, args) {
@@ -57,6 +58,15 @@ async function dispatch(item, { rejected = false, finishLost = false, secret = t
   }));
   return { response, sends, finishes, continuations };
 }
+
+test('source scan failure uses the existing sender and stable incident identity',async()=>{
+ const item={...fixture('monitor_source_failure'),evidence:{monitor_source:'domain_notifications',initial:{
+  failure_threshold:2,sqlstate:'P0001',first_failure_at:'2026-12-31T10:00:00Z',last_failure_at:'2026-12-31T10:30:00Z'}}};
+ const r=await dispatch(item);assert.equal(r.response.status,200);assert.equal(r.sends.length,1);
+ assert.equal(r.sends[0].idempotency_key,providerKey);
+ assert.equal(r.sends[0].email_subject,buildSourceAlert(item).subject);
+ assert.match(r.sends[0].email_body,/Emails de agendamentos/);
+});
 
 test('central drains more than ten distinct cases and requests a bounded continuation', async () => {
   const items = Array.from({length: 120}, (_, index) => ({
