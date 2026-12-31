@@ -1,3 +1,4 @@
+import { requiredEnv } from './env.ts';
 import { createAdminClient } from './supabase.ts';
 import { listAsaasSubscriptionCharges, reconcileAsaasSubscriptionCharges } from './asaas-charges.ts';
 import { getAsaasSubscription, updateAsaasSubscriptionValueFromSync } from './billing-provider-sync.ts';
@@ -13,12 +14,6 @@ export type BillingEventOutcome = {
   note?: string;
   subscriptionToReconcile?: { businessId: string; subscriptionId: string };
 };
-
-function requiredEnv(name: string) {
-  const value = Deno.env.get(name);
-  if (!value) throw new Error(`missing_${name.toLowerCase()}`);
-  return value;
-}
 
 export function checkoutUrlFor(id: string) {
   const apiBase = requiredEnv('ASAAS_BASE_URL');

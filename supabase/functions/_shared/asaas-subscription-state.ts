@@ -1,3 +1,4 @@
+import { requiredEnv } from './env.ts';
 import { createAdminClient } from './supabase.ts';
 import { requiresSecondObservation, subscriptionState, type SubscriptionState } from './asaas-subscription-state-core.ts';
 import { parseRetryAfter } from './retry-after.ts';
@@ -6,11 +7,6 @@ type AdminClient = ReturnType<typeof createAdminClient>;
 const READ_TIMEOUT_MS = 8000;
 const CONFIRMATION_PAUSE_MS = 1000;
 
-function requiredEnv(name: string) {
-  const value = Deno.env.get(name);
-  if (!value) throw new Error(`missing_${name.toLowerCase()}`);
-  return value;
-}
 
 async function asaasGet(path: string, signal?: AbortSignal, request: typeof fetch = fetch) {
   const response = await request(`${requiredEnv('ASAAS_BASE_URL').replace(/\/+$/, '')}${path}`, {

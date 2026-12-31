@@ -20,6 +20,8 @@ jobs:
           deno-version: v2.x
       - name: Check deployed email entrypoints
         run: deno check --node-modules-dir=auto supabase/functions/auth-email/index.ts supabase/functions/signup/index.ts supabase/functions/monitor-protections/index.ts supabase/functions/process-signup-confirmations/index.ts supabase/functions/notifications/index.ts supabase/functions/process-storage-delete-queue/index.ts supabase/functions/_shared/billing-provider-sync.ts supabase/functions/upload-media/index.ts supabase/functions/sign-in/index.ts supabase/functions/process-billing-events/index.ts
+      - name: Check Asaas entrypoints using the shared environment helper
+        run: deno check --node-modules-dir=auto supabase/functions/asaas-cancel-checkout/index.ts supabase/functions/asaas-cancel-downgrade/index.ts supabase/functions/asaas-cancel-subscription/index.ts supabase/functions/asaas-create-checkout/index.ts supabase/functions/asaas-reactivate-subscription/index.ts supabase/functions/asaas-webhook/index.ts
 
 
   signup-postgres:

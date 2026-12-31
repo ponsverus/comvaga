@@ -1,3 +1,4 @@
+import { requiredEnv } from '../_shared/env.ts';
 import { getCorsHeaders, jsonResponse } from '../_shared/cors.ts';
 import { createAdminClient, createUserClient } from '../_shared/supabase.ts';
 import { reserveOwnerAsaasAction } from '../_shared/asaas-rate-limit.ts';
@@ -5,11 +6,6 @@ import { isDueOpenCharge, listAsaasSubscriptionCharges, reconcileAsaasSubscripti
 import { AsaasObservationUnavailable, reconcileAsaasSubscriptionState } from '../_shared/asaas-subscription-state.ts';
 
 const asText = (value: unknown) => String(value || '').trim();
-function requiredEnv(name: string) {
-  const value = Deno.env.get(name)?.trim();
-  if (!value) throw new Error(`missing_${name.toLowerCase()}`);
-  return value;
-}
 function dateInSaoPaulo(value: Date) {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',

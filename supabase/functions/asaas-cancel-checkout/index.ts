@@ -1,14 +1,9 @@
+import { requiredEnv } from '../_shared/env.ts';
 import { getCorsHeaders, jsonResponse } from '../_shared/cors.ts';
 import { createAdminClient, createUserClient } from '../_shared/supabase.ts';
 import { reserveOwnerAsaasAction } from '../_shared/asaas-rate-limit.ts';
 
 const ASAAS_PROVIDER = 'asaas';
-
-function requiredEnv(name: string) {
-  const value = Deno.env.get(name);
-  if (!value) throw new Error(`missing_${name.toLowerCase()}`);
-  return value;
-}
 
 function asText(value: unknown) {
   return String(value || '').trim();
