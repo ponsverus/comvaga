@@ -1,7 +1,9 @@
+import { BOOKING_WINDOW_DAYS } from '../../../../shared/lib/date/bookingWindow.js';
+
 export const overview = {
   projection_date_invalid: {
     title: 'Escolha outra data',
-    body: 'Selecione uma data entre hoje e os próximos 180 dias para consultar a agenda e a receita prevista.',
+    body: `Selecione uma data entre hoje e os próximos ${BOOKING_WINDOW_DAYS} dias para consultar a agenda e a receita prevista.`,
   },
   day_projection_load_error: {
     title: 'Agenda e receita indisponíveis',
