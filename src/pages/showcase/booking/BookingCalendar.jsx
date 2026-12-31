@@ -14,6 +14,8 @@ import ModalDialog from '../../../shared/ui/ModalDialog.jsx';
 import { formatMoneyBR, getEffectiveServicePrice } from '../../../shared/lib/money';
 import { CALENDAR_WEEKDAYS_SHORT, formatCalendarDay, formatCalendarMonth } from '../../../shared/lib/date/calendarLabels.js';
 
+const BOOKING_WINDOW_DAYS = 180;
+
 function isoLt(a, b)        { return String(a) < String(b); }
 function isoEq(a, b)        { return String(a) === String(b); }
 function getWorkingDays(professional) {
@@ -41,6 +43,10 @@ export default function BookingCalendar({
 }) {
   const isLight = activeTheme === 'light';
   const today = parseISO(todayISO);
+  // Use the official São Paulo date and UTC calendar arithmetic, not the device clock.
+  const maxDateISO = today
+    ? new Date(Date.UTC(today.year, today.month - 1, today.day + BOOKING_WINDOW_DAYS)).toISOString().slice(0, 10)
+    : '';
   const [calendarView, setCalendarView] = useState(() => {
     const localTime = new Date();
     return {
@@ -119,11 +125,14 @@ export default function BookingCalendar({
   function moveMonth(offset) {
     setCalendarView((view) => {
       const next = new Date(view.year, view.month - 1 + offset, 1);
+      const nextMonthStart = toISO(next.getFullYear(), next.getMonth() + 1, 1);
+      if (!maxDateISO || nextMonthStart > maxDateISO || nextMonthStart.slice(0, 7) < todayISO.slice(0, 7)) return view;
       return { ...view, year: next.getFullYear(), month: next.getMonth() + 1 };
     });
   }
 
   const canGoPrev    = !(viewYear === today?.year && viewMonth === today?.month);
+  const canGoNext    = Boolean(maxDateISO && toISO(viewYear, viewMonth, 1).slice(0, 7) < maxDateISO.slice(0, 7));
   const workingDays = getWorkingDays(professional);
   const displayedPrice = formatMoneyBR(getEffectiveServicePrice(service));
 
@@ -210,8 +219,9 @@ export default function BookingCalendar({
               <button
                 type="button"
                 onClick={() => moveMonth(1)}
+                disabled={!canGoNext}
                 aria-label="Próximo mês"
-                className={`p-1.5 rounded transition-colors ${navBtn}`}
+                className={`p-1.5 rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${navBtn}`}
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -232,7 +242,7 @@ export default function BookingCalendar({
                 const isToday    = isoEq(iso, todayISO);
                 const isWorkday  = workingDays.includes(dow);
                 const isSelected = selectedDay && isoEq(iso, selectedDay);
-                const isDisabled = isPast || !isWorkday;
+                const isDisabled = isPast || !maxDateISO || isoLt(maxDateISO, iso) || !isWorkday;
                 return (
                   <button
                     key={day}
