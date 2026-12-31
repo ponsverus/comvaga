@@ -127,7 +127,7 @@ function renderDashboardMutations(config) {
       businessGroup: 'classes',
       refreshAfterAction: feedback.refreshAfterAction,
       uiConfirm: proceed,
-      uiAlert: (key, _, params) => feedback.showMessage(key, params),
+      uiAlert: feedback.showMessage,
       checkProfessionalAccess: proceed,
       setShowNewService: noop,
       setEditingServiceId: noop,

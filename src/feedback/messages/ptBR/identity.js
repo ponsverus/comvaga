@@ -1,5 +1,5 @@
 import { FIELD_LIMITS } from '../../../shared/lib/fieldLimits.js';
-const notice = (title, body, variant = 'warning') => ({ title, body, variant, screen: 'dark', buttonText: 'Entendi' });
+const notice = (title, body, variant = 'warning') => ({ title, body, variant, screen: variant === 'success' ? 'light' : 'dark', buttonText: 'Entendi' });
 export const identity = {
   label: 'Username',
   login_label: 'Acesso',

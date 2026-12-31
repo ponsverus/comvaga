@@ -1,4 +1,7 @@
+import { alerts } from '../alerts.js';
 import { BOOKING_WINDOW_DAYS } from '../../../../shared/lib/date/bookingWindow.js';
+
+const clientsAlert = (body) => ({ title: 'Clientes', body, variant: 'danger', screen: 'dark', buttonText: 'OK' });
 
 export const overview = {
   projection_date_invalid: {
@@ -18,11 +21,12 @@ export const overview = {
     business_access_denied: 'Seu acesso a este negócio foi negado.',
     bootstrap_load_timeout: 'O carregamento do dashboard demorou demais. Tente novamente em instantes.',
     bootstrap_load_unexpected: 'Erro inesperado.',
-    clients_load_timeout: 'O carregamento dos clientes demorou demais. Tente novamente em instantes.',
-    clients_load_error: 'Erro ao carregar clientes.',
-    clients_load_more_timeout: 'O carregamento de mais clientes demorou demais. Tente novamente em instantes.',
-    clients_load_more_error: 'Erro ao carregar mais clientes.',
   },
+  clients_load_timeout: clientsAlert('O carregamento dos clientes demorou demais. Tente novamente em instantes.'),
+  clients_load_error: clientsAlert('Erro ao carregar clientes.'),
+  clients_load_more_timeout: clientsAlert('O carregamento de mais clientes demorou demais. Tente novamente em instantes.'),
+  clients_load_more_error: clientsAlert('Erro ao carregar mais clientes.'),
+  clients_rate_limit_exceeded: { ...alerts.rate_limit_exceeded, title: 'Clientes', buttonText: 'OK' },
   history_load_error: {
     title: 'Histórico indisponível',
     body: 'Histórico indisponível no momento. Tente novamente em instantes.',

@@ -150,6 +150,7 @@ export const professionals = {
     screen: 'dark',
     buttonText: 'OK',
   },
+  plan_professional_limit_labels: { singular: 'profissional ativo', plural: 'profissionais ativos' },
   plan_professional_limit_current: {
     title: 'Limite do plano',
     body: 'Este plano permite até {limit} {professionalsLabel}. Você tem {count}.',

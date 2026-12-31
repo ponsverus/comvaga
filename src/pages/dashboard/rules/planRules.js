@@ -27,28 +27,13 @@ export function hasPaymentHistory(status) {
   );
 }
 
-function getByPath(obj, path) {
-  const parts = String(path || '').split('.');
-  let cur = obj;
-  for (const part of parts) {
-    if (!cur || typeof cur !== 'object') return null;
-    cur = cur[part];
-  }
-  return cur || null;
-}
-
-export function messageBody(key, params) {
-  const entry = getByPath(ptBR, key);
-  return interpolateMessage(entry?.body || '', params);
-}
-
-export function billingRateLimitMessage(error) {
+export function getBillingRateLimitAlert(error) {
   const messages = ptBR.dashboard.billing_rate_limit;
   const seconds = Number(error?.payload?.retry_after_seconds);
-  if (!Number.isFinite(seconds) || seconds <= 0) return messages.unspecified;
-  if (seconds <= 60) return messageBody('alerts.rate_limit_exceeded');
+  if (!Number.isFinite(seconds) || seconds <= 0) return ['dashboard.billing_rate_limit.unspecified'];
+  if (seconds <= 60) return ['alerts.rate_limit_exceeded'];
   const minutes = Math.ceil(seconds / 60);
-  if (minutes < 60) return interpolateMessage(messages.minutes, { minutes });
+  if (minutes < 60) return ['dashboard.billing_rate_limit.minutes', { minutes }];
 
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = minutes % 60;
@@ -57,7 +42,7 @@ export function billingRateLimitMessage(error) {
   const duration = remainingMinutes
     ? interpolateMessage(messages.hours_and_minutes, { hours: hoursLabel, minutes: minutesLabel })
     : hoursLabel;
-  return interpolateMessage(messages.duration, { duration });
+  return ['dashboard.billing_rate_limit.duration', { duration }];
 }
 
 export function formatCurrencyFromCents(value) {
@@ -188,35 +173,35 @@ export function statusButtonClass(status) {
   return 'rounded-full border border-primary text-primary px-5 py-2.5 text-xs font-normal uppercase tracking-wider hover:bg-primary/10';
 }
 
-export function getPlanCancelErrorMessage(error) {
+export function getPlanCancelErrorKey(error) {
   const raw = `${error?.code || ''} ${error?.message || ''} ${error?.details || ''}`.toLowerCase();
   if (raw.includes('subscription_debt_must_be_paid')) {
-    return messageBody('dashboard.billing_cancel_debt_open');
+    return 'dashboard.billing_cancel_debt_open';
   }
   if (raw.includes('subscription_not_cancelable')) {
-    return messageBody('dashboard.billing_cancel_not_cancelable');
+    return 'dashboard.billing_cancel_not_cancelable';
   }
   if (raw.includes('cancel_result_unknown') || raw.includes('billing_action_in_progress')) {
-    return messageBody('dashboard.billing_subscription_reconciliation_pending');
+    return 'dashboard.billing_subscription_reconciliation_pending';
   }
   if (raw.includes('checkout_in_progress') || raw.includes('plan_downgrade_pending') || raw.includes('provider_sync_in_progress')) {
-    return messageBody('dashboard.billing_provider_sync_in_progress');
+    return 'dashboard.billing_provider_sync_in_progress';
   }
   if (raw.includes('asaas_cancel_failed')) {
-    return messageBody('dashboard.billing_cancel_gateway_error');
+    return 'dashboard.billing_cancel_gateway_error';
   }
-  return messageBody('dashboard.billing_cancel_error');
+  return 'dashboard.billing_cancel_error';
 }
 
-export function getDowngradeCancelErrorMessage(error) {
+export function getDowngradeCancelErrorKey(error) {
   const raw = `${error?.code || ''} ${error?.message || ''} ${error?.details || ''}`.toLowerCase();
   if (raw.includes('plan_downgrade_not_scheduled')) {
-    return messageBody('dashboard.billing_cancel_downgrade_unavailable');
+    return 'dashboard.billing_cancel_downgrade_unavailable';
   }
   if (raw.includes('provider_sync_in_progress')) {
-    return messageBody('dashboard.billing_provider_sync_in_progress');
+    return 'dashboard.billing_provider_sync_in_progress';
   }
-  return messageBody('dashboard.billing_cancel_downgrade_error');
+  return 'dashboard.billing_cancel_downgrade_error';
 }
 
 export function isPaidUpgradeApplicationPending(error) {
@@ -224,33 +209,33 @@ export function isPaidUpgradeApplicationPending(error) {
   return raw.includes('paid_upgrade_application_pending');
 }
 
-export function getPlanChangeErrorMessage(error) {
+export function getPlanChangeErrorKey(error) {
   const raw = `${error?.code || ''} ${error?.message || ''} ${error?.details || ''}`.toLowerCase();
   if (raw.includes('reactivation_future_invoice_requires_support')
     || raw.includes('reactivation_next_due_date_requires_support')
     || raw.includes('reactivation_cycle_requires_support')) {
-    return messageBody('dashboard.billing_reactivation_invoice_conflict');
+    return 'dashboard.billing_reactivation_invoice_conflict';
   }
   if (raw.includes('reactivation_pending')) {
-    return messageBody('dashboard.billing_reactivation_pending');
+    return 'dashboard.billing_reactivation_pending';
   }
   if (raw.includes('reactivation_conflicting_operation') || raw.includes('reactivation_state_changed')) {
-    return messageBody('dashboard.billing_subscription_reconciliation_pending');
+    return 'dashboard.billing_subscription_reconciliation_pending';
   }
   if (raw.includes('reactivation_unavailable') || raw.includes('reactivation_not_available')) {
-    return messageBody('dashboard.billing_reactivation_error');
+    return 'dashboard.billing_reactivation_error';
   }
   if (raw.includes('professional_capacity_review_required')) {
-    return messageBody('dashboard.professional_capacity_review_required');
+    return 'dashboard.professional_capacity_review_required';
   }
   if (raw.includes('future_plan_professional_limit_reached')) {
-    return messageBody('dashboard.future_plan_professional_limit_reached');
+    return 'dashboard.future_plan_professional_limit_reached';
   }
   if (raw.includes('plan_professional_limit_reached')) {
-    return messageBody('dashboard.plan_professional_limit_reached');
+    return 'dashboard.plan_professional_limit_reached';
   }
   if (raw.includes('checkout_record_pending')) {
-    return messageBody('dashboard.billing_checkout_record_pending');
+    return 'dashboard.billing_checkout_record_pending';
   }
   if (
     raw.includes('checkout_result_unknown')
@@ -260,66 +245,66 @@ export function getPlanChangeErrorMessage(error) {
     || raw.includes('checkout_session_unknown')
     || raw.includes('checkout_session_creating')
   ) {
-    return messageBody('dashboard.billing_checkout_reconciliation_pending');
+    return 'dashboard.billing_checkout_reconciliation_pending';
   }
   if (raw.includes('checkout_conflict') || raw.includes('checkout_session_conflict')) {
-    return messageBody('dashboard.billing_checkout_conflict');
+    return 'dashboard.billing_checkout_conflict';
   }
   if (raw.includes('checkout_in_progress') || raw.includes('checkout_session_in_progress')) {
-    return messageBody('dashboard.billing_checkout_in_progress');
+    return 'dashboard.billing_checkout_in_progress';
   }
   if (raw.includes('provider_subscription_recovery_required')) {
-    return messageBody('dashboard.billing_existing_subscription_recovery');
+    return 'dashboard.billing_existing_subscription_recovery';
   }
   if (raw.includes('provider_subscription_reconciliation_pending') || raw.includes('billing_action_in_progress') || raw.includes('billing_action_confirmation_pending')) {
-    return messageBody('dashboard.billing_subscription_reconciliation_pending');
+    return 'dashboard.billing_subscription_reconciliation_pending';
   }
   if (raw.includes('subscription_charge_reconciliation_pending')) {
-    return messageBody('dashboard.billing_charge_reconciliation_pending');
+    return 'dashboard.billing_charge_reconciliation_pending';
   }
   if (raw.includes('subscription_debt_must_be_paid')) {
-    return messageBody('dashboard.billing_new_checkout_debt_open');
+    return 'dashboard.billing_new_checkout_debt_open';
   }
   if (raw.includes('subscription_due_payment_not_found') || raw.includes('subscription_overdue_payment_not_found')) {
-    return messageBody('dashboard.billing_recovery_invoice_not_found');
+    return 'dashboard.billing_recovery_invoice_not_found';
   }
   if (raw.includes('subscription_recovery_unavailable') || raw.includes('subscription_invoice_unavailable') || raw.includes('subscription_not_recoverable') || raw.includes('subscription_state_changed')) {
-    return messageBody('dashboard.billing_recovery_invoice_not_found');
+    return 'dashboard.billing_recovery_invoice_not_found';
   }
   if (raw.includes('plan_downgrade_pending')) {
-    return messageBody('dashboard.billing_plan_movement_pending');
+    return 'dashboard.billing_plan_movement_pending';
   }
   if (raw.includes('provider_sync_in_progress')) {
-    return messageBody('dashboard.billing_provider_sync_in_progress');
+    return 'dashboard.billing_provider_sync_in_progress';
   }
   if (raw.includes('checkout_provider_rejected')) {
-    return messageBody('dashboard.billing_checkout_provider_rejected');
+    return 'dashboard.billing_checkout_provider_rejected';
   }
   if (raw.includes('billing_upgrade_provider_rejected')) {
-    return messageBody('dashboard.billing_upgrade_provider_rejected');
+    return 'dashboard.billing_upgrade_provider_rejected';
   }
   if (raw.includes('asaas_checkout_failed')) {
-    return messageBody('dashboard.billing_checkout_error');
+    return 'dashboard.billing_checkout_error';
   }
-  return messageBody('dashboard.billing_plan_change_error');
+  return 'dashboard.billing_plan_change_error';
 }
 
 
-export function getCheckoutCancelErrorMessage(error) {
+export function getCheckoutCancelErrorKey(error) {
   const raw = `${error?.code || ''} ${error?.message || ''} ${error?.details || ''}`.toLowerCase();
   if (raw.includes('checkout_creation_in_progress')) {
-    return messageBody('dashboard.billing_checkout_cancel_wait');
+    return 'dashboard.billing_checkout_cancel_wait';
   }
   if (raw.includes('payment_already_confirmed')) {
-    return messageBody('dashboard.billing_checkout_payment_confirmed');
+    return 'dashboard.billing_checkout_payment_confirmed';
   }
   if (raw.includes('checkout_not_found')) {
-    return messageBody('dashboard.billing_checkout_not_found');
+    return 'dashboard.billing_checkout_not_found';
   }
   if (raw.includes('asaas_checkout_cancel_failed')) {
-    return messageBody('dashboard.billing_checkout_cancel_gateway_error');
+    return 'dashboard.billing_checkout_cancel_gateway_error';
   }
-  return messageBody('dashboard.billing_checkout_cancel_error');
+  return 'dashboard.billing_checkout_cancel_error';
 }
 export function getPlanLimit(plan, billingStatus) {
   const limit = plan?.code === billingStatus?.plan_code && billingStatus
@@ -331,14 +316,9 @@ export function getPlanLimit(plan, billingStatus) {
   return Number.isFinite(value) ? value : null;
 }
 
-export function getPlanLimitMessage(plan, count, billingStatus) {
-  const limit = getPlanLimit(plan, billingStatus);
-  if (limit == null) return '';
-  return messageBody('dashboard.plan_professional_limit_current', {
-    count,
-    limit,
-    professionalsLabel: limit === 1 ? 'profissional ativo' : 'profissionais ativos',
-  });
+export function getPlanLimitParams(limit, count) {
+  const labels = ptBR.dashboard.plan_professional_limit_labels;
+  return { count, limit, professionalsLabel: limit === 1 ? labels.singular : labels.plural };
 }
 
 export function getCapacityLabel(plan) {

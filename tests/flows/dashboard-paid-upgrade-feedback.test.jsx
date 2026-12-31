@@ -5,7 +5,7 @@ import { getFeedbackState, dismissFeedback } from '../../src/feedback/feedbackSt
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ptBR } from '../../src/feedback/messages/ptBR';
-import { createAsaasCheckout, fetchBillingPlans, fetchBusinessBillingStatus } from '../../src/pages/dashboard/api/dashboardBillingApi';
+import { createAsaasCheckout, fetchBillingPlans, fetchBusinessBillingStatus, reactivateAsaasSubscription } from '../../src/pages/dashboard/api/dashboardBillingApi';
 import { useBillingCheckoutFeedback, useDashboardBillingStatus } from '../../src/pages/dashboard/hooks/useDashboardBillingStatus';
 
 vi.mock('../../src/entities/business/businessesApi', () => ({ setBusinessPlan: vi.fn() }));
@@ -150,4 +150,77 @@ it('opens one informational alert when the status refresh also reports the pendi
   } finally {
     errorLog.mockRestore();
   }
+});
+
+it.each([
+  ['reactivated', 'billing_reactivation_success', 'success', 'light'],
+  ['awaiting_payment', 'billing_reactivation_awaiting_payment', 'warning', 'dark'],
+])('uses the complete catalog notice after reactivation (%s)', async (action, key, variant, screen) => {
+  fetchBillingPlans.mockResolvedValue([{ code: 'professional', sort_order: 2, max_professionals: 3 }]);
+  const billing_status = { status: 'active', plan_code: 'professional', provider_status: 'ACTIVE' };
+  reactivateAsaasSubscription.mockResolvedValue({ action, billing_status });
+  const onBillingStatusChange = vi.fn();
+  const { result } = renderHook(() => usePlansController({
+    businessId: 'business',
+    billingStatus: { status: 'active', plan_code: 'professional', provider_status: 'INACTIVE' },
+    onBillingStatusChange,
+  }));
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  await act(async () => result.current.handleSelectPlan('professional'));
+  expect(reactivateAsaasSubscription).toHaveBeenCalledWith('business');
+  expect(onBillingStatusChange).toHaveBeenCalledWith(billing_status);
+  expect(getFeedbackState().payload).toMatchObject(ptBR.dashboard[key]);
+  expect(getFeedbackState().payload).toMatchObject({ variant, screen });
+  expect(getFeedbackState().hasNext).toBe(false);
+});
+
+it('uses the catalog warning rather than a locally forced error when loading plans is rate limited', async () => {
+  const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+  fetchBillingPlans.mockRejectedValueOnce({ code: 'RATE_LIMIT_EXCEEDED' });
+  try {
+    const { result } = renderHook(() => usePlansController({ businessId: 'business' }));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(getFeedbackState().payload).toMatchObject(ptBR.alerts.rate_limit_exceeded);
+    expect(getFeedbackState().payload.variant).toBe('warning');
+  } finally {
+    errorLog.mockRestore();
+  }
+});
+
+it.each([
+  [undefined, 'Houve muitas tentativas. Aguarde antes de tentar novamente.'],
+  [30, ptBR.alerts.rate_limit_exceeded.body],
+  [90, 'Muitas tentativas. Tente novamente em cerca de 2 minutos.'],
+  [3600, 'Muitas tentativas. Tente novamente em cerca de 1 hora.'],
+  [3660, 'Muitas tentativas. Tente novamente em cerca de 1 hora e 1 minuto.'],
+  [7320, 'Muitas tentativas. Tente novamente em cerca de 2 horas e 2 minutos.'],
+])('keeps the rate-limit text and catalog severity for retry_after_seconds=%s', async (retry_after_seconds, body) => {
+  const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+  fetchBillingPlans.mockResolvedValue([{ code: 'premium', sort_order: 3 }]);
+  createAsaasCheckout.mockRejectedValueOnce({ code: 'RATE_LIMIT_EXCEEDED', payload: { retry_after_seconds } });
+  try {
+    const { result } = renderHook(() => usePlansController({
+      businessId: 'business', billingStatus: { status: 'active', plan_code: 'professional' },
+    }));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(async () => result.current.handleSelectPlan('premium'));
+    expect(getFeedbackState().payload).toMatchObject({ ...ptBR.alerts.rate_limit_exceeded, body, variant: 'warning' });
+  } finally {
+    errorLog.mockRestore();
+  }
+});
+
+it.each([[1, 'profissional ativo'], [3, 'profissionais ativos']])('interpolates the plan capacity through the catalog (%s)', async (limit, label) => {
+  fetchBillingPlans.mockResolvedValue([{ code: 'essential', sort_order: 1, max_professionals: limit }]);
+  const { result } = renderHook(() => usePlansController({
+    businessId: 'business',
+    billingStatus: { status: 'active', plan_code: 'professional' },
+    professionals: Array.from({ length: limit + 1 }, () => ({ status: 'active' })),
+  }));
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  await act(async () => result.current.handleSelectPlan('essential'));
+  expect(getFeedbackState().payload).toMatchObject({
+    ...ptBR.dashboard.plan_professional_limit_current,
+    body: `Este plano permite até ${limit} ${label}. Você tem ${limit + 1}.`,
+  });
 });

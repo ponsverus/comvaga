@@ -328,10 +328,10 @@ export function useDashboardBootstrap({
       const requestKey = getRequestErrorKey(e);
       if (requestKey === 'alerts.request_timeout') {
         setError(ptBR.dashboard.inline_errors.bootstrap_load_timeout);
-        uiAlert(requestKey, 'warning');
+        uiAlert(requestKey);
       } else if (requestKey === 'alerts.rate_limit_exceeded') {
         setError(ptBR.alerts.rate_limit_exceeded.body);
-        uiAlert(requestKey, 'warning');
+        uiAlert(requestKey);
       } else {
         console.error('Dashboard bootstrap error:', e);
         setError(ptBR.dashboard.inline_errors.bootstrap_load_unexpected);

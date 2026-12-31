@@ -6,9 +6,7 @@ import { overview } from './overview.js';
 
 export const dashboard = {
   alert_titles: {
-    clients: 'Clientes',
     history: 'Histórico',
-    plans: 'Planos',
   },
   section_load_errors: {
     appointments: {
@@ -45,6 +43,11 @@ export const dashboard = {
     },
   },
   inline_errors: overview.inline_errors,
+  clients_load_timeout: overview.clients_load_timeout,
+  clients_load_error: overview.clients_load_error,
+  clients_load_more_timeout: overview.clients_load_more_timeout,
+  clients_load_more_error: overview.clients_load_more_error,
+  clients_rate_limit_exceeded: overview.clients_rate_limit_exceeded,
   official_time_unavailable: appointments.official_time_unavailable,
   official_time_retry_action: appointments.official_time_retry_action,
   business_delete_confirm: business.business_delete_confirm,
@@ -202,4 +205,5 @@ export const dashboard = {
   professional_capacity_review_required: professionals.professional_capacity_review_required,
   future_plan_professional_limit_reached: professionals.future_plan_professional_limit_reached,
   plan_professional_limit_current: professionals.plan_professional_limit_current,
+  plan_professional_limit_labels: professionals.plan_professional_limit_labels,
 };

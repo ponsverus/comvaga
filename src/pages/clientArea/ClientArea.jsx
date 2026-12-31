@@ -2,7 +2,7 @@ import UsernameField from '../../features/accountIdentity/UsernameField';
 import { maskedPrivateValue } from '../../shared/lib/textValues.js';
 import { fetchCurrentClientId } from '../../entities/client/clientsApi';
 import { IMAGE_ACCEPT } from '../../shared/lib/media/imageProcessing';
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { LogOut } from 'lucide-react';
 import { SearchIcon, TimePastIcon, UserIcon } from '../../shared/ui/icons';
@@ -31,10 +31,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
   const navigate = useNavigate();
   const feedback = useFeedback();
 
-  const uiAlert = useCallback((key, variant = 'info', params = {}) => {
-    if (feedback?.showMessage) return feedback.showMessage(key, { variant, ...params });
-    return Promise.resolve();
-  }, [feedback]);
+  const uiAlert = feedback.showMessage;
 
   const uiConfirm = async (key, variant = 'warning') => {
     return !!(await feedback.confirm(key, { variant }));
@@ -158,7 +155,7 @@ export default function ClientArea({ user, onLogout, userType = 'client' }) {
       } catch (error) {
         if (!active) return;
         const requestKey = getRequestErrorKey(error);
-        uiAlert(requestKey || 'clientArea.load_data_error', 'warning');
+        uiAlert(requestKey || 'clientArea.load_data_error');
       } finally {
         if (active) setLoadedAccount(account);
       }

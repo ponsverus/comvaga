@@ -107,7 +107,7 @@ it.each(['07:00', '08:00'])('explains closing at %s when opening is 08:00 withou
   const props = professionalFormProps([{ day_of_week: 1, is_active: true, start_time: '08:00', end_time: endTime }]);
   const { result } = renderHook(() => useDashboardProfessionalMutations(props));
   await act(async () => result.current.updateProfessional({ preventDefault() {} }));
-  expect(props.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.professional_closing_time_invalid', 'warning');
+  expect(props.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.professional_closing_time_invalid');
   expect(updateProfessionalWithAvailability).not.toHaveBeenCalled();
   expect(props.refreshSavedAction).not.toHaveBeenCalled();
   expect(props.setShowEditProfessional).not.toHaveBeenCalled();
@@ -131,6 +131,6 @@ it.each([
   const props = professionalFormProps([{ day_of_week: 1, is_active: true, start_time: '08:00', end_time: '17:00', ...overrides }]);
   const { result } = renderHook(() => useDashboardProfessionalMutations(props));
   await act(async () => result.current.updateProfessional({ preventDefault() {} }));
-  expect(props.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.professional_update_error', 'error');
+  expect(props.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.professional_update_error');
   expect(updateProfessionalWithAvailability).not.toHaveBeenCalled();
 });

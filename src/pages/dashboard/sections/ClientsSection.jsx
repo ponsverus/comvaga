@@ -2,7 +2,6 @@ import { formatDateBR } from '../../../shared/lib/date/formatDateBR';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useFeedback } from '../../../feedback/useFeedback';
-import { ptBR } from '../../../feedback/messages/ptBR';
 import InitialAvatar from '../../../shared/ui/InitialAvatar';
 import { UsersIcon, CalendarIcon } from '../../../shared/ui/icons';
 import { getPublicUrl } from '../../../shared/api/storageUrls';
@@ -61,7 +60,7 @@ function ClientCard({ client, itemLabel, onBookForClient }) {
 export default function ClientsSection({
   clients,
   clientsLoading,
-  clientsError,
+  clientsErrorKey,
   clientsHasMore,
   clientsLoadingMore,
   loadMoreClients,
@@ -72,9 +71,9 @@ export default function ClientsSection({
   const feedback = useFeedback();
 
   useEffect(() => {
-    if (!clientsError) return;
-    feedback.showCustom({ title: ptBR.dashboard.alert_titles.clients, body: clientsError, variant: 'danger', screen: 'dark', buttonText: ptBR.alerts.actions.ok });
-  }, [clientsError, feedback]);
+    if (!clientsErrorKey) return;
+    feedback.showMessage(clientsErrorKey);
+  }, [clientsErrorKey, feedback]);
 
   const pageCount = Math.max(1, Math.ceil(clients.length / CLIENTS_PER_PAGE));
   const currentPage = Math.min(page, pageCount - 1);
@@ -127,7 +126,7 @@ export default function ClientsSection({
 
       {clientsLoading ? (
         <div className="uppercase text-gray-500 text-center py-12">Carregando clientes...</div>
-      ) : clientsError ? (
+      ) : clientsErrorKey ? (
         null
       ) : clients.length > 0 ? (
         <div>

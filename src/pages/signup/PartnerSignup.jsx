@@ -7,8 +7,6 @@ import { getSignupRequestAlert, requestSignup, SIGNUP_NAME_LIMIT_MESSAGE } from 
 import { ptBR } from '../../feedback/messages/ptBR';
 import { useFeedback } from '../../feedback/useFeedback';
 
-const msgs = ptBR.partnerSignup;
-
 function FieldRow({ label, children, last = false }) {
   return (
     <div className={`flex items-center gap-3 px-5 py-3 ${last ? '' : 'border-b border-gray-800'}`}>
@@ -32,29 +30,19 @@ export default function PartnerSignup() {
   const [loading, setLoading] = useState(false);
   const [showAlert, setShowAlert] = useState(false);
 
-  const showPartnerAlert = (msg) => {
-    feedback.showCustom({
-      title: msgs.alert_title,
-      body: msg.body,
-      variant: msg.variant,
-      screen: 'dark',
-      buttonText: ptBR.alerts.actions.ok,
-    });
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     const cleanedName = name.trim().replace(/\s+/g, ' ');
     const emailClean = email.trim().toLowerCase();
 
-    if (!cleanedName) return showPartnerAlert(msgs.name_required);
+    if (!cleanedName) return feedback.showMessage('partnerSignup.name_required');
     if (exceedsFieldLimit(cleanedName, FIELD_LIMITS.users_name)) {
       feedback.showMessage(...SIGNUP_NAME_LIMIT_MESSAGE);
       return;
     }
-    if (!emailClean || !emailClean.includes('@')) return showPartnerAlert(msgs.email_invalid);
-    if (password.length < 7) return showPartnerAlert(msgs.password_too_short);
+    if (!emailClean || !emailClean.includes('@')) return feedback.showMessage('partnerSignup.email_invalid');
+    if (password.length < 7) return feedback.showMessage('partnerSignup.password_too_short');
 
     setLoading(true);
 
@@ -62,13 +50,7 @@ export default function PartnerSignup() {
       await requestSignup({ accountType: 'partner', email: emailClean, name: cleanedName, password, username });
       setShowAlert(true);
     } catch (error) {
-      const notice = getSignupRequestAlert(error, 'partnerSignup');
-      const [key] = notice;
-      if (key.startsWith('partnerSignup.')) {
-        showPartnerAlert(msgs[key.split('.')[1]]);
-      } else {
-        feedback.showMessage(...notice);
-      }
+      feedback.showMessage(...getSignupRequestAlert(error, 'partnerSignup'));
     } finally {
       setLoading(false);
     }
