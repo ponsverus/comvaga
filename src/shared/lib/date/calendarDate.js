@@ -16,3 +16,9 @@ export function daysInMonth(year, month) {
 export function firstDayOfMonth(year, month) {
   return new Date(year, month - 1, 1).getDay();
 }
+
+export function addCalendarDays(todayISO, days) {
+  const date = parseISO(todayISO);
+  if (!date) return '';
+  return new Date(Date.UTC(date.year, date.month - 1, date.day + days)).toISOString().slice(0, 10);
+}

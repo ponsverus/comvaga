@@ -3,6 +3,8 @@ import { fetchDashboardDayProjection } from '../api/dashboardReportingApi';
 import { useSectionLoads } from '../../../shared/hooks/useSectionLoads';
 import { useSectionLoadFeedback } from '../../../feedback/useSectionLoadFeedback';
 import { ptBR } from '../../../feedback/messages/ptBR';
+import { addCalendarDays } from '../../../shared/lib/date/calendarDate.js';
+import { getMaxBookingDate } from '../../../shared/lib/date/bookingWindow.js';
 
 function isInvalidProjectionDate(error) {
   return error?.message === 'invalid_projection_date';
@@ -14,19 +16,12 @@ function projectionRetryFailure(error) {
     : ptBR.alerts.section_refresh_failed;
 }
 
-function offsetDate(today, days) {
-  if (!today) return '';
-  const date = new Date(`${today}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
-
 export function useDashboardDayProjection({ businessId, today, partnerProfessionalId }) {
   const [selection, setSelection] = useState(null);
-  const maxDate = offsetDate(today, 180);
+  const maxDate = getMaxBookingDate(today);
   const date = selection?.businessId === businessId && selection?.professionalId === partnerProfessionalId
     ? (selection.date < today ? today : selection.date)
-    : offsetDate(today, 1);
+    : addCalendarDays(today, 1);
   const [result, setResult] = useState(null);
   const { sections, loadSection, resetSections } = useSectionLoads();
   const scopeRef = useRef(null);

@@ -1,5 +1,6 @@
 import { getWorkingDaysFromAvailability } from '../../../entities/professional/availability.js';
 import { parseISO, toISO, daysInMonth, firstDayOfMonth } from '../../../shared/lib/date/calendarDate.js';
+import { getMaxBookingDate } from '../../../shared/lib/date/bookingWindow.js';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, Loader2 } from 'lucide-react';
 import { ptBR } from '../../../feedback/messages/ptBR.js';
@@ -13,8 +14,6 @@ import { useBookingConfirmation } from './useBookingConfirmation.js';
 import ModalDialog from '../../../shared/ui/ModalDialog.jsx';
 import { formatMoneyBR, getEffectiveServicePrice } from '../../../shared/lib/money';
 import { CALENDAR_WEEKDAYS_SHORT, formatCalendarDay, formatCalendarMonth } from '../../../shared/lib/date/calendarLabels.js';
-
-const BOOKING_WINDOW_DAYS = 180;
 
 function isoLt(a, b)        { return String(a) < String(b); }
 function isoEq(a, b)        { return String(a) === String(b); }
@@ -44,9 +43,7 @@ export default function BookingCalendar({
   const isLight = activeTheme === 'light';
   const today = parseISO(todayISO);
   // Use the official São Paulo date and UTC calendar arithmetic, not the device clock.
-  const maxDateISO = today
-    ? new Date(Date.UTC(today.year, today.month - 1, today.day + BOOKING_WINDOW_DAYS)).toISOString().slice(0, 10)
-    : '';
+  const maxDateISO = getMaxBookingDate(todayISO);
   const [calendarView, setCalendarView] = useState(() => {
     const localTime = new Date();
     return {

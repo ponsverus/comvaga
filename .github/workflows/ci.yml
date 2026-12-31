@@ -199,6 +199,12 @@ jobs:
         run: node tests/postgres/cron-activation-permissions.mjs
       - name: Test relevant aggregate changes only
         run: node tests/postgres/summary-relevance.mjs
+      - name: Create isolated booking window database
+        run: psql "$TEST_DATABASE_URL" -c 'CREATE DATABASE comvaga_storage_test_booking'
+      - name: Test booking window and frontend/database parity
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/comvaga_storage_test_booking
+        run: node tests/postgres/booking-window.mjs
 
   build-lint:
     name: Build e ESLint
