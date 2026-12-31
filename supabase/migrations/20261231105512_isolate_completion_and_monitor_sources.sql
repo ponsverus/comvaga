@@ -234,12 +234,6 @@ BEGIN
   UPDATE private.monitor_occurrences SET evidence=evidence||jsonb_build_object('recovery_success_at',observed)
    WHERE rule_code='monitor_source_failure' AND evidence->>'monitor_source'=p_source AND status='open'
     AND evidence->>'recovery_success_at' IS NULL;
-  -- Preserve in-flight/uncertain sender claims and immutable initial email evidence.
-  UPDATE private.monitor_occurrences SET status='resolved',resolved_at=observed,
-    resolution_source='automatic',resolution_outcome='monitor_source_scan_succeeded'
-   WHERE rule_code='monitor_source_failure' AND evidence->>'monitor_source'=p_source AND status='open'
-    AND evidence->>'recovery_success_at' IS NOT NULL
-    AND (email_status='accepted' OR (email_status='pending' AND email_last_attempt_at IS NULL));
  ELSE
   UPDATE private.monitor_source_state SET
    episode_id=CASE WHEN consecutive_failures=0 THEN gen_random_uuid() ELSE episode_id END,
@@ -256,6 +250,13 @@ BEGIN
     WHERE monitor_occurrences.status='open';
   END IF;
  END IF;
+ -- A delivery accepted later may close an already recovered episode even if a
+ -- different failure episode has since begun. Never infer recovery of that new episode.
+ UPDATE private.monitor_occurrences SET status='resolved',resolved_at=observed,
+   resolution_source='automatic',resolution_outcome='monitor_source_scan_succeeded'
+  WHERE rule_code='monitor_source_failure' AND evidence->>'monitor_source'=p_source AND status='open'
+   AND evidence->>'recovery_success_at' IS NOT NULL
+   AND (email_status='accepted' OR (email_status='pending' AND email_last_attempt_at IS NULL));
 END $$;
 REVOKE ALL ON FUNCTION private.record_monitor_source_result(text,text) FROM PUBLIC,anon,authenticated,service_role;
 COMMENT ON FUNCTION private.record_monitor_source_result(text,text) IS 'Records source-specific evidence after its isolated scan. Reuses one incident per episode, freezes the initial email, preserves manual acknowledgements and pending delivery claims, and resolves only on a successful scan of the same source.';

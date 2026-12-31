@@ -98,9 +98,10 @@ let incident=await value("SELECT to_jsonb(m) FROM private.monitor_occurrences m 
 await db.exec("UPDATE private.monitor_occurrences SET email_status='sending',email_claim_token=gen_random_uuid(),email_last_attempt_at=now() WHERE rule_code='monitor_source_failure';TRUNCATE private.isolation_probe");
 await scan();check(await value('SELECT status FROM private.monitor_occurrences WHERE id=$1',[incident.id]),'open');
 check(await value("SELECT evidence->>'recovery_success_at' IS NOT NULL FROM private.monitor_occurrences WHERE id=$1",[incident.id]));
-await db.exec("UPDATE private.monitor_occurrences SET email_status='accepted',email_claim_token=NULL WHERE rule_code='monitor_source_failure'");await scan();
+// Acceptance of a recovered episode remains conclusive if a new failure follows.
+await db.exec("UPDATE private.monitor_occurrences SET email_status='accepted',email_claim_token=NULL WHERE rule_code='monitor_source_failure';INSERT INTO private.isolation_probe VALUES('domain_auth_email')");await scan();
 check(await value('SELECT status FROM private.monitor_occurrences WHERE id=$1',[incident.id]),'resolved');
-await db.exec("INSERT INTO private.isolation_probe VALUES('domain_auth_email')");await scan();await scan();
+await scan();await scan();
 check(await value("SELECT count(*)::int FROM private.monitor_occurrences WHERE rule_code='monitor_source_failure'"),2);
 await db.exec("UPDATE private.monitor_occurrences SET status='resolved',resolved_at=now(),resolution_source='manual',resolution_outcome='acknowledged',resolution_note='Fixture review' WHERE rule_code='monitor_source_failure' AND status='open'");
 await scan();check(await value("SELECT count(*)::int FROM private.monitor_occurrences WHERE rule_code='monitor_source_failure'"),2);
