@@ -100,7 +100,7 @@ jobs:
         run: docker rm -f signup-auth || true
 
   notification-postgres:
-    name: PostgreSQL de notificações
+    name: PostgreSQL de alertas
     runs-on: ubuntu-latest
     services:
       postgres:

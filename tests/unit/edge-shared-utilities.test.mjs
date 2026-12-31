@@ -8,7 +8,7 @@ import { trimmedString } from '../../supabase/functions/_shared/text.ts';
 import { requiredEnv } from '../../supabase/functions/_shared/env.ts';
 
 test('shared HTML escaping protects interpolation and preserves ordinary text',()=>{
-  assert.equal(escapeHtml(`<a title="Ana's & João">`),'&lt;a title=&quot;Ana&#39;s &amp; João&quot;&gt;');
+  assert.equal(escapeHtml(`<a title="Ana's & Pedro">`),'&lt;a title=&quot;Ana&#39;s &amp; Pedro&quot;&gt;');
   assert.equal(escapeHtml('https://fixture.invalid/?a=1&b="two"'),'https://fixture.invalid/?a=1&amp;b=&quot;two&quot;');
   assert.equal(escapeHtml('Aula — 30 minutos 😀'),'Aula — 30 minutos 😀');
   assert.equal(escapeHtml('&lt;'),'&amp;lt;');

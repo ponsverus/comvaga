@@ -32,7 +32,7 @@ export function buildSourceAlert(item: Occurrence): { subject: string; text: str
     text: [
       'A central registrou duas falhas consecutivas ao conferir esta fonte.',
       'As outras fontes continuam sendo conferidas de forma independente.',
-      'Isso indica uma falha na conferencia, e nao comprova falha no trabalho acompanhado.', '',
+      'Isso indica uma falha na conferência, sem comprovar falha no trabalho acompanhado.', '',
       `Fonte: ${SOURCES[source]}`, `Identificador da fonte: ${source}`,
       `Codigo do caso: ${item.occurrence_id}`, `Codigo SQL: ${initial.sqlstate}`,
       `Primeira falha: ${initial.first_failure_at}`, `Falha que atingiu o limite: ${initial.last_failure_at}`, '',
