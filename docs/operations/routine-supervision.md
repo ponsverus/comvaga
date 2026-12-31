@@ -93,6 +93,33 @@ it or PostgreSQL is stopped. Its own cron history can be evaluated when it resum
 continuous detection of total database/fiscal outages requires an independent monitor.
 This change does not claim that external coverage.
 
+## Independent completion and central sources
+
+`appointments` now starts completion-only batches. Its dedicated
+`continue-appointment-completion` job resumes at most one existing batch per minute;
+it respects a disabled parent and shares the original per-family transaction lock.
+`continue-database-tasks` resumes retention only. Retention phases are unchanged.
+`reconcile-notification-logs` preserves the previous 15-minute email reconciliation
+work independently. The existing minute-level notification job owns reminders.
+The old mixed public wrapper is removed after its cron caller is replaced.
+
+The central scans 15 fixed sources in isolated subtransactions, including seven
+domain collectors with their original predicates and priority. It stores one bounded
+checkpoint per source in `private.monitor_source_state`; this is not another log or
+queue, so it does not need a new cleanup job. Two consecutive failed observations
+open one `monitor_source_failure` incident per episode in the existing central.
+Only SQLSTATE and safe timestamps enter that incident, never a raw error message.
+
+A source returning no signals is successful. Success of another source cannot close
+its incident. A successful scan of the failed source proves supervision recovery,
+not recovery of the underlying business work. Existing sender claims, immutable
+email evidence, manual acknowledgements and one-email-per-episode rules remain.
+Overlapping central scans cannot overwrite newer outcomes. SQL cancellation and
+failures of the checkpoint store still fail the cron call rather than being hidden.
+
+New schedules and supervision inherit the existing parent configuration. P2 remains
+disabled. No frontend flow or shared Edge utility changes are needed.
+
 ## Rollout and tests
 
 1. Apply `add_routine_monitor_policies`; the table is initially empty and emits no cases.
