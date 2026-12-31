@@ -12,7 +12,7 @@ DO $$
 DECLARE enabled boolean; supervised boolean; j bigint; name text; parent text; label text; command text;
 BEGIN
  FOR name,parent,label,command IN SELECT * FROM (VALUES
- ('continue-billing-reconciliation','process-billing-events','Continuidade da revisao de assinaturas',
+ ('continue-billing-reconciliation','process-billing-events','Continuidade da checagem de assinaturas',
   'SET statement_timeout=''15s'';SELECT private.resume_due_billing_reconciliation();'),
  ('continue-database-tasks','appointments','Continuidade dos lotes SQL',
   'SET statement_timeout=''25s'';SELECT private.continue_database_tasks();'),
