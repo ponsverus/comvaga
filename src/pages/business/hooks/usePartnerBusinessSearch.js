@@ -1,9 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ptBR } from '../../../feedback/messages/ptBR';
 import { supabase } from '../../../shared/api/supabase';
 import { withAuthRetry } from '../../../shared/lib/auth/authSession';
-
-const msgs = ptBR.partnerBusinessCenter;
 
 export function usePartnerBusinessSearch(feedback) {
   const [term, setTerm] = useState('');
@@ -60,7 +57,7 @@ export function usePartnerBusinessSearch(feedback) {
           if (cancelled) return;
           console.error('Partner business search error:', error);
           setSearchResult({ request: searchRequest, rows: [], failed: true });
-          feedback.showCustom({ title: msgs.search_error_title, body: msgs.search_error, variant: 'danger', screen: 'dark', buttonText: ptBR.alerts.actions.ok });
+          feedback.showMessage('partnerBusinessCenter.search_error');
         }
       };
       search();

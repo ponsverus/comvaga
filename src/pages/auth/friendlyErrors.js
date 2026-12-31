@@ -1,5 +1,4 @@
 import { getErrorText, isRateLimitError } from '../../shared/lib/errors/errorUtils';
-import { ptBR } from '../../feedback/messages/ptBR';
 
 function isInvalidCredentialsError(error) {
   const raw = getErrorText(error);
@@ -56,10 +55,10 @@ export function getPasswordUpdateAlertKey(error) {
   return 'login.recovery_password_update_error';
 }
 
-export function getPartnerLoginAlert(error, msgs) {
-  if (isRateLimitError(error)) return ptBR.login.rate_limit_exceeded;
-  if (isEmailNotConfirmedError(error)) return msgs.email_not_confirmed || msgs.auth_error;
-  if (isInvalidCredentialsError(error)) return msgs.credentials_invalid || msgs.auth_error;
-  if (isProfileAccessError(error)) return msgs.profile_access_unavailable || msgs.auth_error;
-  return msgs.auth_error;
+export function getPartnerLoginAlertKey(error) {
+  if (isRateLimitError(error)) return 'partnerLogin.signin_rate_limit_exceeded';
+  if (isEmailNotConfirmedError(error)) return 'partnerLogin.email_not_confirmed';
+  if (isInvalidCredentialsError(error)) return 'partnerLogin.credentials_invalid';
+  if (isProfileAccessError(error)) return 'partnerLogin.profile_access_unavailable';
+  return 'partnerLogin.auth_error';
 }

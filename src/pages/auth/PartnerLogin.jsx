@@ -7,7 +7,7 @@ import { supabase } from '../../shared/api/supabase';
 import { ptBR } from '../../feedback/messages/ptBR';
 import { useFeedback } from '../../feedback/useFeedback';
 import { fetchUserAccessProfile } from '../../shared/lib/auth/profileAccess';
-import { getPartnerLoginAlert, getPasswordResetRequestAlertKey } from './friendlyErrors';
+import { getPartnerLoginAlertKey, getPasswordResetRequestAlertKey } from './friendlyErrors';
 
 const msgs = ptBR.partnerLogin;
 
@@ -33,23 +33,13 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
   const [showPassword, setShowPassword] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
 
-  const showPartnerAlert = (msg) => {
-    feedback.showCustom({
-      title: msgs.alert_title,
-      body: msg.body,
-      variant: msg.variant,
-      screen: msg.variant === 'success' ? 'light' : 'dark',
-      buttonText: ptBR.alerts.actions.ok,
-    });
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     const emailClean = identifier.trim().toLowerCase();
 
-    if (!emailClean) return showPartnerAlert(msgs.identifier_required);
-    if (password.length < 7) return showPartnerAlert(msgs.password_too_short);
+    if (!emailClean) return feedback.showMessage('partnerLogin.identifier_required');
+    if (password.length < 7) return feedback.showMessage('partnerLogin.password_too_short');
 
     setLoading(true);
     const authFlowId = beginAuthFlow();
@@ -70,21 +60,21 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
       const accessProfile = await fetchUserAccessProfile();
       if (!accessProfile) {
         await supabase.auth.signOut();
-        return showPartnerAlert(msgs.profile_not_ready);
+        return feedback.showMessage('partnerLogin.profile_not_ready');
       }
       if (accessProfile.type !== 'professional') {
         await supabase.auth.signOut();
-        return showPartnerAlert(msgs.not_partner);
+        return feedback.showMessage('partnerLogin.not_partner');
       }
 
       if (accessProfile.professionalRole === 'owner') {
         await supabase.auth.signOut();
-        return showPartnerAlert(ptBR.partnerSignup.owner_cannot_request_partner_access);
+        return feedback.showMessage('partnerLogin.owner_cannot_request_partner_access');
       }
 
       if (accessProfile.professionalRole !== 'partner') {
         await supabase.auth.signOut();
-        return showPartnerAlert(msgs.not_partner);
+        return feedback.showMessage('partnerLogin.not_partner');
       }
 
       onLogin(
@@ -97,8 +87,8 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
       clearBookingIntent();
       navigate('/selecionar-negocio-parceiro', { replace: true });
     } catch (e2) {
-      const alert = getPartnerLoginAlert(e2, msgs);
-      if (!signedInWithSession || alert !== msgs.profile_access_unavailable) showPartnerAlert(alert);
+      const alertKey = getPartnerLoginAlertKey(e2);
+      if (!signedInWithSession || alertKey !== 'partnerLogin.profile_access_unavailable') feedback.showMessage(alertKey);
       console.error('Partner login error:', e2);
     } finally {
       endAuthFlow(authFlowId);
@@ -119,12 +109,12 @@ export default function PartnerLogin({ onLogin, beginAuthFlow, endAuthFlow }) {
         redirectTo: `${window.location.origin}/reset-password?next=${encodeURIComponent('/login/parceiro')}`,
       });
       if (resetErr) throw resetErr;
-      showPartnerAlert(msgs.reset_sent);
+      feedback.showMessage('partnerLogin.reset_sent');
     } catch (error) {
       if (getPasswordResetRequestAlertKey(error) === 'alerts.rate_limit_exceeded') {
-        showPartnerAlert(msgs.rate_limit_exceeded);
+        feedback.showMessage('partnerLogin.rate_limit_exceeded');
       } else {
-        showPartnerAlert(msgs.reset_error);
+        feedback.showMessage('partnerLogin.reset_error');
       }
     } finally {
       setResetLoading(false);

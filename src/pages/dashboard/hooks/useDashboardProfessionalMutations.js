@@ -78,8 +78,8 @@ export function useDashboardProfessionalMutations({
       } catch (err) {
         if (!isCurrent()) return;
         const billingKey = getBillingErrorKey(err);
-        if (billingKey) await uiAlert(billingKey, 'warning');
-        else await uiAlert('dashboard.professional_update_error', 'error');
+        if (billingKey) await uiAlert(billingKey);
+        else await uiAlert('dashboard.professional_update_error');
         return;
       }
       await refreshTeam('dashboard.professional_updated', isCurrent);
@@ -113,11 +113,11 @@ export function useDashboardProfessionalMutations({
         const msg = String(error?.message || '');
         const billingKey = getBillingErrorKey(error);
         if (billingKey) {
-          await uiAlert(billingKey, 'warning');
+          await uiAlert(billingKey);
         } else if (msg.includes('professional_future_bookings_blocked')) {
-          await uiAlert('dashboard.professional_future_bookings_blocked', 'warning');
+          await uiAlert('dashboard.professional_future_bookings_blocked');
         } else {
-          await uiAlert('dashboard.professional_toggle_error', 'error');
+          await uiAlert('dashboard.professional_toggle_error');
         }
         return;
       }
@@ -154,9 +154,9 @@ export function useDashboardProfessionalMutations({
         if (!isCurrent()) return;
         const requestKey = getRequestErrorKey(error);
         const msg = String(error?.message || '');
-        if (msg.includes('professional_future_bookings_blocked')) await uiAlert('dashboard.professional_future_bookings_blocked', 'warning');
-        else if (requestKey) await uiAlert(requestKey, 'warning');
-        else await uiAlert('dashboard.professional_delete_error', 'error');
+        if (msg.includes('professional_future_bookings_blocked')) await uiAlert('dashboard.professional_future_bookings_blocked');
+        else if (requestKey) await uiAlert(requestKey);
+        else await uiAlert('dashboard.professional_delete_error');
         return;
       }
       let professionalIds;
@@ -220,7 +220,7 @@ export function useDashboardProfessionalMutations({
           })),
         };
         if (exceedsFieldLimit(payload.occupation, FIELD_LIMITS.professionals_occupation)) {
-          await uiAlert('alerts.text_too_long', 'warning', {
+          await uiAlert('alerts.text_too_long', {
             field: ptBR.dashboard.professional_activity_label,
             limit: FIELD_LIMITS.professionals_occupation,
           });
@@ -230,11 +230,11 @@ export function useDashboardProfessionalMutations({
       } catch (e) {
         if (!isCurrent()) return;
         const msg = String(e?.message || '');
-        if (msg === 'professional_closing_time_invalid') await uiAlert('dashboard.professional_closing_time_invalid', 'warning');
-        else if (msg.includes('professional_break_blocked')) await uiAlert('dashboard.professional_break_blocked', 'error');
-        else if (msg.includes('professional_day_blocked')) await uiAlert('dashboard.professional_day_blocked', 'error');
-        else if (msg.includes('professional_schedule_blocked')) await uiAlert('dashboard.professional_schedule_blocked', 'error');
-        else await uiAlert('dashboard.professional_update_error', 'error');
+        if (msg === 'professional_closing_time_invalid') await uiAlert('dashboard.professional_closing_time_invalid');
+        else if (msg.includes('professional_break_blocked')) await uiAlert('dashboard.professional_break_blocked');
+        else if (msg.includes('professional_day_blocked')) await uiAlert('dashboard.professional_day_blocked');
+        else if (msg.includes('professional_schedule_blocked')) await uiAlert('dashboard.professional_schedule_blocked');
+        else await uiAlert('dashboard.professional_update_error');
         return;
       }
       if (!isCurrent()) return;
@@ -250,7 +250,7 @@ export function useDashboardProfessionalMutations({
     const lockKey = `partner-approve:${prof?.id || 'item'}`;
     if (!lockAction(lockKey)) return;
     if (partnerProfessional) {
-      await uiAlert('dashboard.partner_access_restricted', 'warning');
+      await uiAlert('dashboard.partner_access_restricted');
       unlockAction(lockKey);
       return;
     }
@@ -262,9 +262,9 @@ export function useDashboardProfessionalMutations({
         if (!isCurrent()) return;
         const billingKey = getBillingErrorKey(err);
         const requestKey = getRequestErrorKey(err);
-        if (billingKey) await uiAlert(billingKey, 'warning');
-        else if (requestKey) await uiAlert(requestKey, 'warning');
-        else await uiAlert('dashboard.partner_approve_error', 'error');
+        if (billingKey) await uiAlert(billingKey);
+        else if (requestKey) await uiAlert(requestKey);
+        else await uiAlert('dashboard.partner_approve_error');
         return;
       }
       await refreshTeam('dashboard.professional_approved', isCurrent);

@@ -33,22 +33,21 @@ function useUploadGallery(config) {
     ...config,
     getActionScope,
     refreshSavedAction: async ({ successKey, successParams, refresh }) => {
-      const variant = successKey === 'dashboard.gallery_updated' ? 'success' : 'warning';
-      if (successParams) config.uiAlert(successKey, variant, successParams);
-      else config.uiAlert(successKey, variant);
+      if (successParams) config.uiAlert(successKey, successParams);
+      else config.uiAlert(successKey);
       await refresh();
     },
   });
 }
 
 it.each([
-  ['gallery_daily_limit_reached', 0, undefined, 'dashboard.gallery_daily_limit_reached', 'warning'],
-  ['gallery_daily_limit_reached', 1, undefined, 'dashboard.gallery_daily_limit_reached', 'warning'],
-  ['gallery_daily_limit_reached', 0, 47, 'dashboard.gallery_daily_limit_reached_with_count', 'warning'],
-  ['gallery_daily_limit_reached', 1, 47, 'dashboard.gallery_daily_limit_reached_with_count', 'warning'],
-  ['rate_limit_exceeded', 0, undefined, 'alerts.rate_limit_exceeded', 'error'],
-  ['rate_limit_exceeded', 1, undefined, 'dashboard.gallery_partial_rate_limit', 'warning'],
-])('trata %s após publicar %i imagem(ns) do lote com cota %s', async (code, published, dailyLimit, messageKey, variant) => {
+  ['gallery_daily_limit_reached', 0, undefined, 'dashboard.gallery_daily_limit_reached'],
+  ['gallery_daily_limit_reached', 1, undefined, 'dashboard.gallery_daily_limit_reached'],
+  ['gallery_daily_limit_reached', 0, 47, 'dashboard.gallery_daily_limit_reached_with_count'],
+  ['gallery_daily_limit_reached', 1, 47, 'dashboard.gallery_daily_limit_reached_with_count'],
+  ['rate_limit_exceeded', 0, undefined, 'alerts.rate_limit_exceeded'],
+  ['rate_limit_exceeded', 1, undefined, 'dashboard.gallery_partial_rate_limit'],
+])('trata %s após publicar %i imagem(ns) do lote com cota %s', async (code, published, dailyLimit, messageKey) => {
   const business = { id: 'business-1' };
   const reloadGallery = vi.fn();
   const uiAlert = vi.fn();
@@ -63,9 +62,9 @@ it.each([
   expect(uploadMedia).toHaveBeenCalledTimes(published + 1);
   expect(reloadGallery).toHaveBeenCalledTimes(published);
   if (dailyLimit === undefined) {
-    expect(uiAlert).toHaveBeenCalledExactlyOnceWith(messageKey, variant);
+    expect(uiAlert).toHaveBeenCalledExactlyOnceWith(messageKey);
   } else {
-    expect(uiAlert).toHaveBeenCalledExactlyOnceWith(messageKey, variant, { dailyLimit });
+    expect(uiAlert).toHaveBeenCalledExactlyOnceWith(messageKey, { dailyLimit });
   }
   expect(result.current.galleryUploading).toBe(false);
 });
@@ -96,7 +95,7 @@ it.each([
 
   expect(uploadMedia).toHaveBeenCalledTimes(files.length);
   expect(reloadGallery).toHaveBeenCalledTimes(results.includes(null) ? 1 : 0);
-  expect(uiAlert).toHaveBeenCalledExactlyOnceWith(messageKey, 'warning');
+  expect(uiAlert).toHaveBeenCalledExactlyOnceWith(messageKey);
   expect(result.current.galleryUploading).toBe(false);
 });
 
@@ -107,7 +106,7 @@ function renderDashboardMedia(config) {
     return useDashboardMutations({
       userId: 'owner',
       business: { id: businessId, owner_id: 'owner' },
-      uiAlert: (key) => showMessage(key),
+      uiAlert: showMessage,
       refreshAfterAction,
       ...config,
     });

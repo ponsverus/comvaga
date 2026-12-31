@@ -59,7 +59,7 @@ describe.each(['createService', 'updateService'])('%s', (action) => {
 
     await act(async () => result.current[action]({ preventDefault: vi.fn() }));
 
-    expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith(messageKey, 'error');
+    expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith(messageKey);
     expect(config.getBillingErrorKey).not.toHaveBeenCalled();
     expect(insertService).not.toHaveBeenCalled();
     expect(updateServiceById).not.toHaveBeenCalled();
@@ -99,7 +99,6 @@ describe.each(['createService', 'updateService'])('%s', (action) => {
     expect(save).toHaveBeenCalledTimes(1);
     expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith(
       isCreate ? 'dashboard.business.services.service_create_error' : 'dashboard.business.services.service_update_error',
-      'error',
     );
   });
 
@@ -123,7 +122,7 @@ describe.each(['createService', 'updateService'])('%s', (action) => {
     save.mockRejectedValueOnce({ code: '23514', [field]: 'violates check constraint services_price_check' });
     const { result } = renderHook(() => useDashboardServiceMutations(config));
     await act(async () => result.current[action]({ preventDefault: vi.fn() }));
-    expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.service_price_invalid', 'error');
+    expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.service_price_invalid');
     expect(config.refreshSavedAction).not.toHaveBeenCalled();
   });
 
@@ -134,7 +133,7 @@ describe.each(['createService', 'updateService'])('%s', (action) => {
     save.mockRejectedValueOnce({ code: '23514', message: 'violates check constraint services_duration_minutes_check' });
     const { result } = renderHook(() => useDashboardServiceMutations(config));
     await act(async () => result.current[action]({ preventDefault: vi.fn() }));
-    expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.service_duration_invalid', 'error');
+    expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith('dashboard.service_duration_invalid');
   });
 });
 
@@ -161,7 +160,6 @@ it('aciona o aviso de tempo pelo formulário ao tentar salvar minutos quebrados'
 
   await waitFor(() => expect(config.uiAlert).toHaveBeenCalledExactlyOnceWith(
     'dashboard.service_duration_invalid',
-    'error',
   ));
   expect(insertService).not.toHaveBeenCalled();
 });

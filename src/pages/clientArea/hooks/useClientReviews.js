@@ -88,11 +88,11 @@ export function useClientReviews({ clientId, feedback, loadSection }) {
     } catch (e) {
       const requestKey = getRequestErrorKey(e);
       if (requestKey === 'alerts.rate_limit_exceeded' || isRateLimitError(e)) {
-        feedback.showMessage('clientArea.review_rate_limit', { variant: 'warning' });
+        feedback.showMessage('clientArea.review_rate_limit');
         return;
       }
       if (requestKey === 'alerts.request_timeout') {
-        feedback.showMessage('alerts.request_timeout', { variant: 'warning' });
+        feedback.showMessage('alerts.request_timeout');
         return;
       }
       console.error('Client review send error:', e);

@@ -4,14 +4,11 @@ import { useNavigate } from 'react-router';
 import { ArrowRight, LogOut, RefreshCw, Send } from 'lucide-react';
 import { ProfessionalIcon, SearchIcon, UserIcon } from '../../shared/ui/icons';
 import SearchEmptyState from '../../shared/ui/SearchEmptyState';
-import { ptBR } from '../../feedback/messages/ptBR';
 import { useFeedback } from '../../feedback/useFeedback';
 import { supabase } from '../../shared/api/supabase';
 import { withAuthRetry } from '../../shared/lib/auth/authSession';
 import { getPublicUrl } from '../../shared/api/storageUrls';
 import { usePartnerBusinessSearch } from './hooks/usePartnerBusinessSearch';
-
-const msgs = ptBR.partnerBusinessCenter;
 
 function normalizeTag(row) {
   const status = String(row?.status || '').toLowerCase();
@@ -89,10 +86,6 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
   const [requester, setRequester] = useState(null);
   const requesterName = requester?.userId === userId ? requester?.name : '';
   const profileName = String(user?.user_metadata?.name || '').trim();
-  const showRequestAlert = (message, variant = 'warning') => {
-    feedback.showCustom({ title: msgs.request_title, body: message, variant, screen: variant === 'success' ? 'light' : 'dark', buttonText: ptBR.alerts.actions.ok });
-  };
-
   useEffect(() => {
     if (profileName || !userId) return;
     let active = true;
@@ -126,7 +119,7 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
           ? previous
           : { request: centerRequest, rows: [] });
         console.error('Partner business center load error:', error);
-        feedback.showCustom({ title: msgs.load_error_title, body: msgs.load_error, variant: 'danger', screen: 'dark', buttonText: ptBR.alerts.actions.ok });
+        feedback.showMessage('partnerBusinessCenter.load_error');
       })
       .finally(() => {
         if (isCurrent()) setRefreshing(false);
@@ -170,9 +163,9 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
 
       const status = String(data?.status || '');
       if (status === 'pending_approval') {
-        showRequestAlert(msgs.request_pending_approval, 'success');
+        feedback.showMessage('partnerBusinessCenter.request_pending_approval');
       } else if (status === 'ok') {
-        showRequestAlert(msgs.request_active, 'success');
+        feedback.showMessage('partnerBusinessCenter.request_active');
       }
 
       await loadCenter();
@@ -180,23 +173,23 @@ export default function SelectPartnerBusiness({ user, onLogout }) {
     } catch (error) {
       const raw = String(error?.message || '').toLowerCase();
       if (raw.includes('partner_request_recently_declined')) {
-        showRequestAlert(msgs.request_recently_declined);
+        feedback.showMessage('partnerBusinessCenter.request_recently_declined');
       } else if (raw.includes('partner_request_user_rate_limited')) {
-        showRequestAlert(msgs.request_user_rate_limited);
+        feedback.showMessage('partnerBusinessCenter.request_user_rate_limited');
       } else if (raw.includes('partner_request_business_rate_limited')) {
-        showRequestAlert(msgs.request_business_rate_limited);
+        feedback.showMessage('partnerBusinessCenter.request_business_rate_limited');
       } else if (raw.includes('partner_request_queue_full')) {
-        showRequestAlert(msgs.request_queue_full);
+        feedback.showMessage('partnerBusinessCenter.request_queue_full');
       } else if (raw.includes('access_inactive')) {
-        showRequestAlert(msgs.access_inactive);
+        feedback.showMessage('partnerBusinessCenter.access_inactive');
 
       } else if (raw.includes('partner_plan_unavailable')) {
-        showRequestAlert(ptBR.dashboard.partner_plan_unavailable.body);
+        feedback.showMessage('partnerBusinessCenter.partner_plan_unavailable');
       } else if (raw.includes('owner_cannot_request_partner_access')) {
-        showRequestAlert(msgs.owner_cannot_request_partner_access);
+        feedback.showMessage('partnerBusinessCenter.owner_cannot_request_partner_access');
       } else {
         console.error('Partner access request error:', error);
-        showRequestAlert(msgs.request_error, 'danger');
+        feedback.showMessage('partnerBusinessCenter.request_error');
       }
     } finally {
       setRequestingId(null);

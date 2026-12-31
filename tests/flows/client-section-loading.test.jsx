@@ -78,6 +78,8 @@ it('registra duas falhas na abertura e só repete a consulta da aba solicitada',
 
   await act(async () => retry.resolve([booking]));
   const success = await screen.findByRole('dialog', { name: 'Agendamentos atualizados' });
+  expect(success.querySelector('.bg-white')).not.toBeNull();
+  expect(getFeedbackState().payload).toMatchObject({ variant: 'success', screen: 'light' });
   expect(screen.getByText('Agenda de teste')).toBeInTheDocument();
   expect(within(success).queryByRole('button', { name: 'Anterior' })).not.toBeInTheDocument();
   fireEvent.click(within(success).getByRole('button', { name: 'OK' }));

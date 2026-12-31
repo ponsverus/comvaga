@@ -89,13 +89,13 @@ export function useDashboardServiceMutations({
         if (!business?.id) throw new Error('Erro ao carregar o negocio');
         if (!await checkProfessionalAccess(profId) || !isCurrent()) return;
         if (!profId) {
-          await uiAlert(`dashboard.business.${businessGroup}.service_professional_required`, 'error');
+          await uiAlert(`dashboard.business.${businessGroup}.service_professional_required`);
           return;
         }
         const { values, errorKey, params } = validateServiceValues(formService);
         if (errorKey) {
-          if (params) await uiAlert(errorKey, 'warning', params);
-          else await uiAlert(errorKey, 'error');
+          if (params) await uiAlert(errorKey, params);
+          else await uiAlert(errorKey);
           return;
         }
         const payload = { professional_id: profId, ...values };
@@ -107,17 +107,17 @@ export function useDashboardServiceMutations({
       } catch (error) {
         if (!isCurrent()) return;
         const billingKey = getBillingErrorKey(error);
-        if (billingKey) await uiAlert(billingKey, 'warning');
+        if (billingKey) await uiAlert(billingKey);
         else if (error?.code === '23514' && `${error?.message || ''} ${error?.details || ''}`.includes('services_price_check')) {
-          await uiAlert('dashboard.service_price_invalid', 'error');
+          await uiAlert('dashboard.service_price_invalid');
         }
         else if (error?.code === '23514' && `${error?.message || ''} ${error?.details || ''}`.includes('services_duration_minutes_check')) {
-          await uiAlert('dashboard.service_duration_invalid', 'error');
+          await uiAlert('dashboard.service_duration_invalid');
         }
-        else if (isServiceDuplicateNameError(error)) await uiAlert(`dashboard.business.${businessGroup}.service_duplicate_name`, 'warning');
+        else if (isServiceDuplicateNameError(error)) await uiAlert(`dashboard.business.${businessGroup}.service_duplicate_name`);
         else {
           const key = serviceId ? 'service_update_error' : 'service_create_error';
-          await uiAlert(`dashboard.business.${businessGroup}.${key}`, 'error');
+          await uiAlert(`dashboard.business.${businessGroup}.${key}`);
         }
         return;
       }
@@ -165,8 +165,8 @@ export function useDashboardServiceMutations({
         const requestKey = getRequestErrorKey(error, {
           serviceFutureBookingsKey: `dashboard.business.${businessGroup}.service_future_bookings_blocked`,
         });
-        if (requestKey) await uiAlert(requestKey, 'warning');
-        else await uiAlert(`dashboard.business.${businessGroup}.service_delete_error`, 'error');
+        if (requestKey) await uiAlert(requestKey);
+        else await uiAlert(`dashboard.business.${businessGroup}.service_delete_error`);
         return;
       }
       await refreshCatalog('service_deleted', [service.professional_id], isCurrent);
@@ -196,8 +196,8 @@ export function useDashboardServiceMutations({
         const requestKey = getRequestErrorKey(error, {
           serviceFutureBookingsKey: `dashboard.business.${businessGroup}.service_future_bookings_blocked`,
         });
-        if (requestKey) await uiAlert(requestKey, 'warning');
-        else await uiAlert(`dashboard.business.${businessGroup}.service_toggle_error`, 'error');
+        if (requestKey) await uiAlert(requestKey);
+        else await uiAlert(`dashboard.business.${businessGroup}.service_toggle_error`);
         return;
       }
       await refreshCatalog(

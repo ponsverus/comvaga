@@ -43,13 +43,13 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = '';
-    if (file.size > MEDIA_LIMITS.avatarInputBytes) { uiAlert('clientArea.avatar_too_large', 'error'); return; }
+    if (file.size > MEDIA_LIMITS.avatarInputBytes) { uiAlert('clientArea.avatar_too_large'); return; }
     try {
       setUploadingAvatar(true);
       const convertedFile = await convertImageToWebp(file, { maxDimension: MEDIA_LIMITS.avatarMaxDimension });
       const path = await uploadMedia('avatar', convertedFile);
       setAvatarPath(path);
-      uiAlert('clientArea.avatar_updated', 'success');
+      uiAlert('clientArea.avatar_updated');
     } catch (error) {
       const alertKey = {
         invalid_image: 'clientArea.avatar_invalid_format',
@@ -57,7 +57,7 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
         image_dimensions_too_large: 'alerts.image_dimensions_too_large',
         rate_limit_exceeded: 'alerts.rate_limit_exceeded',
       }[error?.code] || 'clientArea.avatar_update_error';
-      uiAlert(alertKey, 'error');
+      uiAlert(alertKey);
     } finally {
       setUploadingAvatar(false);
     }
@@ -65,18 +65,18 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
 
   const saveName = async () => {
     const name = String(profileName || '').trim();
-    if (!name) { uiAlert('clientArea.profile_name_required', 'error'); return false; }
+    if (!name) { uiAlert('clientArea.profile_name_required'); return false; }
     if (exceedsFieldLimit(name, FIELD_LIMITS.users_name)) {
-      uiAlert('alerts.text_too_long', 'warning', { field: ptBR.fieldLabels.name, limit: FIELD_LIMITS.users_name });
+      uiAlert('alerts.text_too_long', { field: ptBR.fieldLabels.name, limit: FIELD_LIMITS.users_name });
       return false;
     }
     try {
       setSavingProfile(true);
       await saveClientName(user.id, name);
-      uiAlert('clientArea.profile_name_updated', 'success');
+      uiAlert('clientArea.profile_name_updated');
       return true;
     } catch {
-      uiAlert('clientArea.profile_name_update_error', 'error');
+      uiAlert('clientArea.profile_name_update_error');
       return false;
     } finally {
       setSavingProfile(false);
@@ -85,14 +85,14 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
 
   const saveEmail = async () => {
     const email = String(newEmail || '').trim();
-    if (!email || !email.includes('@')) { uiAlert('clientArea.account_email_invalid', 'error'); return false; }
+    if (!email || !email.includes('@')) { uiAlert('clientArea.account_email_invalid'); return false; }
     try {
       setSavingAccountField(true);
       await saveClientEmail(email);
-      uiAlert('clientArea.account_email_update_sent', 'success');
+      uiAlert('clientArea.account_email_update_sent');
       return true;
     } catch {
-      uiAlert('clientArea.account_email_update_error', 'error');
+      uiAlert('clientArea.account_email_update_error');
       return false;
     } finally {
       setSavingAccountField(false);
@@ -102,18 +102,18 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
   const savePhone = async () => {
     const phone = normalizeBrazilPhone(clientPhone);
     if (phone === null) {
-      uiAlert('clientArea.phone_invalid', 'error');
+      uiAlert('clientArea.phone_invalid');
       return false;
     }
 
     try {
       setSavingAccountField(true);
       await saveClientPhone(user.id, phone);
-      uiAlert('clientArea.phone_updated', 'success');
+      uiAlert('clientArea.phone_updated');
       return true;
     } catch (error) {
-      if (error?.code === '23514') uiAlert('clientArea.phone_invalid', 'error');
-      else uiAlert('clientArea.phone_update_error', 'error');
+      if (error?.code === '23514') uiAlert('clientArea.phone_invalid');
+      else uiAlert('clientArea.phone_update_error');
       return false;
     } finally {
       setSavingAccountField(false);
@@ -123,17 +123,17 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
   const savePassword = async () => {
     const pass = String(newPassword || '');
     const conf = String(confirmPassword || '');
-    if (pass.length < 7) { uiAlert('clientArea.account_password_too_short', 'error'); return false; }
-    if (pass !== conf)   { uiAlert('clientArea.account_password_mismatch',  'error'); return false; }
+    if (pass.length < 7) { uiAlert('clientArea.account_password_too_short'); return false; }
+    if (pass !== conf)   { uiAlert('clientArea.account_password_mismatch'); return false; }
     try {
       setSavingAccountField(true);
       await saveClientPassword(pass);
       setNewPassword('');
       setConfirmPassword('');
-      uiAlert('clientArea.account_password_updated', 'success');
+      uiAlert('clientArea.account_password_updated');
       return true;
     } catch {
-      uiAlert('clientArea.account_password_update_error', 'error');
+      uiAlert('clientArea.account_password_update_error');
       return false;
     } finally {
       setSavingAccountField(false);
@@ -182,17 +182,17 @@ export function useClientAccount({ user, onLogout, navigate, uiAlert, uiConfirm 
     try {
       setDeletingAccount(true);
       await deleteClientAccount();
-      await uiAlert('clientArea.account_deleted', 'success');
+      await uiAlert('clientArea.account_deleted');
       const logoutResult = onLogout?.('/');
       if (logoutResult?.catch) logoutResult.catch(() => {});
       navigate('/', { replace: true });
     } catch (error) {
       const requestKey = getRequestErrorKey(error);
       if (requestKey) {
-        await uiAlert(requestKey, 'warning');
+        await uiAlert(requestKey);
         return;
       }
-      uiAlert('clientArea.account_delete_error', 'error');
+      uiAlert('clientArea.account_delete_error');
     } finally {
       setDeletingAccount(false);
     }

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchClientsDashboard } from '../api/dashboardReportingApi';
 import { getRequestErrorKey } from '../../../shared/lib/errors/requestError';
-import { ptBR } from '../../../feedback/messages/ptBR';
 import { useFeedback } from '../../../feedback/useFeedback';
 
 const CLIENTS_PAGE_SIZE = 50;
@@ -12,14 +11,14 @@ export function useDashboardClients({ businessId }) {
   const [clientsHasMore, setClientsHasMore] = useState(false);
   const [clientsLoading, setClientsLoading] = useState(Boolean(businessId));
   const [clientsLoadingMore, setClientsLoadingMore] = useState(false);
-  const [clientsError, setClientsError] = useState('');
+  const [clientsErrorKey, setClientsErrorKey] = useState('');
   const [previousBusinessId, setPreviousBusinessId] = useState(businessId);
   const requestScope = useRef(null);
   if (previousBusinessId !== businessId) {
     setPreviousBusinessId(businessId);
     setClients([]);
     setClientsHasMore(false);
-    setClientsError('');
+    setClientsErrorKey('');
     setClientsLoading(Boolean(businessId));
     setClientsLoadingMore(false);
   }
@@ -58,12 +57,12 @@ export function useDashboardClients({ businessId }) {
         setClients([]);
         const requestKey = getRequestErrorKey(error);
         if (requestKey === 'alerts.request_timeout') {
-          setClientsError(ptBR.dashboard.inline_errors.clients_load_timeout);
+          setClientsErrorKey('dashboard.clients_load_timeout');
         } else if (requestKey === 'alerts.rate_limit_exceeded') {
-          setClientsError(ptBR.alerts.rate_limit_exceeded.body);
+          setClientsErrorKey('dashboard.clients_rate_limit_exceeded');
         } else {
           console.error('Dashboard clients load error:', error);
-          setClientsError(ptBR.dashboard.inline_errors.clients_load_error);
+          setClientsErrorKey('dashboard.clients_load_error');
         }
       })
       .finally(() => {
@@ -87,16 +86,16 @@ export function useDashboardClients({ businessId }) {
     } catch (error) {
       if (!isCurrent()) return;
       const requestKey = getRequestErrorKey(error);
-      let message;
+      let messageKey;
       if (requestKey === 'alerts.request_timeout') {
-        message = ptBR.dashboard.inline_errors.clients_load_more_timeout;
+        messageKey = 'dashboard.clients_load_more_timeout';
       } else if (requestKey === 'alerts.rate_limit_exceeded') {
-        message = ptBR.alerts.rate_limit_exceeded.body;
+        messageKey = 'dashboard.clients_rate_limit_exceeded';
       } else {
         console.error('Dashboard clients load more error:', error);
-        message = ptBR.dashboard.inline_errors.clients_load_more_error;
+        messageKey = 'dashboard.clients_load_more_error';
       }
-      feedback.showCustom({ title: ptBR.dashboard.alert_titles.clients, body: message, variant: 'danger', screen: 'dark', buttonText: ptBR.alerts.actions.ok });
+      feedback.showMessage(messageKey);
     } finally {
       if (isCurrent()) setClientsLoadingMore(false);
     }
@@ -105,7 +104,7 @@ export function useDashboardClients({ businessId }) {
   return {
     clients,
     clientsLoading,
-    clientsError,
+    clientsErrorKey,
     clientsHasMore,
     clientsLoadingMore,
     loadMoreClients,

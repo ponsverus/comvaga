@@ -90,6 +90,7 @@ export const alerts = {
     title: 'Área atualizada',
     body: 'O conteúdo desta área está atualizado.',
     variant: 'success',
+    screen: 'light',
   },
   text_truncated: {
     title: 'Limite de caracteres',

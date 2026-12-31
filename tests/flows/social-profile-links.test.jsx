@@ -37,7 +37,7 @@ it.each(['instagram', 'facebook'])('explains invalid %s before saving', async pl
   const { result } = renderHook(() => useDashboardBusinessMutations(props));
   await act(async () => expect(await result.current.saveBusinessInfo()).toBe(false));
   expect(updateBusinessInfo).not.toHaveBeenCalled();
-  expect(props.uiAlert).toHaveBeenCalledWith(`alerts.business_${platform}_invalid`, 'warning');
+  expect(props.uiAlert).toHaveBeenCalledWith(`alerts.business_${platform}_invalid`);
 });
 it('saves canonical profiles and retains the existing refresh flow', async () => {
   const props = config({ instagram: '@instagram', facebook: 'https://facebook.com/profile.php?id=123456&ref=link' });
@@ -51,6 +51,6 @@ it.each(['instagram', 'facebook'])('explains the database CHECK rejection for %s
   updateBusinessInfo.mockRejectedValue({ code: '23514', message: `new row violates check constraint "businesses_${platform}_profile_check"` });
   const { result } = renderHook(() => useDashboardBusinessMutations(props));
   await act(async () => expect(await result.current.saveBusinessInfo()).toBe(false));
-  expect(props.uiAlert).toHaveBeenCalledWith(`alerts.business_${platform}_invalid`, 'warning', undefined);
+  expect(props.uiAlert).toHaveBeenCalledWith(`alerts.business_${platform}_invalid`, undefined);
   expect(props.refreshSavedAction).not.toHaveBeenCalled();
 });

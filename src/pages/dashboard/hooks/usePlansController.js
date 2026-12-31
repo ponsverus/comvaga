@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   cancelAsaasCheckout,
   cancelAsaasPlanDowngrade,
@@ -11,20 +11,18 @@ import {
 import { setBusinessPlan } from '../../../entities/business/businessesApi';
 import { getRequestErrorKey } from '../../../shared/lib/errors/requestError';
 import { useFeedback } from '../../../feedback/useFeedback';
-import { ptBR } from '../../../feedback/messages/ptBR';
 import {
-  billingRateLimitMessage,
+  getBillingRateLimitAlert,
   getAccessDateLabel,
   getAccessEndDate,
-  getCheckoutCancelErrorMessage,
-  getDowngradeCancelErrorMessage,
-  getPlanCancelErrorMessage,
-  getPlanChangeErrorMessage,
+  getCheckoutCancelErrorKey,
+  getDowngradeCancelErrorKey,
+  getPlanCancelErrorKey,
+  getPlanChangeErrorKey,
   isPaidUpgradeApplicationPending,
   getPlanLimit,
-  getPlanLimitMessage,
+  getPlanLimitParams,
   isCanceledOrCancellationScheduled,
-  messageBody,
   SUSPENDED_SUBSCRIPTION_STATUSES,
   isScheduledDowngradeSync,
 } from '../rules/planRules';
@@ -50,10 +48,6 @@ export function usePlansController({
   const [cancelingPlan, setCancelingPlan] = useState('');
   const [cancelingDowngrade, setCancelingDowngrade] = useState(false);
   const [cancelingCheckout, setCancelingCheckout] = useState(false);
-  const showPlanAlert = useCallback((body, variant = 'danger') => {
-    feedback.showCustom({ title: ptBR.dashboard.alert_titles.plans, body, variant, screen: 'dark', buttonText: ptBR.alerts.actions.ok });
-  }, [feedback]);
-
   useEffect(() => {
     if (!planRequest.businessId) return;
     let active = true;
@@ -67,16 +61,16 @@ export function usePlansController({
         console.error('PlansSection load error:', error);
         const requestKey = getRequestErrorKey(error);
         if (requestKey === 'alerts.request_timeout') {
-          showPlanAlert(messageBody('alerts.request_timeout'));
+          feedback.showMessage('alerts.request_timeout');
         } else if (requestKey === 'alerts.rate_limit_exceeded') {
-          showPlanAlert(messageBody('alerts.rate_limit_exceeded'));
+          feedback.showMessage('alerts.rate_limit_exceeded');
         } else {
-          showPlanAlert(messageBody('dashboard.billing_plans_load_error'));
+          feedback.showMessage('dashboard.billing_plans_load_error');
         }
         setPlanLoad({ request: planRequest, plans: EMPTY_PLANS, failed: true });
       });
     return () => { active = false; };
-  }, [planRequest, showPlanAlert]);
+  }, [planRequest, feedback]);
 
   const loading = plansLoading || billingLoading;
   const currentPlanCode = billingStatus?.plan_code || '';
@@ -124,15 +118,17 @@ export function usePlansController({
       && planCode !== billingStatus?.pending_plan_code
       && Number(targetPlan.sort_order) < Number(selectedPlan.sort_order);
     if (providerSyncPending && !replacingDowngrade && !recoveringCurrentInvoice) {
-      showPlanAlert(messageBody('dashboard.billing_provider_sync_in_progress'), 'warning');
+      feedback.showMessage('dashboard.billing_provider_sync_in_progress');
       return;
     }
     const targetLimit = getPlanLimit(targetPlan, billingStatus);
     if (targetLimit != null && billableProfessionalsCount > targetLimit
       && !(planCode === currentPlanCode && canRequestInvoice)) {
-      showPlanAlert(targetPlan?.code === 'premium'
-        ? messageBody('dashboard.professional_capacity_review_required')
-        : getPlanLimitMessage(targetPlan, billableProfessionalsCount, billingStatus), 'warning');
+      if (targetPlan?.code === 'premium') {
+        feedback.showMessage('dashboard.professional_capacity_review_required');
+      } else {
+        feedback.showMessage('dashboard.plan_professional_limit_current', getPlanLimitParams(targetLimit, billableProfessionalsCount));
+      }
       return;
     }
 
@@ -158,9 +154,9 @@ export function usePlansController({
         if (result.invoice_url) {
           window.location.assign(result.invoice_url);
         } else if (result.action === 'awaiting_payment') {
-          showPlanAlert(messageBody('dashboard.billing_reactivation_awaiting_payment'), 'warning');
+          feedback.showMessage('dashboard.billing_reactivation_awaiting_payment');
         } else {
-          showPlanAlert(messageBody('dashboard.billing_reactivation_success'), 'success');
+          feedback.showMessage('dashboard.billing_reactivation_success');
         }
       } else {
         const checkout = await createAsaasCheckout(businessId, planCode);
@@ -187,11 +183,11 @@ export function usePlansController({
           feedback.showMessage('dashboard.billing_paid_upgrade_pending');
         }
       } else if (requestKey === 'alerts.request_timeout') {
-        showPlanAlert(freeAccessOpen ? messageBody('dashboard.billing_plan_change_error') : messageBody('dashboard.billing_checkout_timeout'));
+        feedback.showMessage(freeAccessOpen ? 'dashboard.billing_plan_change_error' : 'dashboard.billing_checkout_timeout');
       } else if (requestKey === 'alerts.rate_limit_exceeded') {
-        showPlanAlert(billingRateLimitMessage(err), 'warning');
+        feedback.showMessage(...getBillingRateLimitAlert(err));
       } else {
-        showPlanAlert(getPlanChangeErrorMessage(err));
+        feedback.showMessage(getPlanChangeErrorKey(err));
       }
     } finally {
       setSavingPlan('');
@@ -201,7 +197,7 @@ export function usePlansController({
   const handleCancelPlan = async (planCode) => {
     if (!businessId || savingPlan || cancelingPlan || cancelingCheckout || billingActionPending) return;
     if (hasActiveCheckout || providerSyncPending) {
-      showPlanAlert(hasActiveCheckout ? messageBody('dashboard.billing_checkout_in_progress') : messageBody('dashboard.billing_provider_sync_in_progress'), 'warning');
+      feedback.showMessage(hasActiveCheckout ? 'dashboard.billing_checkout_in_progress' : 'dashboard.billing_provider_sync_in_progress');
       return;
     }
     const confirmed = await feedback.confirm('dashboard.billing_cancel_confirm');
@@ -222,11 +218,11 @@ export function usePlansController({
       }
       const requestKey = getRequestErrorKey(err);
       if (requestKey === 'alerts.request_timeout') {
-        showPlanAlert(messageBody('dashboard.billing_cancel_timeout'));
+        feedback.showMessage('dashboard.billing_cancel_timeout');
       } else if (requestKey === 'alerts.rate_limit_exceeded') {
-        showPlanAlert(billingRateLimitMessage(err), 'warning');
+        feedback.showMessage(...getBillingRateLimitAlert(err));
       } else {
-        showPlanAlert(getPlanCancelErrorMessage(err));
+        feedback.showMessage(getPlanCancelErrorKey(err));
       }
     } finally {
       setCancelingPlan('');
@@ -250,11 +246,11 @@ export function usePlansController({
       console.error('cancelAsaasPlanDowngrade error:', err);
       const requestKey = getRequestErrorKey(err);
       if (requestKey === 'alerts.request_timeout') {
-        showPlanAlert(messageBody('dashboard.billing_cancel_timeout'));
+        feedback.showMessage('dashboard.billing_cancel_timeout');
       } else if (requestKey === 'alerts.rate_limit_exceeded') {
-        showPlanAlert(billingRateLimitMessage(err), 'warning');
+        feedback.showMessage(...getBillingRateLimitAlert(err));
       } else {
-        showPlanAlert(getDowngradeCancelErrorMessage(err));
+        feedback.showMessage(getDowngradeCancelErrorKey(err));
       }
     } finally {
       setCancelingDowngrade(false);
@@ -279,11 +275,11 @@ export function usePlansController({
       console.error('cancelAsaasCheckout error:', err);
       const requestKey = getRequestErrorKey(err);
       if (requestKey === 'alerts.request_timeout') {
-        showPlanAlert(messageBody('dashboard.billing_cancel_timeout'));
+        feedback.showMessage('dashboard.billing_cancel_timeout');
       } else if (requestKey === 'alerts.rate_limit_exceeded') {
-        showPlanAlert(billingRateLimitMessage(err), 'warning');
+        feedback.showMessage(...getBillingRateLimitAlert(err));
       } else {
-        showPlanAlert(getCheckoutCancelErrorMessage(err));
+        feedback.showMessage(getCheckoutCancelErrorKey(err));
       }
       const errorText = `${err?.code || ''} ${err?.message || ''} ${err?.details || ''}`.toLowerCase();
       if (['checkout_creation_in_progress', 'payment_already_confirmed', 'checkout_not_found']

@@ -12,7 +12,7 @@ it('aplica apenas o resultado da busca atual por parcerias', async () => {
     const previous = Promise.withResolvers();
     const current = Promise.withResolvers();
     rpc.mockReturnValueOnce(previous.promise).mockReturnValueOnce(current.promise);
-    const feedback = { showCustom: vi.fn() };
+    const feedback = { showMessage: vi.fn() };
     const { result } = renderHook(() => usePartnerBusinessSearch(feedback));
 
     act(() => result.current.handleSearchChange({ target: { value: 'primeiro' } }));
@@ -27,8 +27,25 @@ it('aplica apenas o resultado da busca atual por parcerias', async () => {
     await act(async () => previous.reject(new Error('Consulta anterior indisponivel')));
     expect(result.current.searchRows).toEqual([{ business_id: 'current' }]);
     expect(result.current.searching).toBe(false);
-    expect(feedback.showCustom).not.toHaveBeenCalled();
+    expect(feedback.showMessage).not.toHaveBeenCalled();
   } finally {
     vi.useRealTimers();
+  }
+});
+
+it('uses the catalog when the current business search fails', async () => {
+  vi.useFakeTimers();
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    rpc.mockRejectedValueOnce(new Error('unavailable'));
+    const feedback = { showMessage: vi.fn() };
+    const { result } = renderHook(() => usePartnerBusinessSearch(feedback));
+    act(() => result.current.handleSearchChange({ target: { value: 'negocio' } }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(300); });
+    expect(feedback.showMessage).toHaveBeenCalledExactlyOnceWith('partnerBusinessCenter.search_error');
+    expect(result.current.searchFailed).toBe(true);
+  } finally {
+    vi.useRealTimers();
+    log.mockRestore();
   }
 });

@@ -3,10 +3,10 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import SelectPartnerBusiness from '../../src/pages/business/SelectPartnerBusiness.jsx';
 import { ptBR } from '../../src/feedback/messages/ptBR.js';
-const mocks = vi.hoisted(() => ({ rpc: vi.fn(), showCustom: vi.fn() }));
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), showMessage: vi.fn() }));
 vi.mock('../../src/shared/api/supabase', () => ({ supabase: { rpc: mocks.rpc } }));
 vi.mock('../../src/shared/lib/auth/authSession', () => ({ withAuthRetry: run => run() }));
-vi.mock('../../src/feedback/useFeedback', () => ({ useFeedback: () => ({ showCustom: mocks.showCustom }) }));
+vi.mock('../../src/feedback/useFeedback', () => ({ useFeedback: () => ({ showMessage: mocks.showMessage }) }));
 vi.mock('../../src/pages/business/hooks/usePartnerBusinessSearch', () => ({ usePartnerBusinessSearch: () => ({
   term: 'Fixture', searchRows: [{ business_id: 'business', name: 'Fixture business', can_request: true }],
   searchFailed: false, searching: false, searchOpen: true,
@@ -26,8 +26,18 @@ it.each([
   render(<MemoryRouter><SelectPartnerBusiness user={{ id: 'partner', user_metadata: { name: 'Partner' } }} /></MemoryRouter>);
   const buttons = await screen.findAllByRole('button', { name: /solicitar/i });
   fireEvent.click(buttons[0]);
-  await waitFor(() => expect(mocks.showCustom).toHaveBeenCalledWith(expect.objectContaining({
-    body: ptBR.partnerBusinessCenter[key], variant: 'warning',
-  })));
+  await waitFor(() => expect(mocks.showMessage).toHaveBeenCalledWith(`partnerBusinessCenter.${key}`));
+  expect(ptBR.partnerBusinessCenter[key]).toMatchObject({ variant: 'warning', screen: 'dark' });
+  expect(mocks.rpc).toHaveBeenCalledWith('request_partner_access', { p_business_id: 'business', p_name: 'Partner' });
+});
+
+it.each([['pending_approval', 'request_pending_approval'], ['ok', 'request_active']])('uses the successful partner request notice for %s', async (status, key) => {
+  mocks.rpc.mockImplementation(async name => name === 'get_partner_business_center'
+    ? { data: [], error: null }
+    : { data: { status }, error: null });
+  render(<MemoryRouter><SelectPartnerBusiness user={{ id: 'partner', user_metadata: { name: 'Partner' } }} /></MemoryRouter>);
+  fireEvent.click((await screen.findAllByRole('button', { name: /solicitar/i }))[0]);
+  await waitFor(() => expect(mocks.showMessage).toHaveBeenCalledExactlyOnceWith(`partnerBusinessCenter.${key}`));
+  expect(ptBR.partnerBusinessCenter[key]).toMatchObject({ variant: 'success', screen: 'light' });
   expect(mocks.rpc).toHaveBeenCalledWith('request_partner_access', { p_business_id: 'business', p_name: 'Partner' });
 });

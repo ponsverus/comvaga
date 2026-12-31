@@ -140,7 +140,7 @@ export function useClientAppointments({ clientId, clientIdRef, appointmentsReady
       } catch (error) {
         if (!isCurrent()) return;
         const requestKey = getRequestErrorKey(error);
-        await uiAlert(requestKey || 'clientArea.booking_cancel_error', requestKey ? 'warning' : 'error');
+        await uiAlert(requestKey || 'clientArea.booking_cancel_error');
         return;
       }
       if (!isCurrent()) return;
@@ -166,7 +166,7 @@ export function useClientAppointments({ clientId, clientIdRef, appointmentsReady
     const professionalId = appointment?.professional_id || null;
     const serviceId = appointment?.service_id || null;
     if (!slug || !professionalId || !serviceId) {
-      uiAlert('clientArea.rebook_unavailable', 'warning');
+      uiAlert('clientArea.rebook_unavailable');
       return;
     }
     navigate(`/v/${slug}`, {
@@ -198,7 +198,7 @@ export function useClientAppointments({ clientId, clientIdRef, appointmentsReady
       setAppointmentsPage(nextPage);
       setAppointmentsHasMore(getHasMoreRows(rows));
     } catch {
-      if (isCurrent()) uiAlert('clientArea.load_more_appointments_error', 'warning');
+      if (isCurrent()) uiAlert('clientArea.load_more_appointments_error');
     } finally {
       setAppointmentsLoadingMore(false);
     }

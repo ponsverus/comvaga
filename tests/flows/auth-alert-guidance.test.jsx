@@ -17,11 +17,10 @@ vi.mock('../../src/feedback/useFeedback', () => ({ useFeedback: vi.fn() }));
 vi.mock('../../src/shared/lib/auth/profileAccess', () => ({ fetchUserAccessProfile: vi.fn() }));
 
 const showMessage = vi.fn();
-const showCustom = vi.fn();
 beforeEach(() => {
   vi.resetAllMocks();
   vi.spyOn(console, 'error').mockImplementation(() => {});
-  useFeedback.mockReturnValue({ showMessage, showCustom });
+  useFeedback.mockReturnValue({ showMessage });
   supabase.auth.signOut.mockResolvedValue({ error: null });
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -41,11 +40,11 @@ it.each(['client', 'professional', 'partner'])('offers recovery and signup witho
   signInWithIdentifier.mockResolvedValue({ error: { code: 'invalid_credentials', message: 'Invalid login credentials' } });
   const onLogin = openLogin(kind);
   fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
-  await waitFor(() => expect(kind === 'partner' ? showCustom : showMessage).toHaveBeenCalled());
-  const notice = kind === 'partner' ? showCustom.mock.calls[0][0] : ptBR.login.credentials_invalid;
+  await waitFor(() => expect(showMessage).toHaveBeenCalled());
+  const notice = kind === 'partner' ? ptBR.partnerLogin.credentials_invalid : ptBR.login.credentials_invalid;
   expect(notice.body).toContain('Trocar senha');
   expect(notice.body).toContain(kind === 'partner' ? 'Solicitar acesso' : 'Criar conta');
-  if (kind !== 'partner') expect(showMessage).toHaveBeenCalledWith('login.credentials_invalid');
+  expect(showMessage).toHaveBeenCalledWith(kind === 'partner' ? 'partnerLogin.credentials_invalid' : 'login.credentials_invalid');
   expect(fetchUserAccessProfile).not.toHaveBeenCalled();
   expect(onLogin).not.toHaveBeenCalled();
 });
@@ -54,10 +53,10 @@ it.each(['client', 'professional', 'partner'])('uses the shared login rate notic
   signInWithIdentifier.mockRejectedValue({ code: 'rate_limit_exceeded', status: 429 });
   openLogin(kind);
   fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
-  await waitFor(() => expect(kind === 'partner' ? showCustom : showMessage).toHaveBeenCalled());
+  await waitFor(() => expect(showMessage).toHaveBeenCalled());
   if (kind === 'partner') {
-    expect(showCustom.mock.calls[0][0].body).toBe(ptBR.login.rate_limit_exceeded.body);
-    expect(showCustom.mock.calls[0][0].variant).toBe('warning');
+    expect(showMessage).toHaveBeenCalledExactlyOnceWith('partnerLogin.signin_rate_limit_exceeded');
+    expect(ptBR.partnerLogin.signin_rate_limit_exceeded).toMatchObject({ body: ptBR.login.rate_limit_exceeded.body, variant: 'warning' });
   } else expect(showMessage).toHaveBeenCalledWith('login.rate_limit_exceeded');
   expect(ptBR.login.rate_limit_exceeded.body).toContain('alguns minutos');
   expect(ptBR.login.rate_limit_exceeded.body).not.toContain('um minuto');
@@ -68,9 +67,11 @@ it.each(['client', 'professional', 'partner'])('password reset success remains c
   supabase.auth.resetPasswordForEmail.mockResolvedValue({ error: null });
   openLogin(kind);
   fireEvent.click(screen.getByRole('button', { name: 'Trocar senha' }));
-  await waitFor(() => expect(kind === 'partner' ? showCustom : showMessage).toHaveBeenCalled());
-  if (kind === 'partner') expect(showCustom.mock.calls[0][0].body).toBe(ptBR.login.reset_sent.body);
-  else expect(showMessage).toHaveBeenCalledWith('login.reset_sent');
+  await waitFor(() => expect(showMessage).toHaveBeenCalled());
+  if (kind === 'partner') {
+    expect(showMessage).toHaveBeenCalledExactlyOnceWith('partnerLogin.reset_sent');
+    expect(ptBR.partnerLogin.reset_sent).toMatchObject({ body: ptBR.login.reset_sent.body, variant: 'success', screen: 'light' });
+  } else expect(showMessage).toHaveBeenCalledWith('login.reset_sent');
   expect(ptBR.login.reset_sent.body).toMatch(/^Se houver uma conta com esse e-mail/);
 });
 
@@ -79,12 +80,12 @@ it('partner reset distinguishes rate limiting from an ordinary failure', async (
     .mockResolvedValueOnce({ error: new Error('Network unavailable') });
   openLogin('partner');
   fireEvent.click(screen.getByRole('button', { name: 'Trocar senha' }));
-  await waitFor(() => expect(showCustom).toHaveBeenCalledTimes(1));
-  expect(showCustom.mock.calls[0][0].body).toBe(ptBR.partnerLogin.rate_limit_exceeded.body);
+  await waitFor(() => expect(showMessage).toHaveBeenCalledTimes(1));
+  expect(showMessage).toHaveBeenNthCalledWith(1, 'partnerLogin.rate_limit_exceeded');
   await waitFor(() => expect(screen.getByRole('button', { name: 'Trocar senha' })).toBeEnabled());
   fireEvent.click(screen.getByRole('button', { name: 'Trocar senha' }));
-  await waitFor(() => expect(showCustom).toHaveBeenCalledTimes(2));
-  expect(showCustom.mock.calls[1][0].body).toBe(ptBR.partnerLogin.reset_error.body);
+  await waitFor(() => expect(showMessage).toHaveBeenCalledTimes(2));
+  expect(showMessage).toHaveBeenNthCalledWith(2, 'partnerLogin.reset_error');
 });
 
 it.each([
@@ -95,22 +96,22 @@ it.each([
   signInWithIdentifier.mockResolvedValue({ error });
   openLogin('partner');
   fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
-  await waitFor(() => expect(showCustom).toHaveBeenCalledTimes(1));
-  expect(showCustom.mock.calls[0][0].body).toBe(ptBR.partnerLogin[key].body);
+  await waitFor(() => expect(showMessage).toHaveBeenCalledTimes(1));
+  expect(showMessage).toHaveBeenCalledExactlyOnceWith(`partnerLogin.${key}`);
   expect(fetchUserAccessProfile).not.toHaveBeenCalled();
 });
 
 it.each([
-  [{ type: 'client' }, ptBR.partnerLogin.not_partner.body],
-  [{ type: 'professional', professionalRole: 'owner' }, ptBR.partnerSignup.owner_cannot_request_partner_access.body],
-])('partner login directs an authenticated account to its proper login: %s', async (profile, body) => {
+  [{ type: 'client' }, 'not_partner'],
+  [{ type: 'professional', professionalRole: 'owner' }, 'owner_cannot_request_partner_access'],
+])('partner login directs an authenticated account to its proper login: %s', async (profile, key) => {
   signInWithIdentifier.mockResolvedValue({ data: { user: { id: 'fixture' }, session: {} }, error: null });
   fetchUserAccessProfile.mockResolvedValue(profile);
   const onLogin = openLogin('partner');
   fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
-  await waitFor(() => expect(showCustom).toHaveBeenCalledTimes(1));
-  expect(showCustom.mock.calls[0][0].body).toBe(body);
-  expect(body).not.toContain('este negócio');
+  await waitFor(() => expect(showMessage).toHaveBeenCalledTimes(1));
+  expect(showMessage).toHaveBeenCalledExactlyOnceWith(`partnerLogin.${key}`);
+  expect(ptBR.partnerLogin[key].body).not.toContain('este negócio');
   expect(supabase.auth.signOut).toHaveBeenCalledOnce();
   expect(onLogin).not.toHaveBeenCalled();
 });

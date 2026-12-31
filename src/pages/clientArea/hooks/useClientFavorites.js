@@ -70,13 +70,13 @@ export function useClientFavorites({ clientId, clientIdRef, uiAlert }) {
       setRemovingFavoriteId(favoriteId);
       await setFavorite({ type: favorite.type, targetId: favorite.targetId, favorite: false });
       setFavorites(prev => prev.filter(f => f.id !== favoriteId));
-      uiAlert('clientArea.favorite_removed', 'success');
+      uiAlert('clientArea.favorite_removed');
     } catch (error) {
       if (isRateLimitError(error)) {
-        uiAlert('alerts.rate_limit_exceeded', 'warning');
+        uiAlert('alerts.rate_limit_exceeded');
         return;
       }
-      uiAlert('clientArea.favorite_remove_error', 'error');
+      uiAlert('clientArea.favorite_remove_error');
     } finally {
       removingFavoriteRef.current = false;
       setRemovingFavoriteId(null);

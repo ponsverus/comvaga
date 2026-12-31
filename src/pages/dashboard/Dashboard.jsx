@@ -55,9 +55,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const feedback = useFeedback();
   const logoInputRef = useRef(null);
 
-  const uiAlert = useCallback(async (key, variant = 'info', params = {}) => {
-    if (feedback?.showMessage) return feedback.showMessage(key, { variant, ...params });
-  }, [feedback]);
+  const uiAlert = feedback.showMessage;
   const uiConfirm = useCallback(async (key, variant = 'warning') => { if (feedback?.confirm) return !!(await feedback.confirm(key, { variant })); return false; }, [feedback]);
 
   const {
@@ -122,12 +120,12 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
 
   const checkProfessionalAccess = useCallback(async (professionalId) => {
     if (!dashboardAccessGranted) {
-      await uiAlert('dashboard.partner_access_restricted', 'warning');
+      await uiAlert('dashboard.partner_access_restricted');
       return false;
     }
     if (!partnerProfessional) return true;
     if (partnerProfessional.id === professionalId) return true;
-    await uiAlert('dashboard.partner_access_restricted', 'warning');
+    await uiAlert('dashboard.partner_access_restricted');
     return false;
   }, [dashboardAccessGranted, partnerProfessional, uiAlert]);
 
@@ -136,7 +134,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const revenueByDate = selectedRevenueDate || today;
   const revenueByMonth = selectedRevenueMonth || today.slice(0, 7);
   const handleMetricsLoadError = useCallback(() => {
-    uiAlert('dashboard.metrics_load_error', 'warning');
+    uiAlert('dashboard.metrics_load_error');
   }, [uiAlert]);
   const {
     todayMetrics,
@@ -202,7 +200,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const emptyListMsg     = useMemo(() => getBizLabel(businessGroup, 'empty_list'), [businessGroup]);
   const serviceLoadMoreErrorKey = useMemo(() => `dashboard.business.${businessGroup}.load_more_error`, [businessGroup]);
   const handleServicesPageError = useCallback(() => {
-    uiAlert(serviceLoadMoreErrorKey, 'warning');
+    uiAlert(serviceLoadMoreErrorKey);
   }, [serviceLoadMoreErrorKey, uiAlert]);
 
   const ownerIsRegisteredAsProfessional = useMemo(() =>
@@ -254,7 +252,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
   const {
     clients,
     clientsLoading,
-    clientsError,
+    clientsErrorKey,
     clientsHasMore,
     clientsLoadingMore,
     loadMoreClients,
@@ -564,7 +562,7 @@ export default function Dashboard({ user, onLogout, userType = 'professional', p
               <ClientsSection
                 clients={clients}
                 clientsLoading={clientsLoading}
-                clientsError={clientsError}
+                clientsErrorKey={clientsErrorKey}
                 clientsHasMore={clientsHasMore}
                 clientsLoadingMore={clientsLoadingMore}
                 loadMoreClients={loadMoreClients}

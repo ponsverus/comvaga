@@ -34,10 +34,7 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
     ? ownership.status
     : 'loading';
 
-  const uiAlert = useCallback(async (key, variant = 'info', params = {}) => {
-    if (feedback?.showMessage) return feedback.showMessage(key, { variant, ...params });
-    return Promise.resolve();
-  }, [feedback]);
+  const uiAlert = feedback.showMessage;
 
   const uiConfirm = useCallback(async (key, variant = 'warning') => {
     if (feedback?.confirm) return !!(await feedback.confirm(key, { variant }));
@@ -86,11 +83,11 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
   const saveProfileName = useCallback(async () => {
     const name = String(profileName || '').trim();
     if (!name) {
-      await uiAlert('clientArea.profile_name_required', 'error');
+      await uiAlert('clientArea.profile_name_required');
       return false;
     }
     if (exceedsFieldLimit(name, FIELD_LIMITS.users_name)) {
-      await uiAlert('alerts.text_too_long', 'warning', { field: ptBR.fieldLabels.name, limit: FIELD_LIMITS.users_name });
+      await uiAlert('alerts.text_too_long', { field: ptBR.fieldLabels.name, limit: FIELD_LIMITS.users_name });
       return false;
     }
     try {
@@ -108,10 +105,10 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
       );
       if (metaErr) console.warn('Falha ao atualizar metadados do usuario.', metaErr);
       setProfileName(name);
-      await uiAlert('clientArea.profile_name_updated', 'success');
+      await uiAlert('clientArea.profile_name_updated');
       return true;
     } catch {
-      await uiAlert('clientArea.profile_name_update_error', 'error');
+      await uiAlert('clientArea.profile_name_update_error');
       return false;
     } finally {
       setSavingProfile(false);
@@ -121,7 +118,7 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
   const saveEmail = async () => {
     const email = String(newEmail || '').trim();
     if (!email || !email.includes('@')) {
-      await uiAlert('dashboard.account_email_invalid', 'error');
+      await uiAlert('dashboard.account_email_invalid');
       return false;
     }
     try {
@@ -132,10 +129,10 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
         'professional-account-email-update'
       );
       if (error) throw error;
-      await uiAlert('dashboard.account_email_update_sent', 'success');
+      await uiAlert('dashboard.account_email_update_sent');
       return true;
     } catch {
-      await uiAlert('dashboard.account_email_update_error', 'error');
+      await uiAlert('dashboard.account_email_update_error');
       return false;
     } finally {
       setSavingAccountField(false);
@@ -146,11 +143,11 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
     const pass = String(newPassword || '');
     const conf = String(confirmPassword || '');
     if (pass.length < 7) {
-      await uiAlert('dashboard.account_password_too_short', 'error');
+      await uiAlert('dashboard.account_password_too_short');
       return false;
     }
     if (pass !== conf) {
-      await uiAlert('dashboard.account_password_mismatch', 'error');
+      await uiAlert('dashboard.account_password_mismatch');
       return false;
     }
     try {
@@ -163,10 +160,10 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
       if (error) throw error;
       setNewPassword('');
       setConfirmPassword('');
-      await uiAlert('dashboard.account_password_updated', 'success');
+      await uiAlert('dashboard.account_password_updated');
       return true;
     } catch {
-      await uiAlert('dashboard.account_password_update_error', 'error');
+      await uiAlert('dashboard.account_password_update_error');
       return false;
     } finally {
       setSavingAccountField(false);
@@ -186,7 +183,7 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
         'professional-account-delete'
       );
       if (error) throw error;
-      await uiAlert('professionalAccount.account_deleted', 'success');
+      await uiAlert('professionalAccount.account_deleted');
       const redirectTo = professionalRole === 'partner' ? '/login/parceiro' : '/login';
       try {
         await onLogout?.(redirectTo);
@@ -197,13 +194,13 @@ export default function ProfessionalAccount({ user, onLogout, professionalRole =
       const raw = `${error?.code || ''} ${error?.message || ''} ${error?.details || ''} ${error?.hint || ''}`.toLowerCase();
       const requestKey = getRequestErrorKey(error);
       if (raw.includes('account_delete_owned_businesses_blocked') || raw.includes('user_delete_owned_business_exists')) {
-        await uiAlert('professionalAccount.account_delete_owned_businesses', 'warning');
+        await uiAlert('professionalAccount.account_delete_owned_businesses');
       } else if (raw.includes('professional_future_bookings_blocked')) {
-        await uiAlert('professionalAccount.account_delete_future_bookings', 'warning');
+        await uiAlert('professionalAccount.account_delete_future_bookings');
       } else if (requestKey) {
-        await uiAlert(requestKey, 'warning');
+        await uiAlert(requestKey);
       } else {
-        await uiAlert('professionalAccount.account_delete_error', 'danger');
+        await uiAlert('professionalAccount.account_delete_error');
       }
       setDeletingAccount(false);
     }

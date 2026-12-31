@@ -188,7 +188,7 @@ export function useDashboardMutations({
       } catch (error) {
         if (!isCurrent()) return;
         const requestKey = getRequestErrorKey(error);
-        await uiAlert(requestKey || errorKey, requestKey ? 'warning' : 'error');
+        await uiAlert(requestKey || errorKey);
         return;
       }
       if (!isCurrent()) return;

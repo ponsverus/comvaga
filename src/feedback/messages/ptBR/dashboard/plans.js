@@ -1,3 +1,5 @@
+import { alerts } from '../alerts.js';
+
 export const plans = {
   billing_checkout_success: {
     title: 'Aguardando processamento',
@@ -275,9 +277,9 @@ export const plans = {
     body: 'Teste grátis ativo. Faltam {days} {dayLabel}{total}.',
   },
   billing_rate_limit: {
-    unspecified: 'Houve muitas tentativas. Aguarde antes de tentar novamente.',
-    minutes: 'Muitas tentativas. Tente novamente em cerca de {minutes} minutos.',
-    duration: 'Muitas tentativas. Tente novamente em cerca de {duration}.',
+    unspecified: { ...alerts.rate_limit_exceeded, body: 'Houve muitas tentativas. Aguarde antes de tentar novamente.' },
+    minutes: { ...alerts.rate_limit_exceeded, body: 'Muitas tentativas. Tente novamente em cerca de {minutes} minutos.' },
+    duration: { ...alerts.rate_limit_exceeded, body: 'Muitas tentativas. Tente novamente em cerca de {duration}.' },
     hours_label: { singular: 'hora', plural: 'horas' },
     minutes_label: { singular: 'minuto', plural: 'minutos' },
     hours_and_minutes: '{hours} e {minutes}',
