@@ -177,6 +177,8 @@ jobs:
         run: node tests/postgres/billing-reconciliation.mjs
       - name: Test SQL slice progress and rollback
         run: node tests/postgres/database-task-batches.mjs
+      - name: Test independent completion and central source isolation
+        run: node tests/postgres/independent-completion-and-monitor.mjs
       - name: Test checkout lifecycle batches and unique events
         run: node tests/postgres/checkout-lifecycle-batches.mjs
       - name: Test notification capacity and approved validity windows
