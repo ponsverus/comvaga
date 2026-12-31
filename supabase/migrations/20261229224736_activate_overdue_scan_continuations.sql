@@ -378,7 +378,7 @@ BEGIN
  j:=cron.schedule('continue-overdue-subscription-scan','* * * * *','SELECT private.resume_due_overdue_scans();');
  PERFORM cron.alter_job(j,active:=enabled);
  INSERT INTO private.routine_monitor_policies(routine_name,display_name,monitoring_enabled,failure_threshold,max_success_age,max_run_age)
- VALUES('continue-overdue-subscription-scan','Continuidade da revisão financeira',enabled,3,interval '10 minutes',interval '2 minutes');
+ VALUES('continue-overdue-subscription-scan','Continuidade da checagem financeira',enabled,3,interval '10 minutes',interval '2 minutes');
 END $$;
 COMMENT ON FUNCTION private.billing_worker_monitor_signals(timestamptz) IS 'Supervises dispatches, stage failures and logical daily-review completion. A successful slice is not relabeled as a completed daily cycle.';
 COMMENT ON FUNCTION private.cleanup_logs_and_rate_limits() IS 'Existing daily retention plus thirty-day completed overdue-review state; open incident evidence prevents premature cycle deletion.';
