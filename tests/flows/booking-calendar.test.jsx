@@ -201,6 +201,57 @@ describe('Calendário de agendamento com backend totalmente simulado', () => {
     expect(screen.getByRole('button', { name: /17 de novembro de 2026/i })).toHaveAttribute('aria-current', 'date');
   });
 
+  it.each([
+    ['2026-12-31', 'jun 2027', '2027-06-29', /29 de junho de 2027/i, /30 de junho de 2027/i, 6],
+    ['2026-12-03', 'jun 2027', '2027-06-01', /\b1 de junho de 2027/i, /\b2 de junho de 2027/i, 6],
+    ['2026-12-02', 'mai 2027', '2027-05-31', /31 de maio de 2027/i, null, 5],
+    ['2027-09-03', 'mar 2028', '2028-03-01', /\b1 de março de 2028/i, /\b2 de março de 2028/i, 6],
+  ])('limita o calendário a 180 dias inclusivos a partir de %s', async (todayISO, monthLabel, maxISO, maxLabel, outsideLabel, months) => {
+    const professional = {
+      ...base.professional,
+      availability: Array.from({ length: 7 }, (_, day_of_week) => ({ day_of_week, is_active: true })),
+    };
+    render(<BookingCalendar {...base} todayISO={todayISO} professional={professional} />);
+
+    const next = screen.getByRole('button', { name: 'Próximo mês' });
+    for (let i = 0; i < months; i += 1) {
+      expect(next).toBeEnabled();
+      fireEvent.click(next);
+    }
+    expect(screen.getByText(monthLabel)).toBeInTheDocument();
+    expect(next).toBeDisabled();
+    fireEvent.click(next);
+    expect(screen.getByText(monthLabel)).toBeInTheDocument();
+
+    if (outsideLabel) {
+      const outside = screen.getByRole('button', { name: outsideLabel });
+      expect(outside).toBeDisabled();
+      fireEvent.click(outside);
+    }
+    expect(supabase.rpc).not.toHaveBeenCalled();
+    const boundary = screen.getByRole('button', { name: maxLabel });
+    expect(boundary).toBeEnabled();
+    fireEvent.click(boundary);
+    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith('get_booking_slots', expect.objectContaining({ p_date: maxISO })));
+
+    fireEvent.click(await screen.findByRole('button', { name: /09:00/ }));
+    fireEvent.click(screen.getByRole('button', { name: /confirmar agendamento/i }));
+    await waitFor(() => expect(invokeProtectedAction).toHaveBeenCalledWith('create_booking', expect.objectContaining({ p_date: maxISO })));
+  });
+
+  it('preserva a data e o horário escolhidos ao navegar e retornar ao mês', async () => {
+    render(<BookingCalendar {...base} />);
+    fireEvent.click(screen.getByRole('button', { name: /16 de novembro de 2026/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /09:00/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mês anterior' }));
+
+    expect(screen.getByRole('button', { name: /16 de novembro de 2026/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /09:00/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(supabase.rpc).toHaveBeenCalledTimes(1);
+  });
+
   it('consulta com o profissional e o tempo atuais depois que o trabalho muda', async () => {
     const oldRequest = deferred();
     supabase.rpc.mockReturnValueOnce(oldRequest.promise)
