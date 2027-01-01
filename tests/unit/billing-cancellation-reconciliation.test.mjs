@@ -4,7 +4,6 @@ import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import vm from 'node:vm';
 
-// Exercise the actual worker and provider readers; only the provider and database are simulated.
 const read = name => readFile(new URL('../../supabase/functions/' + name, import.meta.url), 'utf8');
 const modules = await Promise.all([
   '_shared/retry-after.ts',
@@ -54,7 +53,6 @@ function harness() {
           assert.equal(args.p_kind, 'cancel');
           assert.equal(args.p_request_id, action.billing_action_request_id);
           assert.equal(args.p_business_id, action.business_id);
-          // Match the existing SQL: two failures of the same category open one occurrence.
           const previous = count;
           count = lastKind === args.p_failure_kind ? Math.min(count + 1, 2) : 1;
           lastKind = args.p_failure_kind;
