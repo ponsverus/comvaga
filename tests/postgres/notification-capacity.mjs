@@ -24,6 +24,7 @@ await db.exec(`CREATE TABLE cron.job(jobid bigserial,jobname text,active boolean
  CREATE TABLE private.external_service_cooldowns(scope text PRIMARY KEY CHECK(scope IN ('asaas_subscription_sync','monitor_email','storage_delete','asaas_reconciliation')),blocked_until timestamptz NOT NULL);
  CREATE FUNCTION private.defer_external_service(text,integer) RETURNS void LANGUAGE sql AS $$INSERT INTO private.external_service_cooldowns VALUES($1,clock_timestamp()+make_interval(secs=>$2)) ON CONFLICT(scope) DO UPDATE SET blocked_until=greatest(excluded.blocked_until,external_service_cooldowns.blocked_until)$$;`);
 await db.exec(await read('../../supabase/migrations/20261230010004_bound_notification_recovery_capacity.sql'));
+await db.exec(await read('../../supabase/migrations/20270101000001_respect_notification_email_pause.sql'));
 const booking='00000000-0000-4000-8000-000000000001';
 const value=async(q,args=[])=>Object.values((await db.query(q,args)).rows[0])[0];
 let cases=0;const check=(a,b=true)=>{assert.deepEqual(a,b);cases++;};
@@ -43,6 +44,63 @@ await value('SELECT public.complete_notification_dispatch($1,$2,NULL)',[log.id,l
 check(await value('SELECT public.continue_notification_recovery()'),1);
 check(await value('SELECT count(*)::int FROM notifications_logs WHERE dispatch_claim_token IS NOT NULL'),20);
 check(await value('SELECT count(*)::int FROM net.requests'),21);
+// Reserve a pair of workers before the first receives a positive Retry-After.
+await db.exec('TRUNCATE notifications_logs,private.notification_deliveries,net.requests CASCADE');
+await db.exec(`INSERT INTO notifications_logs(appointment_id,event,status,scheduled_date,scheduled_start_time,recovery_enabled,dispatch_attempts,dispatch_next_attempt_at)
+ SELECT a.id,'new_booking','pending',a.date,a.start_time,true,attempts,now()
+ FROM appointments a CROSS JOIN (VALUES(0),(4)) AS v(attempts)`);
+check(await value('SELECT private.dispatch_notification_recovery(20)'),2);
+const [sender,blocked]=(await db.query('SELECT id,dispatch_claim_token,dispatch_attempts FROM notifications_logs ORDER BY dispatch_attempts')).rows;
+const twoMessages=[message[0],{recipient_key:'other',message:{...message[0].message,to:'other@invalid.example'}}];
+const prepareFor=async job=>{
+ check(await value("SELECT public.begin_notification_dispatch($1,$2,'scheduled',$3)",[job.id,booking,job.dispatch_claim_token]));
+ return (await value("SELECT public.prepare_notification_deliveries($1,$2,'scheduled',$3::jsonb,$4)",
+  [job.id,booking,JSON.stringify(twoMessages),job.dispatch_claim_token])).deliveries;
+};
+const claimFor=(job,d)=>value('SELECT public.claim_notification_delivery($1,$2)',[d.id,job.dispatch_claim_token]);
+const completeFor=job=>value('SELECT public.complete_notification_dispatch($1,$2,NULL)',[job.id,job.dispatch_claim_token]);
+const senderRows=await prepareFor(sender),blockedRows=await prepareFor(blocked);
+const first=await claimFor(sender,senderRows[0]);
+check(await value("SELECT public.finish_notification_delivery($1,$2,NULL,'onesignal_http_429',600,$3)",[first.id,first.claim_token,sender.dispatch_claim_token]));
+check(await value("SELECT blocked_until>clock_timestamp()+interval '9 minutes' FROM private.external_service_cooldowns WHERE scope='notification_email'"));
+check(await claimFor(sender,senderRows[1]),null);
+for(const row of blockedRows)check(await claimFor(blocked,row),null);
+check(await value('SELECT sum(attempts)::int FROM private.notification_deliveries'),1);
+check(await value('SELECT private.dispatch_notification_recovery(20)'),0);
+check((await completeFor(sender)).state,'pending');
+check(await value('SELECT dispatch_attempts FROM notifications_logs WHERE id=$1',[sender.id]),1);
+check((await completeFor(blocked)).state,'pending');
+check(await value(`SELECT dispatch_attempts=4 AND dispatch_claim_token IS NULL AND retry_stopped_at IS NULL
+ AND dispatch_next_attempt_at=(SELECT blocked_until FROM private.external_service_cooldowns WHERE scope='notification_email')
+ FROM notifications_logs WHERE id=$1`,[blocked.id]));
+// Time advances in the isolated fixture, never by sleeping or calling the real provider.
+await db.exec("UPDATE private.external_service_cooldowns SET blocked_until=clock_timestamp()-interval '1 second'; UPDATE private.notification_deliveries SET next_attempt_at=clock_timestamp()-interval '1 second' WHERE status='error'; UPDATE notifications_logs SET dispatch_next_attempt_at=clock_timestamp()-interval '1 second'");
+check(await value('SELECT private.dispatch_notification_recovery(20)'),2);
+const resumed=(await db.query('SELECT id,dispatch_claim_token FROM notifications_logs ORDER BY dispatch_attempts')).rows;
+for(const job of resumed){
+ const rows=await prepareFor(job);
+ for(const row of rows){
+  const claim=await claimFor(job,row);assert(claim);
+  if(row.id===first.id)check(claim.idempotency_key,first.idempotency_key);
+  check(await value('SELECT public.finish_notification_delivery($1,$2,$3,NULL,NULL,$4)',[claim.id,claim.claim_token,'fixture-'+claim.id,job.dispatch_claim_token]));
+  check(await claimFor(job,row),null);
+ }
+ check((await completeFor(job)).state,'sent');
+}
+check(await value("SELECT count(*)::int FROM private.notification_deliveries WHERE status='accepted'"),4);
+check(await value('SELECT sum(attempts)::int FROM private.notification_deliveries'),5);
+// A pause must not extend validity for an appointment that has already started.
+await db.exec("TRUNCATE notifications_logs,private.notification_deliveries,net.requests CASCADE");
+await db.exec(`INSERT INTO notifications_logs(appointment_id,event,status,scheduled_date,scheduled_start_time,recovery_enabled,dispatch_next_attempt_at)
+ SELECT id,'new_booking','pending',date,start_time,true,now() FROM appointments`);
+check(await value('SELECT private.dispatch_notification_recovery(20)'),1);
+const expired=(await db.query('SELECT id,dispatch_claim_token FROM notifications_logs')).rows[0];
+const expiredRows=await prepareFor(expired);
+await db.exec("UPDATE private.external_service_cooldowns SET blocked_until=clock_timestamp()+interval '10 minutes'; UPDATE appointments SET date=current_date-1; UPDATE notifications_logs SET scheduled_date=current_date-1");
+check(await claimFor(expired,expiredRows[0]),null);
+check((await completeFor(expired)).state,'skipped');
+check(await value('SELECT sum(attempts)::int FROM private.notification_deliveries'),0);
+await db.exec("UPDATE private.external_service_cooldowns SET blocked_until=clock_timestamp()-interval '1 second'");
 // Past appointment does not invalidate a legitimate cancellation notification.
 await db.exec("TRUNCATE notifications_logs,private.notification_deliveries,net.requests CASCADE;UPDATE appointments SET date=current_date-1,status='canceled_by_professional'");
 let id=await value("SELECT private.enqueue_notification($1,'canceled_by_professional',NULL)",[booking]);

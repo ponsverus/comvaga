@@ -292,6 +292,8 @@ Deno.serve(async (req: Request) => {
         ...(dispatchToken ? { p_dispatch_token: dispatchToken } : {}),
       });
       if (finishError || finished !== true) throw new Error('notification_finish_failed');
+      // The database has persisted the provider pause. Leave other recipients for recovery.
+      if (retryAfter !== null && retryAfter > 0) break;
     }
     const { data: result, error } = await supabase.rpc(
       dispatchToken ? 'complete_notification_dispatch' : 'reconcile_notification_dispatch',
