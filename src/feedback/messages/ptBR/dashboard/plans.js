@@ -214,7 +214,7 @@ export const plans = {
     body: 'Cancelado. Acesso liberado até {date}',
   },
   billing_canceled_header: {
-    body: 'Cancelado. Acesso liberado até.',
+    body: 'Cancelado. Data de término indisponível.',
   },
   billing_canceled_expired_header: {
     body: 'Plano cancelado. Escolha e continue.',

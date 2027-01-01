@@ -5,6 +5,7 @@ import { act } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import DashboardAnnouncementBar from '../../src/pages/dashboard/components/DashboardAnnouncementBar';
+import DashboardAlertBar from '../../src/pages/dashboard/alerts/DashboardAlertBar';
 import ShowcaseAnnouncementBar from '../../src/pages/showcase/components/ShowcaseAnnouncementBar.js';
 
 it('keeps the preview announcement centered without separators until the storefront takes over', async () => {
@@ -70,3 +71,14 @@ it.each([['  Bem-vindos  ', 'Bem-vindos'], ['   ', 'Comvaga']])(
     }
   },
 );
+
+it.each([
+  ['billing-status', 'Cancelado. Data de término indisponível.'],
+  ['billing-sync', 'Pagamento em ajuste. Aguarde para mudar o plano.'],
+  ['billing-load-error', 'Houve um erro ao verificar o pagamento agora.'],
+  ['clock', 'Horário indisponível. Dados de hoje incompletos.'],
+])('exibe o aviso superior %s em caixa alta apenas no componente', (id, text) => {
+  render(<DashboardAlertBar alerts={[{ id, text, tone: 'warning' }]} />);
+  expect(screen.getByText(text)).toHaveClass('uppercase');
+  expect(screen.getByText(text)).toHaveTextContent(text);
+});

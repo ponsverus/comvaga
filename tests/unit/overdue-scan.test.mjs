@@ -16,7 +16,13 @@ function harness({ businesses=3, overdue=0, history=0, latency=2000, paidBeforeS
   ...(i<overdue?[{id:'old-a-'+i,status:'OVERDUE',dueDate:'2026-10-01'},{id:'old-b-'+i,status:'PENDING',dueDate:'2026-11-01'},{id:'future-'+i,status:'PENDING',dueDate:'2027-01-01'}]:[])
  ].map(c=>({...c,subscription:r.provider_subscription_id,value:6}))]));
  const states=new Map(rows.map(r=>[r.provider_subscription_id,'ACTIVE']));
- const context={URL,URLSearchParams,Response,AbortSignal,Date,Map,Set,Number,console:{error(){}},setTimeout:f=>{f();return 0;},
+ // Keep the simulated billing day between the overdue and future fixture dates.
+ const fixedTime=Date.parse('2026-12-31T12:00:00Z');
+ class FixtureDate extends Date {
+  constructor(...args){super(...(args.length?args:[fixedTime]));}
+  static now(){return fixedTime;}
+ }
+ const context={URL,URLSearchParams,Response,AbortSignal,Date:FixtureDate,Map,Set,Number,console:{error(){}},setTimeout:f=>{f();return 0;},
   Deno:{env:{get:()=> 'https://fixture.invalid'}},requiredEnv:name=>requiredEnv(name,()=> 'https://fixture.invalid'),
   fetch:async(url,options={})=>{
    elapsed+=latency;const u=new URL(url);const method=options.method||'GET';

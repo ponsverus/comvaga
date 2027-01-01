@@ -36,7 +36,7 @@ export default function DashboardAlertBar({ alerts }) {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 text-xs sm:text-sm font-normal">
         <div className="flex flex-row flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center">
-          <span className={alert.id === 'clock' ? undefined : 'uppercase'}>{alert.text}</span>
+          <span className="uppercase">{alert.text}</span>
           {canAct ? (
             <button
               type="button"

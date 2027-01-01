@@ -40,3 +40,13 @@ it('keeps the blocked notice after the grace window', () => {
     text: 'Agenda bloqueada. Adicione um pagamento.',
   });
 });
+
+it('keeps the dynamic access date in the scheduled cancellation notice', () => {
+  expect(billingAlert({ status: 'active', cancellation_scheduled: true, access_ends_label: '31.01.2027' })?.text)
+    .toBe('Cancelado. Acesso liberado até 31.01.2027');
+});
+
+it('uses a complete fallback when the scheduled cancellation date is unavailable', () => {
+  expect(billingAlert({ status: 'active', cancellation_scheduled: true, access_ends_label: null })?.text)
+    .toBe('Cancelado. Data de término indisponível.');
+});
