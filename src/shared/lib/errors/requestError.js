@@ -1,12 +1,9 @@
+import { isRateLimitError } from './errorUtils.js';
+
 export function getRequestErrorKey(error, options = {}) {
   const raw = `${error?.code || ''} ${error?.message || ''} ${error?.details || ''} ${error?.hint || ''}`.toLowerCase();
 
-  if (
-    raw.includes('rate_limit_exceeded')
-    || raw.includes('too many requests')
-    || raw.includes('muitas tentativas')
-    || raw.includes('limite diário')
-  ) {
+  if (isRateLimitError(error)) {
     return 'alerts.rate_limit_exceeded';
   }
 

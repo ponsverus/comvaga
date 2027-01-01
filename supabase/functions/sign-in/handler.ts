@@ -1,4 +1,5 @@
 import { getCorsHeaders, jsonResponse } from '../_shared/cors.ts';
+import { trustedVisitorIp } from '../_shared/auth-ip-forwarding.ts';
 
 type Services = {
   reserve: (identifier: string, ip: string | null) => Promise<{ email: string | null; ip?: string }>;
@@ -39,7 +40,7 @@ export function createSignInHandler(services: Services) {
       return jsonResponse({ error: 'invalid_credentials' }, 400, req);
     }
     try {
-      const ip = req.headers.get('cf-connecting-ip')?.trim() || 'unknown';
+      const ip = trustedVisitorIp(req) || 'unknown';
 
       if (ip === 'unknown') {
         console.warn('Sign-in: visitor IP unavailable.');
