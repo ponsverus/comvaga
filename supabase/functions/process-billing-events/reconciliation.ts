@@ -118,7 +118,6 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
       try {
         secondState = await readCurrentSubscription(subscriptionId, action.provider_customer_id || null, 10, signal, request);
       } catch (lookupError) {
-        // Normalize cancellation lookup errors without counting them here.
         if (action.billing_action_kind !== 'cancel' || lookupError instanceof AsaasObservationUnavailable) throw lookupError;
         throw new AsaasObservationUnavailable(errorMessage(lookupError), { retryAfterSeconds: providerRetryDelay(lookupError) });
       }
@@ -157,13 +156,11 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
       console.error('owner billing action reconciliation pending:', action.business_id, actionError);
       throw actionError;
     } finally {
-      // One monitoring write per cancellation check, never for a scheduled provider wait.
       if (verificationFailure && monitorRequestId) {
         try {
           await recordVerificationFailure(admin, 'cancel', String(action.business_id), monitorRequestId,
             verificationFailure.kind, verificationFailure.error);
         } catch (monitorError) {
-          // An uncertain monitoring response must not trigger a second count or replace the financial outcome.
           console.error('cancel verification failure count failed:', monitorError);
         }
       }
@@ -334,7 +331,6 @@ async function reconcileDuePlanDowngrades(admin: ReturnType<typeof createAdminCl
 }
 
 
-/** Durable, business-scoped phases. Claim identity fences late checkpoints after a lease takeover. */
 export async function processBillingReconciliation(admin: Admin, control: Admin, signal: AbortSignal, now = Date.now, request: typeof fetch = fetch) {
   const started = now();
   const summary = { phases: 0, businesses: 0, deferred: 0, failed: 0 };
@@ -343,7 +339,6 @@ export async function processBillingReconciliation(admin: Admin, control: Admin,
     if (error) throw error;
     if (!job) break;
     try {
-      // A phase gets the remaining invocation budget, not a new independent timeout.
       if (job.phase === 0) await reconcilePaidUpgradeCheckouts(admin, job.business_id, signal, request);
       else if (job.phase === 1) await reconcileDuePlanDowngrades(admin, job.business_id, signal, request);
       else if (job.phase === 2) await reconcilePendingOwnerBillingActions(admin, job.business_id, signal, request);
