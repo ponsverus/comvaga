@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReviewPublicationConsent } from '../../../features/reviews/useReviewPublicationConsent';
-import { isRateLimitError } from '../../../shared/lib/errors/errorUtils';
 import { getRequestErrorKey } from '../../../shared/lib/errors/requestError';
 import { createBookingReview, fetchReviewedBookings } from '../api/clientAreaApi';
 
@@ -87,7 +86,7 @@ export function useClientReviews({ clientId, feedback, loadSection }) {
       feedback.showMessage('showcase.review_sent');
     } catch (e) {
       const requestKey = getRequestErrorKey(e);
-      if (requestKey === 'alerts.rate_limit_exceeded' || isRateLimitError(e)) {
+      if (requestKey === 'alerts.rate_limit_exceeded') {
         feedback.showMessage('clientArea.review_rate_limit');
         return;
       }

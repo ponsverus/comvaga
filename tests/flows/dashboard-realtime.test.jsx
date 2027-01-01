@@ -181,3 +181,18 @@ it('mantém o canal ativo na virada do dia e recarrega a agenda com a nova data'
   await realtime.advance();
   expect(realtime.refreshOverview).toHaveBeenCalledTimes(2);
 });
+
+it.each([
+  ['2027-01-01', '2026-12-31', '2026-12-30'],
+  ['2024-03-01', '2024-02-29', '2024-02-28'],
+  ['2026-03-01', '2026-02-28', '2026-02-27'],
+])('preserva os cards de ontem na virada do calendário (%s)', async (today, yesterday, older) => {
+  const realtime = startRealtime('plans');
+  await act(async () => realtime.rerender({ activeTab: 'plans', businessId: 'business-id', today }));
+  realtime.emit('INSERT', older);
+  await realtime.advance();
+  expect(realtime.refreshOverview).not.toHaveBeenCalled();
+  realtime.emit('INSERT', yesterday);
+  await realtime.advance();
+  expect(realtime.refreshOverview).toHaveBeenCalledTimes(1);
+});

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { supabase } from '../../../shared/api/supabase';
+import { addCalendarDays } from '../../../shared/lib/date/calendarDate.js';
 
 const REFRESH_DELAY_MS = 1200;
 
@@ -111,11 +112,9 @@ export function useDashboardRealtime({
   useEffect(() => {
     const scope = subscriptionRef.current;
     if (!scope || !today) return;
-    const previousDay = new Date(`${today}T00:00:00Z`);
-    previousDay.setUTCDate(previousDay.getUTCDate() - 1);
     if (scope.today && scope.today !== today) scope.pending.add('appointments');
     scope.today = today;
-    scope.yesterday = previousDay.toISOString().slice(0, 10);
+    scope.yesterday = addCalendarDays(today, -1);
     if (scope.timer === null) refreshPending(scope);
   }, [today, businessId, hasProfessionals, partnerProfessionalId, refreshPending]);
 

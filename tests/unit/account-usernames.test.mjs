@@ -14,7 +14,7 @@ test('username contract accepts canonical names and rejects ambiguous or reserve
 const signinSource = stripTypeScriptTypes((await readFile(new URL('../../supabase/functions/sign-in/handler.ts',import.meta.url),'utf8')).replace(/^import\s[\s\S]*?;\s*/gm,'').replace('export function','function'));
 function handler(services) {
   return vm.runInNewContext(`${signinSource}\ncreateSignInHandler(services)`,{
-    services,Response,TextDecoder,Uint8Array,crypto,console:{error(){},warn(){}},getCorsHeaders:()=>({}),jsonResponse:(body,status)=>Response.json(body,{status}),
+    services,Response,TextDecoder,Uint8Array,crypto,trustedVisitorIp,console:{error(){},warn(){}},getCorsHeaders:()=>({}),jsonResponse:(body,status)=>Response.json(body,{status}),
   });
 }
 const request=(body,method='POST')=>new Request('https://fixture.invalid',{method,headers:{'content-type':'application/json'},...(method==='POST'?{body:JSON.stringify(body)}:{})});
@@ -56,3 +56,37 @@ test('signup passes a normalized username to reservation and processing, and nev
     if(processed.length)assert.equal(processed[0].username,'ana.silva');
   }
 });
+
+// The login RPC still owns bucket normalization and decides the forwarded Auth IP.
+for (const [label, header, reservedIp, canonicalIp] of [
+  ['IPv4', ' 203.0.113.7 ', '203.0.113.7', '203.0.113.7'],
+  ['IPv6', '2001:0db8::1', '2001:0db8::1', '2001:db8::1'],
+  ['IPv4-mapped IPv6', '::ffff:192.0.2.3', '::ffff:192.0.2.3', '::ffff:192.0.2.3'],
+  ['missing IP', null, 'unknown', 'unknown'],
+  ['invalid IP', 'not-an-ip', 'unknown', 'unknown'],
+  ['CIDR', '192.0.2.3/24', 'unknown', 'unknown'],
+  ['forwarded list', '192.0.2.3, 192.0.2.4', 'unknown', 'unknown'],
+]) {
+  test(`sign-in shares the trusted IP contract: ${label}`, async () => {
+    const calls = [];
+    const run = handler({
+      reserve: async (identifier, ip) => {
+        calls.push('reserve');
+        assert.equal(identifier, '@fixture');
+        assert.equal(ip, reservedIp);
+        return {email:'fixture@invalid.example', ip:canonicalIp};
+      },
+      authenticate: async (_email, _password, ip) => {
+        calls.push('authenticate');
+        assert.equal(ip, canonicalIp === 'unknown' ? undefined : canonicalIp);
+        return {data:{session:null},error:{code:'invalid_credentials',status:400}};
+      },
+    });
+    const headers = {'x-forwarded-for':'198.51.100.9','sb-forwarded-for':'198.51.100.10'};
+    if (header !== null) headers['cf-connecting-ip'] = header;
+    const response = await run(new Request('https://fixture.invalid',{method:'POST',headers,
+      body:JSON.stringify({identifier:'@fixture',password:'fixture-password',ip:'198.51.100.11'})}));
+    assert.equal(response.status,400);
+    assert.deepEqual(calls,['reserve','authenticate']);
+  });
+}
