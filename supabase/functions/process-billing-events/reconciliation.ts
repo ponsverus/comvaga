@@ -5,6 +5,11 @@ import { parseRetryAfter } from '../_shared/retry-after.ts';
 
 type Admin = ReturnType<typeof createAdminClient>;
 function errorMessage(error: unknown) { return error instanceof Error ? error.message : String(error); }
+function providerRetryDelay(error: unknown): number | null {
+  const delay = error && typeof error === 'object' && 'retryAfterSeconds' in error
+    ? Number(error.retryAfterSeconds) : 0;
+  return Number.isFinite(delay) && delay > 0 ? Math.ceil(delay) : null;
+}
 async function recordPendingReturn(
   admin: ReturnType<typeof createAdminClient>, kind: 'reactivation' | 'cancel',
   businessId: string, requestId: string,
@@ -47,6 +52,7 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
   for (const action of actions || []) {
     summary.checked += 1;
     const monitorRequestId = String(action.billing_action_request_id || '');
+    let verificationFailure: { kind: 'provider_unavailable' | 'local_reconciliation_failed'; error: unknown } | null = null;
     try {
       const businessId = String(action.business_id);
       const subscriptionId = String(action.provider_subscription_id || '');
@@ -112,16 +118,13 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
       try {
         secondState = await readCurrentSubscription(subscriptionId, action.provider_customer_id || null, 10, signal, request);
       } catch (lookupError) {
-        if (action.billing_action_kind === 'cancel') {
-          await recordVerificationFailure(admin, 'cancel', businessId, requestId, 'provider_unavailable', lookupError);
-        }
-        summary.pending += 1;
-        console.error('second Asaas cancellation lookup failed:', businessId, lookupError);
-        throw lookupError;
+        // Normalize cancellation lookup errors without counting them here.
+        if (action.billing_action_kind !== 'cancel' || lookupError instanceof AsaasObservationUnavailable) throw lookupError;
+        throw new AsaasObservationUnavailable(errorMessage(lookupError), { retryAfterSeconds: providerRetryDelay(lookupError) });
       }
       if (secondState !== observed) {
         if (action.billing_action_kind === 'cancel') {
-          await recordVerificationFailure(admin, 'cancel', businessId, requestId, 'provider_unavailable', 'asaas_subscription_state_inconclusive');
+          verificationFailure = { kind: 'provider_unavailable', error: 'asaas_subscription_state_inconclusive' };
         }
         summary.pending += 1;
         continue;
@@ -143,13 +146,27 @@ async function reconcilePendingOwnerBillingActions(admin: ReturnType<typeof crea
       if (released) summary.released += 1;
       else summary.pending += 1;
     } catch (actionError) {
-      if (action.billing_action_kind === 'cancel' && monitorRequestId) {
-        await recordVerificationFailure(admin, 'cancel', String(action.business_id), monitorRequestId,
-          actionError instanceof AsaasObservationUnavailable ? 'provider_unavailable' : 'local_reconciliation_failed', actionError);
+      if (action.billing_action_kind === 'cancel' && monitorRequestId
+        && !signal.aborted && providerRetryDelay(actionError) === null) {
+        verificationFailure = {
+          kind: actionError instanceof AsaasObservationUnavailable ? 'provider_unavailable' : 'local_reconciliation_failed',
+          error: actionError,
+        };
       }
       summary.pending += 1;
       console.error('owner billing action reconciliation pending:', action.business_id, actionError);
       throw actionError;
+    } finally {
+      // One monitoring write per cancellation check, never for a scheduled provider wait.
+      if (verificationFailure && monitorRequestId) {
+        try {
+          await recordVerificationFailure(admin, 'cancel', String(action.business_id), monitorRequestId,
+            verificationFailure.kind, verificationFailure.error);
+        } catch (monitorError) {
+          // An uncertain monitoring response must not trigger a second count or replace the financial outcome.
+          console.error('cancel verification failure count failed:', monitorError);
+        }
+      }
     }
   }
   return summary;
@@ -366,8 +383,7 @@ export async function processBillingReconciliation(admin: Admin, control: Admin,
       summary.phases++;
       if (job.phase === 3) summary.businesses++;
     } catch (error) {
-      const delay = error && typeof error === 'object' && 'retryAfterSeconds' in error
-        && Number(error.retryAfterSeconds) > 0 ? Math.ceil(Number(error.retryAfterSeconds)) : null;
+      const delay = providerRetryDelay(error);
       const { error: releaseError } = await control.rpc('finish_billing_reconciliation_phase', {
         p_business: job.business_id, p_claim: job.claim_token,
         p_error: signal.aborted || delay !== null ? null : errorMessage(error),
