@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
 const raw=await readFile(new URL('../../supabase/functions/process-billing-events/reconciliation.ts',import.meta.url),'utf8');
-const source=stripTypeScriptTypes(raw.slice(raw.indexOf('export async function processBillingReconciliation')).replace('export ',''));
+const source=stripTypeScriptTypes(raw.slice(raw.indexOf('function providerRetryDelay'),raw.indexOf('async function recordPendingReturn'))+'\n'+raw.slice(raw.indexOf('export async function processBillingReconciliation')).replace('export ',''));
 function harness({count=1000,pause=false}={}){
  let elapsed=0,token=0,calls=0;
  const jobs=Array.from({length:count},(_,i)=>({business_id:'business-'+i,phase:0,next:0,failures:0}));
